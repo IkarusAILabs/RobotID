@@ -8,8 +8,12 @@ const ALLOWED = new Set([
   "MIT", "MIT-0", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "CC0-1.0",
   "CC-BY-4.0", "Unlicense", "BlueOak-1.0.0", "Python-2.0", "Zlib", "WTFPL",
 ]);
-// Reviewed exceptions: package name -> reason.
-const EXCEPTIONS = {};
+// Reviewed exceptions: package name prefix -> reason.
+const EXCEPTIONS = {
+  "@img/sharp-libvips-":
+    "LGPL-3.0 native image library used by Next.js image optimisation on the server only; dynamically linked, unmodified, never sent to browsers (reviewed 2026-12-12).",
+};
+const excepted = (name) => Object.keys(EXCEPTIONS).some((prefix) => name.startsWith(prefix));
 
 function allowed(expression) {
   const e = String(expression).replace(/[()]/g, " ").trim();
@@ -23,7 +27,7 @@ let count = 0;
 for (const [licence, packages] of Object.entries(report)) {
   for (const p of packages) {
     count += 1;
-    if (!allowed(licence) && !(p.name in EXCEPTIONS)) bad.push(`${p.name}@${(p.versions ?? []).join(",")}: ${licence}`);
+    if (!allowed(licence) && !excepted(p.name)) bad.push(`${p.name}@${(p.versions ?? []).join(",")}: ${licence}`);
   }
 }
 if (bad.length) {
