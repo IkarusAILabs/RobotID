@@ -1,0 +1,320 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            "claim_sources": {
+                  Row: {
+                    "archived_url": string | null,"claim_id": string,"fetch_mode": "full"|"snippet_only"|"blocked"|"binary_unparsed","fetch_mode_label": string | null,"is_state_linked_media": boolean,"locator": string | null,"published_at": string | null,"publisher": string | null,"quote_verbatim": string,"reference_id": string,"retrieved_at": string,"source_tier": "T1"|"T2"|"T3"|"T4"|"T5","title": string | null,"url": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "claim_references_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "published_claims"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"corrections_log": {
+                  Row: {
+                    "corrected_version_no": number | null,"id": string | null,"kind": string | null,"logged_at": string | null,"name": string | null,"new_version_no": number | null,"slug": string | null,"summary": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"evidence_profiles": {
+                  Row: {
+                    "canonical_name": string,"entity_id": string,"kind": "robot"|"model"|"organisation"|"programme"|"software","published_at": string,"slug": string,"snapshot_json": NonNullable<Json>,"snapshot_sha256": string,"version_id": string,"version_no": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"my_settings": {
+                  Row: {
+                    "analytics_opt_out": boolean,"prefer_2d": boolean,"reduced_motion": boolean,"retrieval_reminders_opt_in": boolean,"show_content_notes": boolean,"text_size": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "analytics_opt_out"?: boolean | null,"prefer_2d"?: boolean | null,"reduced_motion"?: boolean | null,"retrieval_reminders_opt_in"?: boolean | null,"show_content_notes"?: boolean | null,"text_size"?: string | null,"user_id"?: string | null
+                         }
+                        Update: {
+                           "analytics_opt_out"?: boolean | null,"prefer_2d"?: boolean | null,"reduced_motion"?: boolean | null,"retrieval_reminders_opt_in"?: boolean | null,"show_content_notes"?: boolean | null,"text_size"?: string | null,"user_id"?: string | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"published_claims": {
+                  Row: {
+                    "capability_status": "demonstrated"|"claimed"|"target" | null,"confidence_band": "high"|"medium"|"low" | null,"entity_id": string,"evidence_class": "IV"|"MD"|"RD"|"PR"|"UC","id": string,"inference": boolean,"is_allegation_disputed": boolean,"last_verified_at": string | null,"maturity_label_code": string | null,"property": string,"qualifiers_json": NonNullable<Json>,"reverify_due_at": string | null,"show_unverified_label": boolean,"term_type": "technical"|"marketing"|"official","unit": string | null,"valid_from": string | null,"valid_to": string | null,"value_json": NonNullable<Json>,"value_raw_text": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "claims_entity_id_fkey"
+      columns: ["entity_id"]
+isOneToOne: false
+      referencedRelation: "evidence_profiles"
+      referencedColumns: ["entity_id"]
+    },{
+      foreignKeyName: "claims_entity_id_fkey"
+      columns: ["entity_id"]
+isOneToOne: false
+      referencedRelation: "robots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"robots": {
+                  Row: {
+                    "canonical_name": string,"deployment_status_code": string | null,"deployment_status_evidenced_on": string | null,"deployment_status_name": string | null,"deployment_status_suffix": string | null,"generation": string | null,"id": string,"last_reviewed_at": string | null,"last_verified_at": string | null,"maturity_label_code": string | null,"maturity_label_name": string | null,"model": string | null,"non_affiliation_name": string | null,"observatory_column": "research"|"experimental"|"commercial"|"operational" | null,"slug": string,"summary": string | null,"trl_band": "trl_8_9"|"trl_5_7"|"trl_3_4"|"trl_1_2_or_nd" | null,"trl_is_editorial_inference": boolean,"use_contexts": ("civil"|"commercial"|"public_safety"|"security"|"defence_policy_level")[],"variant": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Functions: {
+            "cancel_pending_deletion":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"delete_my_account":
+{ Args: { "p_confirmation": string }; Returns: undefined
+                           },
+"find_account_by_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
+"grant_staff_role":
+{ Args: { "p_capabilities"?: (string)[],"p_role": string,"p_user_id": string }; Returns: string
+                           },
+"member_document":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"member_documents":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_staff_roles":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "capabilities": (string)[],"granted_at": string,"mfa_verified": boolean,"role": string
+            }[]
+                           },
+"publish_entity":
+{ Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
+                           },
+"record_age_screen":
+{ Args: { "p_client_hint"?: string,"p_date_of_birth": string,"p_screen_version": string,"p_terms_version": string }; Returns: {
+              "age_screen_id": string,"outcome": string
+            }[]
+                           },
+"record_consent":
+{ Args: { "p_consent_key": string,"p_granted": boolean }; Returns: string
+                           },
+"record_review":
+{ Args: { "p_checklist"?: Json,"p_decision": string,"p_id": string,"p_kind": string,"p_notes"?: string,"p_stage": string }; Returns: string
+                           },
+"remove_underage_account":
+{ Args: { "p_reason_code": string,"p_user_id": string }; Returns: string
+                           },
+"report_error":
+{ Args: { "p_body": string,"p_page_path"?: string,"p_slug"?: string }; Returns: undefined
+                           },
+"revoke_staff_role":
+{ Args: { "p_user_id": string }; Returns: boolean
+                           },
+"set_analytics_opt_out":
+{ Args: { "p_opt_out": boolean }; Returns: boolean
+                           },
+"staff_directory":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "capabilities": (string)[],"email": string,"granted_at": string,"granted_by": string,"mfa_enrolled": boolean,"role": string,"user_id": string
+            }[]
+                           },
+"studio_add_claim":
+{ Args: { "p_entity_id": string,"p_fields": Json }; Returns: string
+                           },
+"studio_add_reference":
+{ Args: { "p_claim_id": string,"p_locator"?: string,"p_quote": string,"p_snapshot_id": string }; Returns: string
+                           },
+"studio_add_source_snapshot":
+{ Args: { "p_archived_url"?: string,"p_fetch_mode": string,"p_published_at": string,"p_publisher": string,"p_text": string,"p_tier": string,"p_title": string,"p_url": string }; Returns: string
+                           },
+"studio_delete_claim":
+{ Args: { "p_claim_id": string }; Returns: undefined
+                           },
+"studio_delete_member_document":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
+"studio_entities":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "canonical_name": string,"claim_count": number,"id": string,"kind": string,"pending_claims": number,"slug": string,"status": string,"updated_at": string
+            }[]
+                           },
+"studio_entity":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"studio_error_reports":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_import_member_documents":
+{ Args: { "p_docs": Json }; Returns: number
+                           },
+"studio_log_correction":
+{ Args: { "p_id": string,"p_summary": string }; Returns: string
+                           },
+"studio_member_documents":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_reopen_entity":
+{ Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
+                           },
+"studio_save_entity":
+{ Args: { "p_fields": Json,"p_id": string }; Returns: string
+                           },
+"studio_set_claim_retired":
+{ Args: { "p_claim_id": string,"p_reason"?: string,"p_retired": boolean }; Returns: undefined
+                           },
+"studio_set_error_report_status":
+{ Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"studio_sources":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_withdraw_entity":
+{ Args: { "p_id": string,"p_reason": string }; Returns: string
+                           },
+"submit_dp_complaint":
+{ Args: { "p_contact_email"?: string,"p_details": string }; Returns: string
+                           },
+"transition_status":
+{ Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_to": string }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            
+          }
+        }
+} as const

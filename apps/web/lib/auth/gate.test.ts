@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { decideAccess, protectedAreaOf } from "./gate";
+
+const base = { search: "", hasUser: true, isStaff: false, aal: "aal1" as const };
+
+describe("protectedAreaOf", () => {
+  it("classifies paths", () => {
+    expect(protectedAreaOf("/")).toBeNull();
+    expect(protectedAreaOf("/profiles")).toBeNull();
+    expect(protectedAreaOf("/profile")).toBe("profile");
+    expect(protectedAreaOf("/studio")).toBe("studio");
+    expect(protectedAreaOf("/studio/admin/roles")).toBe("studio");
+    expect(protectedAreaOf("/studio/mfa")).toBe("studio_mfa");
+    expect(protectedAreaOf("/studiox")).toBeNull();
+    expect(protectedAreaOf("/ready/members")).toBe("members");
+    expect(protectedAreaOf("/ready/members/cases/x")).toBe("members");
+    expect(protectedAreaOf("/ready/membersx")).toBeNull();
+    expect(protectedAreaOf("/ready/cases")).toBeNull();
+  });
+});
+
+describe("decideAccess", () => {
+  it("lets any signed-in reader into members pages and sends others to sign in", () => {
+    expect(decideAccess({ ...base, pathname: "/ready/members/home-safety" })).toEqual({ kind: "allow" });
+    expect(decideAccess({ ...base, pathname: "/ready/members/home-safety", hasUser: false })).toEqual({
+      kind: "redirect",
+      to: "/auth/sign-in?next=%2Fready%2Fmembers%2Fhome-safety",
+    });
+  });
+
+  it("allows public paths without a session", () => {
+    expect(decideAccess({ ...base, pathname: "/universe", hasUser: false })).toEqual({ kind: "allow" });
+  });
+
+  it("sends signed-out visitors to sign-in with a next parameter", () => {
+    expect(decideAccess({ ...base, pathname: "/profile", hasUser: false })).toEqual({
+      kind: "redirect",
+      to: "/auth/sign-in?next=%2Fprofile",
+    });
+    expect(decideAccess({ ...base, pathname: "/studio", search: "?a=1", hasUser: false })).toEqual({
+      kind: "redirect",
+      to: "/auth/sign-in?next=%2Fstudio%3Fa%3D1",
+    });
+  });
+
+  it("lets any signed-in user see their profile", () => {
+    expect(decideAccess({ ...base, pathname: "/profile" })).toEqual({ kind: "allow" });
+  });
+
+  it("sends non-staff away from every studio path, including /studio/mfa", () => {
+    expect(decideAccess({ ...base, pathname: "/studio" })).toEqual({ kind: "redirect", to: "/profile" });
+    expect(decideAccess({ ...base, pathname: "/studio/mfa" })).toEqual({ kind: "redirect", to: "/profile" });
+  });
+
+  it("sends staff at aal1 to /studio/mfa", () => {
+    expect(decideAccess({ ...base, pathname: "/studio", isStaff: true })).toEqual({
+      kind: "redirect",
+      to: "/studio/mfa?next=%2Fstudio",
+    });
+    expect(decideAccess({ ...base, pathname: "/studio/mfa", isStaff: true })).toEqual({ kind: "allow" });
+  });
+
+  it("allows staff at aal2", () => {
+    expect(decideAccess({ ...base, pathname: "/studio/admin/roles", isStaff: true, aal: "aal2" })).toEqual({
+      kind: "allow",
+    });
+  });
+});

@@ -1,0 +1,31 @@
+/*
+ * Tailwind v4 theme mapping (design_system.md §9.1). Import after `@import "tailwindcss";`
+ * and after "@platform/ui/styles.css". Semantic utilities only: bg-canvas, bg-surface,
+ * text-ink, text-ink-secondary, text-accent, border-control, etc.
+ * `inline` makes utilities reference the --ds-* variables directly so theme swaps work.
+ */
+@theme inline {
+  --color-canvas: var(--ds-bg-canvas);
+  --color-surface: var(--ds-bg-surface);
+  --color-raised: var(--ds-bg-raised);
+  --color-sunken: var(--ds-bg-sunken);
+  --color-ink: var(--ds-text-primary);
+  --color-ink-secondary: var(--ds-text-secondary);
+  --color-ink-muted: var(--ds-text-muted);
+  --color-on-accent: var(--ds-text-on-accent);
+  --color-subtle: var(--ds-border-subtle);
+  --color-control: var(--ds-border-control);
+  --color-accent: var(--ds-accent-default);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-subtle: var(--ds-accent-subtle);
+  --color-error: var(--ds-system-error-fg);
+  --color-error-bg: var(--ds-system-error-bg);
+  --color-success: var(--ds-system-success-fg);
+  --color-success-bg: var(--ds-system-success-bg);
+  --color-info: var(--ds-system-info-fg);
+  --color-fiction-surface: var(--ds-fiction-surface);
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+  --radius-concept: 0px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

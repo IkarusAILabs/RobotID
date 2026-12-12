@@ -1,0 +1,35 @@
+// Production entry for hosts that start a Node.js file rather than a script (Hostinger).
+// `pnpm start` runs it too, so CI's end-to-end tests exercise exactly this file.
+//
+// Run from any working directory: Hostinger starts it from the repository root, but the
+// build output (.next) and next.config.ts (which derives the monorepo root from cwd) both
+// expect apps/web, so switch there before loading Next.
+const path = require("node:path");
+
+process.chdir(__dirname);
+process.env.NODE_ENV = "production";
+
+const http = require("node:http");
+const next = require("next");
+
+const port = Number(process.env.PORT) || 3000;
+const hostname = process.env.HOSTNAME || "0.0.0.0";
+
+const app = next({ dev: false, dir: path.resolve(__dirname), hostname, port });
+const handle = app.getRequestHandler();
+
+app
+  .prepare()
+  .then(() => {
+    http
+      .createServer((req, res) => {
+        handle(req, res);
+      })
+      .listen(port, hostname, () => {
+        console.log(`Web app ready on http://${hostname}:${port}`);
+      });
+  })
+  .catch((error) => {
+    console.error("Web app failed to start", error);
+    process.exit(1);
+  });

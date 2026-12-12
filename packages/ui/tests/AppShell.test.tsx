@@ -1,0 +1,130 @@
+import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import { AppShell, trustLinks } from "../src/index";
+
+const nav = [
+  { href: "/", label: "Home" },
+  { href: "/universe", label: "Robotics Universe" },
+];
+
+describe("AppShell", () => {
+  it("renders the skip link as the first focusable element, targeting main", () => {
+    const { container } = render(
+      <AppShell navItems={nav}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    const firstLink = container.querySelector("a");
+    expect(firstLink?.textContent).toBe("Skip to main content");
+    expect(firstLink?.getAttribute("href")).toBe("#main-content");
+    const main = screen.getByRole("main");
+    expect(main.id).toBe("main-content");
+    expect(main.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("exposes header, primary nav, main and footer landmarks", () => {
+    render(
+      <AppShell navItems={nav}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole("banner")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Primary" })).toBeTruthy();
+    expect(screen.getByRole("contentinfo")).toBeTruthy();
+  });
+
+  it("lists every trust link in the footer", () => {
+    render(
+      <AppShell>
+        <p>Body</p>
+      </AppShell>,
+    );
+    const trustNav = screen.getByRole("navigation", { name: "Trust and policies" });
+    for (const link of trustLinks) {
+      const el = within(trustNav).getByRole("link", { name: link.label });
+      expect(el.getAttribute("href")).toBe(link.href);
+    }
+    expect(trustLinks.map((l) => l.href)).toEqual([
+      "/about",
+      "/methods",
+      "/content-policy",
+      "/corrections",
+      "/accessibility",
+      "/licences",
+      "/privacy",
+      "/terms",
+    ]);
+  });
+
+  it("shows the product name and the endorsement line from the brand token", () => {
+    render(
+      <AppShell>
+        <p>Body</p>
+      </AppShell>,
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.textContent).toContain("an Ikarus AI Labs initiative");
+    expect(footer.textContent).toContain("RobotID is not affiliated");
+    expect(screen.getByRole("banner").textContent).toContain("RobotID");
+  });
+
+  it("marks the current page with aria-current", () => {
+    render(
+      <AppShell navItems={nav} currentPath="/universe">
+        <p>Body</p>
+      </AppShell>,
+    );
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    const current = within(primary).getByRole("link", { name: "Robotics Universe" });
+    expect(current.getAttribute("aria-current")).toBe("page");
+    const home = within(primary).getByRole("link", { name: "Home" });
+    expect(home.getAttribute("aria-current")).toBeNull();
+  });
+
+  it("uses a custom link component when given", () => {
+    function CustomLink(props: { href: string; className?: string | undefined; children?: ReactNode }) {
+      return (
+        <a href={props.href} className={props.className} data-custom="yes">
+          {props.children}
+        </a>
+      );
+    }
+    render(
+      <AppShell navItems={nav} linkAs={CustomLink}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(primary).getByRole("link", { name: "Home" }).getAttribute("data-custom")).toBe("yes");
+  });
+
+  it("shows no menu button without navMenu, so the list is always reachable", () => {
+    render(
+      <AppShell navItems={nav}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+    expect(document.getElementById("primary-nav-list")?.getAttribute("data-collapsed")).toBeNull();
+  });
+
+  it("collapses the list behind a Menu button that reports its state", () => {
+    const { rerender } = render(
+      <AppShell navItems={nav} navMenu={{ open: false, onToggle: () => undefined }}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    const button = screen.getByRole("button", { name: "Menu" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.getAttribute("aria-controls")).toBe("primary-nav-list");
+    expect(document.getElementById("primary-nav-list")?.getAttribute("data-collapsed")).toBe("true");
+    rerender(
+      <AppShell navItems={nav} navMenu={{ open: true, onToggle: () => undefined }}>
+        <p>Body</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById("primary-nav-list")?.getAttribute("data-collapsed")).toBeNull();
+  });
+});

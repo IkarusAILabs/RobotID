@@ -1,0 +1,32 @@
+import type { MetadataRoute } from "next";
+import { loadPublishedProfiles } from "../lib/published-profiles";
+import { READINESS_CASES } from "../lib/readiness/cases";
+import { WORK_PATH } from "../lib/readiness/work-path";
+import { PUBLIC_ROUTES, siteUrl } from "../lib/seo/site";
+
+/** Regenerated hourly; lists the public pages and every published evidence profile. */
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteUrl();
+  const pages: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((r) => ({
+    url: new URL(r.path, base).toString(),
+    changeFrequency: r.changeFrequency,
+    priority: r.priority,
+  }));
+  for (const c of READINESS_CASES) {
+    pages.push({ url: new URL(`/ready/cases/${c.slug}`, base).toString(), changeFrequency: "monthly", priority: 0.7 });
+  }
+  for (const lesson of WORK_PATH) {
+    pages.push({ url: new URL(`/ready/work/path/${lesson.slug}`, base).toString(), changeFrequency: "monthly", priority: 0.7 });
+  }
+  const loaded = await loadPublishedProfiles();
+  if (loaded.kind !== "ok") return pages;
+  const profiles: MetadataRoute.Sitemap = loaded.profiles.map((p) => ({
+    url: new URL(`/universe/${encodeURIComponent(p.slug)}`, base).toString(),
+    ...(p.lastVerified ? { lastModified: p.lastVerified } : {}),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+  return [...pages, ...profiles];
+}

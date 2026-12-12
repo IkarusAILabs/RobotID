@@ -1,0 +1,90 @@
+# First published profile: Spot (Boston Dynamics)
+
+A worked entry for the first real profile on the live site. Everything below was checked against Boston Dynamics' Spot product page on 2026-12-11. It takes about 20 minutes and **two staff accounts**: the author (you, as admin) and a second person with at least the **editor** role, because nobody may review their own work.
+
+Before you start:
+
+1. The second person signs up on the live site.
+2. You grant them **editor** (or **senior editor**) in Studio → Staff roles.
+3. They open `/studio` and set up an authenticator app when it asks.
+
+## 1. Author: create the profile
+
+Studio → Profiles → **New profile**:
+
+| Field | Enter |
+|---|---|
+| Name | `Spot` |
+| Web address (slug) | `spot` |
+| Model, Variant | leave empty |
+| Deployment status | **Commercially available** |
+| Deployment status evidenced on | today's date |
+| Maturity label override | leave empty (the status gives **Existing**) |
+| Summary | `Spot is a four-legged mobile robot made by Boston Dynamics. It is used mainly for industrial sensing and inspection, carrying sensors on its back.` |
+| Name for the non-affiliation notice | `Boston Dynamics` |
+
+Press **Create draft profile**.
+
+## 2. Author: record the source
+
+On the profile page, open **Add a page you read for this profile**:
+
+| Field | Enter |
+|---|---|
+| Address of the page you read | `https://bostondynamics.com/products/spot/` |
+| Publisher | `Boston Dynamics` |
+| Title of the page or document | `Spot | Boston Dynamics` |
+| Kind of source | **T2 · Maker's technical document** |
+| Date the source was published | leave empty (the page shows none) |
+| How you read it | **I read the full page** |
+| Text of the source | see below |
+| Archived copy | optional; see below |
+
+**Text of the source.** Open the page yourself and copy two parts, as one paste or one after the other:
+
+- the short description of Spot near the top of the page (it includes the words "dynamic sensing and industrial inspection");
+- the whole **Spot Specifications** section (all tables).
+
+The Studio stores this text permanently, and every quote is checked word for word against it. Line breaks and tabs from a pasted table are fine: spaces are normalised before matching.
+
+**Archived copy (recommended).** Go to `https://web.archive.org/save`, paste the Spot page address, and put the resulting address in this field. That way readers can still check the source if the page changes.
+
+## 3. Author: add the claims
+
+For each row, open **Add a claim**, save it, then use **Add a quote** on that claim. Choose the source from step 2. Copy the quote exactly as written below.
+
+| What the claim is about | Value, as the source states it | Unit | Evidence class | Confidence | Quote | Where in the source |
+|---|---|---|---|---|---|---|
+| Payload | `20.43 kg (45 lbs)` | kg | MD · Manufacturer documented | Medium | `Max Weight 20.43 kg (45 lbs)` | Specifications: Payload mounting |
+| Mass | `33.8 kg (74.5 lb), with battery` | kg | MD | Medium | `Net Mass/Weight (Spot with battery) 33.8 kg (74.5 lb)` | Specifications: Base robot |
+| Top speed | `1.6 m/s` | m/s | MD | Medium | `Max Speed 1.6 m/s` | Specifications: Locomotion |
+| Battery life | `90 minutes on average; varies with payload and conditions` | min | MD | Medium | `Average Runtime* 90 mins` | Specifications: Battery |
+| Where it is used | `Sensing and industrial inspection` | | MD | Medium | `Our agile mobile robot for dynamic sensing and industrial inspection` | Product description |
+
+**If a quote is refused** ("not word-for-word"), the pasted text differs slightly, for example a missing asterisk or the label in another column. Look at the stored text in Studio → Sources and copy the passage exactly as it appears there. The value alone (for example `20.43 kg (45 lbs)`) is acceptable when the label isn't next to it.
+
+**Why "Manufacturer documented" and "Medium".** These are the maker's own figures, and no independent test has confirmed them. The evidence class tells readers exactly that. Raise a figure to IV (independently verified) only when you add a T1 or T4 source that measured it.
+
+Optional extra claims, both from the same table: operating temperature (`-20°C to 55°C`) and ingress protection (`IP54`). Choose "something else" and name them `operating_temperature` and `ingress_protection`.
+
+## 4. Reviewer: approve the claims
+
+The second person signs in, opens Studio → Dashboard → **Claims waiting for review**, then the Spot profile. For each claim, they compare the quote with the stored source text and press **Approve claim**. A claim with a problem is **rejected with a reason**; the author fixes it, and it comes back for review.
+
+## 5. Author: submit
+
+On the profile, press **Submit for review**. The automated checks run. Every claim needs approval, a verified quote and a verification date; the profile needs a maturity label and the non-affiliation name. If any check fails, the page lists what to fix.
+
+## 6. Reviewer: editorial review and approval
+
+The reviewer opens the profile and works through **Editorial review**: the checklist, then **Accept**, then **Record editorial review**. Then they press **Approve for publication**. Spot needs no content-policy review, so it goes straight to Approved.
+
+## 7. Author: publish
+
+In **Publish**, under "What this version contains", write `First version: payload, mass, speed, runtime and use, from the maker's specification page.` and press **Publish**.
+
+The page `https://robotid.ikaruslabs.net/universe/spot` is public within about five minutes; the list at `/universe` refreshes on the same schedule.
+
+## After publishing
+
+Published profiles are locked in this release. To correct something, tell the developer: the "new version", withdrawal and correction tools are the next Studio work.

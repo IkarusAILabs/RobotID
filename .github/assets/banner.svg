@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
+  <title id="t">RobotID</title>
+  <desc id="d">RobotID. Know the robots. Be ready: for your work, your home and your safety. An example evidence card shows a payload claim with its evidence class and a checked quote.</desc>
+  <rect width="1280" height="400" fill="#0f131a"/>
+  <g font-family="-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="72" y="150" fill="#f7f8fa" font-size="76" font-weight="650" letter-spacing="3">RobotID</text>
+    <text x="74" y="208" fill="#7fb0ee" font-size="34" font-weight="600">Know the robots. Be ready.</text>
+    <text x="74" y="252" fill="#c9cfd8" font-size="22">For your work, your home and your safety.</text>
+    <text x="74" y="320" fill="#7fb0ee" font-size="20" letter-spacing="1">AN IKARUS AI LABS INITIATIVE</text>
+
+    <g transform="translate(760 92)">
+      <rect width="448" height="216" rx="14" fill="#161b24" stroke="#2b3240" stroke-width="2"/>
+      <text x="28" y="48" fill="#9aa3b2" font-size="18">Payload</text>
+      <text x="28" y="96" fill="#f7f8fa" font-size="40" font-weight="600">20.43 kg</text>
+      <rect x="28" y="118" width="250" height="32" rx="6" fill="#14263f"/>
+      <text x="42" y="140" fill="#9dc0f2" font-size="17">MD · Manufacturer documented</text>
+      <line x1="28" y1="170" x2="420" y2="170" stroke="#2b3240" stroke-width="2"/>
+      <text x="28" y="198" fill="#c9cfd8" font-size="17">✓ Quote checked against the stored source</text>
+    </g>
+  </g>
+</svg>

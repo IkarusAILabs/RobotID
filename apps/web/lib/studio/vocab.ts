@@ -1,0 +1,198 @@
+/**
+ * Studio wording for database codes. The database stays the authority on what is allowed;
+ * this only turns its codes into sentences an editor can act on.
+ */
+
+/** content.deployment_statuses (migration 20261210000006), in display order. */
+export const DEPLOYMENT_STATUSES = [
+  { code: "announced", name: "Announced" },
+  { code: "concept", name: "Concept" },
+  { code: "research", name: "Research" },
+  { code: "research_concluded", name: "Research concluded" },
+  { code: "prototype", name: "Prototype" },
+  { code: "testing", name: "Testing" },
+  { code: "pilot", name: "Pilot" },
+  { code: "commercially_available", name: "Commercially available" },
+  { code: "operational", name: "Operational" },
+  { code: "discontinued", name: "Discontinued" },
+  { code: "status_unclear", name: "Status unclear" },
+] as const;
+
+export const MATURITY_OPTIONS = [
+  { code: "existing", name: "Existing" },
+  { code: "emerging", name: "Emerging" },
+  { code: "speculative", name: "Speculative" },
+] as const;
+
+export const ENTITY_KINDS = [
+  { code: "robot", name: "Robot" },
+  { code: "organisation", name: "Organisation" },
+] as const;
+
+export const EVIDENCE_CLASS_OPTIONS = [
+  { code: "IV", name: "IV · Independently verified" },
+  { code: "MD", name: "MD · Manufacturer documented" },
+  { code: "RD", name: "RD · Research demonstrated" },
+  { code: "PR", name: "PR · Publicly reported" },
+  { code: "UC", name: "UC · Unverified claim" },
+] as const;
+
+/** Confidence is stored as a number; the Studio offers the three published bands. */
+export const CONFIDENCE_OPTIONS = [
+  { code: "high", value: 0.85, name: "High" },
+  { code: "medium", value: 0.6, name: "Medium" },
+  { code: "low", value: 0.4, name: "Low (shown with the Unverified label)" },
+] as const;
+
+export const CAPABILITY_STATUS_OPTIONS = [
+  { code: "demonstrated", name: "Demonstrated" },
+  { code: "claimed", name: "Claimed" },
+  { code: "target", name: "Target" },
+] as const;
+
+export const SOURCE_TIERS = [
+  { code: "T1", name: "T1 · Regulator, government, certifier, standards body or peer-reviewed paper" },
+  { code: "T2", name: "T2 · Maker's technical document (datasheet, spec page, manual)" },
+  { code: "T3", name: "T3 · Maker or customer press release, blog, earnings call; preprint" },
+  { code: "T4", name: "T4 · Reputable trade or general press" },
+  { code: "T5", name: "T5 · Aggregator, reseller, wiki, forum or social repost" },
+] as const;
+
+export const FETCH_MODES = [
+  { code: "full", name: "I read the full page" },
+  { code: "snippet_only", name: "I saw only a search summary" },
+] as const;
+
+export const WORKFLOW_STATUS_LABELS: Record<string, string> = {
+  draft: "Draft",
+  automated_checks: "Automated checks",
+  editorial_review: "Editorial review",
+  policy_review: "Policy review",
+  second_approval: "Second approval",
+  external_review: "External review",
+  approved: "Approved",
+  published: "Published",
+  due_for_review: "Due for review",
+  withdrawn: "Withdrawn",
+  rejected: "Rejected",
+  superseded: "Superseded",
+};
+
+export const CLAIM_STATUS_LABELS: Record<string, string> = {
+  proposed: "Waiting for review",
+  in_review: "In review",
+  approved: "Approved",
+  rejected: "Rejected",
+  published: "Published",
+  superseded: "Superseded",
+};
+
+export const REVIEW_STAGE_LABELS: Record<string, string> = {
+  automated_checks: "Automated checks",
+  editorial: "Editorial review",
+  policy: "Policy review",
+  uplift_test: "Uplift test",
+  second_approval: "Second approval",
+  claim: "Claim review",
+};
+
+export const REVIEW_DECISION_LABELS: Record<string, string> = {
+  accept: "Accepted",
+  pass: "Passed",
+  changes_requested: "Changes requested",
+  reject: "Rejected",
+  fail: "Failed",
+  unsure: "Unsure",
+};
+
+/** Automated-check and publish-block codes from the database, as instructions. */
+export const CHECK_FAILURE_MESSAGES: Record<string, string> = {
+  entity_archived: "The profile is archived.",
+  maturity_label_missing: "Set a deployment status (it decides the maturity label) or choose a maturity label.",
+  non_affiliation_name_missing: "Add the name used in the non-affiliation notice (usually the maker).",
+  claims_pending_review: "Every claim must be reviewed by another editor first: some are still waiting.",
+  no_approved_claims: "Add at least one claim and have another editor approve it.",
+  claim_without_verified_quote: "Every approved claim needs a verified quote from a source.",
+  claim_missing_last_verified_at: "An approved claim has no verification date. Ask for it to be reviewed again.",
+  low_confidence_claim_unlabelled: "A low-confidence claim must carry the Unverified label.",
+  inference_without_reviewer: "An editorial inference needs a named reviewer.",
+  status_not_approved: "The profile must be approved before it is published.",
+  editorial_approval_missing: "Another editor must accept the current version in editorial review.",
+  policy_review_missing: "A policy reviewer must pass both the policy review and the uplift test.",
+  policy_review_required: "This profile is flagged as sensitive: send it to policy review instead.",
+  policy_review_not_required: "This profile needs no policy review: approve it directly.",
+  second_approval_required: "This profile needs a second approval by another senior editor.",
+  second_approval_not_required: "This profile needs no second approval: approve it directly.",
+  second_approval_missing: "An independent senior editor must give the second approval.",
+  uplift_test_missing: "A policy reviewer must record the uplift test.",
+  publisher_must_be_senior_editor: "Only a senior editor can publish a profile that needed a second approval.",
+  second_approver_not_senior_editor: "The second approver must be a senior editor.",
+  second_approver_is_author: "The author cannot give the second approval.",
+  second_approver_is_first_approver: "The editorial reviewer cannot also give the second approval.",
+  second_approver_is_policy_reviewer: "The policy reviewer cannot also give the second approval.",
+  sensitive_system_has_3d_asset: "A 3D model is attached to a system flagged as 2D-only.",
+  asset_licence_incomplete: "An attached asset has an incomplete licence record.",
+  asset_checks_not_passed: "An attached asset has not passed its checks.",
+};
+
+export function checkFailureMessage(code: string): string {
+  return CHECK_FAILURE_MESSAGES[code] ?? `Check failed: ${code.replace(/_/g, " ")}.`;
+}
+
+function errorText(error: unknown): string {
+  return error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string"
+    ? (error as { message: string }).message
+    : "";
+}
+
+/** Codes listed after "publish_blocked:" / "transition_blocked:" in a database error. */
+export function blockedCodes(error: unknown): string[] {
+  const m = /^(?:publish_blocked|transition_blocked):\s*(.+)$/.exec(errorText(error));
+  return m?.[1] ? m[1].split(",").map((c) => c.trim()).filter(Boolean) : [];
+}
+
+/** One sentence for any Studio database error. */
+export function studioErrorMessage(error: unknown): string {
+  const text = errorText(error);
+  const codes = blockedCodes(error);
+  if (codes.length > 0) return codes.map(checkFailureMessage).join(" ");
+  const rules: [RegExp, string][] = [
+    [/^invalid_import/, "The import file does not match the expected format. Use the file from the private content repository."],
+    [/^not_authorised/, "You do not have the Studio role this needs. Verify with your authenticator app, then retry."],
+    [/^mfa_required/, "Verify with your authenticator app again, then retry."],
+    [/^self_review/, "You wrote or submitted this, so another editor must review it."],
+    [/^note_required/, "Give a short reason for this decision."],
+    [/^quote_not_found/, "That quote is not word-for-word in the source text. Copy it exactly from the source."],
+    [/^quote_required/, "Paste the sentence from the source that supports the claim."],
+    [/^quote_too_long/, "Quote at most 2,000 characters: the shortest passage that supports the claim."],
+    [/^claim_quote_not_verified/, "Add a verified quote from a source before approving the claim."],
+    [/^claim_locked/, "Published claims cannot be changed."],
+    [/^profile_locked/, "This profile is published. Use “Update this profile” to reopen it as a draft first."],
+    [/^profile_withdrawn/, "This profile was withdrawn and cannot be changed."],
+    [/^not_published/, "Only a published profile can be corrected or withdrawn."],
+    [/^correction_summary_required/, "Say publicly what was wrong, in a full sentence."],
+    [/^withdrawal_reason_required/, "Give the public reason for withdrawing the profile, in a full sentence."],
+    [/^retire_reason_required/, "Say why the claim leaves the next version."],
+    [/^claim_not_published/, "Only published claims are retired. Delete a draft claim instead."],
+    [/^claim_not_reviewable/, "This claim has already been reviewed."],
+    [/^claim_not_deletable/, "Published claims cannot be deleted."],
+    [/^illegal_transition/, "That step is not available for the profile's current status. Reload the page."],
+    [/^wrong_stage/, "The profile has moved on since you opened it. Reload the page."],
+    [/^invalid_url/, "Give the source's full address, starting with https://."],
+    [/^text_too_short/, "Paste the passage you read from the source (at least 20 characters)."],
+    [/^text_too_long/, "Paste at most 200,000 characters of source text."],
+    [/^value_required/, "Give the claim's value as the source states it."],
+    [/^report_not_found/, "That report could not be found. Reload the page."],
+    [/^invalid_report_status/, "Choose what to do with the report."],
+    [/^invalid_task_group/, "Choose a kind of work from the list, or none."],
+    [/^change_summary_required/, "Say what changed in this version."],
+    [/uq_entities__slug|duplicate key.*slug/, "Another profile already uses that web address (slug)."],
+    [/uq_entities__resolution_key/, "Another robot already has the same maker, model and variant."],
+    [/ck_entities__maturity_override_has_rationale/, "Give a reason when the maturity label differs from the deployment status."],
+    [/entities_slug_check|slug/, "The web address may use only lower-case letters, numbers and single hyphens."],
+    [/ck_claims__capability_has_status/, "Capability claims need a status: demonstrated, claimed or target."],
+    [/claims_property_check|property/, "Property names use lower-case letters, numbers and underscores."],
+  ];
+  for (const [pattern, message] of rules) if (pattern.test(text)) return message;
+  return "The change was not saved. Please try again.";
+}

@@ -1,0 +1,28 @@
+name: Report a correction
+description: A published claim is wrong, out of date or badly sourced.
+title: "[Correction] "
+labels: ["correction"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Profile page
+      placeholder: https://robotid.ikaruslabs.net/universe/...
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Which claim, and what is wrong
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source that shows the correct information
+      placeholder: https://
+  - type: textarea
+    id: quote
+    attributes:
+      label: What that source says
+      description: The exact sentence or table row. Short quotes only.

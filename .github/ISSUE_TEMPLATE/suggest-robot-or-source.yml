@@ -1,0 +1,44 @@
+name: Suggest a robot or source
+description: A robot we should cover, or a better source for one we already have.
+title: "[Evidence] "
+labels: ["evidence"]
+body:
+  - type: input
+    id: robot
+    attributes:
+      label: Robot
+      description: Name and maker, e.g. "Spot, Boston Dynamics".
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Source address
+      description: The page, datasheet or paper. Primary sources (regulator, standard, paper, maker's spec sheet) are best.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: What the source says
+      description: Copy the exact sentence or table row that supports the claim. Short quotes only.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of source
+      options:
+        - Regulator, standards body, certifier or peer-reviewed paper
+        - Maker's technical document (datasheet, spec page, manual)
+        - Press release, blog or preprint
+        - Reputable trade or general press
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Context, conflicting sources, or why this matters.

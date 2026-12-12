@@ -1,0 +1,111 @@
+import { expect, test } from "@playwright/test";
+import {
+  ACCOUNTS,
+  SEED_TOTP_SECRET,
+  expectNoAxeViolations,
+  freshTotp,
+  signInWithEmailCode,
+  verifyTotp,
+} from "./helpers";
+
+test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a TOTP code", async ({ page }) => {
+  await signInWithEmailCode(page, ACCOUNTS.editor, "/studio");
+  await expect(page).toHaveURL(/\/studio\/mfa\?next=%2Fstudio$/);
+  await expect(page.getByTestId("totp-verify")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Still aal1: every other Studio page bounces back here.
+  await page.goto("/studio/admin/roles");
+  await expect(page).toHaveURL(/\/studio\/mfa/);
+
+  // A wrong code is refused.
+  await page.getByLabel("6-digit code from your authenticator app").fill("000000");
+  await page.getByRole("button", { name: "Verify" }).click();
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toBeVisible();
+
+  await verifyTotp(page, SEED_TOTP_SECRET);
+  await expect(page).toHaveURL(/\/studio\/admin\/roles$|\/studio$/);
+  await page.goto("/studio");
+  await expect(page.getByRole("heading", { level: 1, name: "Studio" })).toBeVisible();
+  await expect(page.getByTestId("studio-queue")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Editors are not admins: the roles page is not theirs.
+  await page.goto("/studio/admin/roles");
+  await expect(page).toHaveURL(/\/studio$/);
+});
+
+test("(e) staff without MFA enrol TOTP (QR + secret text), verify, and reach the Studio", async ({ page }) => {
+  await signInWithEmailCode(page, ACCOUNTS.staffNoMfa, "/studio");
+  await expect(page).toHaveURL(/\/studio\/mfa/);
+
+  // On a re-run against the same database the factor already exists and its secret is
+  // unknown to the test.
+  test.skip(
+    await page.getByTestId("totp-verify").isVisible(),
+    "staff-nomfa already has a verified factor (database not reset since the last run)",
+  );
+
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: "Set up an authenticator app" }).click();
+  await expect(page.getByTestId("totp-setup")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add this account to your authenticator app" })).toBeFocused();
+  const qr = page.getByTestId("totp-qr");
+  await expect(qr).toHaveAttribute("src", /^data:image\/svg\+xml;base64,/);
+  await expect(qr).toHaveAttribute("alt", /QR code/);
+  const secret = ((await page.getByTestId("totp-secret").textContent()) ?? "").replace(/\s+/g, "");
+  expect(secret).toMatch(/^[A-Z2-7]+=*$/);
+  await expectNoAxeViolations(page);
+
+  await page.getByLabel("6-digit code from your authenticator app").fill(await freshTotp(secret));
+  await page.getByRole("button", { name: "Confirm and continue" }).click();
+  await expect(page).toHaveURL(/\/studio$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Studio" })).toBeVisible();
+});
+
+test("(f) admin at aal2 sees the staff directory and the grant form; confirm dialog is accessible", async ({
+  page,
+}) => {
+  await signInWithEmailCode(page, ACCOUNTS.admin, "/studio/admin/roles");
+  await expect(page).toHaveURL(/\/studio\/mfa/);
+  await verifyTotp(page, SEED_TOTP_SECRET);
+  await expect(page).toHaveURL(/\/studio\/admin\/roles$/);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Staff roles" })).toBeVisible();
+  const table = page.getByRole("table");
+  await expect(table).toContainText(ACCOUNTS.admin);
+  await expect(table).toContainText(ACCOUNTS.editor);
+  await expectNoAxeViolations(page);
+
+  // Grant (change) the senior editor's role: the dialog opens, starts on Cancel, and
+  // Cancel sends nothing.
+  await page.getByLabel("Email address of an existing account").fill(ACCOUNTS.seniorEditor);
+  await page.getByLabel("Role", { exact: true }).selectOption("senior_editor");
+  await page.getByRole("checkbox", { name: "Policy review" }).check();
+  await page.getByRole("button", { name: "Grant role" }).click();
+  const dialog = page.getByRole("dialog", { name: "Confirm role change" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(ACCOUNTS.seniorEditor);
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await expectNoAxeViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Grant role" })).toBeFocused();
+
+  // Confirming saves (same role and capability as the seed, so the data is unchanged).
+  await page.getByRole("button", { name: "Grant role" }).click();
+  await dialog.getByRole("button", { name: "Yes, change role" }).click();
+  await expect(page).toHaveURL(/\/studio\/admin\/roles\?done=granted$/);
+  await expect(page.getByTestId("roles-status")).toHaveText("Role saved.");
+
+  // An unknown email is a field error, not a crash.
+  await page.getByLabel("Email address of an existing account").fill(`nobody-${Date.now()}@robotid.test`);
+  await page.getByLabel("Role", { exact: true }).selectOption("editor");
+  await page.getByRole("button", { name: "Grant role" }).click();
+  await page.getByRole("dialog", { name: "Confirm role change" }).getByRole("button", { name: "Yes, change role" }).click();
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("No account uses that email address");
+
+  // The admin's own row has no revoke button.
+  const ownRow = table.getByRole("row").filter({ hasText: ACCOUNTS.admin });
+  await expect(ownRow.getByRole("button", { name: "Revoke" })).toHaveCount(0);
+});

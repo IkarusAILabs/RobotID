@@ -1,0 +1,207 @@
+/*
+ * Design tokens as CSS custom properties (design_system.md §3.3–§3.8).
+ * Values are copied exactly from the approved tables; contrast ratios are the computed
+ * ones listed there. Light is the default; dark applies with [data-theme="dark"] on <html>,
+ * or with the OS preference unless the user forced [data-theme="light"].
+ * Hand-maintained until the Style Dictionary build (§9.1) exists.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, text, borders, interaction (§3.3, light) */
+  --ds-bg-canvas: #f7f8fa;
+  --ds-bg-surface: #ffffff;
+  --ds-bg-raised: #ffffff;
+  --ds-bg-sunken: #eef1f4;
+  --ds-text-primary: #161b24;
+  --ds-text-secondary: #4a5263;
+  --ds-text-muted: #5f6778;
+  --ds-text-on-accent: #ffffff;
+  --ds-border-subtle: #c9cfd8;
+  --ds-border-control: #7c8597;
+  --ds-accent-default: #1f5aa0;
+  --ds-accent-hover: #184781;
+  --ds-accent-subtle: #e6eefa;
+  --ds-focus-ring: #1f5aa0;
+  --ds-system-error-fg: #a3242e;
+  --ds-system-error-bg: #fbeaeb;
+  --ds-system-success-fg: #1e6b3a;
+  --ds-system-success-bg: #e7f4ec;
+  --ds-system-info-fg: #1d4f94;
+
+  /* Maturity labels (§3.5.1) */
+  --ds-maturity-existing-fg: #0b5f59;
+  --ds-maturity-existing-bg: #e3f3f1;
+  --ds-maturity-emerging-fg: #1d4f94;
+  --ds-maturity-emerging-bg: #e6eefa;
+  --ds-maturity-speculative-fg: #4a5263;
+  --ds-maturity-speculative-bg: #f0f1f4;
+
+  /* Evidence chips: one neutral style (§3.5.2) */
+  --ds-evidence-fg: #2b3240;
+  --ds-evidence-bg: #eef1f4;
+
+  /* Classification tiers (§3.5.4) */
+  --ds-tier-rtf-fg: #0b5f59;
+  --ds-tier-rtf-bg: #e3f3f1;
+  --ds-tier-rdc-fg: #1d4f94;
+  --ds-tier-rdc-bg: #e6eefa;
+  --ds-tier-ed-fg: #1d4f94;
+  --ds-tier-ed-bg: #e6eefa;
+  --ds-tier-he-fg: #4a5263;
+  --ds-tier-he-bg: #f0f1f4;
+  --ds-tier-fic-fg: #6e2a6e;
+  --ds-tier-fic-bg: #f6e9f5;
+
+  /* Fiction frame (§3.5.6) */
+  --ds-fiction-banner-bg: #6e2a6e;
+  --ds-fiction-banner-fg: #ffffff;
+  --ds-fiction-border: #8f3f8f;
+  --ds-fiction-surface: #f6e9f5;
+  --ds-fiction-chip-fg: #6e2a6e;
+  --ds-fiction-chip-bg: #f6e9f5;
+
+  /* Radii (§3.7) */
+  --ds-radius-none: 0;
+  --ds-radius-sm: 4px;
+  --ds-radius-md: 8px;
+  --ds-radius-lg: 12px;
+  --ds-radius-xl: 16px;
+  --ds-radius-full: 9999px;
+
+  /* Elevation (§3.7, light) */
+  --ds-elevation-1: 0 1px 2px rgba(22, 27, 36, 0.06), 0 1px 1px rgba(22, 27, 36, 0.04);
+  --ds-elevation-2: 0 4px 12px rgba(22, 27, 36, 0.08);
+
+  /* z-index (§3.7) */
+  --ds-z-sticky: 10;
+  --ds-z-header: 30;
+  --ds-z-skip-link: 80;
+
+  /* Typography (§3.6). Inter / IBM Plex Mono are not shipped until the font licence check
+     (#DL141) closes, so the stacks fall back to system faces. No third-party font CDN. */
+  --ds-font-sans: "Inter", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Motion (§3.8) */
+  --ds-duration-instant: 0ms;
+  --ds-duration-fast: 120ms;
+  --ds-duration-base: 200ms;
+  --ds-duration-slow: 320ms;
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ds-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ds-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --ds-motion-scale: 1;
+}
+
+/* Dark theme values (§3.3–§3.5). Shared by the explicit attribute and the OS preference. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ds-bg-canvas: #0f131a;
+  --ds-bg-surface: #161b24;
+  --ds-bg-raised: #1e2430;
+  --ds-bg-sunken: #0f131a;
+  --ds-text-primary: #e8ecf2;
+  --ds-text-secondary: #b4bcc9;
+  --ds-text-muted: #9aa3b2;
+  --ds-text-on-accent: #0f131a;
+  --ds-border-subtle: #2b3240;
+  --ds-border-control: #6b7486;
+  --ds-accent-default: #7fb0ee;
+  --ds-accent-hover: #9dc0f2;
+  --ds-accent-subtle: #14263f;
+  --ds-focus-ring: #7fb0ee;
+  --ds-system-error-fg: #ff8a8f;
+  --ds-system-error-bg: #2a1618;
+  --ds-system-success-fg: #6fcf8f;
+  --ds-system-success-bg: #14261b;
+  --ds-system-info-fg: #9dc0f2;
+  --ds-maturity-existing-fg: #7fd6cc;
+  --ds-maturity-existing-bg: #0f2e2c;
+  --ds-maturity-emerging-fg: #9dc0f2;
+  --ds-maturity-emerging-bg: #14263f;
+  --ds-maturity-speculative-fg: #c3cad5;
+  --ds-maturity-speculative-bg: #232936;
+  --ds-evidence-fg: #d0d6df;
+  --ds-evidence-bg: #232936;
+  --ds-tier-rtf-fg: #7fd6cc;
+  --ds-tier-rtf-bg: #0f2e2c;
+  --ds-tier-rdc-fg: #9dc0f2;
+  --ds-tier-rdc-bg: #14263f;
+  --ds-tier-ed-fg: #9dc0f2;
+  --ds-tier-ed-bg: #14263f;
+  --ds-tier-he-fg: #c3cad5;
+  --ds-tier-he-bg: #232936;
+  --ds-tier-fic-fg: #e3a6e0;
+  --ds-tier-fic-bg: #2e1a2e;
+  --ds-fiction-banner-bg: #3a1f3a;
+  --ds-fiction-banner-fg: #e8ecf2;
+  --ds-fiction-border: #b66bb3;
+  --ds-fiction-surface: #2e1a2e;
+  --ds-fiction-chip-fg: #e3a6e0;
+  --ds-fiction-chip-bg: #2e1a2e;
+  --ds-elevation-1: none;
+  --ds-elevation-2: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --ds-bg-canvas: #0f131a;
+    --ds-bg-surface: #161b24;
+    --ds-bg-raised: #1e2430;
+    --ds-bg-sunken: #0f131a;
+    --ds-text-primary: #e8ecf2;
+    --ds-text-secondary: #b4bcc9;
+    --ds-text-muted: #9aa3b2;
+    --ds-text-on-accent: #0f131a;
+    --ds-border-subtle: #2b3240;
+    --ds-border-control: #6b7486;
+    --ds-accent-default: #7fb0ee;
+    --ds-accent-hover: #9dc0f2;
+    --ds-accent-subtle: #14263f;
+    --ds-focus-ring: #7fb0ee;
+    --ds-system-error-fg: #ff8a8f;
+    --ds-system-error-bg: #2a1618;
+    --ds-system-success-fg: #6fcf8f;
+    --ds-system-success-bg: #14261b;
+    --ds-system-info-fg: #9dc0f2;
+    --ds-maturity-existing-fg: #7fd6cc;
+    --ds-maturity-existing-bg: #0f2e2c;
+    --ds-maturity-emerging-fg: #9dc0f2;
+    --ds-maturity-emerging-bg: #14263f;
+    --ds-maturity-speculative-fg: #c3cad5;
+    --ds-maturity-speculative-bg: #232936;
+    --ds-evidence-fg: #d0d6df;
+    --ds-evidence-bg: #232936;
+    --ds-tier-rtf-fg: #7fd6cc;
+    --ds-tier-rtf-bg: #0f2e2c;
+    --ds-tier-rdc-fg: #9dc0f2;
+    --ds-tier-rdc-bg: #14263f;
+    --ds-tier-ed-fg: #9dc0f2;
+    --ds-tier-ed-bg: #14263f;
+    --ds-tier-he-fg: #c3cad5;
+    --ds-tier-he-bg: #232936;
+    --ds-tier-fic-fg: #e3a6e0;
+    --ds-tier-fic-bg: #2e1a2e;
+    --ds-fiction-banner-bg: #3a1f3a;
+    --ds-fiction-banner-fg: #e8ecf2;
+    --ds-fiction-border: #b66bb3;
+    --ds-fiction-surface: #2e1a2e;
+    --ds-fiction-chip-fg: #e3a6e0;
+    --ds-fiction-chip-bg: #2e1a2e;
+    --ds-elevation-1: none;
+    --ds-elevation-2: none;
+  }
+}
+
+/* Reduced motion (§3.8): OS preference unless the user forced full motion; user setting wins. */
+@media (prefers-reduced-motion: reduce) {
+  :root:where(:not([data-motion="full"])) {
+    --ds-motion-scale: 0;
+  }
+}
+:root[data-motion="reduced"] {
+  --ds-motion-scale: 0;
+}

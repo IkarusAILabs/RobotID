@@ -1,0 +1,66 @@
+/**
+ * The public origin used for canonical URLs, the sitemap and social cards. Set
+ * NEXT_PUBLIC_SITE_URL in each environment; the live address is the fallback.
+ */
+const FALLBACK = "https://robotid.ikaruslabs.net";
+
+export function siteUrl(): URL {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
+    try {
+      const url = new URL(raw);
+      if (url.protocol === "https:" || url.protocol === "http:") return new URL(url.origin);
+    } catch {
+      // fall through to the default
+    }
+  }
+  return new URL(FALLBACK);
+}
+
+/** Public pages listed in the sitemap, with how often they change. */
+export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | "weekly" | "monthly"; priority: number }[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/ready", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/ready/work", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/ready/work/path", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/ready/cases", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/ready/demo-or-deployment", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/universe", changeFrequency: "daily", priority: 0.9 },
+  { path: "/methods", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/content-policy", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/corrections", changeFrequency: "weekly", priority: 0.3 },
+  { path: "/accessibility", changeFrequency: "monthly", priority: 0.3 },
+  { path: "/licences", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/privacy", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/terms", changeFrequency: "monthly", priority: 0.2 },
+];
+
+/** Areas search engines must not index: accounts, sign-in and the staff Studio. */
+export const PRIVATE_PREFIXES = ["/studio", "/auth", "/profile", "/ready/members"] as const;
+
+/**
+ * Metadata for an indexable page: its canonical address and a complete Open Graph block
+ * (a page's openGraph replaces the layout's rather than merging with it).
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  siteName,
+  type = "website",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  siteName: string;
+  type?: "website" | "article";
+}) {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type, siteName, locale: "en_GB", title, description, url: path },
+    twitter: { card: "summary_large_image" as const, title, description },
+  };
+}

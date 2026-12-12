@@ -1,0 +1,81 @@
+# RobotID: Supabase CLI configuration (local development and CI).
+# Stage 2, first vertical slice. See supabase/README.md.
+
+project_id = "robotid"
+
+[api]
+enabled = true
+port = 54321
+# Only `public` (views and RPC wrappers) is exposed through the Data API.
+# Base tables live in account/content/learning/editorial/staging/ops behind RLS.
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.pooler]
+enabled = false
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+# Anonymous sessions are allowed, but account.users rows are created only after a
+# passed age screen (trigger tg_auth_users__create_account; ADR-015).
+enable_anonymous_sign_ins = true
+enable_manual_linking = false
+
+[auth.email]
+# Learner sign-in is email OTP / magic link only (no passwords; #DL98).
+enabled = true
+double_confirm_changes = true
+enable_confirmations = true
+otp_length = 6
+otp_expiry = 3600
+max_frequency = "1m"
+
+[auth.sms]
+enabled = false
+
+[analytics]
+enabled = false
+
+# Staff must use TOTP multi-factor authentication to reach Studio privileges (AUTH-07, ADR-015).
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Learners type a 6-digit code (DL98), so both emails must contain {{ .Token }}.
+# Hosted projects: copy these templates into Authentication → Email Templates.
+[auth.email.template.confirmation]
+subject = "Your RobotID sign-up code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Your RobotID sign-in code"
+content_path = "./supabase/templates/magic_link.html"

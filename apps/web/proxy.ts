@@ -1,0 +1,18 @@
+import type { NextRequest } from "next/server";
+import { updateSession } from "./lib/supabase/proxy-session";
+
+/**
+ * Next 16 proxy (formerly middleware.ts; runs on the Node.js runtime).
+ * Refreshes the Supabase session cookies and gates /profile/**, /ready/members/** and /studio/** (see
+ * lib/auth/gate.ts). A no-op when Supabase is not configured.
+ *
+ * Public pages are deliberately not matched: they stay static, need no session, and so
+ * cost no Auth round trip.
+ */
+export async function proxy(request: NextRequest) {
+  return updateSession(request);
+}
+
+export const config = {
+  matcher: ["/auth/:path*", "/profile/:path*", "/ready/members", "/ready/members/:path*", "/studio/:path*"],
+};

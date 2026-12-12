@@ -1,0 +1,215 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
+import { propertyLabel } from "../../../lib/profile/properties";
+import { evidenceMix, parseProfileSnapshot, type ProfileClaim, type ProfileSnapshot } from "../../../lib/profile/snapshot";
+import { CorrectionsList } from "../../../components/CorrectionsList";
+import { loadCorrections } from "../../../lib/corrections";
+import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work";
+import { pageMetadata } from "../../../lib/seo/site";
+import { SLUG_PATTERN } from "../../../lib/studio/parse";
+import { createSupabasePublicClient } from "../../../lib/supabase/public";
+
+/** Static with periodic regeneration; publishing also revalidates this path. */
+export const revalidate = 300;
+
+interface PublicViewClient {
+  from(view: "evidence_profiles"): {
+    select(columns: string): {
+      eq(column: string, value: string): {
+        maybeSingle(): PromiseLike<{ data: unknown; error: unknown }>;
+      };
+    };
+  };
+}
+
+interface Loaded {
+  profile: ProfileSnapshot;
+  versionNo: number | null;
+  publishedOn: string | null;
+}
+
+const loadProfile = cache(async (slug: string): Promise<Loaded | null> => {
+  if (!SLUG_PATTERN.test(slug)) return null;
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return null;
+  const client = supabase as unknown as PublicViewClient;
+  const { data, error } = await client
+    .from("evidence_profiles")
+    .select("slug, version_no, published_at, snapshot_json")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error || !data || typeof data !== "object") return null;
+  const row = data as { version_no?: unknown; published_at?: unknown; snapshot_json?: unknown };
+  const profile = parseProfileSnapshot(row.snapshot_json);
+  if (!profile) return null;
+  return {
+    profile,
+    versionNo: typeof row.version_no === "number" ? row.version_no : null,
+    publishedOn: typeof row.published_at === "string" ? row.published_at.slice(0, 10) : null,
+  };
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const loaded = await loadProfile(slug);
+  if (!loaded) return { title: "Profile not found" };
+  return pageMetadata({
+    title: `${loaded.profile.name}: evidence profile`,
+    description: loaded.profile.summary ?? `What ${loaded.profile.name} can verifiably do, with sources.`,
+    path: `/universe/${loaded.profile.slug}`,
+    siteName: brand.productName,
+    type: "article",
+  });
+}
+
+function valueText(c: ProfileClaim): string {
+  return c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
+}
+
+/** S03 evidence profile (J04): rendered from the latest immutable published version. */
+export default async function ProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const loaded = await loadProfile(slug);
+  if (!loaded) notFound();
+  const { profile: p, versionNo, publishedOn } = loaded;
+  const corrections = await loadCorrections(slug);
+  const corrected = corrections.kind === "ok" ? corrections.entries.filter((c) => c.kind === "correction") : [];
+  const mix = evidenceMix(p.claims);
+  const publishedLong = publishedOn ? formatLongDate(publishedOn) : null;
+  const evidencedLong = p.deploymentEvidencedOn ? formatLongDate(p.deploymentEvidencedOn) : null;
+
+  return (
+    <article aria-labelledby="profile-title">
+      <p className="mb-2 text-sm">
+        <Link href="/universe">Robotics Universe</Link>
+      </p>
+      <header className="mb-8 border-b border-subtle pb-6">
+        <h1 id="profile-title" className="mb-1 text-4xl font-semibold">
+          {p.name}
+        </h1>
+        {p.modelLine ? <p className="mb-3 text-ink-secondary">{p.modelLine}</p> : null}
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          {p.maturity ? <MaturityLabel maturity={p.maturity} discontinued={p.deploymentStatusDiscontinued} /> : null}
+          {p.lastVerified ? <LastVerified date={p.lastVerified} variant="profile" /> : null}
+        </div>
+        {p.deploymentStatus ? (
+          <p className="mb-2">
+            Deployment status: <strong>{p.deploymentStatus}</strong>
+            {evidencedLong ? ` (evidenced ${evidencedLong})` : ""}
+          </p>
+        ) : null}
+        {p.summary ? <p className="mb-3 max-w-prose text-lg">{p.summary}</p> : null}
+        {p.nonAffiliationName ? (
+          <p className="max-w-prose text-sm text-ink-secondary" data-testid="non-affiliation">
+            {brand.productName} is not affiliated with, endorsed by or sponsored by {p.nonAffiliationName}. Names are used
+            only to identify the robot.
+          </p>
+        ) : null}
+      </header>
+
+      <section aria-labelledby="glance-title" className="mb-8">
+        <h2 id="glance-title" className="mb-2 text-2xl font-semibold">
+          At a glance
+        </h2>
+        <p data-testid="evidence-mix">
+          {p.claims.length} {p.claims.length === 1 ? "claim" : "claims"}
+          {mix.length > 0 ? ": " : ""}
+          {mix.map((m, i) => (
+            <span key={m.evidenceClass}>
+              {i > 0 ? ", " : ""}
+              {m.count} {evidenceClassText[m.evidenceClass].name.toLowerCase()}
+            </span>
+          ))}
+          .
+        </p>
+      </section>
+
+      <section aria-labelledby="claims-title" className="mb-8">
+        <h2 id="claims-title" className="mb-2 text-2xl font-semibold">
+          What the evidence says
+        </h2>
+        <p className="mb-4 max-w-prose text-ink-secondary">
+          Each statement shows how strong its evidence is and quotes its source word for word.{" "}
+          <Link href="/methods">How we label evidence</Link>.
+        </p>
+        <dl className="grid gap-6">
+          {p.claims.map((c) => (
+            <div key={c.id} className="rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
+              <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
+              <dd>
+                <p className="mb-2 text-xl">{valueText(c)}</p>
+                <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
+                  <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
+                  {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
+                  {c.unverified && c.evidenceClass !== "UC" ? <span className="font-semibold">Unverified</span> : null}
+                  {c.disputed ? <span className="font-semibold">Disputed</span> : null}
+                  {c.inference ? <span>Editorial inference</span> : null}
+                  {c.taskGroup && isWorkTaskGroup(c.taskGroup) ? (
+                    <Link href={`/ready/work#${c.taskGroup}`}>Kind of work: {workTaskGroupName(c.taskGroup)}</Link>
+                  ) : null}
+                  {c.lastVerified ? <LastVerified date={c.lastVerified} /> : null}
+                </p>
+                <details>
+                  <summary className="cursor-pointer">
+                    {c.references.length === 1 ? "Source" : `Sources (${c.references.length})`}
+                  </summary>
+                  <ul className="mt-2 grid gap-3">
+                    {c.references.map((r, i) => (
+                      <li key={i}>
+                        <blockquote className="mb-1 border-l-4 border-subtle pl-3">“{r.quote}”</blockquote>
+                        <p className="text-sm">
+                          {r.url ? (
+                            <a href={r.url} rel="noopener noreferrer">
+                              {r.title ?? r.url}
+                            </a>
+                          ) : (
+                            (r.title ?? "Untitled source")
+                          )}
+                          {r.publisher ? `, ${r.publisher}` : ""}
+                          {r.locator ? ` (${r.locator})` : ""}
+                        </p>
+                        <p className="text-sm text-ink-secondary">
+                          {r.publishedOn ? `Published ${r.publishedOn}. ` : ""}
+                          {r.retrievedOn ? `Read ${r.retrievedOn}, ${r.fetchModeLabel}.` : `Source ${r.fetchModeLabel}.`}
+                          {r.archivedUrl ? (
+                            <>
+                              {" "}
+                              <a href={r.archivedUrl} rel="noopener noreferrer">
+                                Archived copy
+                              </a>
+                            </>
+                          ) : null}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {corrected.length > 0 ? (
+        <section aria-labelledby="corrections-title" className="mb-8 max-w-prose" data-testid="profile-corrections">
+          <h2 id="corrections-title" className="mb-2 text-2xl font-semibold">
+            Corrections
+          </h2>
+          <CorrectionsList entries={corrected} showName={false} />
+        </section>
+      ) : null}
+
+      <footer className="border-t border-subtle pt-4 text-sm text-ink-secondary">
+        <p>
+          {versionNo ? `Version ${versionNo}` : "Published version"}
+          {publishedLong ? `, published ${publishedLong}` : ""}. Published versions are never edited in place.{" "}
+          See the <Link href="/corrections">corrections log</Link>, or{" "}
+          <Link href={`/corrections/report?profile=${p.slug}`}>report an error on this profile</Link>.
+        </p>
+      </footer>
+    </article>
+  );
+}

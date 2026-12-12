@@ -1,0 +1,155 @@
+import type { ReactNode } from "react";
+import { textInput } from "../ui-classes";
+
+/** Labelled Studio form fields. Every field has a visible label and an optional hint. */
+
+const select = "h-11 w-full max-w-md rounded border-2 border-control bg-surface px-2 text-ink";
+const area = "w-full max-w-2xl rounded border-2 border-control bg-surface p-2 text-ink";
+
+function Wrap({ id, label, hint, children }: { id: string; label: string; hint?: string | undefined; children: ReactNode }) {
+  return (
+    <div className="mb-4 flex flex-col">
+      <label htmlFor={id} className="mb-1 font-medium">
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="mb-1 text-sm text-ink-secondary">
+          {hint}
+        </p>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+export function TextField({
+  id,
+  name,
+  label,
+  hint,
+  defaultValue,
+  type = "text",
+  required,
+  disabled,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string | null | undefined;
+  type?: "text" | "url" | "date";
+  required?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <Wrap id={id} label={label} hint={hint}>
+      <input
+        id={id}
+        name={name}
+        type={type}
+        defaultValue={defaultValue ?? ""}
+        required={required}
+        disabled={disabled}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={textInput}
+      />
+    </Wrap>
+  );
+}
+
+export function TextArea({
+  id,
+  name,
+  label,
+  hint,
+  defaultValue,
+  rows = 4,
+  disabled,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  defaultValue?: string | null | undefined;
+  rows?: number;
+  disabled?: boolean;
+}) {
+  return (
+    <Wrap id={id} label={label} hint={hint}>
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        defaultValue={defaultValue ?? ""}
+        disabled={disabled}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={area}
+      />
+    </Wrap>
+  );
+}
+
+export function SelectField({
+  id,
+  name,
+  label,
+  hint,
+  options,
+  defaultValue,
+  placeholder,
+  disabled,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  options: readonly { value: string; label: string }[];
+  defaultValue?: string | null | undefined;
+  placeholder?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <Wrap id={id} label={label} hint={hint}>
+      <select
+        id={id}
+        name={name}
+        defaultValue={defaultValue ?? ""}
+        disabled={disabled}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={select}
+      >
+        {placeholder !== undefined ? <option value="">{placeholder}</option> : null}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </Wrap>
+  );
+}
+
+/** A radio group in a fieldset with a legend. */
+export function RadioGroup({
+  id,
+  name,
+  legend,
+  options,
+}: {
+  id: string;
+  name: string;
+  legend: string;
+  options: readonly { value: string; label: string }[];
+}) {
+  return (
+    <fieldset id={id} className="mb-4" tabIndex={-1}>
+      <legend className="mb-1 font-medium">{legend}</legend>
+      {options.map((o) => (
+        <div key={o.value} className="flex items-center gap-2 py-1">
+          <input type="radio" id={`${id}-${o.value}`} name={name} value={o.value} className="h-5 w-5" />
+          <label htmlFor={`${id}-${o.value}`}>{o.label}</label>
+        </div>
+      ))}
+    </fieldset>
+  );
+}

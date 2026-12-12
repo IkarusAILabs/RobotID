@@ -1,0 +1,28 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { ROUTES } from "./routes";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+for (const route of ROUTES) {
+  test(`no axe violations (WCAG 2.2 AA tags) on ${route}`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.locator("main#main-content")).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const summary = results.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      targets: v.nodes.map((n) => n.target.join(" ")),
+    }));
+    expect(summary).toEqual([]);
+  });
+}
+
+test("every route has lang en-GB, a title and a single h1", async ({ page }) => {
+  for (const route of ROUTES) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
+    await expect(page).toHaveTitle(/RobotID/);
+    await expect(page.locator("h1")).toHaveCount(1);
+  }
+});

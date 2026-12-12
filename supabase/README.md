@@ -1,0 +1,237 @@
+# RobotID database (Supabase Postgres 17): Stage 2, slices 1 and 2
+
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds the first runnable slices of it: 26 of the 107 tables, the identity and privacy functions, the publish gate for entity profiles (slice 1), and sign-in, consent and Studio access (slice 2). Table, column, enum, trigger and function names match the design document exactly.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `config.toml` | Supabase CLI config: `project_id = "robotid"`, `[db] major_version = 17`, Data API exposes `public` only, extra search path `public, extensions`, seed `./seed.sql`, auth with anonymous sign-ins and email OTP |
+| `migrations/20261210000001_schemas_roles.sql` | Schemas `account content learning editorial staging ops util`; NOLOGIN roles `pub_view_owner scoring_service ops_job research_service`; schema-privilege lockdown; Supabase default grants on `public` revoked |
+| `…0002_enums.sql` | The §5.1 enums this slice uses |
+| `…0003_util_account.sql` | `util` audit, append-only and status-guard trigger functions; `account.users`, `user_profiles`, `age_screen_records` (no date-of-birth column), `consent_records`, `data_subject_requests` |
+| `…0004_editorial_core.sql` | `editorial.staff_roles`, `policy_parameters` (grace days CHECK-capped at 27), `reviews`, `profile_versions`, `publication_events`, `change_events`; `util.has_staff_role`, `util.record_change_event` |
+| `…0005_staging_sources.sql` | `staging.agents`, `activities`, `sources`, `source_snapshots` (immutable) |
+| `…0006_content_lookups.sql` | `content.maturity_labels` (3 rows) and `deployment_statuses` (11 rows) with their reference data |
+| `…0007_content_catalogue_evidence.sql` | `content.entities`, `claims` (generated confidence band; deferred verified-quote constraint), `claim_references` (quote verifier trigger) |
+| `…0008_content_policy_assets.sql` | `content.content_policy_flags`, `asset_licences`, `assets_3d`; the `sensitive_system_no_3d` invariant (I4) enforced from both tables |
+| `…0009_ops.sql` | `ops.child_use_signals`, `job_runs`, `underage_account_removals` |
+| `…0010_account_functions.sql` | Age screen, sign-up trigger on `auth.users`, deletion, purge, underage removal and complaint functions |
+| `…0011_editorial_publish.sql` | `editorial.entity_version_hash`, `build_entity_snapshot`, `publish_entity` |
+| `…0012_rls_policies.sql` | Explicit `enable row level security` for every table, FORCE, every policy and table grant |
+| `…0013_public_views_rpc.sql` | Published views and `public` RPC wrappers |
+| `…0014_hardening.sql` | Revokes EXECUTE on all RobotID functions, grants back narrowly, and fails the migration if any table lacks RLS or `public` holds a table |
+| `…20261211000001_staff_mfa_guard.sql` | Slice 2. `util.has_staff_role` also requires an `aal2` (MFA-verified) session; `editorial.assert_admin_mfa`; last-admin trigger `tg_staff_roles__keep_one_admin`; `staff_roles` writes only through functions |
+| `…20261211000002_sign_up_consents.sql` | Slice 2. `account.complete_sign_up` records consents from sign-up metadata and supports anonymous sessions; `tg_auth_users__sync_anonymous`; `account.record_consent`, `account.set_analytics_opt_out` |
+| `…20261211000003_staff_admin_functions.sql` | Slice 2. `editorial.my_staff_roles`, `grant_staff_role`, `revoke_staff_role`, `staff_directory`, `find_account_by_email` |
+| `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
+| `seed.sql` | Sample content and test accounts, for local development and CI only |
+| `tests/*.sql` | pgTAP suites (10 files, 247 assertions) |
+
+## What is implemented
+
+**Tables (26).**
+- `account`: users, user_profiles, age_screen_records, consent_records, data_subject_requests
+- `editorial`: staff_roles, policy_parameters, reviews, profile_versions, publication_events, change_events
+- `staging`: agents, activities, sources, source_snapshots
+- `content`: maturity_labels, deployment_statuses, entities, claims, claim_references, content_policy_flags, asset_licences, assets_3d
+- `ops`: child_use_signals, job_runs, underage_account_removals
+- `learning`: the schema exists but has no tables yet.
+
+**RLS.** RLS is enabled on every table, and forced when the table owner has BYPASSRLS, which Supabase's `postgres` role has. Access is deny-by-default and follows the §9 matrix:
+- Learners see only their own `account` rows.
+- Staff access is gated by `util.has_staff_role()`.
+- `research_service` reaches `staging` only.
+- `ops` is not reachable by `anon` or `authenticated`.
+- Each published view is owned by `pub_view_owner`. That role's base-table policies admit published rows only.
+
+**Functions.** All are `SECURITY DEFINER` with `set search_path = ''` and fully qualified names. EXECUTE is granted narrowly.
+
+| Function | Who can call it | Behaviour |
+|---|---|---|
+| `account.record_age_screen` | anon, authenticated | Computes the outcome from the date of birth and discards the date. Failed screens are counted in `ops.child_use_signals` |
+| `account.complete_sign_up` | Trigger `tg_auth_users__create_account` | Every auth user needs a passed, unclaimed age screen under 30 minutes old. Email sign-ups also need `consents.terms_and_privacy = true` (slice 2) |
+| `account.delete_my_account` | authenticated | Sets `pending_deletion` with a 14-day grace window. The window comes from a policy parameter and is capped below 28 days. Logs an erasure request with `due_by` |
+| `account.cancel_pending_deletion` | authenticated | Restores `active` and clears both deletion columns |
+| `ops.purge_pending_deletions` | `ops_job` | Erases only accounts whose window has ended, and logs the run in `ops.job_runs` |
+| `ops.remove_underage_account` | senior_editor+ | Erases immediately, with no grace window. Logs `ops.underage_account_removals` with no user identifier, plus a child-use signal |
+| `account.submit_dp_complaint` | anon, authenticated | `acknowledge_by` = receipt + 30 days; `due_by` = receipt + 1 month |
+| `editorial.publish_entity` | editor+ (internal checks) | See the publish checks below |
+| `account.record_consent` | authenticated (own row) | Appends a `consent_records` row (`source = 'settings'`) and keeps `user_profiles` in step. See "Sign-up, consent and anonymous sessions" |
+| `account.set_analytics_opt_out` | authenticated (own row) | The #DL163 objection control: records an `analytics` row (`granted = not opt_out`) and sets `analytics_opt_out` |
+| `editorial.my_staff_roles` | authenticated | The caller's active role and capabilities, plus `mfa_verified` (session is `aal2`). Empty for learners. Works at `aal1` so the app can ask for MFA |
+| `editorial.grant_staff_role` / `revoke_staff_role` | admin at `aal2` | See "Studio access and MFA" |
+| `editorial.staff_directory`, `editorial.find_account_by_email` | admin at `aal2` | Active staff with email (from `auth.users`) and whether a verified MFA factor exists; email → account id lookup |
+
+`publish_entity` checks:
+- The entity is `approved`.
+- An editorial approval exists on the current version hash. Any later edit invalidates it.
+- When a second approval is required (flags `second_approval_required`, `defence_variant`, `policy_level_only`, `sensitive_system_no_3d`):
+  - the publisher must be senior_editor+;
+  - a second approver must hold the exact role `senior_editor` (admin alone does not count) and be neither the author, nor the editorial approver, nor the policy reviewer on the same hash (#DL101);
+  - a policy review and an uplift test must pass, by holders of the `policy_review` capability.
+- Linked 3D assets: complete licences, checks passed, and no 3D asset on a sensitive system.
+- Maturity label and non-affiliation name are set.
+- At least one approved claim exists, every claim has a verified verbatim quote and a `last_verified_at`, low-band claims are labelled, and inferences have a reviewer.
+- On success it writes the `profile_versions` snapshot and a `publication_events` row, publishes the approved claims, and sets `info_hazard_reviewed`.
+- On failure it raises `P0001 publish_blocked: <codes>`, with the JSON array of codes in `detail`, and writes nothing.
+
+**Views and RPC.**
+- Published views: `public.robots`, `public.evidence_profiles`, `public.published_claims` and `public.claim_sources` (`claim_sources` never shows snapshot text). All are owned by `pub_view_owner` with `security_invoker = false`, the choice documented in §3. They therefore trip Supabase's "security definer view" linter.
+- `public.my_settings` uses `security_invoker = true`.
+- RPC wrappers in `public`: `record_age_screen`, `submit_dp_complaint`, `delete_my_account`, `cancel_pending_deletion`, `publish_entity`, `remove_underage_account`, and from slice 2 `record_consent`, `set_analytics_opt_out`, `my_staff_roles`, `grant_staff_role`, `revoke_staff_role`, `staff_directory`, `find_account_by_email`.
+
+## Sign-up, consent and anonymous sessions (slice 2)
+
+The web app calls `public.record_age_screen(...)`, then `supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { age_screen_id, consents } } })`, or `supabase.auth.signInAnonymously({ options: { data: { age_screen_id } } })`. GoTrue inserts `auth.users`, and the trigger `tg_auth_users__create_account` (`account.complete_sign_up`) either creates every row or refuses the sign-up by raising (GoTrue then reports a database error and no user exists).
+
+`consents` is an object of consent key → boolean:
+
+| Key | Rule | Recorded as |
+|---|---|---|
+| `terms_and_privacy` | Required `true` for an email sign-up (`consent_required` otherwise) | `terms_18_plus` and `privacy_notice` rows, version = the age screen's `terms_version` |
+| `retrieval_reminders` | Optional opt-in, default off | a `retrieval_reminders` row; `user_profiles.retrieval_reminders_opt_in` |
+| `learning_gain_study` | Optional opt-in | a `learning_gain_study` row |
+| `analytics` | Optional. Not a consent: #DL163 relies on the PECR statistical-purposes exception with an opt-out. `true` = notice acknowledged, no objection; `false` = objection | an `analytics` row; `user_profiles.analytics_opt_out = not value`. Omitted = no row, `analytics_opt_out = false` |
+
+Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
+
+- **Anonymous sessions** (`is_anonymous = true`) need the passed age screen but may omit `consents`. They get the `terms_18_plus` row from the age screen, as in slice 1. If they do send `consents`, the same rules apply.
+- **Linking an email** to an anonymous user flips `auth.users.is_anonymous`. Trigger `tg_auth_users__sync_anonymous` copies that to `account.users.is_anonymous_session`. The app then calls `public.record_consent('terms_and_privacy', true)`.
+- **Later changes** go through `public.record_consent(p_consent_key, p_granted)`, with the same keys. Withdrawing `terms_and_privacy` is refused: that is account deletion. The version recorded is the account's `terms_version_accepted`.
+- Consent rows are append-only. The current state is the latest row per kind; `user_profiles` holds the fast-read values.
+
+## Studio access and MFA (slice 2; AUTH-04, AUTH-07, SEC-09)
+
+- **Every staff privilege needs `aal2`.** `util.has_staff_role()` returns true only when the JWT's `aal` claim is `aal2`. Every staff RLS policy and staff function goes through it, so a staff member signed in with an email code only (`aal1`) has learner access and nothing else.
+- **Role administration** goes through `public.grant_staff_role(p_user_id, p_role, p_capabilities)` and `public.revoke_staff_role(p_user_id)`, admin at `aal2` only. An admin at `aal1` gets `42501 mfa_required`; anyone else gets `42501 not_authorised`.
+  - No self-grant and no self-revoke.
+  - The target must be an active, non-anonymous account.
+  - Changing a role or its capabilities revokes the active row and inserts a new one, so `staff_roles` keeps the history.
+  - Changes are serialised with an advisory lock.
+  - The trigger `tg_staff_roles__keep_one_admin` refuses any update or delete that would leave no active admin.
+  - `authenticated` has no INSERT/UPDATE/DELETE grant on `editorial.staff_roles`.
+  - The existing `tg_staff_roles__change_event` trigger writes every grant and revocation to `editorial.change_events`, with the calling admin as `actor_id`.
+- **First admin on a hosted project.** No admin exists yet, so nobody can call `grant_staff_role`. The project owner inserts the first row in the SQL editor, after that person has signed up through the app: `insert into editorial.staff_roles (user_id, role, granted_by) values ('<user id>', 'admin', '<user id>');`. Then they enrol TOTP in the app.
+
+## Review workflow and Studio content (slice 3; STU-01, STU-02, STU-04, STU-05)
+
+- **`editorial.transition_status`** (entity profiles): `draft → automated_checks` runs the checks and lands in `editorial_review` (pass) or stays in `draft` (fail, with an `automated_checks` review listing the failures). `editorial_review → policy_review | approved`, `policy_review → second_approval | approved`, `second_approval → approved`, and back to `draft` with a note. Each step re-checks the reviews on the current version hash. It returns `{status, failures}` (the design said `void`).
+- **`editorial.record_review`** is now the only way to write `editorial.reviews` (the direct-insert policy is dropped). Claims: `accept` / `reject`, never by the claim's author or last editor; accept needs a verified quote and sets `last_verified_at`. Entities: editorial review not by the author or submitter; policy and uplift test need the `policy_review` capability; second approval needs a senior editor who has not reviewed this version. A rejection, requested changes, or a failed or unsure policy or uplift review returns the profile to `draft`.
+- **Claims**: new claims start `proposed`; status changes only through `record_review` / `publish_entity`; editing a reviewed claim, or adding or removing a quote, returns it to `proposed`; published claims are immutable.
+- **Published profiles are locked**: the entity row and its claims cannot be edited, and no claims can be added. Updating a published profile (a new version), withdrawal and rollback come later.
+- **Studio RPCs** in `public` (`studio_entities`, `studio_entity`, `studio_sources`, `studio_save_entity`, `studio_add_source_snapshot`, `studio_add_claim`, `studio_delete_claim`, `studio_add_reference`, `transition_status`, `record_review`): SECURITY DEFINER, each checks for an editor at aal2. Sources are entered by editors (the editor is the provenance agent of a `fetch` activity); `studio_add_reference` finds the quote in the snapshot text and the verify trigger confirms it.
+- Not in the Studio yet: setting content-policy flags (so the policy and second-approval steps only appear for flags set in SQL), external review records, corrections.
+
+## Readiness kinds of work (Revision 2.8; RDY-02, RDY-08)
+
+- `util.work_task_groups()` lists the twelve kinds of work. `studio_add_claim` accepts an optional `task_group` from that list and stores it in `content.claims.qualifiers_json` as `{"task_group": code}`; anything else is refused (`invalid_task_group`). `studio_entity` returns each claim's `qualifiers_json` so reviewers see the tag.
+- `qualifiers_json` was already in `editorial.entity_version_hash` and in the published snapshot, so the tag is reviewed and published with its claim and needs no new column.
+
+## Updating, correcting and withdrawing published profiles
+
+- `editorial.reopen_entity` (Studio: "Update this profile") moves a published profile back to draft for its next version. `public.evidence_profiles` now shows the live published version whenever `published_version_id` is set and the profile is not withdrawn, so readers keep seeing the published version while the next one is drafted and reviewed. The live-row views (`robots`, `published_claims`, `claim_sources`) still require `status = 'published'`.
+- Published claims stay locked. `editorial.set_claim_retired` retires one from the next version (`rank = 'deprecated'` with a reason, which changes the version hash); on the next publish, `tg_entities__new_published_version` marks retired claims `superseded`.
+- `editorial.corrections` (new table, 27 in total) records public corrections against the live version (`log_correction`, or the optional correction when reopening). They become public in `public.corrections_log` when the next version is published. Rows cannot be deleted or changed, except that the superseding version is filled in once.
+- `editorial.withdraw_entity` (senior editor or admin) takes a profile off the public site at once and logs a `withdraw` publication event; `public.corrections_log` lists it with its reason. Withdrawn profiles cannot be edited or reopened.
+
+## Error reports
+
+- `public.report_error(p_body, p_slug, p_page_path)` is open to anyone (anon or signed in) and is the only way to write `editorial.error_reports` (28 tables in total). It asks for nothing about the reporter: a signed-in report keeps the account link (nulled on erasure by `on delete set null`), an anonymous one keeps none. A slug must name a live published profile; a report about the site has no target (a deliberate deviation from the design's NOT NULL target) and an optional page path.
+- Limits: 10 reports per account per day and 60 anonymous reports per hour across the site; the web server also allows 5 per visitor per 10 minutes (memory only, nothing stored).
+- Only editors can read reports (`studio_error_reports`), and they change only through `studio_set_error_report_status` (Done or No change needed need a note). Retention (24 months after closure, #DL118) is not automated yet.
+
+## Seed data
+
+### Test accounts (local and CI only)
+
+Sign-in is by email code or magic link only (#DL98), so the accounts have no passwords. Request a code on `/auth/sign-in`. Locally the email arrives in Mailpit at http://127.0.0.1:54324.
+
+Each account passes through the real gate: the seed inserts a passed `age_screen_records` row, then inserts `auth.users` with `age_screen_id` and `consents.terms_and_privacy = true` in `raw_user_meta_data`. The staff rows are then added to `editorial.staff_roles`.
+
+| Email | Role | MFA (TOTP) | User id |
+|---|---|---|---|
+| `learner@robotid.test` | learner | none | `5eed0000-0000-4000-8000-0000000a0001` |
+| `editor@robotid.test` | editor | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0002` |
+| `senior-editor@robotid.test` | senior_editor + `policy_review` | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0003` |
+| `admin@robotid.test` | admin | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0004` |
+| `staff-nomfa@robotid.test` | editor | none (for the enrolment path) | `5eed0000-0000-4000-8000-0000000a0005` |
+
+- The TOTP secret is a public test value: RFC 6238, SHA-1, 6 digits, 30 seconds. End-to-end tests can compute codes from it to reach `aal2`.
+- If the local GoTrue version's `auth.mfa_factors` table does not match, the seed skips the factors with a notice. Staff then enrol TOTP through the app.
+- None of this is ever pushed to a hosted project.
+
+### Content
+
+`seed.sql` loads 2 published profiles, Unitree G1 and Boston Dynamics Spot, plus 1 draft, Agility Robotics Digit.
+- Facts and source URLs come only from the internal research catalogue, checked against the sources.
+- No page was fetched. Each snapshot's `normalised_text` is a labelled transcription of the Stage 0 note, stored as `snippet_only`, and each quote is the bare value (for example "35 kg").
+- The seed publishes by setting `app.workflow_txn` for its session, and writes no reviews or publication events.
+- It is development and CI data only. Re-snapshot and re-verify the sources before any production content.
+
+## How CI runs it
+
+```bash
+supabase start          # applies migrations/ in order, then seed.sql (Postgres 17 image)
+supabase test db        # runs supabase/tests/*.sql with pgTAP (pg_prove)
+```
+
+Each test file is self-contained:
+- It runs as `begin; … select plan(n); … select * from finish(); rollback;`.
+- It creates its own users through `account.record_age_screen` and an `insert into auth.users` that carries `raw_user_meta_data.age_screen_id` and `consents.terms_and_privacy = true`.
+- It switches identity with `set_config('request.jwt.claims', …)` and `set local role anon|authenticated`. Staff claims carry `"aal": "aal2"`; without it staff have no privileges.
+
+| File | Covers | Tests |
+|---|---|---|
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 26 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
+| `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
+| `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
+| `005_sensitive_no_3d.sql` | I4 both directions; re-pointing and un-archiving; only a senior editor may clear the flag | 12 |
+| `006_account_deletion.sql` | Grace window ≤ 1 month; cancel; purge erases only due rows; structural caps; staff and anon refused | 22 |
+| `007_underage_removal.sql` | Immediate erasure; who may remove; no identifiers kept | 11 |
+| `008_dp_complaint.sql` | 30-day acknowledgement and 1-month due deadlines; anon and learner paths; CHECK rules | 13 |
+| `009_sign_up_consent.sql` | Sign-up consents (terms required, refusals, optional keys, analytics objection); anonymous sign-in and conversion; `record_consent` / `set_analytics_opt_out` own row only | 36 |
+| `010_staff_access.sql` | `my_staff_roles`; staff at `aal1` get nothing; grant/revoke by admin at `aal2` only (admin at `aal1`, editor, senior editor and learner refused); no self-grant/self-revoke; audit rows; last-admin protection; `staff_directory` admin only | 46 |
+
+## Deviations and simplifications in this slice
+
+- **Data API.** `config.toml` exposes only `public`, as the coordinator decided. §3 also exposes `account`, `content`, `editorial` and `staging` to `authenticated`. The grants and RLS for that are in place, so widening `[api] schemas` later needs no SQL change.
+- **`research_service`** is created `NOLOGIN`. Give it `LOGIN` and a password out of band (§4 says LOGIN).
+- **Function owners.** Definer functions are owned by the migration role, not by per-schema NOLOGIN owner roles (§10).
+- **`editorial.change_events`** is a plain table. Monthly range partitioning is deferred.
+- **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity`. `editorial.record_review` is not built either, so staff insert their own reviews under RLS (`reviewer_id` must be the caller).
+- **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External review, red-team and the category-based second-approval triggers wait for their tables.
+- **`auth.users` deletion.** Erasure removes every RobotID row but leaves the `auth.users` row. The app's `delete-auth-user` Edge Function must remove it through the Auth admin API. `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
+- **Not yet built.** Rate limiting (`ops.rate_limits`), the pg_cron schedules, `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, and `transition_status`.
+- **`staff_roles` writes (slice 2).** §9.2 gives admins `S I U` on `editorial.staff_roles` through RLS. Here admins write only through `grant_staff_role` / `revoke_staff_role`. That is how no-self-elevation, MFA and serialisation are enforced.
+- **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
+- **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.
+
+## Deferred to later slices (81 tables)
+
+- **content (54)**
+  - Lookups: classification_tiers, robot_categories, competencies, competency_levels, challenge_dimensions, achievement_types, progression_levels, learning_lenses
+  - Catalogue: entity_aliases, entity_relations, entity_categories
+  - Evidence: conflict_sets, conflict_set_members
+  - Profile attributes: autonomy_assessments, autonomy_assessment_claims, profile_editorial_sections, editorial_section_claims
+  - Connections: capability_nodes, capability_edges, robot_capabilities, robot_capability_claims
+  - Assets: assets_2d, concept_assets, signposting_resources
+  - D&N: futures_articles, futures_labels, futures_signals, futures_mitigations, speculative_concepts, concept_perspectives, concept_elements, concept_element_extrapolations, concept_panels
+  - Cases: case_studies, case_study_stages, case_study_options, case_study_items, case_study_stage_criteria, case_study_option_criteria, case_study_entities, rubric_criteria, rubric_levels
+  - Academy: learning_paths, modules, lessons, quizzes, questions, question_options, question_claims, competency_alignments, badges, badge_competencies, special_achievements, scoring_rule_versions
+- **learning (16):** quiz_attempts, quiz_answers, case_study_attempts, case_study_responses, rubric_scores, competency_evidence, user_progress, retrieval_schedule, user_ranks, user_badges, user_special_achievements, user_unlocks, saved_items, private_notes, contribute_artefacts, artefact_reviews
+- **editorial (2):** corrections, error_reports
+- **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
+- **ops (3):** observatory_snapshots, analytics_events, rate_limits
+
+The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
+
+## Hosted environments
+
+| Environment | Project ref | How migrations are applied |
+|---|---|---|
+| staging | set as the `SUPABASE_PROJECT_REF` variable of the `staging` environment | `.github/workflows/deploy-db.yml` runs `supabase db push` after CI passes on `main`, or by hand from the Actions tab |
+| production | not created yet | to be added with required reviewers |
+
+The workflow needs two secrets in the GitHub `staging` environment, set by the project owner (never committed or pasted into chat): `SUPABASE_ACCESS_TOKEN` (Supabase dashboard → Account → Access Tokens) and `SUPABASE_DB_PASSWORD` (the project's database password). Without them the deploy job is skipped with a warning. `seed.sql` is never pushed to a hosted project.
