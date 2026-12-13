@@ -144,6 +144,8 @@ select throws_ok($$select learning.get_scoring_bundle('quiz', ((select v from t 
 reset role;
 
 -- 17-21: the scoring service scores the attempt, once
+-- (pgTAP lives in `extensions`; this grant is rolled back with the test.)
+grant usage on schema extensions to scoring_service;
 set local role scoring_service;
 select throws_ok($$select learning.get_scoring_bundle('quiz', ((select v from t where k = 'start') ->> 'attempt_id')::uuid,
     '00000000-0000-4000-8000-000000001604')$$, 'P0002', null, 'the attempt is not found for another account');
