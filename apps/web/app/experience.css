@@ -525,8 +525,8 @@
   @media (min-width: 64rem) {
     .explorer__side {
       position: sticky;
-      top: 5rem;
-      max-height: calc(100vh - 6rem);
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
       overflow-y: auto;
       padding-right: 0.25rem;
     }

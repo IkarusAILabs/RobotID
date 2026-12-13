@@ -105,9 +105,10 @@
     outline-offset: -2px;
   }
 
+  /* Scrolls with the page: a sticky bar would cover the top of the content and could hide
+     keyboard focus (WCAG 2.2 SC 2.4.11) and shrink small targets (SC 2.5.8). */
   .ds-header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: var(--ds-z-header);
     background-color: var(--ds-glass-bg);
     border-bottom: 1px solid var(--ds-glass-border);
