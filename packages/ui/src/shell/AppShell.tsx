@@ -11,6 +11,8 @@ export interface AppShellProps {
   children: ReactNode;
   /** Primary navigation items. Only list destinations that exist. */
   navItems?: readonly NavItem[];
+  /** Account actions (e.g. Sign in), shown after the destinations as a separate group. */
+  actionItems?: readonly NavItem[];
   /** Current pathname, used to set aria-current="page". */
   currentPath?: string;
   /** Link component (e.g. a next/link adapter). Defaults to a plain anchor. */
@@ -24,10 +26,19 @@ export interface AppShellProps {
   navMenu?: { open: boolean; onToggle: () => void };
 }
 
-function isCurrent(href: string, currentPath: string | undefined): boolean {
+function matches(href: string, currentPath: string | undefined): boolean {
   if (!currentPath) return false;
   if (href === "/") return currentPath === "/";
   return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+
+/** Of the items that match the path, only the most specific one is the current page. */
+function currentHref(items: readonly NavItem[], currentPath: string | undefined): string | null {
+  let best: string | null = null;
+  for (const item of items) {
+    if (matches(item.href, currentPath) && (best === null || item.href.length > best.length)) best = item.href;
+  }
+  return best;
 }
 
 /**
@@ -38,12 +49,16 @@ function isCurrent(href: string, currentPath: string | undefined): boolean {
 export function AppShell({
   children,
   navItems = [],
+  actionItems = [],
   currentPath,
   linkAs,
   mainId = "main-content",
   navMenu,
 }: AppShellProps) {
   const Link = linkAs ?? Anchor;
+  const current = currentHref([...navItems, ...actionItems], currentPath);
+  const isCurrent = (href: string) => href === current;
+  const currentTrust = currentHref(trustLinks, currentPath);
   return (
     <div className="ds-shell">
       <SkipLink targetId={mainId} />
@@ -76,7 +91,19 @@ export function AppShell({
                     <Link
                       className="ds-nav__link"
                       href={item.href}
-                      aria-current={isCurrent(item.href, currentPath) ? "page" : undefined}
+                      aria-current={isCurrent(item.href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                {actionItems.length > 0 ? <li aria-hidden="true" className="ds-nav__sep" /> : null}
+                {actionItems.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      className="ds-nav__link ds-nav__link--action"
+                      href={item.href}
+                      aria-current={isCurrent(item.href) ? "page" : undefined}
                     >
                       {item.label}
                     </Link>
@@ -99,7 +126,7 @@ export function AppShell({
                   <Link
                     className="ds-footer__link"
                     href={item.href}
-                    aria-current={isCurrent(item.href, currentPath) ? "page" : undefined}
+                    aria-current={item.href === currentTrust ? "page" : undefined}
                   >
                     {item.label}
                   </Link>

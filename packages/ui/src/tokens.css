@@ -93,21 +93,38 @@
   --ds-ease-enter: cubic-bezier(0, 0, 0, 1);
   --ds-ease-exit: cubic-bezier(0.3, 0, 1, 1);
   --ds-motion-scale: 1;
+
+  /* Immersive layer (immersive_redesign.md §2.2). Teal = evidence and the real world;
+     amber = people, decisions and readiness (also the dawn valence); dusk = nightmare valence. */
+  --ds-teal: #0b5f59;
+  --ds-amber: #7a4a00;
+  --ds-dusk: #343f86;
+  --ds-glass-bg: rgb(255 255 255 / 0.82);
+  --ds-glass-border: rgb(22 27 36 / 0.12);
+  --ds-glow-accent: rgb(31 90 160 / 0.18);
+  --ds-glow-amber: rgb(122 74 0 / 0.14);
+  --ds-valence-dream-fg: #7a4a00;
+  --ds-valence-dream-bg: #fbf0dc;
+  --ds-valence-nightmare-fg: #343f86;
+  --ds-valence-nightmare-bg: #e9ebf8;
+  --ds-valence-mixed-fg: #3d4453;
+  --ds-valence-mixed-bg: #eef0f3;
+  --ds-duration-camera: 480ms;
 }
 
 /* Dark theme values (§3.3–§3.5). Shared by the explicit attribute and the OS preference. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ds-bg-canvas: #0f131a;
-  --ds-bg-surface: #161b24;
-  --ds-bg-raised: #1e2430;
-  --ds-bg-sunken: #0f131a;
+  --ds-bg-canvas: #0a101c;
+  --ds-bg-surface: #111a2a;
+  --ds-bg-raised: #172238;
+  --ds-bg-sunken: #0a101c;
   --ds-text-primary: #e8ecf2;
   --ds-text-secondary: #b4bcc9;
   --ds-text-muted: #9aa3b2;
-  --ds-text-on-accent: #0f131a;
-  --ds-border-subtle: #2b3240;
-  --ds-border-control: #6b7486;
+  --ds-text-on-accent: #0a101c;
+  --ds-border-subtle: #263349;
+  --ds-border-control: #6b7a93;
   --ds-accent-default: #7fb0ee;
   --ds-accent-hover: #9dc0f2;
   --ds-accent-subtle: #14263f;
@@ -143,21 +160,34 @@
   --ds-fiction-chip-bg: #2e1a2e;
   --ds-elevation-1: none;
   --ds-elevation-2: none;
+  --ds-teal: #5fd0c2;
+  --ds-amber: #f2c77a;
+  --ds-dusk: #aeb6f0;
+  --ds-glass-bg: rgb(17 26 42 / 0.72);
+  --ds-glass-border: rgb(174 196 230 / 0.16);
+  --ds-glow-accent: rgb(127 176 238 / 0.22);
+  --ds-glow-amber: rgb(242 199 122 / 0.16);
+  --ds-valence-dream-fg: #f2c77a;
+  --ds-valence-dream-bg: #33260f;
+  --ds-valence-nightmare-fg: #aeb6f0;
+  --ds-valence-nightmare-bg: #1d2140;
+  --ds-valence-mixed-fg: #d0d5de;
+  --ds-valence-mixed-bg: #262b35;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --ds-bg-canvas: #0f131a;
-    --ds-bg-surface: #161b24;
-    --ds-bg-raised: #1e2430;
-    --ds-bg-sunken: #0f131a;
+    --ds-bg-canvas: #0a101c;
+    --ds-bg-surface: #111a2a;
+    --ds-bg-raised: #172238;
+    --ds-bg-sunken: #0a101c;
     --ds-text-primary: #e8ecf2;
     --ds-text-secondary: #b4bcc9;
     --ds-text-muted: #9aa3b2;
-    --ds-text-on-accent: #0f131a;
-    --ds-border-subtle: #2b3240;
-    --ds-border-control: #6b7486;
+    --ds-text-on-accent: #0a101c;
+    --ds-border-subtle: #263349;
+    --ds-border-control: #6b7a93;
     --ds-accent-default: #7fb0ee;
     --ds-accent-hover: #9dc0f2;
     --ds-accent-subtle: #14263f;
@@ -193,6 +223,19 @@
     --ds-fiction-chip-bg: #2e1a2e;
     --ds-elevation-1: none;
     --ds-elevation-2: none;
+    --ds-teal: #5fd0c2;
+    --ds-amber: #f2c77a;
+    --ds-dusk: #aeb6f0;
+    --ds-glass-bg: rgb(17 26 42 / 0.72);
+    --ds-glass-border: rgb(174 196 230 / 0.16);
+    --ds-glow-accent: rgb(127 176 238 / 0.22);
+    --ds-glow-amber: rgb(242 199 122 / 0.16);
+    --ds-valence-dream-fg: #f2c77a;
+    --ds-valence-dream-bg: #33260f;
+    --ds-valence-nightmare-fg: #aeb6f0;
+    --ds-valence-nightmare-bg: #1d2140;
+    --ds-valence-mixed-fg: #d0d5de;
+    --ds-valence-mixed-bg: #262b35;
   }
 }
 

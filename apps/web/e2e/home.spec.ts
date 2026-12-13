@@ -1,9 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("home renders the product name and the endorsement line", async ({ page }) => {
+test("home renders the hero headline, the product name and the endorsement line", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "RobotID" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "The world is changing. Are you ready?" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Enter the Robotics Universe" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start your readiness journey" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("RobotID");
   await expect(page.getByRole("contentinfo")).toContainText("an Ikarus AI Labs initiative");
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 });
@@ -11,10 +14,11 @@ test("home renders the product name and the endorsement line", async ({ page }) 
 test("home leads with readiness and is honest about what is published", async ({ page }) => {
   await page.goto("/");
   const ready = page.getByTestId("readiness-areas");
-  for (const area of ["Work and career", "Home and personal safety", "Conflict and security"]) {
-    await expect(ready.getByRole("heading", { level: 3, name: area })).toBeVisible();
+  for (const path of ["Workforce readiness", "Personal safety readiness", "Societal and security readiness"]) {
+    await expect(ready.getByRole("heading", { level: 3, name: path })).toBeVisible();
   }
-  await expect(page.getByRole("main")).toContainText("not published yet");
+  await expect(page.getByTestId("home-featured")).toContainText("The first robot profiles are in editorial review");
+  await expect(page.getByTestId("profile-card")).toHaveCount(0);
 });
 
 test("Be ready hub and Demo or deployment? work without a data source", async ({ page }) => {
@@ -22,14 +26,15 @@ test("Be ready hub and Demo or deployment? work without a data source", async ({
   await page.getByRole("link", { name: "Try Demo or deployment?" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Demo or deployment?" })).toBeVisible();
   await expect(page.getByTestId("dod-empty")).toBeVisible();
-  await page.getByRole("link", { name: "Be ready", exact: true }).first().click();
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Readiness Academy" }).click();
   await expect(page).toHaveURL(/\/ready$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Be ready" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Readiness Academy" })).toBeVisible();
   const areas = page.getByTestId("ready-areas");
-  for (const area of ["Work and career", "Home and personal safety", "Conflict and security"]) {
-    await expect(areas.getByRole("heading", { level: 3, name: area })).toBeVisible();
+  for (const path of ["Workforce readiness", "Personal safety readiness", "Societal and security readiness"]) {
+    await expect(areas.getByRole("heading", { level: 3, name: path })).toBeVisible();
   }
-  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Be ready" })).toHaveAttribute(
+  await expect(page.getByTestId("rank-catalogue")).toContainText("not a professional qualification");
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Readiness Academy" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -147,9 +152,44 @@ test("privacy page has the analytics and complaint anchors", async ({ page }) =>
   await expect(page.locator("#complaint")).toBeVisible();
 });
 
-test("universe shows an empty state without a data source", async ({ page }) => {
+test("universe shows the category guide and an empty state without a data source", async ({ page }) => {
   await page.goto("/universe");
   await expect(page.getByTestId("universe-empty")).toBeVisible();
+  await expect(page.getByTestId("universe-categories").getByRole("listitem")).toHaveCount(9);
+  await page.getByRole("link", { name: "Security and military systems" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Security and military systems" })).toBeVisible();
+  await expect(page.getByTestId("policy-2d")).toContainText("Shown in 2D by policy");
+  await expect(page.getByTestId("category-empty")).toBeVisible();
+});
+
+test("the explorer opens a hotspot, steps through hotspots and switches to 2D", async ({ page }) => {
+  await page.goto("/explore");
+  await expect(page.getByRole("heading", { level: 1, name: "See how robots are built" })).toBeVisible();
+  const hotspots = page.getByRole("complementary", { name: "Hotspots" });
+  await hotspots.getByRole("button", { name: /Head: sensing and perception/ }).click();
+  const panel = page.getByRole("region", { name: "Hotspot information" });
+  await expect(panel.getByRole("heading", { level: 3 })).toHaveText("Head: sensing and perception");
+  await expect(panel).toContainText("Not publicly documented");
+  await panel.getByRole("button", { name: /Next hotspot/ }).click();
+  await expect(panel.getByRole("heading", { level: 3 })).toHaveText("Arms and hands: manipulation");
+  await expect(page).toHaveURL(/model=humanoid&part=arms/);
+  await page.getByRole("button", { name: "2D", exact: true }).click();
+  await expect(page.getByRole("button", { name: "2. Arms and hands: manipulation" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("radio", { name: "Industrial arm" }).click();
+  await expect(hotspots.getByRole("button", { name: /Safety: guarding and zones/ })).toBeVisible();
+  await expect(page.getByText("Illustrative model: not a real product")).toBeVisible();
+});
+
+test("DREAMS & NIGHTMARES carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
+  await page.goto("/dreams-nightmares");
+  await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
+  await expect(page.getByText("In editorial review")).toHaveCount(4);
+});
+
+test("My Journey shows the map and records nothing personal", async ({ page }) => {
+  await page.goto("/journey");
+  await expect(page.getByRole("heading", { level: 1, name: "My Journey" })).toBeVisible();
+  await expect(page.getByTestId("journey-status")).toContainText("nothing about what you read or answer is recorded");
 });
 
 test("unknown routes show the not-found page", async ({ page }) => {

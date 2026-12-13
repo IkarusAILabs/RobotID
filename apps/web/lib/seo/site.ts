@@ -1,3 +1,5 @@
+import { CATEGORY_CODES } from "../universe/categories";
+
 /**
  * The public origin used for canonical URLs, the sitemap and social cards. Set
  * NEXT_PUBLIC_SITE_URL in each environment; the live address is the fallback.
@@ -26,6 +28,10 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/ready/cases", changeFrequency: "monthly", priority: 0.8 },
   { path: "/ready/demo-or-deployment", changeFrequency: "weekly", priority: 0.8 },
   { path: "/universe", changeFrequency: "daily", priority: 0.9 },
+  ...CATEGORY_CODES.map((code) => ({ path: `/universe/category/${code}`, changeFrequency: "daily" as const, priority: 0.7 })),
+  { path: "/explore", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/dreams-nightmares", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/journey", changeFrequency: "monthly", priority: 0.6 },
   { path: "/methods", changeFrequency: "monthly", priority: 0.5 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },
   { path: "/content-policy", changeFrequency: "monthly", priority: 0.3 },

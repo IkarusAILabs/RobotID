@@ -1,0 +1,39 @@
+{
+  "name": "@platform/viewer3d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WebGL viewer (ADR-007): renderer setup, capability checks and original illustrative models. Source-consumed; no build step.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./hero": "./src/HeroCanvas.tsx",
+    "./explorer": "./src/ExplorerCanvas.tsx"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "three": "0.187.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "0.187.0",
+    "eslint": "10.16.0",
+    "jsdom": "^27.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

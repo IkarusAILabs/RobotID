@@ -19,6 +19,8 @@ for (const route of ROUTES) {
 }
 
 test("every route has lang en-GB, a title and a single h1", async ({ page }) => {
+  // One test visits every route in turn: budget per route, not a flat 30 s for the whole list.
+  test.setTimeout(ROUTES.length * 3_000);
   for (const route of ROUTES) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");

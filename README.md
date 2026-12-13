@@ -44,6 +44,8 @@ We do not rate threats, rank robots or score jobs, and we never teach how to dis
 | | |
 |---|---|
 | **Public robot profiles** | `/universe` and `/universe/<robot>`: maturity label, deployment status, last-verified date, evidence mix, and every claim with its quote and source |
+| **Robotics Universe and Explore** | Category guide (`/universe/category/<code>`) placing robots by reviewed kind-of-work tags, and an interactive 3D explorer (`/explore`) of two illustrative models with hotspots, viewpoints, keyboard control and a full 2D view. Security and military systems are text and 2D only |
+| **Readiness Academy** | `/ready`: three pathways with missions, the rank catalogue, and *My Journey* (`/journey`); progress is recorded only once server-side scoring is live |
 | **Editorial Studio** | Staff-only, with MFA required. Editors record sources, write claims and attach quotes; quotes are checked word for word against the stored source |
 | **Four-eyes review** | Automated checks, then claim review and editorial review by someone other than the author; sensitive topics add policy review and a senior sign-off. Each review is bound to the exact version it approved |
 | **Accounts** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls and deletion |
@@ -69,12 +71,13 @@ The database enforces these rules itself rather than trusting the app: row-level
 
 ## Built with
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · Supabase (Postgres 17, Auth) · pnpm workspaces · Vitest · Playwright with axe · pgTAP · GitHub Actions
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · three.js with React Three Fiber · Supabase (Postgres 17, Auth) · pnpm workspaces · Vitest · Playwright with axe · pgTAP · GitHub Actions
 
 | Folder | What is in it |
 |---|---|
 | [`apps/web`](apps/web) | The website and the Studio (Next.js) |
 | [`packages/ui`](packages/ui) | Design system: tokens, labels, notices, forms |
+| [`packages/viewer3d`](packages/viewer3d) | WebGL viewer (three.js, React Three Fiber): capability checks, illustrative models, hero and explorer scenes |
 | [`packages/content-schema`](packages/content-schema) | Content vocabularies and generated database types |
 | [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning-module engines (early) |
 | [`supabase`](supabase) | Migrations, row-level security, workflow functions, pgTAP tests, seed data |

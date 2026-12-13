@@ -87,6 +87,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-x: clip;
   }
   .ds-shell__main {
     flex: 1 0 auto;
@@ -105,18 +106,25 @@
   }
 
   .ds-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: var(--ds-z-header);
-    background-color: var(--ds-bg-surface);
-    border-bottom: 1px solid var(--ds-border-subtle);
-    box-shadow: var(--ds-elevation-1);
+    background-color: var(--ds-glass-bg);
+    border-bottom: 1px solid var(--ds-glass-border);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    backdrop-filter: saturate(140%) blur(14px);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ds-header {
+      background-color: var(--ds-bg-surface);
+    }
   }
   .ds-header__inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.5rem;
-    max-width: 1200px;
+    gap: 0.5rem 1rem;
+    max-width: 1320px;
     margin: 0 auto;
     padding: 0.5rem 1rem;
     box-sizing: border-box;
@@ -125,6 +133,7 @@
   .ds-wordmark {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     font-weight: 650;
     font-size: 1.25rem;
@@ -139,7 +148,7 @@
   .ds-nav__toggle {
     display: none;
   }
-  @media (max-width: 47.99rem) {
+  @media (max-width: 74.99rem) {
     .ds-header__inner {
       justify-content: space-between;
     }
@@ -204,7 +213,41 @@
     color: var(--ds-accent-default);
     text-decoration: underline;
     text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
     font-weight: 600;
+  }
+  .ds-nav__link--action {
+    border: 1px solid var(--ds-border-control);
+  }
+  .ds-nav__sep {
+    flex: 1 1 auto;
+  }
+  @media (min-width: 75rem) {
+    .ds-nav {
+      flex: 1 1 auto;
+    }
+    .ds-nav__list {
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .ds-nav__link {
+      padding: 0 0.6rem;
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 74.99rem) {
+    .ds-nav__list {
+      padding: 0.5rem 0 0.75rem;
+    }
+    .ds-nav__link {
+      width: 100%;
+    }
+    .ds-nav__sep {
+      height: 1px;
+      margin: 0.25rem 0;
+      background: var(--ds-border-subtle);
+    }
   }
 
   .ds-footer {
@@ -478,5 +521,345 @@
   .ds-error-summary__list a {
     color: var(--ds-system-error-fg);
     font-weight: 600;
+  }
+
+  /* ======================================================================
+     Immersive layer (immersive_redesign.md §2). Decorative effects never carry meaning,
+     every moving thing scales with --ds-motion-scale, and text always sits on a surface
+     whose solid fallback meets AA.
+     ====================================================================== */
+
+  /* Full-bleed breakout inside the 1200px shell. */
+  .ds-bleed {
+    position: relative;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+  .ds-bleed__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-inline: 1rem;
+    box-sizing: border-box;
+  }
+
+  .ds-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.75rem;
+    font-family: var(--ds-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ds-teal);
+  }
+  .ds-eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .ds-eyebrow--amber {
+    color: var(--ds-amber);
+  }
+
+  .ds-display {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    line-height: 0.98;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .ds-display__line {
+    display: block;
+  }
+  .ds-display__accent {
+    color: var(--ds-amber);
+  }
+  .ds-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    line-height: 1.08;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .ds-lede {
+    max-width: 62ch;
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    color: var(--ds-text-secondary);
+  }
+
+  /* Buttons as links or buttons. 44px targets. */
+  .ds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 48px;
+    padding: 0 1.375rem;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-full);
+    font: inherit;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color calc(var(--ds-duration-fast) * var(--ds-motion-scale)) var(--ds-ease-standard),
+      box-shadow calc(var(--ds-duration-base) * var(--ds-motion-scale)) var(--ds-ease-standard),
+      border-color calc(var(--ds-duration-fast) * var(--ds-motion-scale)) var(--ds-ease-standard);
+  }
+  .ds-btn:hover {
+    text-decoration: none;
+  }
+  .ds-btn--primary {
+    background-color: var(--ds-accent-default);
+    color: var(--ds-text-on-accent);
+    box-shadow: 0 0 0 0 var(--ds-glow-accent);
+  }
+  .ds-btn--primary:hover {
+    background-color: var(--ds-accent-hover);
+    color: var(--ds-text-on-accent);
+    box-shadow: 0 0 0 6px var(--ds-glow-accent);
+  }
+  .ds-btn--amber {
+    background-color: var(--ds-amber);
+    color: var(--ds-bg-canvas);
+  }
+  .ds-btn--amber:hover {
+    color: var(--ds-bg-canvas);
+    box-shadow: 0 0 0 6px var(--ds-glow-amber);
+  }
+  .ds-btn--ghost {
+    background-color: var(--ds-glass-bg);
+    border-color: var(--ds-border-control);
+    color: var(--ds-text-primary);
+  }
+  .ds-btn--ghost:hover {
+    color: var(--ds-text-primary);
+    border-color: var(--ds-text-secondary);
+  }
+  .ds-btn--small {
+    min-height: 36px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+  }
+  @media (pointer: coarse) {
+    .ds-btn--small {
+      min-height: 44px;
+    }
+  }
+  .ds-btn[aria-pressed="true"] {
+    background-color: var(--ds-accent-subtle);
+    border-color: var(--ds-accent-default);
+    color: var(--ds-accent-default);
+  }
+  .ds-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .ds-glass {
+    background-color: var(--ds-glass-bg);
+    border: 1px solid var(--ds-glass-border);
+    border-radius: var(--ds-radius-xl);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ds-glass {
+      background-color: var(--ds-bg-surface);
+    }
+  }
+
+  /* Exploration card: whole card is one link target via .ds-card__link::after. */
+  .ds-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--ds-border-subtle);
+    border-radius: var(--ds-radius-xl);
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--ds-glow-accent), transparent 55%),
+      var(--ds-bg-raised);
+    transition:
+      border-color calc(var(--ds-duration-base) * var(--ds-motion-scale)) var(--ds-ease-standard),
+      transform calc(var(--ds-duration-base) * var(--ds-motion-scale)) var(--ds-ease-standard);
+  }
+  .ds-card--amber {
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--ds-glow-amber), transparent 55%),
+      var(--ds-bg-raised);
+  }
+  .ds-card:hover,
+  .ds-card:focus-within {
+    border-color: var(--ds-accent-default);
+    transform: translateY(calc(-3px * var(--ds-motion-scale)));
+  }
+  .ds-card__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .ds-card__link {
+    color: var(--ds-text-primary);
+    text-decoration: none;
+  }
+  .ds-card__link:hover {
+    color: var(--ds-text-primary);
+    text-decoration: underline;
+  }
+  .ds-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .ds-card__link:focus-visible {
+    outline: none;
+  }
+  .ds-card__link:focus-visible::after {
+    outline: 2px solid var(--ds-focus-ring);
+    outline-offset: 2px;
+  }
+  .ds-card__meta {
+    margin: 0;
+    font-family: var(--ds-font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ds-text-muted);
+  }
+  .ds-card__body {
+    margin: 0;
+    color: var(--ds-text-secondary);
+  }
+  .ds-card__art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 0.5rem;
+    border-radius: var(--ds-radius-lg);
+    background:
+      radial-gradient(70% 90% at 50% 100%, var(--ds-glow-accent), transparent 70%),
+      var(--ds-bg-surface);
+    color: var(--ds-accent-default);
+  }
+  .ds-card__cta {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-weight: 600;
+    color: var(--ds-accent-default);
+  }
+
+  /* Static backdrops: a quiet star field and a perspective floor grid. No motion. */
+  .ds-space {
+    background:
+      radial-gradient(1px 1px at 12% 22%, rgb(232 236 242 / 0.55), transparent 60%),
+      radial-gradient(1px 1px at 72% 12%, rgb(232 236 242 / 0.45), transparent 60%),
+      radial-gradient(1.5px 1.5px at 86% 46%, rgb(232 236 242 / 0.4), transparent 60%),
+      radial-gradient(1px 1px at 34% 64%, rgb(232 236 242 / 0.35), transparent 60%),
+      radial-gradient(1px 1px at 58% 38%, rgb(232 236 242 / 0.3), transparent 60%),
+      radial-gradient(1px 1px at 6% 78%, rgb(232 236 242 / 0.35), transparent 60%),
+      radial-gradient(60% 50% at 70% 35%, var(--ds-glow-accent), transparent 70%),
+      radial-gradient(40% 40% at 15% 85%, var(--ds-glow-amber), transparent 70%),
+      var(--ds-bg-canvas);
+  }
+  :root[data-theme="light"] .ds-space {
+    background:
+      radial-gradient(60% 50% at 70% 35%, var(--ds-glow-accent), transparent 70%),
+      var(--ds-bg-canvas);
+  }
+  .ds-section {
+    padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  }
+  .ds-section--rule {
+    border-top: 1px solid var(--ds-border-subtle);
+  }
+
+  /* Step number used in pathways and missions. */
+  .ds-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    border-radius: var(--ds-radius-full);
+    font-family: var(--ds-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  /* Status tag (text, never colour alone). */
+  .ds-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 24px;
+    padding: 0 0.625rem;
+    border: 1px solid var(--ds-border-control);
+    border-radius: var(--ds-radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ds-text-secondary);
+    white-space: nowrap;
+  }
+  .ds-tag--live {
+    border-color: var(--ds-teal);
+    color: var(--ds-teal);
+  }
+  .ds-tag--soon {
+    border-style: dashed;
+  }
+
+  /* Valence chips (design_system.md §3.5.5): word + glyph, never colour alone. */
+  .ds-chip--dream {
+    color: var(--ds-valence-dream-fg);
+    background-color: var(--ds-valence-dream-bg);
+  }
+  .ds-chip--nightmare {
+    color: var(--ds-valence-nightmare-fg);
+    background-color: var(--ds-valence-nightmare-bg);
+  }
+  .ds-chip--mixed {
+    color: var(--ds-valence-mixed-fg);
+    background-color: var(--ds-valence-mixed-bg);
+  }
+
+  /* Entrance reveal: content is visible without scripts; the class only adds a fade. */
+  @keyframes ds-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .ds-rise {
+    animation: ds-rise calc(640ms * var(--ds-motion-scale)) var(--ds-ease-enter) both;
+  }
+  .ds-rise--2 {
+    animation-delay: calc(120ms * var(--ds-motion-scale));
+  }
+  .ds-rise--3 {
+    animation-delay: calc(240ms * var(--ds-motion-scale));
+  }
+  .ds-rise--4 {
+    animation-delay: calc(360ms * var(--ds-motion-scale));
   }
 }

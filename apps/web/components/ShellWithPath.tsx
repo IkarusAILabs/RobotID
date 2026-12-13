@@ -5,14 +5,23 @@ import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppShell, type NavItem, type ShellLinkProps } from "@platform/ui";
 
-/** Primary navigation: only destinations that exist in this slice (screen_map.md §2.1). */
-const NAV_ITEMS: readonly NavItem[] = [
+/**
+ * Primary destinations (immersive_redesign.md §3). Only places that exist; account actions are
+ * a separate group so the destinations read as places. Methods stays in the footer trust links.
+ */
+export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/ready", label: "Be ready" },
   { href: "/universe", label: "Robotics Universe" },
-  { href: "/methods", label: "Methods" },
-  { href: "/auth/sign-up", label: "Create account" },
+  { href: "/explore", label: "Explore" },
+  { href: "/ready", label: "Readiness Academy" },
+  { href: "/dreams-nightmares", label: "DREAMS & NIGHTMARES" },
+  { href: "/ready/cases", label: "Case Studies" },
+  { href: "/journey", label: "My Journey" },
+];
+
+const ACTION_ITEMS: readonly NavItem[] = [
   { href: "/auth/sign-in", label: "Sign in" },
+  { href: "/auth/sign-up", label: "Create account" },
 ];
 
 function NextAnchor({ href, className, children, ...rest }: ShellLinkProps) {
@@ -37,7 +46,7 @@ export function ShellWithPath({ children }: { children: ReactNode }) {
   const open = openOn === pathname;
   const navMenu = hydrated ? { open, onToggle: () => setOpenOn(open ? null : pathname) } : undefined;
   return (
-    <AppShell navItems={NAV_ITEMS} currentPath={pathname || undefined} linkAs={NextAnchor} {...(navMenu ? { navMenu } : {})}>
+    <AppShell navItems={NAV_ITEMS} actionItems={ACTION_ITEMS} currentPath={pathname || undefined} linkAs={NextAnchor} {...(navMenu ? { navMenu } : {})}>
       {children}
     </AppShell>
   );

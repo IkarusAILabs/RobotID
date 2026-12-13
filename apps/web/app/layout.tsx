@@ -26,17 +26,18 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
+/**
+ * The immersive direction is designed dark-first (immersive_redesign.md §2.2), so the site sets
+ * data-theme="dark". The light tokens remain for data-theme="light" once a theme switch exists.
+ */
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f131a" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0a101c",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" data-theme="dark">
       <body>
         <ShellWithPath>{children}</ShellWithPath>
       </body>

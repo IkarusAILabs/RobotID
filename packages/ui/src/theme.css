@@ -24,6 +24,11 @@
   --color-success-bg: var(--ds-system-success-bg);
   --color-info: var(--ds-system-info-fg);
   --color-fiction-surface: var(--ds-fiction-surface);
+  --color-teal: var(--ds-teal);
+  --color-amber: var(--ds-amber);
+  --color-dusk: var(--ds-dusk);
+  --color-glass: var(--ds-glass-bg);
+  --color-glass-border: var(--ds-glass-border);
   --font-sans: var(--ds-font-sans);
   --font-mono: var(--ds-font-mono);
   --radius-concept: 0px;

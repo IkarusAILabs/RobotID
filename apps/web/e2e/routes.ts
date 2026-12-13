@@ -2,6 +2,11 @@
 export const ROUTES = [
   "/",
   "/universe",
+  "/universe/category/humanoid",
+  "/universe/category/security",
+  "/explore",
+  "/dreams-nightmares",
+  "/journey",
   "/ready",
   "/ready/demo-or-deployment",
   "/ready/work",

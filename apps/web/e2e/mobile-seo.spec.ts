@@ -11,14 +11,14 @@ test.describe("on a phone-sized screen", () => {
     await expect(menu).toBeVisible();
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     const primary = page.getByRole("navigation", { name: "Primary" });
-    await expect(primary.getByRole("link", { name: "Be ready" })).toBeHidden();
+    await expect(primary.getByRole("link", { name: "Readiness Academy" })).toBeHidden();
 
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await primary.getByRole("link", { name: "Be ready" }).click();
+    await primary.getByRole("link", { name: "Readiness Academy" }).click();
     await expect(page).toHaveURL(/\/ready$/);
     await expect(page.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
-    await expect(primary.getByRole("link", { name: "Be ready" })).toBeHidden();
+    await expect(primary.getByRole("link", { name: "Readiness Academy" })).toBeHidden();
   });
 
   for (const route of ROUTES) {
@@ -40,7 +40,7 @@ test.describe("on a phone-sized screen", () => {
 test("desktop shows the full menu and no Menu button", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
-  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Be ready" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Readiness Academy" })).toBeVisible();
 });
 
 test("home carries search and sharing metadata", async ({ page }) => {

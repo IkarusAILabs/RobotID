@@ -127,4 +127,34 @@ describe("AppShell", () => {
     expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("true");
     expect(document.getElementById("primary-nav-list")?.getAttribute("data-collapsed")).toBeNull();
   });
+
+  it("renders account actions after the destinations and marks the current one", () => {
+    render(
+      <AppShell navItems={nav} actionItems={[{ href: "/auth/sign-in", label: "Sign in" }]} currentPath="/auth/sign-in">
+        <p>Body</p>
+      </AppShell>,
+    );
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    const links = within(primary).getAllByRole("link").map((a) => a.textContent);
+    expect(links).toEqual(["Home", "Robotics Universe", "Sign in"]);
+    expect(within(primary).getByRole("link", { name: "Sign in" }).getAttribute("aria-current")).toBe("page");
+    expect(within(primary).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("marks only the most specific matching destination as current", () => {
+    render(
+      <AppShell
+        navItems={[
+          { href: "/ready", label: "Readiness Academy" },
+          { href: "/ready/cases", label: "Case Studies" },
+        ]}
+        currentPath="/ready/cases/viral-robot-video"
+      >
+        <p>Body</p>
+      </AppShell>,
+    );
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(primary).getByRole("link", { name: "Case Studies" }).getAttribute("aria-current")).toBe("page");
+    expect(within(primary).getByRole("link", { name: "Readiness Academy" }).getAttribute("aria-current")).toBeNull();
+  });
 });

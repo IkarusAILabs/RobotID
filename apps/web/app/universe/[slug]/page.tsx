@@ -6,6 +6,7 @@ import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerifi
 import { propertyLabel } from "../../../lib/profile/properties";
 import { evidenceMix, parseProfileSnapshot, type ProfileClaim, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
+import { categoriesForProfile } from "../../../lib/universe/categories";
 import { loadCorrections } from "../../../lib/corrections";
 import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work";
 import { pageMetadata } from "../../../lib/seo/site";
@@ -80,34 +81,63 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const mix = evidenceMix(p.claims);
   const publishedLong = publishedOn ? formatLongDate(publishedOn) : null;
   const evidencedLong = p.deploymentEvidencedOn ? formatLongDate(p.deploymentEvidencedOn) : null;
+  const categories = categoriesForProfile(p);
+  const policy2d = categories.some((c) => c.policy2dOnly);
 
   return (
     <article aria-labelledby="profile-title">
-      <p className="mb-2 text-sm">
-        <Link href="/universe">Robotics Universe</Link>
-      </p>
-      <header className="mb-8 border-b border-subtle pb-6">
-        <h1 id="profile-title" className="mb-1 text-4xl font-semibold">
-          {p.name}
-        </h1>
-        {p.modelLine ? <p className="mb-3 text-ink-secondary">{p.modelLine}</p> : null}
-        <div className="mb-3 flex flex-wrap items-center gap-3">
-          {p.maturity ? <MaturityLabel maturity={p.maturity} discontinued={p.deploymentStatusDiscontinued} /> : null}
-          {p.lastVerified ? <LastVerified date={p.lastVerified} variant="profile" /> : null}
+      <header className="ds-bleed ds-space page-head">
+        <div className="ds-bleed__inner grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+          <div>
+            <p className="crumbs">
+              <Link href="/universe">Robotics Universe</Link>
+              {categories.map((c) => (
+                <span key={c.code}>
+                  {" / "}
+                  <Link href={`/universe/category/${c.code}`}>{c.name}</Link>
+                </span>
+              ))}
+            </p>
+            <p className="ds-eyebrow">Evidence profile</p>
+            <h1 id="profile-title" className="ds-title">
+              {p.name}
+            </h1>
+            {p.modelLine ? <p className="mb-3 text-ink-secondary">{p.modelLine}</p> : null}
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              {p.maturity ? <MaturityLabel maturity={p.maturity} discontinued={p.deploymentStatusDiscontinued} /> : null}
+              {p.lastVerified ? <LastVerified date={p.lastVerified} variant="profile" /> : null}
+            </div>
+            {p.deploymentStatus ? (
+              <p className="mb-2">
+                Deployment status: <strong>{p.deploymentStatus}</strong>
+                {evidencedLong ? ` (evidenced ${evidencedLong})` : ""}
+              </p>
+            ) : null}
+            {p.summary ? <p className="mb-3 max-w-prose text-lg">{p.summary}</p> : null}
+            {p.nonAffiliationName ? (
+              <p className="max-w-prose text-sm text-ink-secondary" data-testid="non-affiliation">
+                {brand.productName} is not affiliated with, endorsed by or sponsored by {p.nonAffiliationName}. Names are used
+                only to identify the robot.
+              </p>
+            ) : null}
+          </div>
+          <aside aria-label="Media" className="featured-empty self-start" data-testid="profile-media">
+            {policy2d ? (
+              <p>Shown in 2D by policy: {brand.productName} does not present military or security systems as interactive models.</p>
+            ) : (
+              <>
+                <p className="mb-2 font-semibold">3D model not yet published</p>
+                <p className="text-sm text-ink-secondary">
+                  A 3D view appears here only when a licensed model has passed licence and content checks. Everything we know about
+                  this robot is in the text below.
+                </p>
+                <p className="mt-3 text-sm">
+                  <Link href="/explore">See how robots like this are built in the 3D explorer</Link>
+                </p>
+              </>
+            )}
+          </aside>
         </div>
-        {p.deploymentStatus ? (
-          <p className="mb-2">
-            Deployment status: <strong>{p.deploymentStatus}</strong>
-            {evidencedLong ? ` (evidenced ${evidencedLong})` : ""}
-          </p>
-        ) : null}
-        {p.summary ? <p className="mb-3 max-w-prose text-lg">{p.summary}</p> : null}
-        {p.nonAffiliationName ? (
-          <p className="max-w-prose text-sm text-ink-secondary" data-testid="non-affiliation">
-            {brand.productName} is not affiliated with, endorsed by or sponsored by {p.nonAffiliationName}. Names are used
-            only to identify the robot.
-          </p>
-        ) : null}
       </header>
 
       <section aria-labelledby="glance-title" className="mb-8">

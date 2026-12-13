@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { brand, LastVerified, MaturityLabel } from "@platform/ui";
+import { brand } from "@platform/ui";
+import { CategoryArt } from "../../components/art/CategoryArt";
+import { ProfileCard } from "../../components/universe/ProfileCard";
+import { loadPublishedProfiles } from "../../lib/published-profiles";
 import { pageMetadata } from "../../lib/seo/site";
-import { parseEvidenceProfiles, type EvidenceProfileSummary } from "../../lib/evidence-profiles";
-import { createSupabasePublicClient } from "../../lib/supabase/public";
+import { CATEGORIES, profilesInCategory } from "../../lib/universe/categories";
 
 export const metadata: Metadata = pageMetadata({
   title: "Robotics Universe",
   description:
-    "Evidence profiles of real robots: what each one can verifiably do, what is only claimed, where every claim comes from and when it was last checked.",
+    "Explore robots by category: humanoids, industrial, healthcare, domestic, autonomous vehicles, agriculture, drones, research and security. Every published profile shows what a robot can verifiably do, with sources.",
   path: "/universe",
   siteName: brand.productName,
 });
@@ -16,92 +18,111 @@ export const metadata: Metadata = pageMetadata({
 /** Static with periodic regeneration (architecture_overview.md §13). */
 export const revalidate = 300;
 
-type LoadResult =
-  | { kind: "not_configured" }
-  | { kind: "error" }
-  | { kind: "ok"; profiles: EvidenceProfileSummary[] };
-
-interface PublicViewClient {
-  from(view: "evidence_profiles"): {
-    select(columns: string): {
-      limit(count: number): PromiseLike<{ data: unknown; error: unknown }>;
-    };
-  };
-}
-
-async function loadProfiles(): Promise<LoadResult> {
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return { kind: "not_configured" };
-  try {
-    const client = supabase as unknown as PublicViewClient;
-    const { data, error } = await client.from("evidence_profiles").select("*").limit(100);
-    if (error) return { kind: "error" };
-    return { kind: "ok", profiles: parseEvidenceProfiles(data) };
-  } catch {
-    return { kind: "error" };
-  }
-}
-
-/** S-02 Browse (first slice): a plain list of published evidence profiles. */
+/** S-02 Browse: the category guide and every published evidence profile. */
 export default async function UniversePage() {
-  const result = await loadProfiles();
+  const result = await loadPublishedProfiles();
+  const profiles = result.kind === "ok" ? result.profiles : [];
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold mb-3">Robotics Universe</h1>
-      <p className="max-w-prose mb-6 text-ink-secondary">
-        Published evidence profiles of real robots. Each profile shows what a robot can verifiably
-        do, what is only claimed, and when we last checked.
-      </p>
-
-      {result.kind === "not_configured" ? (
-        <section aria-labelledby="empty-title" className="max-w-prose rounded-lg border border-subtle bg-surface p-5" data-testid="universe-empty">
-          <h2 id="empty-title" className="text-xl font-semibold mb-2">
-            No profiles to show
-          </h2>
-          <p className="mb-2">
-            This site is not connected to a data source, so there are no published profiles to
-            list. Nothing has been published yet in any case.
+      <header className="ds-bleed ds-space page-head">
+        <div className="ds-bleed__inner">
+          <p className="ds-eyebrow">Know the machines</p>
+          <h1 className="ds-title">Robotics Universe</h1>
+          <p className="ds-lede">
+            Choose a world to explore. Each category explains a kind of robot; each published profile shows what one robot can
+            verifiably do, what is only claimed, and when we last checked.
           </p>
-          <p>
-            Read <Link href="/methods">how profiles will be labelled</Link>.
-          </p>
-        </section>
-      ) : null}
+        </div>
+      </header>
 
-      {result.kind === "error" ? (
-        <section aria-labelledby="error-title" className="max-w-prose rounded-lg border border-subtle bg-surface p-5">
-          <h2 id="error-title" className="text-xl font-semibold mb-2">
-            We couldn&apos;t load the profiles
-          </h2>
-          <p>Please try again later. The rest of the site still works.</p>
-        </section>
-      ) : null}
-
-      {result.kind === "ok" && result.profiles.length === 0 ? (
-        <section aria-labelledby="empty-title" className="max-w-prose rounded-lg border border-subtle bg-surface p-5" data-testid="universe-empty">
-          <h2 id="empty-title" className="text-xl font-semibold mb-2">
-            No profiles published yet
-          </h2>
-          <p>Profiles appear here once they have been reviewed and approved by our editors.</p>
-        </section>
-      ) : null}
-
-      {result.kind === "ok" && result.profiles.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Published evidence profiles">
-          {result.profiles.map((p) => (
-            <li key={p.slug} className="rounded-lg border border-subtle bg-surface p-4">
-              <h2 className="text-lg font-semibold mb-2">
-                <Link href={`/universe/${p.slug}`}>{p.name}</Link>
-              </h2>
-              <div className="flex flex-col items-start gap-2">
-                {p.maturity ? <MaturityLabel maturity={p.maturity} /> : null}
-                {p.lastVerified ? <LastVerified date={p.lastVerified} /> : null}
-              </div>
-            </li>
-          ))}
+      <section aria-labelledby="categories-title" className="mb-16">
+        <h2 id="categories-title" className="ds-title text-2xl">
+          Categories
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="universe-categories">
+          {CATEGORIES.map((c) => {
+            const count = profilesInCategory(profiles, c.code).length;
+            return (
+              <li key={c.code}>
+                <article className="ds-card h-full">
+                  <CategoryArt code={c.code} />
+                  <h3 className="ds-card__title">
+                    <Link className="ds-card__link" href={`/universe/category/${c.code}`}>
+                      {c.name}
+                    </Link>
+                  </h3>
+                  <p className="ds-card__body">{c.tagline}</p>
+                  <p className="ds-card__cta flex flex-wrap gap-2">
+                    <span className="ds-tag">
+                      {count} published {count === 1 ? "profile" : "profiles"}
+                    </span>
+                    {c.policy2dOnly ? <span className="ds-tag">2D only, by policy</span> : null}
+                  </p>
+                </article>
+              </li>
+            );
+          })}
         </ul>
-      ) : null}
+      </section>
+
+      <section aria-labelledby="profiles-title" className="mb-16">
+        <h2 id="profiles-title" className="ds-title text-2xl">
+          Published robot profiles
+        </h2>
+
+        {result.kind === "not_configured" ? (
+          <div className="featured-empty max-w-3xl" data-testid="universe-empty">
+            <h3 className="mb-2 text-xl font-semibold">No profiles to show</h3>
+            <p className="mb-2">
+              This site is not connected to a data source, so there are no published profiles to list. Nothing has been published
+              yet in any case.
+            </p>
+            <p>
+              Read <Link href="/methods">how profiles will be labelled</Link>, or <Link href="/explore">explore an illustrative robot</Link>.
+            </p>
+          </div>
+        ) : null}
+
+        {result.kind === "error" ? (
+          <div className="featured-empty max-w-3xl">
+            <h3 className="mb-2 text-xl font-semibold">We couldn&apos;t load the profiles</h3>
+            <p>Please try again later. The rest of the site still works.</p>
+          </div>
+        ) : null}
+
+        {result.kind === "ok" && profiles.length === 0 ? (
+          <div className="featured-empty max-w-3xl" data-testid="universe-empty">
+            <h3 className="mb-2 text-xl font-semibold">No profiles published yet</h3>
+            <p>Profiles appear here once they have been reviewed and approved by our editors.</p>
+          </div>
+        ) : null}
+
+        {profiles.length > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Published evidence profiles">
+            {profiles.map((p) => (
+              <li key={p.slug}>
+                <ProfileCard profile={p} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="explore-title" className="featured-empty mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-2xl">
+          <h2 id="explore-title" className="mb-1 text-xl font-semibold">
+            See how robots are built
+          </h2>
+          <p className="text-ink-secondary">
+            Rotate, zoom and open the parts of an illustrative humanoid and an industrial arm, then learn how to judge the claims
+            made about each part.
+          </p>
+        </div>
+        <Link href="/explore" className="ds-btn ds-btn--primary">
+          Open the 3D explorer
+        </Link>
+      </section>
     </div>
   );
 }

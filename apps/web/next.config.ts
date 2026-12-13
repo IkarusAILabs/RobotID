@@ -61,7 +61,7 @@ const workspaceRoot = path.resolve(process.cwd(), "../..");
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@platform/ui"],
+  transpilePackages: ["@platform/ui", "@platform/viewer3d", "@platform/content-schema"],
   outputFileTracingRoot: workspaceRoot,
   turbopack: {
     root: workspaceRoot,
