@@ -6,6 +6,7 @@ export * from "./rubric.ts";
 export * from "./items.ts";
 export * from "./ranks.ts";
 export * from "./special-achievements.ts";
+export * from "./quiz.ts";
 
 /** Semver of this package's rule implementations (stored in scoring_rule_versions.package_version). */
 export const SCORING_PACKAGE_VERSION = "0.1.0";

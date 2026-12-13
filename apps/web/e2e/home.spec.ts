@@ -70,6 +70,14 @@ test("the Work and career path teaches five lessons with questions that check an
   await first.getByRole("button", { name: "Check my answer" }).click();
   await expect(first.getByTestId("retrieval-feedback")).toContainText("Right.");
 
+  // Saving is opt-in, needs every answer, and is unavailable without an account service.
+  const save = page.getByRole("button", { name: "Save my answers to My Journey" });
+  await save.click();
+  await expect(page.getByTestId("practice-save-status")).toContainText("Answer every question first (1 to go)");
+  await page.getByTestId("retrieval-question").nth(1).getByLabel("Piloted").check();
+  await save.click();
+  await expect(page.getByTestId("practice-save-status")).toContainText("not available on this copy of the site");
+
   await page.getByRole("link", { name: /^Next: Reading a robot claim/ }).click();
   await expect(page.getByText("Lesson 2 of 5")).toBeVisible();
 });
@@ -189,7 +197,8 @@ test("DREAMS & NIGHTMARES carries the fiction label and publishes no unreviewed 
 test("My Journey shows the map and records nothing personal", async ({ page }) => {
   await page.goto("/journey");
   await expect(page.getByRole("heading", { level: 1, name: "My Journey" })).toBeVisible();
-  await expect(page.getByTestId("journey-status")).toContainText("nothing about what you read or answer is recorded");
+  await expect(page.getByTestId("journey-status")).toContainText("Nothing about what you read is recorded");
+  await expect(page.getByTestId("journey-practice")).toHaveCount(0);
 });
 
 test("unknown routes show the not-found page", async ({ page }) => {

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
+import { getSessionContext } from "../../lib/auth/session";
 import { COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
+import { lessonPath, parsePracticeRecord, practiceQuizSlug, type PracticeRecordEntry } from "../../lib/learning/practice";
 import { PATHWAYS } from "../../lib/readiness/pathways";
+import { WORK_PATH } from "../../lib/readiness/work-path";
 import { pageMetadata } from "../../lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -15,11 +18,20 @@ export const metadata: Metadata = pageMetadata({
 
 /**
  * My Journey (immersive_redesign.md §3). A map, not a scoreboard: pathways, missions and the
- * milestone criteria. Personal progress needs the learning schema and the server-side scoring
- * function (ADR-010), which are not live, so this page records and shows nothing personal.
+ * milestone criteria. A signed-in reader also sees their private practice record: the lesson
+ * checks they chose to save, scored on the server (ADR-010). Practice never counts towards
+ * milestones (CPF rule 3). Dynamic, because it reads the session.
  */
-export default function JourneyPage() {
+export default async function JourneyPage() {
   const first = PATHWAYS[0]?.missions[0];
+  const session = await getSessionContext();
+  let record: PracticeRecordEntry[] | null = null;
+  let recordFailed = false;
+  if (session.kind === "signed_in") {
+    const { data, error } = await session.supabase.rpc("my_practice_record");
+    recordFailed = Boolean(error);
+    record = error ? [] : parsePracticeRecord(data);
+  }
   return (
     <div className="space-y-14">
       <header className="ds-bleed ds-space page-head">
@@ -41,11 +53,20 @@ export default function JourneyPage() {
         <h2 id="status-title" className="mb-2 text-xl font-semibold">
           Your progress record
         </h2>
-        <p className="max-w-prose text-ink-secondary">
-          Personal progress will be saved privately to your account once our server-side checking is
-          live. Until then nothing about what you read or answer is recorded as progress, and this
-          page shows the same map to everyone. Exercises still tell you straight away how you did.
-        </p>
+        {record === null ? (
+          <p className="max-w-prose text-ink-secondary">
+            Nothing about what you read is recorded. Signed-in readers can choose to save their answers to the lesson
+            checks, and see them here, privately.{" "}
+            {session.kind === "signed_out" ? (
+              <>
+                <Link href="/auth/sign-in?next=%2Fjourney">Sign in</Link> to see yours.{" "}
+              </>
+            ) : null}
+            Practice tells you straight away how you did and never counts towards milestones.
+          </p>
+        ) : (
+          <PracticeRecord record={record} failed={recordFailed} />
+        )}
         {first ? (
           <p className="mt-4 flex flex-wrap gap-3">
             <Link href={first.href} className="ds-btn ds-btn--amber">
@@ -144,6 +165,47 @@ export default function JourneyPage() {
           <p className="ds-card__body">Work through a realistic case and read the debrief.</p>
         </article>
       </section>
+    </div>
+  );
+}
+
+const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+/** The reader's own saved lesson checks, latest result each, in path order. Private. */
+function PracticeRecord({ record, failed }: { record: PracticeRecordEntry[]; failed: boolean }) {
+  const bySlug = new Map(record.map((r) => [r.quiz_slug, r]));
+  const practised = WORK_PATH.filter((l) => bySlug.has(practiceQuizSlug(l.slug))).length;
+  return (
+    <div data-testid="journey-practice">
+      {failed ? (
+        <p className="mb-3 max-w-prose font-semibold">Your record could not be loaded just now. Please try again later.</p>
+      ) : (
+        <p className="mb-3 max-w-prose text-ink-secondary">
+          Only you can see this. It lists the lesson checks you chose to save, with your latest result. Practice never
+          counts towards milestones.
+        </p>
+      )}
+      <h3 className="mb-2 font-semibold">
+        Work and career learning path: {practised} of {WORK_PATH.length} lesson checks saved
+      </h3>
+      <ul className="grid gap-2">
+        {WORK_PATH.map((lesson) => {
+          const entry = bySlug.get(practiceQuizSlug(lesson.slug));
+          const when = entry ? new Date(entry.last_practised_at) : null;
+          return (
+            <li key={lesson.slug} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-subtle pb-2">
+              <Link href={lessonPath(lesson.slug)} className="min-w-64 font-medium">
+                {lesson.title}
+              </Link>
+              <span className="text-ink-secondary">
+                {entry && when && !Number.isNaN(when.getTime())
+                  ? `${entry.correct} of ${entry.total} right, saved ${DATE.format(when)}`
+                  : "Not saved yet"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

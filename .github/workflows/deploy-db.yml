@@ -65,3 +65,8 @@ jobs:
       - name: Apply migrations
         if: steps.secrets.outputs.ready == 'true'
         run: supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
+      # After the migrations, so the functions it calls exist. Bundled locally with Docker,
+      # which follows the import map into packages/scoring.
+      - name: Deploy the score-attempt Edge Function
+        if: steps.secrets.outputs.ready == 'true'
+        run: supabase functions deploy score-attempt --yes

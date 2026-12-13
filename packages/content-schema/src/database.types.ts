@@ -101,6 +101,9 @@ isOneToOne: false
 "member_documents":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_practice_record":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_staff_roles":
 { Args: Record<PropertyKey, never>; Returns: {
               "capabilities": (string)[],"granted_at": string,"mfa_verified": boolean,"role": string
@@ -137,6 +140,9 @@ isOneToOne: false
               "capabilities": (string)[],"email": string,"granted_at": string,"granted_by": string,"mfa_enrolled": boolean,"role": string,"user_id": string
             }[]
                            },
+"start_practice_attempt":
+{ Args: { "p_quiz_slug": string,"p_source_hash": string }; Returns: Json
+                           },
 "studio_add_claim":
 { Args: { "p_entity_id": string,"p_fields": Json }; Returns: string
                            },
@@ -166,10 +172,16 @@ isOneToOne: false
 "studio_import_member_documents":
 { Args: { "p_docs": Json }; Returns: number
                            },
+"studio_import_practice_quizzes":
+{ Args: { "p_import": Json }; Returns: number
+                           },
 "studio_log_correction":
 { Args: { "p_id": string,"p_summary": string }; Returns: string
                            },
 "studio_member_documents":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_practice_quizzes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_reopen_entity":
@@ -192,6 +204,9 @@ isOneToOne: false
                            },
 "submit_dp_complaint":
 { Args: { "p_contact_email"?: string,"p_details": string }; Returns: string
+                           },
+"submit_quiz_attempt":
+{ Args: { "p_answers": Json,"p_attempt_id": string }; Returns: Json
                            },
 "transition_status":
 { Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_to": string }; Returns: Json
