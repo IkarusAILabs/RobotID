@@ -4,7 +4,14 @@ import { ROLE_LABELS, type StaffRole } from "../../lib/auth/staff";
 import { SignOutButton } from "../auth/SignOutButton";
 import { notice } from "../ui-classes";
 
-export type StudioPath = "/studio" | "/studio/entities" | "/studio/sources" | "/studio/reports" | "/studio/drafts" | "/studio/admin/roles";
+export type StudioPath =
+  | "/studio"
+  | "/studio/entities"
+  | "/studio/sources"
+  | "/studio/reports"
+  | "/studio/drafts"
+  | "/studio/lessons"
+  | "/studio/admin/roles";
 
 /** Studio sub-navigation and identity line. Only links to pages that exist. */
 export function StudioChrome({
@@ -26,6 +33,7 @@ export function StudioChrome({
     { href: "/studio/sources", label: "Sources" },
     { href: "/studio/reports", label: "Error reports" },
     { href: "/studio/drafts", label: "Early access" },
+    { href: "/studio/lessons", label: "Lesson checks" },
     ...(admin ? [{ href: "/studio/admin/roles" as const, label: "Staff roles" }] : []),
   ];
   return (

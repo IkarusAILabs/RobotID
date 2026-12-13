@@ -25,7 +25,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
   });
 }
 
-/** RDY-03 one lesson of the Work and career path, with retrieval questions. Static. */
+/**
+ * RDY-03 one lesson of the Work and career path, with retrieval questions. Static: saving answers
+ * goes through a server action, so the page itself never reads the session.
+ */
 export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson: slug } = await params;
   const found = findLesson(slug);
@@ -54,8 +57,10 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         <h2 id="check-title" className="mb-2 text-2xl font-semibold">
           Check what you remember
         </h2>
-        <p className="mb-4 text-ink-secondary">Answering from memory helps it stick. Nothing is stored.</p>
-        <RetrievalQuestions questions={lesson.questions} />
+        <p className="mb-4 text-ink-secondary">
+          Answering from memory helps it stick. Your answers stay in your browser unless you choose to save them.
+        </p>
+        <RetrievalQuestions questions={lesson.questions} lessonSlug={lesson.slug} />
       </section>
 
       <nav aria-label="Lessons" className="mt-10 flex flex-wrap justify-between gap-4 border-t border-subtle pt-4">

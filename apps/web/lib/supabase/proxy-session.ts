@@ -51,7 +51,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   const { pathname, search } = request.nextUrl;
   const area = protectedAreaOf(pathname);
-  if (area === null) return response;
+  if (area === null) {
+    // Open pages matched by proxy.ts (e.g. /journey) may still show a signed-in reader's own data.
+    if (hasUser) response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
 
   let staff = false;
   let aal: Aal | null = null;

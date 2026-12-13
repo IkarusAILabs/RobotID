@@ -62,6 +62,12 @@ enabled = false
 [analytics]
 enabled = false
 
+# Scores saved practice and, later, held-out attempts as the scoring_service role (ADR-010).
+# Requires a signed-in reader's token; the function verifies it again with Supabase Auth.
+[functions.score-attempt]
+verify_jwt = true
+import_map = "./functions/score-attempt/deno.json"
+
 # Staff must use TOTP multi-factor authentication to reach Studio privileges (AUTH-07, ADR-015).
 [auth.mfa]
 max_enrolled_factors = 10

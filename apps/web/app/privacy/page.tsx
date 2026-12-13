@@ -49,6 +49,24 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "practice",
+          heading: "Answers you choose to save",
+          body: (
+            <>
+              <p>
+                The questions at the end of a lesson are checked in your browser, and nothing is sent unless you choose
+                to save your answers. If you do, we store which questions you were given, the answers you chose, whether
+                each was right and when, linked to your account. We use this only to show you your own record on My
+                Journey.
+              </p>
+              <p>
+                Other readers cannot see it, our editors have no screen that shows it, and it is never used to rank or
+                compare people. It is deleted with your account.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "analytics",
           heading: "Statistics and your opt-out",
           body: (

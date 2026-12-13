@@ -31,6 +31,11 @@ jobs:
       - run: pnpm run test
       - name: Schema lint (RLS on every table, no tables in public, definer search_path, no threat scores)
         run: pnpm --filter @platform/schema-lint run check
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the Edge Functions (Deno, with the workspace scoring package)
+        run: deno check --config supabase/functions/score-attempt/deno.json supabase/functions/score-attempt/index.ts
       - run: pnpm run build:web
       - name: Start the Hostinger entry file from the repository root
         run: |
@@ -102,16 +107,25 @@ jobs:
           retention-days: 7
 
   integration:
-    name: Sign-up and sign-in against real Supabase Auth
+    name: Sign-up, sign-in and scoring against real Supabase
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
           version: latest
-      - name: Start Supabase (database, auth, API gateway, test mailbox)
-        run: supabase start -x studio,imgproxy,logflare,vector,edge-runtime,realtime,storage-api,supavisor,postgres-meta
+      - name: Start Supabase (database, auth, API gateway, Edge Functions, test mailbox)
+        run: supabase start -x studio,imgproxy,logflare,vector,realtime,storage-api,supavisor,postgres-meta
+      - name: Check that the score-attempt Edge Function is served
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/score-attempt || true)
+            [ "$code" = "401" ] && break
+            sleep 2
+          done
+          echo "score-attempt without a token answered $code"
+          test "$code" = "401" || { supabase status; exit 1; }
       - name: Export local Supabase URL and publishable key
         run: |
           supabase status -o json > "$RUNNER_TEMP/status.json"

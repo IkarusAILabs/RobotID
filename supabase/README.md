@@ -141,6 +141,17 @@ Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
 - Limits: 10 reports per account per day and 60 anonymous reports per hour across the site; the web server also allows 5 per visitor per 10 minutes (memory only, nothing stored).
 - Only editors can read reports (`studio_error_reports`), and they change only through `studio_set_error_report_status` (Done or No change needed need a note). Retention (24 months after closure, #DL118) is not automated yet.
 
+## Practice quizzes and server-side scoring (Phase 4, increment 1; ADR-010)
+
+Migration `20261217000001_practice_quizzes.sql` adds six tables (35 in total) and the first scoring path.
+
+- **Content.** `content.quizzes`, `questions` and `question_options` hold the lesson checks, `content.scoring_rule_versions` the rule that scores them (`quiz_keyed` / `quiz-keyed-v1`, seeded). No client role can read these tables. A senior editor publishes the checks from the Studio (`/studio/lessons` → `studio_import_practice_quizzes`); the questions come from the lesson code, with a sha256 `source_hash` so a reader can only save answers to the version that is published. A changed question gets a new `item_version`; a question left out is retired, never deleted. Only `purpose = 'practice'` is allowed for now (`ck_quizzes__practice_only`).
+- **Learner data.** `learning.quiz_attempts` and `quiz_answers`: own rows only (S(O)), no client writes. `start_practice_attempt` (30 per account per hour; voids earlier unfinished attempts on the same quiz) returns the questions without keys; `submit_quiz_attempt` checks every answer belongs to a served question; `my_practice_record` returns the reader's latest scored result per quiz. Rows are erased with the account (`on delete cascade`).
+- **Scoring.** The `score-attempt` Edge Function (`supabase/functions/score-attempt`) verifies the reader's token, then, in one transaction as `scoring_service` (`set local role`), calls `learning.get_scoring_bundle` (the only way to read keys), scores with `@platform/scoring` (`scoreQuizAttempt`), and writes with `learning.apply_score_result` (idempotent per rule version). Only `scoring_service` may execute those two functions; the migration grants `scoring_service` to `postgres`, the role of the function's `SUPABASE_DB_URL`.
+- **Practice is feedback only** (CPF rule 3): no competency evidence, progress, ranks or badges are written. Those tables arrive with the held-out item banks.
+- `deploy-db.yml` deploys the function after the migrations (`supabase functions deploy score-attempt`, bundled with Docker so the import map can reach `packages/scoring`). CI type-checks it with Deno and runs it in the integration job.
+- Tests: `tests/016_practice_quizzes.sql` (28 assertions); integration test (p) in `apps/web/e2e-integration/practice.spec.ts`.
+
 ## Seed data
 
 ### Test accounts (local and CI only)
@@ -193,6 +204,7 @@ Each test file is self-contained:
 | `008_dp_complaint.sql` | 30-day acknowledgement and 1-month due deadlines; anon and learner paths; CHECK rules | 13 |
 | `009_sign_up_consent.sql` | Sign-up consents (terms required, refusals, optional keys, analytics objection); anonymous sign-in and conversion; `record_consent` / `set_analytics_opt_out` own row only | 36 |
 | `010_staff_access.sql` | `my_staff_roles`; staff at `aal1` get nothing; grant/revoke by admin at `aal2` only (admin at `aal1`, editor, senior editor and learner refused); no self-grant/self-revoke; audit rows; last-admin protection; `staff_directory` admin only | 46 |
+| `016_practice_quizzes.sql` | Only a senior editor publishes checks; keys never reach readers; attempts are per reader; only `scoring_service` reads keys and writes results, once; each reader sees only their own record; changed questions get a new version | 28 |
 
 ## Deviations and simplifications in this slice
 
