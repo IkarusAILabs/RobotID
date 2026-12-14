@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { brand } from "@platform/ui";
+import Link from "next/link";
 import { TrustPage } from "../../components/TrustPage";
+import { ComplaintForm } from "./ComplaintForm";
 
 export const metadata: Metadata = { title: "Privacy notice" };
 
@@ -88,10 +90,17 @@ export default function PrivacyPage() {
           id: "rights",
           heading: "Your rights",
           body: (
-            <p>
-              You will be able to export or delete your data from your profile, and to ask us to
-              erase it. The details will be added before accounts open.
-            </p>
+            <>
+              <p>
+                Signed in, you can download everything your account holds, or delete your account, from{" "}
+                <Link href="/profile">your profile</Link>. A deleted account is erased for good 14 days later; signing
+                in before then cancels the deletion.
+              </p>
+              <p>
+                You can also make a complaint below if you are unhappy with how we handle your data. The full notice,
+                including how to ask for erasure or correction in other ways, will be completed before launch.
+              </p>
+            </>
           ),
         },
         {
@@ -100,12 +109,12 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>
-                A complaint form will be available here. You will not need an account to use it,
-                and you will get a reference number when you submit it.
+                You do not need an account. When you send it you get a reference number, which is our
+                acknowledgement of receipt. We reply without undue delay.
               </p>
+              <ComplaintForm />
               <p>
-                The form is not available yet. If you are unhappy with how your data is handled,
-                you can also contact the Information Commission.
+                If you are not satisfied with our answer, you can complain to the Information Commission.
               </p>
             </>
           ),

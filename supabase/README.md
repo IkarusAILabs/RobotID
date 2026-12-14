@@ -152,6 +152,14 @@ Migration `20261217000001_practice_quizzes.sql` adds six tables (35 in total) an
 - `deploy-db.yml` deploys the function after the migrations (`supabase functions deploy score-attempt`, bundled with Docker so the import map can reach `packages/scoring`). CI type-checks it with Deno and runs it in the integration job.
 - Tests: `tests/016_practice_quizzes.sql` (28 assertions); integration test (p) in `apps/web/e2e-integration/practice.spec.ts`.
 
+## Data rights (PRF-04, PRF-05, PRF-07)
+
+Migration `20261218000001_data_rights.sql`:
+- `account.export_my_data()` (`public` wrapper, authenticated): the caller's account (with email), age-screen outcome, settings, consents, data-subject requests, error reports and practice attempts with the wording of each question and the options they chose. No answer keys, no other person's data, no staff identities. Logged as a closed `export` request; one per account per hour (`53400 rate_limited`). Not yet included: `editorial.change_events` audit rows that mention the account (handled on request by an admin).
+- `account.submit_dp_complaint` gains limits: 5 per account per day, 60 per hour from visitors without an account across the site.
+- Deletion uses the existing `account.delete_my_account` (14-day grace window); the Profile now has the form.
+- Tests: `tests/017_data_rights.sql` (14 assertions); integration test (d).
+
 ## Seed data
 
 ### Test accounts (local and CI only)

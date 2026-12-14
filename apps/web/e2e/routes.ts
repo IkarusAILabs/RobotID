@@ -21,6 +21,7 @@ export const ROUTES = [
   "/auth/sign-up",
   "/auth/sign-in",
   "/auth/sign-out",
+  "/auth/deleted",
   "/profile",
   "/studio",
   "/studio/mfa",

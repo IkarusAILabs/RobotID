@@ -89,6 +89,9 @@ isOneToOne: false
 "delete_my_account":
 { Args: { "p_confirmation": string }; Returns: undefined
                            },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "find_account_by_email":
 { Args: { "p_email": string }; Returns: string
                            },

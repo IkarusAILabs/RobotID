@@ -6,6 +6,10 @@ import { notice } from "../../components/ui-classes";
 import { getSessionContext } from "../../lib/auth/session";
 import { signInPathFor } from "../../lib/auth/redirect";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
+import { DeleteMyAccount, ExportMyData } from "./DataRights";
+
+/** editorial.policy_parameters account_deletion_grace_days (#DL123). */
+const DELETION_GRACE_DAYS = 14;
 
 export const metadata: Metadata = {
   title: "Your profile",
@@ -74,9 +78,22 @@ export default async function ProfilePage() {
         <h2 id="rights-title" className="text-2xl font-semibold mb-2">
           Your data and your rights
         </h2>
-        <p className="mb-2">
-          Exporting your data and deleting your account from this page are not built yet.
+        <h3 className="mt-4 mb-1 text-lg font-semibold">Download your data</h3>
+        <p className="mb-3">
+          A file with everything your account holds: your account details, settings and choices, the lesson
+          answers you saved, your reports and requests. You can download it once an hour.
         </p>
+        <ExportMyData />
+
+        <h3 className="mt-6 mb-1 text-lg font-semibold">Delete your account</h3>
+        <p className="mb-2">
+          You are signed out everywhere at once. Your account and everything linked to it, including your saved
+          answers, are erased for good {DELETION_GRACE_DAYS} days later. Changed your mind? Sign in again before then
+          and the deletion is cancelled.
+        </p>
+        <DeleteMyAccount />
+
+        <h3 className="mt-6 mb-1 text-lg font-semibold">More</h3>
         <ul className="list-disc pl-5 space-y-1">
           <li>
             <Link href="/privacy#rights">Your rights over your data</Link>

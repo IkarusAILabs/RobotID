@@ -160,6 +160,20 @@ test("privacy page has the analytics and complaint anchors", async ({ page }) =>
   await expect(page.locator("#complaint")).toBeVisible();
 });
 
+test("the complaint form validates and needs the account service", async ({ page }) => {
+  await page.goto("/privacy#complaint");
+  const form = page.getByTestId("complaint-form");
+  await form.getByRole("button", { name: "Send my complaint" }).click();
+  await expect(page.getByText("Tell us what your complaint is about").first()).toBeVisible();
+  await page.getByLabel("Your complaint").fill("My account was not deleted when I asked.");
+  await page.getByLabel("Email address for our reply (optional)").fill("not an email");
+  await form.getByRole("button", { name: "Send my complaint" }).click();
+  await expect(page.getByText("Enter an email address like name@example.com").first()).toBeVisible();
+  await page.getByLabel("Email address for our reply (optional)").fill("");
+  await form.getByRole("button", { name: "Send my complaint" }).click();
+  await expect(page.getByText("Complaints cannot be sent from this copy of the site.")).toBeVisible();
+});
+
 test("universe shows the category guide and an empty state without a data source", async ({ page }) => {
   await page.goto("/universe");
   await expect(page.getByTestId("universe-empty")).toBeVisible();
