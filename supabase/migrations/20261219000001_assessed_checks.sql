@@ -204,7 +204,7 @@ begin
     'status', v_status,
     'recheck_due_at', case when v_ev.status = 'provisional' then v_ev.recheck_due_at end,
     'confirmed_at', v_ev.confirmed_at,
-    'attempts_left', pg_catalog.greatest(v_quiz.attempt_limit - v_used, 0),
+    'attempts_left', greatest(v_quiz.attempt_limit - v_used, 0),
     'next_attempt_at', case when v_used >= v_quiz.attempt_limit then v_oldest + v_quiz.attempt_period end);
 end;
 $$;
@@ -616,7 +616,7 @@ begin
     insert into learning.user_progress (user_id, competency_code, confirmed_level_no, computed_at, rule_version_id)
     values (p_user_id, v_c.code, v_level, pg_catalog.now(), p_rule_version_id)
     on conflict (user_id, competency_code) do update
-      set confirmed_level_no = pg_catalog.greatest(learning.user_progress.confirmed_level_no, excluded.confirmed_level_no),
+      set confirmed_level_no = greatest(learning.user_progress.confirmed_level_no, excluded.confirmed_level_no),
           computed_at = excluded.computed_at, rule_version_id = excluded.rule_version_id;
   end loop;
 

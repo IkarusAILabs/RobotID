@@ -22,7 +22,7 @@ describe("parseQuizScoringBundle", () => {
   it("reads the database bundle", () => {
     const b = parseQuizScoringBundle(rawBundle());
     expect(b.attemptId).toBe("att-1");
-    expect(b.rule).toEqual({ id: "rule-1", family: "quiz_keyed", version: "quiz-keyed-v1" });
+    expect(b.rule).toEqual({ id: "rule-1", family: "quiz_keyed", version: "quiz-keyed-v1", rules: {} });
     expect(b.answers).toHaveLength(3);
     expect(b.answers[2]).toEqual({ questionId: "q3", selectedOptionIds: ["o6", "o5"], correctOptionIds: ["o5", "o6"] });
   });
