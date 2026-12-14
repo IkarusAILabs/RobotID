@@ -6,6 +6,7 @@ import {
   freshTotp,
   signInWithEmailCode,
   verifyTotp,
+  waitForEmailCooldown,
 } from "./helpers";
 
 test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a TOTP code", async ({ page }) => {
@@ -66,6 +67,9 @@ test("(e) staff without MFA enrol TOTP (QR + secret text), verify, and reach the
 test("(f) admin at aal2 sees the staff directory and the grant form; confirm dialog is accessible", async ({
   page,
 }) => {
+  test.setTimeout(150_000);
+  // An earlier spec (rights-queue) signs the admin in too; one email per minute per address.
+  await waitForEmailCooldown(ACCOUNTS.admin);
   await signInWithEmailCode(page, ACCOUNTS.admin, "/studio/admin/roles");
   await expect(page).toHaveURL(/\/studio\/mfa/);
   await verifyTotp(page, SEED_TOTP_SECRET);
