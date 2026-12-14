@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         },
         {
           id: "practice",
-          heading: "Answers you choose to save",
+          heading: "Your answers, checks and progress",
           body: (
             <>
               <p>
@@ -60,6 +60,11 @@ export default function PrivacyPage() {
                 to save your answers. If you do, we store which questions you were given, the answers you chose, whether
                 each was right and when, linked to your account. We use this only to show you your own record on My
                 Journey.
+              </p>
+              <p>
+                When you take an assessed check, we store the questions you were given, your answers, your result and,
+                once confirmed by the re-check, your level in that skill and any milestone you reach. We use these only
+                to show you your own progress.
               </p>
               <p>
                 Other readers cannot see it, our editors have no screen that shows it, and it is never used to rank or

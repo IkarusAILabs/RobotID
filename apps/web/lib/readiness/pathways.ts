@@ -60,6 +60,12 @@ export const PATHWAYS: readonly Pathway[] = [
         outcome: "Read a robot claim, break your work into tasks and plan a move.",
       },
       {
+        title: "Assessed checks",
+        href: "/ready/checks",
+        kind: "Challenge",
+        outcome: "Show what you can do on questions you have not seen, and confirm it a week later.",
+      },
+      {
         title: "Your employer pilots warehouse robots",
         href: "/ready/cases/employer-pilots-warehouse-robots",
         kind: "Decision scenario",

@@ -11,6 +11,7 @@ export type StudioPath =
   | "/studio/reports"
   | "/studio/drafts"
   | "/studio/lessons"
+  | "/studio/checks"
   | "/studio/admin/roles";
 
 /** Studio sub-navigation and identity line. Only links to pages that exist. */
@@ -34,6 +35,7 @@ export function StudioChrome({
     { href: "/studio/reports", label: "Error reports" },
     { href: "/studio/drafts", label: "Early access" },
     { href: "/studio/lessons", label: "Lesson checks" },
+    { href: "/studio/checks", label: "Assessed checks" },
     ...(admin ? [{ href: "/studio/admin/roles" as const, label: "Staff roles" }] : []),
   ];
   return (

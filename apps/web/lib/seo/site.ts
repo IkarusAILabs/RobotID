@@ -27,6 +27,7 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/ready/work/path", changeFrequency: "monthly", priority: 0.8 },
   { path: "/ready/cases", changeFrequency: "monthly", priority: 0.8 },
   { path: "/ready/demo-or-deployment", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/ready/checks", changeFrequency: "weekly", priority: 0.7 },
   { path: "/universe", changeFrequency: "daily", priority: 0.9 },
   ...CATEGORY_CODES.map((code) => ({ path: `/universe/category/${code}`, changeFrequency: "daily" as const, priority: 0.7 })),
   { path: "/explore", changeFrequency: "monthly", priority: 0.8 },
