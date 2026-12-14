@@ -3,6 +3,7 @@ import Link from "next/link";
 import { brand } from "@platform/ui";
 import { getSessionContext } from "../../lib/auth/session";
 import { COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
+import { formatWhen, levelLabel, parseProgress, type Progress } from "../../lib/learning/checks";
 import { lessonPath, parsePracticeRecord, practiceQuizSlug, type PracticeRecordEntry } from "../../lib/learning/practice";
 import { PATHWAYS } from "../../lib/readiness/pathways";
 import { WORK_PATH } from "../../lib/readiness/work-path";
@@ -27,11 +28,17 @@ export default async function JourneyPage() {
   const session = await getSessionContext();
   let record: PracticeRecordEntry[] | null = null;
   let recordFailed = false;
+  let progress: Progress | null = null;
   if (session.kind === "signed_in") {
-    const { data, error } = await session.supabase.rpc("my_practice_record");
-    recordFailed = Boolean(error);
-    record = error ? [] : parsePracticeRecord(data);
+    const [practice, mine] = await Promise.all([
+      session.supabase.rpc("my_practice_record"),
+      session.supabase.rpc("my_progress"),
+    ]);
+    recordFailed = Boolean(practice.error);
+    record = practice.error ? [] : parsePracticeRecord(practice.data);
+    progress = mine.error ? null : parseProgress(mine.data);
   }
+  const currentRank = progress?.ranks.at(-1) ?? null;
   return (
     <div className="space-y-14">
       <header className="ds-bleed ds-space page-head">
@@ -65,7 +72,10 @@ export default async function JourneyPage() {
             Practice tells you straight away how you did and never counts towards milestones.
           </p>
         ) : (
-          <PracticeRecord record={record} failed={recordFailed} />
+          <>
+            {progress ? <LevelsRecord progress={progress} /> : null}
+            <PracticeRecord record={record} failed={recordFailed} />
+          </>
         )}
         {first ? (
           <p className="mt-4 flex flex-wrap gap-3">
@@ -127,6 +137,11 @@ export default async function JourneyPage() {
             >
               <span className="min-w-56 font-semibold">{r.name}</span>
               <span className="text-ink-secondary">{r.criteria}</span>
+              {progress?.ranks.some((x) => x.code === r.rank) ? (
+                <span className="font-semibold" data-testid={`rank-reached-${r.rank}`}>
+                  Reached{currentRank?.code === r.rank ? " (your current level)" : ""}
+                </span>
+              ) : null}
             </li>
           ))}
         </ol>
@@ -170,6 +185,33 @@ export default async function JourneyPage() {
 }
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+
+/** The reader's confirmed levels, pending re-checks and current milestone. Private. */
+function LevelsRecord({ progress }: { progress: Progress }) {
+  const rank = progress.ranks.at(-1);
+  return (
+    <div className="mb-6" data-testid="journey-levels">
+      <h3 className="mb-1 font-semibold">
+        Your milestone: {rank ? `Level ${rank.level_no} · ${rank.name}` : "not reached yet"}
+      </h3>
+      <p className="mb-3 max-w-prose text-ink-secondary">
+        Levels count only when an <Link href="/ready/checks">assessed check</Link> has been passed and confirmed by a
+        re-check a week later.
+      </p>
+      <ul className="grid gap-2">
+        {progress.competencies.map((c) => (
+          <li key={c.code} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-subtle pb-2">
+            <span className="min-w-64 font-medium">{c.name}</span>
+            <span className="text-ink-secondary" data-testid={`level-${c.code}`}>
+              {c.confirmed_level_no > 0 ? `Confirmed: ${levelLabel(c.confirmed_level_no)}` : "No confirmed level yet"}
+              {c.pending.map((p) => ` · ${levelLabel(p.level_no)} passed, re-check from ${formatWhen(p.recheck_due_at)}`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** The reader's own saved lesson checks, latest result each, in path order. Private. */
 function PracticeRecord({ record, failed }: { record: PracticeRecordEntry[]; failed: boolean }) {

@@ -61,6 +61,30 @@ describe("scoreQuizAttempt", () => {
     expect(() => scoreQuizAttempt(parseQuizScoringBundle(other))).toThrow(ScoringInputError);
   });
 
+  it("decides an assessed check against the pinned pass ratio", () => {
+    const heldOut = (selected: string[], ratio: unknown = 0.8) =>
+      parseQuizScoringBundle(
+        rawBundle({
+          purpose: "retrieval_check",
+          rule: { id: "rule-h", family: "quiz_keyed", version: "quiz-held-out-v1", rules: { pass_ratio: ratio } },
+          answers: ["a", "b", "c", "d", "e"].map((k, i) => ({
+            question_id: `q${i}`,
+            selected_option_ids: [selected[i] ?? "x"],
+            correct_option_ids: [k],
+          })),
+        }),
+      );
+    expect(scoreQuizAttempt(heldOut(["a", "b", "c", "d", "x"])).outcome).toEqual({ passed: true });
+    expect(scoreQuizAttempt(heldOut(["a", "b", "c", "x", "x"])).outcome).toEqual({ passed: false });
+    expect(scoreQuizAttempt(heldOut(["a", "b", "c", "x", "x"], 0.6)).outcome).toEqual({ passed: true });
+    expect(() => scoreQuizAttempt(heldOut(["a"], 1.5))).toThrow(ScoringInputError);
+    expect(() => scoreQuizAttempt(heldOut(["a"], "0.8"))).toThrow(ScoringInputError);
+    // A practice rule cannot score an assessed check, nor the reverse.
+    const wrongRule = rawBundle({ purpose: "retrieval_check" });
+    expect(() => scoreQuizAttempt(parseQuizScoringBundle(wrongRule))).toThrow(ScoringInputError);
+    expect(scoreQuizAttempt(parseQuizScoringBundle(rawBundle())).outcome).toBeUndefined();
+  });
+
   it("refuses a question that appears twice or has no key", () => {
     const twice = rawBundle({
       answers: [

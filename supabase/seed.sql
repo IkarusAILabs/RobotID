@@ -276,3 +276,27 @@ insert into editorial.member_documents (slug, kind, area, title, sort_order, bod
     "links": [{"href": "/ready", "label": "Be ready"}]
   }$j$::jsonb)
 on conflict (slug) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Sample assessed check (development and CI only). Real banks are imported in the Studio from
+-- the private content repository; these placeholder questions are deliberately trivial.
+-- The right answer is always the option with key "a".
+-- ---------------------------------------------------------------------------
+with q as (
+  insert into content.quizzes (slug, title, description, purpose, competency_code, level_no, draw_count,
+                               attempt_limit, attempt_period, scoring_rule_version_id, status)
+  select 'sample-check', 'Sample check: evidence assessment', 'Placeholder check used in development and tests.',
+         'retrieval_check', 'evidence_assessment', 1, 3, 3, interval '24 hours', r.id, 'published'
+    from content.scoring_rule_versions r
+   where r.rule_family = 'quiz_keyed' and r.version = 'quiz-held-out-v1'
+  returning id
+), items as (
+  insert into content.questions (quiz_id, item_key, stem, explanation, display_order, is_held_out)
+  select q.id, 'sample-' || n, 'Sample question ' || n || ': which option is the sample answer?', 'Sample explanation.', n, true
+    from q, generate_series(1, 6) n
+  returning id, display_order
+)
+insert into content.question_options (question_id, option_key, option_text, is_correct, display_order)
+select i.id, o.k, o.t || ' (sample ' || i.display_order || ')', o.k = 'a', o.ord
+  from items i,
+       (values ('a', 'Sample answer', 1), ('b', 'Not the sample answer', 2), ('c', 'Also not it', 3)) as o(k, t, ord);

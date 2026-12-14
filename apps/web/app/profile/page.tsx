@@ -81,7 +81,7 @@ export default async function ProfilePage() {
         <h3 className="mt-4 mb-1 text-lg font-semibold">Download your data</h3>
         <p className="mb-3">
           A file with everything your account holds: your account details, settings and choices, the lesson
-          answers you saved, your reports and requests. You can download it once an hour.
+          answers you saved, your assessed checks, levels and milestones, your reports and requests. You can download it once an hour.
         </p>
         <ExportMyData />
 

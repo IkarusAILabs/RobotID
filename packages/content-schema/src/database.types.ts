@@ -83,7 +83,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "cancel_pending_deletion":
+            "assessed_checks":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"cancel_pending_deletion":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "delete_my_account":
@@ -105,6 +108,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_practice_record":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_progress":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_staff_roles":
@@ -143,6 +149,9 @@ isOneToOne: false
               "capabilities": (string)[],"email": string,"granted_at": string,"granted_by": string,"mfa_enrolled": boolean,"role": string,"user_id": string
             }[]
                            },
+"start_assessed_attempt":
+{ Args: { "p_quiz_slug": string }; Returns: Json
+                           },
 "start_practice_attempt":
 { Args: { "p_quiz_slug": string,"p_source_hash": string }; Returns: Json
                            },
@@ -154,6 +163,9 @@ isOneToOne: false
                            },
 "studio_add_source_snapshot":
 { Args: { "p_archived_url"?: string,"p_fetch_mode": string,"p_published_at": string,"p_publisher": string,"p_text": string,"p_tier": string,"p_title": string,"p_url": string }; Returns: string
+                           },
+"studio_assessed_checks":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_delete_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
@@ -171,6 +183,9 @@ isOneToOne: false
                            },
 "studio_error_reports":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_import_assessed_checks":
+{ Args: { "p_import": Json }; Returns: number
                            },
 "studio_import_member_documents":
 { Args: { "p_docs": Json }; Returns: number

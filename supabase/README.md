@@ -152,6 +152,17 @@ Migration `20261217000001_practice_quizzes.sql` adds six tables (35 in total) an
 - `deploy-db.yml` deploys the function after the migrations (`supabase functions deploy score-attempt`, bundled with Docker so the import map can reach `packages/scoring`). CI type-checks it with Deno and runs it in the integration job.
 - Tests: `tests/016_practice_quizzes.sql` (28 assertions); integration test (p) in `apps/web/e2e-integration/practice.spec.ts`.
 
+## Assessed checks, evidence, levels and ranks (Phase 4 increment 3; ACA-02 to ACA-05, PRF-01)
+
+Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
+- **Lookups** `content.competencies` (5, weights 25/20/20/20/15) and `content.progression_levels` (5 ranks). Rule versions `quiz-held-out-v1` (pass ratio 0.8, re-check after 7 days) and `progression` / `placeholder-v0`, both marked pending calibration.
+- **Checks** are quizzes with `purpose = 'retrieval_check'`, a competency, a level (1–3; Contribute only through reviewed artefacts), `draw_count`, and an attempt limit per period. Their banks are held-out questions imported by a senior editor (`studio_import_assessed_checks`) from the private content repository, at least twice `draw_count` so a re-check can use unseen questions. `seed.sql` adds a placeholder `sample-check` for development and CI only.
+- **Taking a check:** `start_assessed_attempt` draws unseen questions first, without keys, and refuses a confirmed level, an early re-check or a reader over the attempt limit (every start counts). `submit_quiz_attempt` is shared with practice.
+- **Scoring:** `apply_score_result` creates provisional `learning.competency_evidence` with `recheck_due_at`, or confirms it when a due re-check is passed; it refuses a pass the stored answers do not reach. The Edge Function then calls `get_progression_bundle`, computes levels and ranks with `@platform/scoring` (`computeProgression`), and `apply_progression` writes `learning.user_progress` and `learning.user_ranks`, refusing levels without confirmed held-out evidence, skipped ranks, or any downgrade (also a trigger on `user_progress`).
+- **Reading:** `assessed_checks()` (anyone; state for a signed-in reader), `my_progress()` (own levels, pending re-checks, ranks). The export now includes levels, evidence and ranks.
+- Deviations: no `retrieval_schedule` table (the re-check date is on the evidence row); partial points are always 0; badges and special achievements come later; the entry rank needs one scored check or saved lesson check.
+- Tests: `tests/018_assessed_checks.sql` (30 assertions); integration test (c).
+
 ## Data rights (PRF-04, PRF-05, PRF-07)
 
 Migration `20261218000001_data_rights.sql`:

@@ -4,12 +4,20 @@
 // 1. Verifies the token with Supabase Auth; the user id comes from the token, never the body.
 // 2. In one transaction, as the database role scoring_service (SET LOCAL ROLE):
 //    learning.get_scoring_bundle → @platform/scoring → learning.apply_score_result.
-// 3. Returns {attempt_id, correct, total}. Re-running for a scored attempt returns the same result.
+//    Then learning.get_progression_bundle → computeProgression → learning.apply_progression.
+// 3. Returns {attempt_id, correct, total} (plus passed, confirmed, recheck_due_at for an assessed
+//    check, and newly_awarded ranks). Re-running for a scored attempt returns the same result.
 //
 // The web runtime never holds scoring rights: its server action only forwards the reader's token.
 import postgres from "postgres";
 import { createClient } from "@supabase/supabase-js";
-import { ScoringInputError, parseQuizScoringBundle, scoreQuizAttempt } from "@platform/scoring";
+import {
+  ScoringInputError,
+  computeProgression,
+  parseProgressionBundle,
+  parseQuizScoringBundle,
+  scoreQuizAttempt,
+} from "@platform/scoring";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -73,9 +81,21 @@ Deno.serve(async (req) => {
       const [applied] = await tx`
         select learning.apply_score_result(${kind}, ${attemptId}::uuid, ${bundle.rule.id}::uuid,
                                            ${tx.json(JSON.parse(JSON.stringify(result)))}) as summary`;
-      return applied?.summary as { attempt_id: string; correct: number; total: number };
+
+      // Levels and ranks, recomputed from the reader's evidence in the same transaction.
+      const [prog] = await tx`select learning.get_progression_bundle(${userId}::uuid) as bundle`;
+      const progressionBundle = parseProgressionBundle(prog?.bundle);
+      const progression = computeProgression(progressionBundle);
+      await tx`
+        select learning.apply_progression(${userId}::uuid, ${progressionBundle.ruleId}::uuid,
+                                          ${tx.json(JSON.parse(JSON.stringify(progression)))})`;
+
+      return {
+        ...(applied?.summary as Record<string, unknown>),
+        newly_awarded: progression.newly_awarded,
+      };
     });
-    return reply(200, { attempt_id: summary.attempt_id, correct: summary.correct, total: summary.total });
+    return reply(200, summary);
   } catch (err) {
     if (err instanceof ScoringInputError) {
       console.error("score-attempt: bundle rejected", err.message);

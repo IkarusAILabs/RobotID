@@ -42,9 +42,9 @@ select is(
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops')
       and c.relkind in ('r', 'p')),
-  35::bigint,
-  'the schema has the 35 documented tables (26 in slice 1, plus editorial.corrections, error_reports and '
-  || 'member_documents, and the six practice-quiz tables)');
+  40::bigint,
+  'the schema has the 40 documented tables (26 in slice 1, plus editorial.corrections, error_reports and '
+  || 'member_documents, the six practice-quiz tables and the five assessed-check tables)');
 
 -- 10: public holds no tables (views and RPC wrappers only)
 select is(
