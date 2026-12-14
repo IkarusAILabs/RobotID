@@ -70,6 +70,8 @@ insert into editorial.staff_roles (user_id, role, capabilities, granted_by) valu
 
 create temp table t (k text primary key, v jsonb) on commit drop;
 grant select, insert, update on t to authenticated, anon, scoring_service;
+-- pgTAP lives in `extensions`; rolled back with the test.
+grant usage on schema extensions to scoring_service;
 insert into t
 select 'import', jsonb_build_object('checks', jsonb_build_array(jsonb_build_object(
   'slug', 'test-check-018', 'title', 'Evidence: recognise', 'competency', 'evidence_assessment', 'level', 1,
