@@ -10,6 +10,7 @@ import {
   deleteFailureMessage,
   exportFilename,
   isDeleteConfirmed,
+  parseReference,
   type DeleteResult,
   type ExportResult,
 } from "../../lib/privacy/rights";
@@ -24,6 +25,15 @@ export async function exportMyData(): Promise<ExportResult> {
   if (error) return { status: /rate_limited/.test(error.message) ? "rate_limited" : "error" };
   if (!data || typeof data !== "object") return { status: "error" };
   return { status: "ok", filename: exportFilename(new Date()), json: JSON.stringify(data, null, 2) };
+}
+
+/** PRF-05 (#DL165): an explicit erasure request, completed by an admin within one month. */
+export async function requestErasure(): Promise<{ status: "ok"; reference: string } | { status: "error" }> {
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return { status: "error" };
+  const { data, error } = await session.supabase.rpc("request_erasure");
+  const reference = parseReference(data);
+  return error || !reference ? { status: "error" } : { status: "ok", reference };
 }
 
 /**

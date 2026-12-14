@@ -163,6 +163,15 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - Deviations: no `retrieval_schedule` table (the re-check date is on the evidence row); partial points are always 0; badges and special achievements come later; the entry rank needs one scored check or saved lesson check.
 - Tests: `tests/018_assessed_checks.sql` (30 assertions); integration test (c).
 
+## Data-rights queue and explicit erasure (AUTH-08, AUTH-05 UI, PRF-05)
+
+Migration `20261220000001_rights_queue.sql`:
+- `account.request_erasure()` (Profile): an explicit erasure request (`web_form`), acknowledged at once, due within one month; asking again returns the open request; signing in does not cancel it.
+- Admin at aal2 only (`editorial.assert_admin_mfa`): `admin_dp_requests(queue, include_closed)` lists complaints or erasure/rectification requests with deadlines and overdue flags computed on read (`ack_overdue`, `overdue`, `due_soon`); `admin_log_dp_request` records requests received by email or post (deadlines from the day received); `admin_update_dp_request` moves status forward only, requires an outcome to respond or close, and records an extension (not for complaints; at most three months from receipt) with its reason; `admin_erase_on_request` erases a linked, non-staff account immediately and closes the request.
+- Every admin change is written to `editorial.change_events` with status and date fields only (`account.log_dsr_change`): complaint text and contact addresses never enter the audit log, which editors can read.
+- Not yet: a scheduled overdue alert (flags are computed when the queue is opened), email acknowledgements, and deleting the `auth.users` row after erasure (`delete-auth-user` Edge Function).
+- Tests: `tests/019_rights_queue.sql` (23 assertions); integration test (r).
+
 ## Data rights (PRF-04, PRF-05, PRF-07)
 
 Migration `20261218000001_data_rights.sql`:

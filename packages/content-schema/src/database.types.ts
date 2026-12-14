@@ -83,7 +83,19 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "assessed_checks":
+            "admin_dp_requests":
+{ Args: { "p_include_closed"?: boolean,"p_queue": string }; Returns: Json
+                           },
+"admin_erase_on_request":
+{ Args: { "p_request_id": string }; Returns: boolean
+                           },
+"admin_log_dp_request":
+{ Args: { "p_account_email"?: string,"p_channel": string,"p_contact_email"?: string,"p_details"?: string,"p_kind": string,"p_received_on": string }; Returns: string
+                           },
+"admin_update_dp_request":
+{ Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "cancel_pending_deletion":
@@ -137,6 +149,9 @@ isOneToOne: false
                            },
 "report_error":
 { Args: { "p_body": string,"p_page_path"?: string,"p_slug"?: string }; Returns: undefined
+                           },
+"request_erasure":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "revoke_staff_role":
 { Args: { "p_user_id": string }; Returns: boolean

@@ -99,7 +99,8 @@ export default function PrivacyPage() {
               <p>
                 Signed in, you can download everything your account holds, or delete your account, from{" "}
                 <Link href="/profile">your profile</Link>. A deleted account is erased for good 14 days later; signing
-                in before then cancels the deletion.
+                in before then cancels the deletion. You can also make a formal erasure request there: we complete it
+                within one month, and signing in does not cancel it.
               </p>
               <p>
                 You can also make a complaint below if you are unhappy with how we handle your data. The full notice,
