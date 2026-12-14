@@ -6,7 +6,7 @@ const row = {
   reference: "DP-0123456789AB",
   kind: "complaint",
   channel: "web_form",
-  status: "received",
+  status: "received" as const,
   requested_at: "2026-12-01T12:00:00Z",
   acknowledge_by: "2026-12-31T12:00:00Z",
   acknowledged_at: null,
