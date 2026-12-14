@@ -2,9 +2,9 @@
 
 import { ErrorSummary } from "@platform/ui";
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { dangerButton, primaryButton, textInput } from "../../components/ui-classes";
+import { dangerButton, primaryButton, secondaryButton, textInput } from "../../components/ui-classes";
 import type { DeleteResult, ExportResult } from "../../lib/privacy/rights";
-import { deleteMyAccount, exportMyData } from "./actions";
+import { deleteMyAccount, exportMyData, requestErasure } from "./actions";
 
 const EXPORT_MESSAGES: Record<Exclude<ExportResult["status"], "ok">, string> = {
   signed_out: "Your session has ended. Sign in again, then download your data.",
@@ -49,6 +49,39 @@ export function ExportMyData() {
         {pending ? "Preparing…" : "Download my data"}
       </button>
       <p role="status" className="mt-3" data-testid="export-status">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+/** PRF-05 (#DL165): an explicit erasure request; signing in does not cancel it. */
+export function RequestErasure() {
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState("");
+
+  function ask() {
+    start(async () => {
+      let r: Awaited<ReturnType<typeof requestErasure>>;
+      try {
+        r = await requestErasure();
+      } catch {
+        r = { status: "error" };
+      }
+      setMessage(
+        r.status === "ok"
+          ? `Your request is recorded. Your reference is ${r.reference}. We will erase your data within one month and tell you when it is done.`
+          : "We couldn't record your request just now. Please try again later.",
+      );
+    });
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={ask} disabled={pending} aria-busy={pending || undefined} className={secondaryButton}>
+        {pending ? "Sending…" : "Ask us to erase my data"}
+      </button>
+      <p role="status" className="mt-3" data-testid="erasure-status">
         {message}
       </p>
     </div>

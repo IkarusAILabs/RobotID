@@ -6,7 +6,7 @@ import { notice } from "../../components/ui-classes";
 import { getSessionContext } from "../../lib/auth/session";
 import { signInPathFor } from "../../lib/auth/redirect";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
-import { DeleteMyAccount, ExportMyData } from "./DataRights";
+import { DeleteMyAccount, ExportMyData, RequestErasure } from "./DataRights";
 
 /** editorial.policy_parameters account_deletion_grace_days (#DL123). */
 const DELETION_GRACE_DAYS = 14;
@@ -93,6 +93,12 @@ export default async function ProfilePage() {
         </p>
         <DeleteMyAccount />
 
+        <h3 className="mt-6 mb-1 text-lg font-semibold">Ask us to erase your data</h3>
+        <p className="mb-2">
+          A formal request under data-protection law. We erase your account and everything linked to it within one
+          month and tell you when it is done. Signing in again does not cancel it.
+        </p>
+        <RequestErasure />
         <h3 className="mt-6 mb-1 text-lg font-semibold">More</h3>
         <ul className="list-disc pl-5 space-y-1">
           <li>
