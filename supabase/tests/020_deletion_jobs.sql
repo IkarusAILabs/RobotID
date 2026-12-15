@@ -133,10 +133,12 @@ select is((select count(*) from auth.users where id = '00000000-0000-4000-8000-0
   'the erased reader''s Auth row is deleted immediately');
 select is((select count(*) from ops.auth_user_deletions), 0::bigint, 'and nothing is queued');
 
--- 24-25: scheduling is idempotent (2 jobs where pg_cron is installed, none otherwise)
+-- 24-25: scheduling is idempotent (2 jobs when pg_cron is installed and preloaded, none otherwise)
 select is(ops.schedule_maintenance(),
-  case when exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron') then 2 else 0 end,
-  'scheduling creates both jobs when pg_cron is available');
+  case when exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron')
+        and coalesce(pg_catalog.current_setting('shared_preload_libraries', true), '') like '%pg_cron%'
+       then 2 else 0 end,
+  'scheduling creates both jobs when pg_cron is usable');
 select is(ops.schedule_maintenance(), ops.schedule_maintenance(), 'rescheduling does not duplicate them');
 
 select * from finish();

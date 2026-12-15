@@ -21,7 +21,7 @@
 ## Consequences
 - **Positive:** erasure completes with no extra secret, no manual per-project step and no `service_role` key in any runtime; the path is covered by pgTAP (`tests/020_deletion_jobs.sql`); the queue keeps no identifier once a row succeeds.
 - **Negative:** the deletion bypasses GoTrue's admin API, so GoTrue writes no "user deleted" audit entry. If a future GoTrue version adds a non-cascading side effect on user deletion, this must be revisited.
-- **Operational:** where pg_cron is not installed the migration creates no schedules and logs a notice; enabling pg_cron and running `select ops.schedule_maintenance();` is a one-line step, and the function is idempotent.
+- **Operational:** the migration enables pg_cron where the deploy role may, and schedules only when it is installed and preloaded; otherwise it logs a notice, and enabling pg_cron and running `select ops.schedule_maintenance();` is a one-line step (the function is idempotent).
 - **Unchanged:** `auth.audit_log_entries` keeps past sign-in events, with the email in the payload, under either mechanism. Purging it is a separate retention decision, and the privacy notice must not claim otherwise.
 
 ## Alternatives considered

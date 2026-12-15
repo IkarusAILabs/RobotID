@@ -180,7 +180,7 @@ Migration `20261221000001_deletion_jobs.sql`:
 - `ops.purge_auth_users()`: the daily drain. Gives up on a row after five attempts, logs to `ops.job_runs` (`rows_affected`, and a note when anything is stuck), and keeps no identifier once a row succeeds.
 - `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC) and `purge-auth-users` (03:47 UTC); returns 0 and says so where pg_cron is absent. Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
 - The migration fails if the deploy role cannot delete from `auth.users`, rather than deploying a purge that would keep every deleted reader's email address.
-- **pg_cron must be installed** for the schedules to exist. Where it is not, the migration logs a notice and does nothing; enable pg_cron, then run `select ops.schedule_maintenance();`. Re-run it after a restore or after moving to a new project.
+- **pg_cron.** The migration enables `pg_cron` where the deploy role may, and creates the schedules only when it is installed **and** preloaded (`shared_preload_libraries`). Otherwise it logs a notice and schedules nothing: enable pg_cron, then run `select ops.schedule_maintenance();`. Re-run that after a restore or on a new project.
 - Immediate paths skip the queue: `account.erase_on_request` and `ops.remove_underage_account` delete the Auth row in the same transaction.
 - Why not the `delete-auth-user` Edge Function: [ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md). It needs no `service_role` key in any runtime, and pgTAP covers it.
 - Tests: `tests/020_deletion_jobs.sql` (25 assertions).

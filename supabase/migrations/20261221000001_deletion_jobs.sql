@@ -127,6 +127,26 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- pg_cron
+-- ---------------------------------------------------------------------------
+-- `supabase db lint` checks every function body and cannot resolve `cron.job` where pg_cron is not
+-- installed, so enable it here when the deploy role may. Where it cannot (a hosted project without
+-- the extension enabled), this is only a notice: no schedules are created until it is enabled and
+-- `select ops.schedule_maintenance()` is run.
+do $$
+begin
+  if not exists (select 1 from pg_catalog.pg_extension e where e.extname = 'pg_cron') then
+    begin
+      create extension pg_cron;
+      raise notice 'enabled pg_cron for the deletion jobs';
+    exception when others then
+      raise notice 'pg_cron could not be enabled here (%); enable it, then run select ops.schedule_maintenance()', sqlstate;
+    end;
+  end if;
+end
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Schedules
 -- ---------------------------------------------------------------------------
 -- pg_cron jobs run as the role that created them (the migration owner). Both commands call
@@ -138,26 +158,26 @@ volatile
 security definer
 set search_path = ''
 as $$
+declare
+  v_preload text := coalesce(pg_catalog.current_setting('shared_preload_libraries', true), '');
 begin
   if not exists (select 1 from pg_catalog.pg_namespace n where n.nspname = 'cron')
      or not exists (select 1 from pg_catalog.pg_extension e where e.extname = 'pg_cron') then
-    raise notice 'ops.schedule_maintenance: pg_cron is not installed here; schedule purge_pending_deletions and purge_auth_users by hand';
+    raise notice 'ops.schedule_maintenance: pg_cron is not installed here; enable it, then run this again';
+    return 0;
+  end if;
+  if v_preload not like '%pg_cron%' then
+    raise notice 'ops.schedule_maintenance: pg_cron is installed but not preloaded; the jobs would never run, so nothing was scheduled';
     return 0;
   end if;
 
-  -- Replacing rather than adding: re-running must not duplicate the jobs. The statements are built
-  -- with format() on purpose: `supabase db lint` checks constant EXECUTE strings even where pg_cron
-  -- is not installed, and a static reference to cron.job would fail the lint (42P01).
-  execute pg_catalog.format($fmt$
-    select cron.unschedule(jobid) from cron.job
-     where jobname in (%L, %L)
-  $fmt$, 'purge-pending-deletions', 'purge-auth-users');
+  -- Replacing rather than adding: re-running must not duplicate the jobs.
+  perform cron.unschedule(j.jobid) from cron.job j
+   where j.jobname in ('purge-pending-deletions', 'purge-auth-users');
 
   -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows.
-  execute pg_catalog.format('select cron.schedule(%L, %L, %L)',
-    'purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
-  execute pg_catalog.format('select cron.schedule(%L, %L, %L)',
-    'purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
+  perform cron.schedule('purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
+  perform cron.schedule('purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
   return 2;
 end;
 $$;
