@@ -145,13 +145,13 @@ begin
     return 0;
   end if;
 
-  -- Replacing rather than adding: re-running must not duplicate the jobs. The statements are dynamic
-  -- on purpose: `supabase db lint` checks every function body even where pg_cron is not installed,
-  -- and a static reference to cron.job would fail the lint (42P01).
-  execute $sql$
+  -- Replacing rather than adding: re-running must not duplicate the jobs. The statements are built
+  -- with format() on purpose: `supabase db lint` checks constant EXECUTE strings even where pg_cron
+  -- is not installed, and a static reference to cron.job would fail the lint (42P01).
+  execute pg_catalog.format($fmt$
     select cron.unschedule(jobid) from cron.job
-     where jobname in ('purge-pending-deletions', 'purge-auth-users')
-  $sql$;
+     where jobname in (%L, %L)
+  $fmt$, 'purge-pending-deletions', 'purge-auth-users');
 
   -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows.
   execute pg_catalog.format('select cron.schedule(%L, %L, %L)',
