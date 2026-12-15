@@ -20,7 +20,7 @@
 - **Anonymous progress** converts to a permanent account by linking an email identity. Unconverted anonymous data is purged after 30 days [Proposal].
 - **Learner sign-in: email OTP / magic link** only (no passwords). **Approved 2026-12-10 (#DL98):** UJ-6's email/password proposal was not adopted; `/auth/reset` is not built; passkeys later. **Staff: TOTP MFA mandatory.**
 - **Bot protection:** rate limits first; invisible CAPTCHA only on `/auth/*` if abuse appears (it adds a third-party origin) [Decision A9].
-- Child-signal metrics are computed as aggregates (`ops.child_use_signals`) and feed the LTBA review; an admin removal flow (`ops.remove_underage_account()`, then `delete-auth-user`) writes an `ops.underage_account_removals` row without identifiers.
+- Child-signal metrics are computed as aggregates (`ops.child_use_signals`) and feed the LTBA review; an admin removal flow (`ops.remove_underage_account()`, which deletes the Auth row at once per ADR-016) writes an `ops.underage_account_removals` row without identifiers.
 - Schema leaves room for a future `age_assurance_provider_ref` if counsel or child signals require stronger age assurance (under18 B9).
 - **Accounts identified as underage are deleted immediately, with no grace window** (#DL165): `ops.remove_underage_account()` erases at once; the 14-day self-service grace window never applies to them.
 - **Retry token (Revision 2.6, #DL163).** The 24-hour retry block uses a browser-stored token (#DL119). Its PECR basis, Sch. A1 para. 4 ("strictly necessary") or consent, is a counsel question; until answered, the privacy notice discloses it and it holds no identifier.

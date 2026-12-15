@@ -169,8 +169,21 @@ Migration `20261220000001_rights_queue.sql`:
 - `account.request_erasure()` (Profile): an explicit erasure request (`web_form`), acknowledged at once, due within one month; asking again returns the open request; signing in does not cancel it.
 - Admin at aal2 only (`editorial.assert_admin_mfa`): `admin_dp_requests(queue, include_closed)` lists complaints or erasure/rectification requests with deadlines and overdue flags computed on read (`ack_overdue`, `overdue`, `due_soon`); `admin_log_dp_request` records requests received by email or post (deadlines from the day received); `admin_update_dp_request` moves status forward only, requires an outcome to respond or close, and records an extension (not for complaints; at most three months from receipt) with its reason; `admin_erase_on_request` erases a linked, non-staff account immediately and closes the request.
 - Every admin change is written to `editorial.change_events` with status and date fields only (`account.log_dsr_change`): complaint text and contact addresses never enter the audit log, which editors can read.
-- Not yet: a scheduled overdue alert (flags are computed when the queue is opened), email acknowledgements, and deleting the `auth.users` row after erasure (`delete-auth-user` Edge Function).
+- Not yet: a scheduled overdue alert (flags are computed when the queue is opened) and email acknowledgements. Deleting the `auth.users` row after erasure is done by the deletion jobs (`20261221000001_deletion_jobs.sql`).
 - Tests: `tests/019_rights_queue.sql` (23 assertions); integration test (r).
+
+## Scheduled deletion jobs (PRF-05, AUTH-05, #DL123, #DL165)
+
+Migration `20261221000001_deletion_jobs.sql`:
+- `ops.auth_user_deletions`: the Auth user ids still to remove. `account.erase_account()` enqueues every erasure, so the self-service purge, underage removal and erasure on request all pass through it. No grants, RLS forced, no policy: only the definer functions touch it.
+- `ops.delete_auth_user(uuid)`: deletes the `auth.users` row (GoTrue's identities, sessions, refresh tokens and MFA factors cascade) and the queue row. On failure it records only the SQLSTATE and leaves the row queued.
+- `ops.purge_auth_users()`: the daily drain. Gives up on a row after five attempts, logs to `ops.job_runs` (`rows_affected`, and a note when anything is stuck), and keeps no identifier once a row succeeds.
+- `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC) and `purge-auth-users` (03:47 UTC). Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
+- The migration fails if the deploy role cannot delete from `auth.users`, rather than deploying a purge that would keep every deleted reader's email address.
+- **pg_cron.** The migration enables `pg_cron` where the deploy role may, and creates the schedules only when it is installed **and** preloaded (`shared_preload_libraries`). Otherwise it logs a notice and schedules nothing: enable pg_cron, then run `select ops.schedule_maintenance();`. Re-run that after a restore or on a new project.
+- Immediate paths skip the queue: `account.erase_on_request` and `ops.remove_underage_account` delete the Auth row in the same transaction.
+- Why not the `delete-auth-user` Edge Function: [ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md). It needs no `service_role` key in any runtime, and pgTAP covers it.
+- Tests: `tests/020_deletion_jobs.sql` (25 assertions).
 
 ## Data rights (PRF-04, PRF-05, PRF-07)
 
@@ -222,7 +235,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 26 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 41 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -233,6 +246,7 @@ Each test file is self-contained:
 | `009_sign_up_consent.sql` | Sign-up consents (terms required, refusals, optional keys, analytics objection); anonymous sign-in and conversion; `record_consent` / `set_analytics_opt_out` own row only | 36 |
 | `010_staff_access.sql` | `my_staff_roles`; staff at `aal1` get nothing; grant/revoke by admin at `aal2` only (admin at `aal1`, editor, senior editor and learner refused); no self-grant/self-revoke; audit rows; last-admin protection; `staff_directory` admin only | 46 |
 | `016_practice_quizzes.sql` | Only a senior editor publishes checks; keys never reach readers; attempts are per reader; only `scoring_service` reads keys and writes results, once; each reader sees only their own record; changed questions get a new version | 28 |
+| `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
 
 ## Deviations and simplifications in this slice
 
@@ -242,8 +256,8 @@ Each test file is self-contained:
 - **`editorial.change_events`** is a plain table. Monthly range partitioning is deferred.
 - **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity`. `editorial.record_review` is not built either, so staff insert their own reviews under RLS (`reviewer_id` must be the caller).
 - **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External review, red-team and the category-based second-approval triggers wait for their tables.
-- **`auth.users` deletion.** Erasure removes every RobotID row but leaves the `auth.users` row. The app's `delete-auth-user` Edge Function must remove it through the Auth admin API. `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
-- **Not yet built.** Rate limiting (`ops.rate_limits`), the pg_cron schedules, `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, and `transition_status`.
+- **`auth.users` deletion.** Erasure removes every RobotID row and queues the Auth user in `ops.auth_user_deletions`; `ops.purge_auth_users()` deletes `auth.users` as the migration owner, so no `service_role` key is needed in any runtime ([ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md)). `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
+- **Not yet built.** Rate limiting (`ops.rate_limits`), complaint acknowledgement emails, and the re-verification and retention jobs. `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, `transition_status` and the two deletion jobs exist.
 - **`staff_roles` writes (slice 2).** §9.2 gives admins `S I U` on `editorial.staff_roles` through RLS. Here admins write only through `grant_staff_role` / `revoke_staff_role`. That is how no-self-elevation, MFA and serialisation are enforced.
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
 - **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.

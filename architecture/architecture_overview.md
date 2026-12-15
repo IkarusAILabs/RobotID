@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-10 · **Status:** Stage 1 — approved 2026-12-10 (revision 2.5); revision 2.6 (2026-12-10): under-18 re-verification changes applied (#DL162–#DL167; §8.2, §9.3, §10); counsel-dependent items (region, analytics PECR and the retry token, retention, LTBA) marked in §23 · **Brief:** v2.5 · **Owner:** senior software architect
 
-**Companion Stage 1 documents:** [database_design.md](database_design.md) (tables, RLS policies, draft DDL) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · [product_backlog.md](product_backlog.md) · risk_register.md (internal) · ADRs in [adr/](adr/) (ADR-001 to ADR-015) · conventions in [_conventions.md](_conventions.md).
+**Companion Stage 1 documents:** [database_design.md](database_design.md) (tables, RLS policies, draft DDL) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · [product_backlog.md](product_backlog.md) · risk_register.md (internal) · ADRs in [adr/](adr/) (ADR-001 to ADR-016) · conventions in [_conventions.md](_conventions.md).
 
 **Authoritative inputs:** revised_product_brief.md (internal) (v2.4), decision_log.md (internal) (DL IDs cited as #DLnn), implementation_impact_assessment.md (internal) (authoritative table names, #DL17), information_architecture.md (internal), dreams_and_nightmares_extension_spec.md (internal), competency_and_progression_framework.md (internal), concerns_register.md (internal), technical_feasibility.md (internal), research_engine_design.md (internal), under18_requirements.md (internal).
 
@@ -25,7 +25,7 @@ RobotID is a **content-heavy, mostly-static evidence site with a small, private,
 7. **3D is an optional enhancement over first-class 2D.** The stack is R3F v9 on WebGL with Meshopt/KTX2 GLBs and self-hosted decoders, with render-on-demand. A licence-register gate and content-policy gate sit in the asset pipeline. Real military and security systems cannot carry a 3D asset (`sensitive_system_no_3d`, enforced in the database). Fictional concepts carry non-removable fiction labels in the page, the canvas and burned-in share images (#DL40, #DL76, #DL78, #DL90).
 8. **No user-to-user surface exists in the data model.** There is no table whose rows one learner can read for another learner, no public profile, no leaderboard and no AI chat (#DL09, #DL10, #DL12). RLS tests assert this.
 
-Fifteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, #DL91–#DL161). Section 23 lists the decisions requiring approval.
+Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, #DL91–#DL161). Section 23 lists the decisions requiring approval.
 
 | ADR | Title |
 |---|---|
@@ -44,6 +44,7 @@ Fifteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, 
 | [ADR-013](adr/ADR-013-capability-graph-postgres-adjacency.md) | Capability graph in Postgres adjacency + precomputed layouts |
 | [ADR-014](adr/ADR-014-pwa-scope-serwist.md) | PWA scope via Serwist |
 | [ADR-015](adr/ADR-015-age-screen-and-session-model.md) | 18+ age screen, sign-in method and anonymous-session model |
+| [ADR-016](adr/ADR-016-auth-user-deletion-in-the-database.md) | Auth-user deletion in a database job, not an Edge Function |
 
 ---
 
@@ -126,7 +127,7 @@ flowchart TB
     AUTH["Supabase Auth<br/>email OTP / magic link, staff MFA"]
     PGR["PostgREST Data API<br/>anon: `public` views + RPC wrappers only;<br/>authenticated: other schemas behind RLS"]
     PG[("Postgres<br/>schemas: public (views/RPC only), account, content,<br/>learning, editorial, staging, ops, util")]
-    EF["Edge Functions<br/>score-attempt · export-account · delete-auth-user<br/>revalidate-dispatch · research-workers (light)"]
+    EF["Edge Functions<br/>score-attempt · export-account<br/>revalidate-dispatch · research-workers (light)"]
     CRON["Supabase Cron (pg_cron)<br/>enqueue-only + observatory snapshots"]
     STO["Storage buckets<br/>assets-3d (public, immutable) · assets-2d (public)<br/>snapshots (private) · exports (private, short-lived)"]
   end
@@ -162,7 +163,7 @@ flowchart TB
 | `apps/web` | Next.js 16.x App Router, React 19, TypeScript strict, Tailwind ([Next.js 16.4](https://nextjs.org/blog/next-16-4), accessed 2026-12-10) | Rendering, routing, server actions as a backend-for-frontend (BFF): authentication check, input validation (zod), rate limiting and calls to the Data API or Edge Functions | Supabase **anon key** only; user JWT per request; HMAC secret for the revalidation webhook. **Never the service-role key** |
 | PostgREST Data API | Supabase | Read access to `public` views and the RPC wrappers in `public` for learner-owned rows (settings, saved items, private notes, consents) and staff actions; other schemas reachable by `authenticated` only behind RLS (database_design.md §3) | n/a |
 | Postgres | Supabase Postgres | System of record; RLS; publish and promotion functions; constraints and triggers that enforce content policy | n/a |
-| Edge Functions | Supabase Edge Functions (Deno) | Scoring (`score-attempt`), account export and deletion, revalidation dispatch, light research tasks | `score-attempt`: DB user granted the NOLOGIN `scoring_service` role, via pooled connection; `export-account`: the user's JWT calling `account.export_my_data()`; Auth admin key only in `delete-auth-user` [Proposal] |
+| Edge Functions | Supabase Edge Functions (Deno) | Scoring (`score-attempt`), account export, revalidation dispatch, light research tasks | `score-attempt`: DB user granted the NOLOGIN `scoring_service` role, via pooled connection; `export-account`: the user's JWT calling `account.export_my_data()`; no runtime holds the Auth admin key (ADR-016) |
 | Supabase Cron | pg_cron | Enqueue research jobs; nightly Observatory snapshots; re-verification scheduling; retention purges | n/a |
 | Storage | Supabase Storage (+ CDN) | GLB/KTX2 and 2D media (public, content-hashed); source snapshots (private); export bundles (private, signed URL, short-lived) | n/a |
 | Research Engine | `packages/research-engine` (TypeScript) | Discover, snapshot, resolve, extract, validate, detect conflicts and changes, build review packets | `research_service` Postgres role (staging only); LLM API key; no Auth keys |
@@ -201,7 +202,7 @@ RobotID/                           # GitHub: IkarusAILabs/RobotID (package scope
 │  ├─ migrations/                  # forward-only SQL migrations
 │  ├─ policies/                    # RLS policy sources (applied via migrations), one file per schema
 │  ├─ tests/                       # pgTAP RLS and constraint tests
-│  ├─ functions/                   # Edge Functions: score-attempt, export-account, delete-auth-user,
+│  ├─ functions/                   # Edge Functions: score-attempt, export-account,
 │  │                               # revalidate-dispatch, research-* (light workers)
 │  └─ seed/                        # synthetic seed data only (never production data)
 ├─ tools/                          # [Proposal] build-time only
@@ -279,9 +280,9 @@ Published views in `public` are owned by `pub_view_owner` with `security_invoker
 | `pub_view_owner` | NOLOGIN owner of `public` views | `SELECT` on published rows only (policy `TO pub_view_owner`) |
 | `ops_job` | NOLOGIN role used by pg_cron | Grants on `ops` and named maintenance functions |
 | Migration owner | Project Postgres owner (`postgres`), CI migration job only | DDL; owns schemas |
-| Supabase `service_role` | Platform key | **Not deployed to any runtime** except `delete-auth-user` (Auth admin API) [Proposal]; held in a protected GitHub environment |
+| Supabase `service_role` | Platform key | **Not deployed to any runtime** (ADR-016 removed the last proposal that needed it); held in a protected GitHub environment |
 
-Account export and deletion need no separate login role (this draft's earlier `account_admin`): they run as SECURITY DEFINER functions `account.export_my_data()` and `account.delete_my_account()` under the caller's JWT, and only the final `auth.users` deletion goes through the `delete-auth-user` Edge Function. Earlier names map as `scoring_writer` → `scoring_service`, `migration_owner` → Postgres owner (CI only).
+Account export and deletion need no separate login role (this draft's earlier `account_admin`): they run as SECURITY DEFINER functions `account.export_my_data()` and `account.delete_my_account()` under the caller's JWT, and the final `auth.users` deletion runs in `ops.purge_auth_users()` (ADR-016). Earlier names map as `scoring_writer` → `scoring_service`, `migration_owner` → Postgres owner (CI only).
 
 The role model maps to the conventions roles (`anon`, `learner` = `authenticated` with a passed age screen, `editor`, `senior_editor`, `admin`, `research_service`). [Stage 1 reconciliation — proposed] The IA's finer roles become **capability flags** in `editorial.staff_roles.capabilities` (`creation_approval` = named editorial lead, shown as `is_editorial_lead` in UI docs; `policy_review`; `asset_review`; `learning_design`; `artefact_review`), held by `editor` or `senior_editor` (§8.3). "Researcher" needs no capability: any `editor` can research. This reconciles an inconsistency between the inputs; see §22.
 
@@ -495,8 +496,7 @@ sequenceDiagram
   W->>P: account.delete_my_account('DELETE') (user JWT): status pending_deletion, 14-day grace (#DL123)
   Note over P: daily ops.purge_pending_deletions(): cascades learning rows; data_subject_requests tombstone (no personal data)
   Note over W,P: explicit erasure request: account.request_erasure() logs a due date one month ahead, admin erases by then (DL165). Underage removal: ops.remove_underage_account() erases at once with no grace window
-  P->>F: delete-auth-user (enqueued by purge job)
-  F->>AU: admin deleteUser(uid)
+  P->>P: ops.purge_auth_users() deletes the auth.users row (ADR-016)
 ```
 
 ---
@@ -587,7 +587,7 @@ upgrade-insecure-requests;
 | Hook | Implementation |
 |---|---|
 | LTBA evidence | LTBA assessment, low-risk processing assessment and Code-conformant defaults record (ADR-015, #DL162); age-screen outcome records; aggregate child-signal metrics (share of sessions in school hours and holidays vs baseline; underage reports; removals), computed as daily aggregates without user-level profiles; LTBA review reminder in the admin dashboard |
-| Underage removal | `/trust` contact route and Studio queue (`/studio/admin/accounts`) → `ops.remove_underage_account()` → **immediate** erasure (same steps as the purge job, no `pending_deletion` grace window, #DL165) + `delete-auth-user` → `ops.underage_account_removals` row (no identifiers) |
+| Underage removal | `/trust` contact route and Studio queue (`/studio/admin/accounts`) → `ops.remove_underage_account()` → **immediate** erasure (same steps as the purge job, no `pending_deletion` grace window, #DL165) + the Auth row deleted in the same transaction (ADR-016) → `ops.underage_account_removals` row (no identifiers) |
 | DP complaints | `/privacy#complaint` form (also linked from `/profile?tab=data`) → `account.submit_dp_complaint()` → `account.data_subject_requests` (`complaint`, reference, `acknowledge_by` = +30 days) → admin triage in `/studio/admin/accounts`; overdue alerts from `ops.flag_overdue_dp_requests()` (DUAA s.103, #DL164) |
 | DPIA | Data inventory (§10) maintained as a versioned file in the repo; any migration adding a column to `learning.*` or `account.*` needs a DPIA-impact label in the pull request (CI check on migration path plus PR template) [Proposal] |
 | No U2U | No table, view or RPC returns one user's content to another user (ADR-011). Error reports go to editors only and are never displayed publicly. The corrections log shows editor-written text only |
@@ -621,7 +621,7 @@ upgrade-insecure-requests;
 ### 10.2 Export and delete
 
 - **Export**: a machine-readable JSON bundle of every `learning.*` and `account.*` row the user owns (incl. the age-screen outcome, preferences and consents), produced by `account.export_my_data()`. It is generated by `export-account`, delivered by a short-lived signed URL, and purged by cron.
-- **Delete**: `account.delete_my_account()` sets `account.users.status = 'pending_deletion'` with a 14-day grace window that signing in cancels (#DL123, approved 2026-12-10, subject to counsel confirmation). When the window ends, the daily `ops.purge_pending_deletions()` cron job hard-deletes `account.users` (cascading every `learning.*` row) and `delete-auth-user` removes the Auth user; a non-personal `data_subject_requests` tombstone remains. Backups age out under the platform's backup retention, which the privacy notice must state [Verify Supabase backup retention on Pro].
+- **Delete**: `account.delete_my_account()` sets `account.users.status = 'pending_deletion'` with a 14-day grace window that signing in cancels (#DL123, approved 2026-12-10, subject to counsel confirmation). When the window ends, the daily `ops.purge_pending_deletions()` cron job hard-deletes `account.users` (cascading every `learning.*` row) and `ops.purge_auth_users()` removes the Auth user (ADR-016); a non-personal `data_subject_requests` tombstone remains. Backups age out under the platform's backup retention, which the privacy notice must state [Verify Supabase backup retention on Pro].
 - **Explicit erasure requests and underage accounts (#DL165).** The 14-day grace window applies only to self-service deletion (and is capped so it always completes within one month). An explicit erasure request (UK GDPR Art. 17, by form, email or post) is logged with `due_by` one month after receipt and completed by then; signing in does not cancel it. Accounts identified as underage are erased **immediately**, with no grace window (`ops.remove_underage_account()`).
 - **Complaints (#DL164).** DUAA s.103 (DPA 2018 s.164A, in force 19 Jun 2026): an electronic complaint form at `/privacy#complaint`; acknowledgement of receipt within 30 days (immediately, with a reference); response without undue delay; every complaint logged in `account.data_subject_requests`. The privacy notice explains that a complainant can then go to the **Information Commission** (the ICO's successor from 30 Sep 2026, #DL167).
 - **Analytics objection (#DL163).** A visible opt-out on `/privacy` for every visitor and in Profile settings for learners; honoured client-side (no events sent).
@@ -869,7 +869,7 @@ Host pricing was not researched in Stage 0 [Verify].
 | Lenses unlock; core evidence never locked (#DL35) | `learning_lenses`, `user_unlocks`; render rule | e2e |
 | No leaderboards, U2U, AI chat (#DL09, #DL10, #DL12) | ADR-011; no tables; CSP; RLS tests | pgTAP; dependency deny-list |
 | Adults only; DOB screen; LTBA; child signals (§5.1; #DL08) | ADR-015; `users` age-screen record; aggregates; removal flow | e2e; DPIA |
-| Data export and delete (feature matrix M) | `export-account`, `account.delete_my_account()`, `delete-auth-user` | e2e |
+| Data export and delete (feature matrix M) | `export-account`, `account.delete_my_account()`, `ops.purge_auth_users()` | e2e |
 | WCAG 2.2 AA incl. 3D and graphs (#DL43) | §18; `ui`, `viewer3d` | axe; manual audits |
 | Anonymous-session cache isolation (DoD; C38) | §13 rendering split | e2e isolation test |
 | Installable PWA (feature matrix S) | ADR-014; Serwist | Stage 3 test |
