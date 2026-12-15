@@ -145,13 +145,19 @@ begin
     return 0;
   end if;
 
-  -- Replacing rather than adding: re-running must not duplicate the jobs.
-  perform cron.unschedule(j.jobid) from cron.job j
-   where j.jobname in ('purge-pending-deletions', 'purge-auth-users');
+  -- Replacing rather than adding: re-running must not duplicate the jobs. The statements are dynamic
+  -- on purpose: `supabase db lint` checks every function body even where pg_cron is not installed,
+  -- and a static reference to cron.job would fail the lint (42P01).
+  execute $sql$
+    select cron.unschedule(jobid) from cron.job
+     where jobname in ('purge-pending-deletions', 'purge-auth-users')
+  $sql$;
 
   -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows.
-  perform cron.schedule('purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
-  perform cron.schedule('purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
+  execute pg_catalog.format('select cron.schedule(%L, %L, %L)',
+    'purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
+  execute pg_catalog.format('select cron.schedule(%L, %L, %L)',
+    'purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
   return 2;
 end;
 $$;
