@@ -1,6 +1,6 @@
-# RobotID database (Supabase Postgres 17): Stage 2, slices 1 and 2
+# RobotID database (Supabase Postgres 17)
 
-[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds the first runnable slices of it: 26 of the 107 tables, the identity and privacy functions, the publish gate for entity profiles (slice 1), and sign-in, consent and Studio access (slice 2). Table, column, enum, trigger and function names match the design document exactly.
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 47 of the 107 tables: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights and badge slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
 
 ## Layout
 
@@ -25,18 +25,21 @@
 | `…20261211000002_sign_up_consents.sql` | Slice 2. `account.complete_sign_up` records consents from sign-up metadata and supports anonymous sessions; `tg_auth_users__sync_anonymous`; `account.record_consent`, `account.set_analytics_opt_out` |
 | `…20261211000003_staff_admin_functions.sql` | Slice 2. `editorial.my_staff_roles`, `grant_staff_role`, `revoke_staff_role`, `staff_directory`, `find_account_by_email` |
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
+| later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs and badges — each described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (10 files, 247 assertions) |
+| `tests/*.sql` | pgTAP suites (21 files, 500 assertions) |
 
 ## What is implemented
 
-**Tables (26).**
+**Tables (47).**
 - `account`: users, user_profiles, age_screen_records, consent_records, data_subject_requests
-- `editorial`: staff_roles, policy_parameters, reviews, profile_versions, publication_events, change_events
+- `editorial`: staff_roles, policy_parameters, reviews, profile_versions, publication_events, change_events, corrections, error_reports, member_documents
 - `staging`: agents, activities, sources, source_snapshots
-- `content`: maturity_labels, deployment_statuses, entities, claims, claim_references, content_policy_flags, asset_licences, assets_3d
-- `ops`: child_use_signals, job_runs, underage_account_removals
-- `learning`: the schema exists but has no tables yet.
+- `content`: maturity_labels, deployment_statuses, entities, claims, claim_references, content_policy_flags, asset_licences, assets_3d, quizzes, questions, question_options, scoring_rule_versions, competencies, progression_levels, achievement_types, learning_lenses, badges, badge_competencies
+- `learning`: quiz_attempts, quiz_answers, competency_evidence, user_progress, user_ranks, user_badges, user_unlocks
+- `ops`: child_use_signals, job_runs, underage_account_removals, auth_user_deletions
+
+`editorial.member_documents` and `ops.auth_user_deletions` are additions beyond the Stage 1 table count (§7.16); the other 45 are design tables. The tables still to build are listed under "Deferred to later slices".
 
 **RLS.** RLS is enabled on every table, and forced when the table owner has BYPASSRLS, which Supabase's `postgres` role has. Access is deny-by-default and follows the §9 matrix:
 - Learners see only their own `account` rows.
@@ -63,6 +66,8 @@
 | `editorial.grant_staff_role` / `revoke_staff_role` | admin at `aal2` | See "Studio access and MFA" |
 | `editorial.staff_directory`, `editorial.find_account_by_email` | admin at `aal2` | Active staff with email (from `auth.users`) and whether a verified MFA factor exists; email → account id lookup |
 
+Later slices add the workflow, Studio, learning, rights and badge functions (`transition_status`, `record_review`, `studio_*`, `start_practice_attempt` / `submit_quiz_attempt` / `my_practice_record`, `assessed_checks` / `my_progress`, `admin_*` / `request_erasure`, `export_my_data`, `academy_catalogue` / `my_achievements`, the deletion jobs and `award_badges`); each is described in its section below.
+
 `publish_entity` checks:
 - The entity is `approved`.
 - An editorial approval exists on the current version hash. Any later edit invalidates it.
@@ -79,6 +84,7 @@
 **Views and RPC.**
 - Published views: `public.robots`, `public.evidence_profiles`, `public.published_claims` and `public.claim_sources` (`claim_sources` never shows snapshot text). All are owned by `pub_view_owner` with `security_invoker = false`, the choice documented in §3. They therefore trip Supabase's "security definer view" linter.
 - `public.my_settings` uses `security_invoker = true`.
+- Later slices add `public.corrections_log` and the `public` wrappers for the Studio, learning and rights functions (`studio_*`, `start_practice_attempt`, `submit_quiz_attempt`, `assessed_checks`, `my_progress`, `my_practice_record`, `academy_catalogue`, `my_achievements`, `export_my_data`, `request_erasure`, `admin_*`, `report_error`, `member_documents`, `transition_status`, `record_review`); each is listed in its section below.
 - RPC wrappers in `public`: `record_age_screen`, `submit_dp_complaint`, `delete_my_account`, `cancel_pending_deletion`, `publish_entity`, `remove_underage_account`, and from slice 2 `record_consent`, `set_analytics_opt_out`, `my_staff_roles`, `grant_staff_role`, `revoke_staff_role`, `staff_directory`, `find_account_by_email`.
 
 ## Sign-up, consent and anonymous sessions (slice 2)
@@ -119,7 +125,7 @@ Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
 - **`editorial.transition_status`** (entity profiles): `draft → automated_checks` runs the checks and lands in `editorial_review` (pass) or stays in `draft` (fail, with an `automated_checks` review listing the failures). `editorial_review → policy_review | approved`, `policy_review → second_approval | approved`, `second_approval → approved`, and back to `draft` with a note. Each step re-checks the reviews on the current version hash. It returns `{status, failures}` (the design said `void`).
 - **`editorial.record_review`** is now the only way to write `editorial.reviews` (the direct-insert policy is dropped). Claims: `accept` / `reject`, never by the claim's author or last editor; accept needs a verified quote and sets `last_verified_at`. Entities: editorial review not by the author or submitter; policy and uplift test need the `policy_review` capability; second approval needs a senior editor who has not reviewed this version. A rejection, requested changes, or a failed or unsure policy or uplift review returns the profile to `draft`.
 - **Claims**: new claims start `proposed`; status changes only through `record_review` / `publish_entity`; editing a reviewed claim, or adding or removing a quote, returns it to `proposed`; published claims are immutable.
-- **Published profiles are locked**: the entity row and its claims cannot be edited, and no claims can be added. Updating a published profile (a new version), withdrawal and rollback come later.
+- **Published profiles are locked**: the entity row and its claims cannot be edited, and no claims can be added. Updating a published profile (a new version), withdrawal and corrections are covered in "Updating, correcting and withdrawing published profiles" below.
 - **Studio RPCs** in `public` (`studio_entities`, `studio_entity`, `studio_sources`, `studio_save_entity`, `studio_add_source_snapshot`, `studio_add_claim`, `studio_delete_claim`, `studio_add_reference`, `transition_status`, `record_review`): SECURITY DEFINER, each checks for an editor at aal2. Sources are entered by editors (the editor is the provenance agent of a `fetch` activity); `studio_add_reference` finds the quote in the snapshot text and the verify trigger confirms it.
 - Not in the Studio yet: setting content-policy flags (so the policy and second-approval steps only appear for flags set in SQL), external review records, corrections.
 
@@ -148,7 +154,7 @@ Migration `20261217000001_practice_quizzes.sql` adds six tables (35 in total) an
 - **Content.** `content.quizzes`, `questions` and `question_options` hold the lesson checks, `content.scoring_rule_versions` the rule that scores them (`quiz_keyed` / `quiz-keyed-v1`, seeded). No client role can read these tables. A senior editor publishes the checks from the Studio (`/studio/lessons` → `studio_import_practice_quizzes`); the questions come from the lesson code, with a sha256 `source_hash` so a reader can only save answers to the version that is published. A changed question gets a new `item_version`; a question left out is retired, never deleted. Only `purpose = 'practice'` is allowed for now (`ck_quizzes__practice_only`).
 - **Learner data.** `learning.quiz_attempts` and `quiz_answers`: own rows only (S(O)), no client writes. `start_practice_attempt` (30 per account per hour; voids earlier unfinished attempts on the same quiz) returns the questions without keys; `submit_quiz_attempt` checks every answer belongs to a served question; `my_practice_record` returns the reader's latest scored result per quiz. Rows are erased with the account (`on delete cascade`).
 - **Scoring.** The `score-attempt` Edge Function (`supabase/functions/score-attempt`) verifies the reader's token, then, in one transaction as `scoring_service` (`set local role`), calls `learning.get_scoring_bundle` (the only way to read keys), scores with `@platform/scoring` (`scoreQuizAttempt`), and writes with `learning.apply_score_result` (idempotent per rule version). Only `scoring_service` may execute those two functions; the migration grants `scoring_service` to `postgres`, the role of the function's `SUPABASE_DB_URL`.
-- **Practice is feedback only** (CPF rule 3): no competency evidence, progress, ranks or badges are written. Those tables arrive with the held-out item banks.
+- **Practice is feedback only** (CPF rule 3): no competency evidence, progress, ranks or badges are written. Assessed checks, evidence, levels, ranks and badges arrive in the increments below.
 - `deploy-db.yml` deploys the function after the migrations (`supabase functions deploy score-attempt`, bundled with Docker so the import map can reach `packages/scoring`). CI type-checks it with Deno and runs it in the integration job.
 - Tests: `tests/016_practice_quizzes.sql` (28 assertions); integration test (p) in `apps/web/e2e-integration/practice.spec.ts`.
 
@@ -160,7 +166,7 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - **Taking a check:** `start_assessed_attempt` draws unseen questions first, without keys, and refuses a confirmed level, an early re-check or a reader over the attempt limit (every start counts). `submit_quiz_attempt` is shared with practice.
 - **Scoring:** `apply_score_result` creates provisional `learning.competency_evidence` with `recheck_due_at`, or confirms it when a due re-check is passed; it refuses a pass the stored answers do not reach. The Edge Function then calls `get_progression_bundle`, computes levels and ranks with `@platform/scoring` (`computeProgression`), and `apply_progression` writes `learning.user_progress` and `learning.user_ranks`, refusing levels without confirmed held-out evidence, skipped ranks, or any downgrade (also a trigger on `user_progress`).
 - **Reading:** `assessed_checks()` (anyone; state for a signed-in reader), `my_progress()` (own levels, pending re-checks, ranks). The export now includes levels, evidence and ranks.
-- Deviations: no `retrieval_schedule` table (the re-check date is on the evidence row); partial points are always 0; badges and special achievements come later; the entry rank needs one scored check or saved lesson check.
+- Deviations: no `retrieval_schedule` table (the re-check date is on the evidence row); partial points are always 0; special achievements come later (badges are in increment 5); the entry rank needs one scored check or saved lesson check.
 - Tests: `tests/018_assessed_checks.sql` (30 assertions); integration test (c).
 
 ## Data-rights queue and explicit erasure (AUTH-08, AUTH-05 UI, PRF-05)
@@ -256,7 +262,13 @@ Each test file is self-contained:
 | `008_dp_complaint.sql` | 30-day acknowledgement and 1-month due deadlines; anon and learner paths; CHECK rules | 13 |
 | `009_sign_up_consent.sql` | Sign-up consents (terms required, refusals, optional keys, analytics objection); anonymous sign-in and conversion; `record_consent` / `set_analytics_opt_out` own row only | 36 |
 | `010_staff_access.sql` | `my_staff_roles`; staff at `aal1` get nothing; grant/revoke by admin at `aal2` only (admin at `aal1`, editor, senior editor and learner refused); no self-grant/self-revoke; audit rows; last-admin protection; `staff_directory` admin only | 46 |
+| `011_editorial_workflow.sql` | Studio RPCs; claim review with four eyes; automated checks; state transitions; publish; the published-profile lock | 40 |
+| `012_readiness_task_groups.sql` | The twelve kinds of work; `task_group` accepted only from the list and stored in `qualifiers_json` | 7 |
+| `013_profile_updates.sql` | Reopening a published profile for a new version; retiring published claims; the public corrections log; withdrawal and its guards | 27 |
+| `014_error_reports.sql` | Intake limits and anonymity; the slug must be a live published profile; editor-only reads; status changes need a note | 16 |
+| `015_member_documents.sql` | Early-access content: signed-in readers only, reviewers' notes stripped, import by a senior editor | 17 |
 | `016_practice_quizzes.sql` | Only a senior editor publishes checks; keys never reach readers; attempts are per reader; only `scoring_service` reads keys and writes results, once; each reader sees only their own record; changed questions get a new version | 28 |
+| `017_data_rights.sql` | The export contains only the caller's own data and no answer keys; it is logged and rate-limited; complaint limits | 14 |
 | `018_assessed_checks.sql` | Held-out banks and attempt limits; a first pass is provisional with a re-check; only confirmed evidence supports a level; ranks in order and never lowered; privacy and no client writes | 30 |
 | `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
@@ -268,7 +280,7 @@ Each test file is self-contained:
 - **`research_service`** is created `NOLOGIN`. Give it `LOGIN` and a password out of band (§4 says LOGIN).
 - **Function owners.** Definer functions are owned by the migration role, not by per-schema NOLOGIN owner roles (§10).
 - **`editorial.change_events`** is a plain table. Monthly range partitioning is deferred.
-- **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity`. `editorial.record_review` is not built either, so staff insert their own reviews under RLS (`reviewer_id` must be the caller).
+- **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity` and in `editorial.record_review`, which is now the only way to write `editorial.reviews`.
 - **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External review, red-team and the category-based second-approval triggers wait for their tables.
 - **`auth.users` deletion.** Erasure removes every RobotID row and queues the Auth user in `ops.auth_user_deletions`; `ops.purge_auth_users()` deletes `auth.users` as the migration owner, so no `service_role` key is needed in any runtime ([ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md)). `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
 - **Badges (increment 5).** One award per badge (a badge's stage comes from its criteria, so there is no second stage row), no OB 3.0 columns yet, and no Studio badge editing: the eight badges and their competencies are seeded from database_design.md §15. Criteria thresholds (Apply in the named competencies) are placeholders pending calibration, and special achievements are catalogue-only until the DREAMS & NIGHTMARES challenge engine exists.
@@ -277,10 +289,10 @@ Each test file is self-contained:
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
 - **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.
 
-## Deferred to later slices (81 tables)
+## Deferred to later slices (62 tables)
 
-- **content (54)**
-  - Lookups: classification_tiers, robot_categories, competencies, competency_levels, challenge_dimensions, achievement_types, progression_levels, learning_lenses
+- **content (44)**
+  - Lookups: classification_tiers, robot_categories, competency_levels, challenge_dimensions
   - Catalogue: entity_aliases, entity_relations, entity_categories
   - Evidence: conflict_sets, conflict_set_members
   - Profile attributes: autonomy_assessments, autonomy_assessment_claims, profile_editorial_sections, editorial_section_claims
@@ -288,11 +300,12 @@ Each test file is self-contained:
   - Assets: assets_2d, concept_assets, signposting_resources
   - D&N: futures_articles, futures_labels, futures_signals, futures_mitigations, speculative_concepts, concept_perspectives, concept_elements, concept_element_extrapolations, concept_panels
   - Cases: case_studies, case_study_stages, case_study_options, case_study_items, case_study_stage_criteria, case_study_option_criteria, case_study_entities, rubric_criteria, rubric_levels
-  - Academy: learning_paths, modules, lessons, quizzes, questions, question_options, question_claims, competency_alignments, badges, badge_competencies, special_achievements, scoring_rule_versions
-- **learning (16):** quiz_attempts, quiz_answers, case_study_attempts, case_study_responses, rubric_scores, competency_evidence, user_progress, retrieval_schedule, user_ranks, user_badges, user_special_achievements, user_unlocks, saved_items, private_notes, contribute_artefacts, artefact_reviews
-- **editorial (2):** corrections, error_reports
+  - Academy: learning_paths, modules, lessons, question_claims, competency_alignments, special_achievements
+- **learning (9):** case_study_attempts, case_study_responses, rubric_scores, retrieval_schedule, user_special_achievements, saved_items, private_notes, contribute_artefacts, artefact_reviews
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
+
+`account` and `editorial` are complete. These 62 tables plus the 45 design tables already built are the design's 107; `editorial.member_documents` and `ops.auth_user_deletions` are two additions beyond the Stage 1 count (47 tables in total).
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 
