@@ -110,6 +110,8 @@ jobs:
 
   integration:
     name: Sign-up, sign-in and scoring against real Supabase
+    # The slowest job (full Supabase stack): runs on main and on demand, not on every pull request.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
