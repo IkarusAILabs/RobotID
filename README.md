@@ -86,7 +86,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 | [`architecture`](architecture) | Architecture, decision records, database design, user journeys, design system, backlog |
 | [`docs/editorial`](docs/editorial) | Worked guides for editors and the readiness content policy |
 
-The site is deployed by Ikarus AI Labs from `main`; database migrations are applied to the hosted project by the `deploy-db` workflow after CI passes.
+The site is deployed by Ikarus AI Labs from `main`; database migrations are applied to the hosted **staging** project by the `deploy-db` workflow after CI passes (a production pipeline is not wired up yet).
 
 ## Run it locally
 
@@ -109,7 +109,7 @@ pnpm lint && pnpm typecheck && pnpm test
 ## Roadmap
 
 - **Now:** the evidence-backed robot profiles and the Robotics Universe, the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and badges, and the data-rights tools (export, deletion, erasure requests).
-- **Next:** writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); profile settings, and search and filters in the Universe.
+- **Next:** writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); profile settings, and search and filters in the Universe; and the groundwork for a public release: production deployment, a licence-gated pipeline for real-robot 3D models, and the privacy, naming and accessibility sign-offs.
 - **Then:** the case-study engine and the remaining Academy paths; and *DREAMS & NIGHTMARES*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 
 The detailed plan is in [architecture/product_backlog.md](architecture/product_backlog.md).
