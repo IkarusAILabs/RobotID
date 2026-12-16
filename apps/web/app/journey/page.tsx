@@ -3,11 +3,13 @@ import Link from "next/link";
 import { brand } from "@platform/ui";
 import { getSessionContext } from "../../lib/auth/session";
 import { COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
+import { badgeStage, parseAchievements, type Achievements } from "../../lib/learning/academy";
 import { formatWhen, levelLabel, parseProgress, type Progress } from "../../lib/learning/checks";
 import { lessonPath, parsePracticeRecord, practiceQuizSlug, type PracticeRecordEntry } from "../../lib/learning/practice";
 import { PATHWAYS } from "../../lib/readiness/pathways";
 import { WORK_PATH } from "../../lib/readiness/work-path";
 import { pageMetadata } from "../../lib/seo/site";
+import { BadgeMedallion } from "../../components/academy/BadgeMedallion";
 
 export const metadata: Metadata = pageMetadata({
   title: "My Journey",
@@ -29,14 +31,17 @@ export default async function JourneyPage() {
   let record: PracticeRecordEntry[] | null = null;
   let recordFailed = false;
   let progress: Progress | null = null;
+  let achievements: Achievements | null = null;
   if (session.kind === "signed_in") {
-    const [practice, mine] = await Promise.all([
+    const [practice, mine, awards] = await Promise.all([
       session.supabase.rpc("my_practice_record"),
       session.supabase.rpc("my_progress"),
+      session.supabase.rpc("my_achievements"),
     ]);
     recordFailed = Boolean(practice.error);
     record = practice.error ? [] : parsePracticeRecord(practice.data);
     progress = mine.error ? null : parseProgress(mine.data);
+    achievements = awards.error ? null : parseAchievements(awards.data);
   }
   const currentRank = progress?.ranks.at(-1) ?? null;
   return (
@@ -74,6 +79,7 @@ export default async function JourneyPage() {
         ) : (
           <>
             {progress ? <LevelsRecord progress={progress} /> : null}
+            {achievements ? <EarnedBadges achievements={achievements} /> : null}
             <PracticeRecord record={record} failed={recordFailed} />
           </>
         )}
@@ -209,6 +215,41 @@ function LevelsRecord({ progress }: { progress: Progress }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** The reader's badges: earned only from confirmed levels, never revoked (ACA-06). Private. */
+function EarnedBadges({ achievements }: { achievements: Achievements }) {
+  const earned = achievements.badges.filter((b) => b.met);
+  return (
+    <div className="mb-6" data-testid="journey-badges">
+      <h3 className="mb-1 font-semibold">Your badges</h3>
+      <p className="mb-3 max-w-prose text-ink-secondary">
+        Each badge is earned when every competency it names is confirmed by a re-check.{" "}
+        <Link href="/academy">How levels, ranks and badges work</Link>.
+      </p>
+      {earned.length === 0 ? (
+        <p className="text-ink-secondary">
+          No badges yet. Badges recognise demonstrated reasoning; start with the Reading the evidence path.
+        </p>
+      ) : (
+        <ul className="flex flex-wrap gap-3">
+          {earned.map((b) => (
+            <li key={b.code} className="ds-card flex items-center gap-3" data-testid={`journey-badge-${b.code}`}>
+              <BadgeMedallion code={b.code} name={b.name} levelNo={b.level_no} earned />
+              <span>
+                <span className="block font-semibold">
+                  {b.name} · {badgeStage(b.level_no)}
+                </span>
+                <span className="block text-sm text-ink-secondary">
+                  {b.lens ? `Unlocks: ${b.lens.name}` : "No lens unlock."}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

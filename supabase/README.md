@@ -185,6 +185,17 @@ Migration `20261221000001_deletion_jobs.sql`:
 - Why not the `delete-auth-user` Edge Function: [ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md). It needs no `service_role` key in any runtime, and pgTAP covers it.
 - Tests: `tests/020_deletion_jobs.sql` (25 assertions).
 
+## Core badges and the Academy framework (Phase 4 increment 5; ACA-06, ACA-12)
+
+Migration `20261222000001_badges.sql` (six new tables, 47 in total):
+- **Lookups.** `content.achievement_types` (2 rows; neither category counts towards a rank, I12), `content.learning_lenses` (7) and the badge rule version `badge-confirmed-evidence-v1`, marked pending calibration.
+- **Catalogue.** `content.badges` (the eight core badges from database_design.md §15) and `content.badge_competencies`. Every badge needs Apply (level 2) in the competencies it names; Human Oversight unlocks no lens. No client role can read these tables: the catalogue comes from `academy_catalogue()`.
+- **Awarding.** `learning.user_badges` and `learning.user_unlocks`. The score-attempt Edge Function calls `learning.award_badges` in the same transaction as `apply_progression`, as `scoring_service`. A badge is written only when every competency it names has a confirmed level at or above its minimum, and the row records the confirmed evidence ids it rests on (a trigger checks them). One award per badge; never edited or revoked (trigger; DELETE remains for the erasure cascade).
+- **Reading.** `academy_catalogue()` (anyone: five competencies, four levels, five ranks, seven lenses, eight badges) and `my_achievements()` (own badges, unlocked lenses and progress towards each badge). The export now includes badges and unlocked lenses.
+- **`/academy`** (ACA-12) explains the framework, ranks and badges, with the separate "DREAMS & NIGHTMARES achievement" category, and overlays the reader's own state. `/journey` lists earned badges; an assessed-check result names a badge earned by the confirmation.
+- **Not in this increment.** Special achievements are catalogue-only: the DREAMS & NIGHTMARES challenge engine does not exist yet, so none is awarded and there is no `user_special_achievements` table. No Open Badges 3.0 columns (nothing is issued, DL36) and no Studio badge editing. Criteria and thresholds are placeholders pending calibration.
+- Tests: `tests/021_badges.sql` (26 assertions); `/academy` is in the accessibility sweep and an integration test checks the catalogue.
+
 ## Data rights (PRF-04, PRF-05, PRF-07)
 
 Migration `20261218000001_data_rights.sql`:
@@ -235,7 +246,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 41 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 47 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -246,7 +257,10 @@ Each test file is self-contained:
 | `009_sign_up_consent.sql` | Sign-up consents (terms required, refusals, optional keys, analytics objection); anonymous sign-in and conversion; `record_consent` / `set_analytics_opt_out` own row only | 36 |
 | `010_staff_access.sql` | `my_staff_roles`; staff at `aal1` get nothing; grant/revoke by admin at `aal2` only (admin at `aal1`, editor, senior editor and learner refused); no self-grant/self-revoke; audit rows; last-admin protection; `staff_directory` admin only | 46 |
 | `016_practice_quizzes.sql` | Only a senior editor publishes checks; keys never reach readers; attempts are per reader; only `scoring_service` reads keys and writes results, once; each reader sees only their own record; changed questions get a new version | 28 |
+| `018_assessed_checks.sql` | Held-out banks and attempt limits; a first pass is provisional with a re-check; only confirmed evidence supports a level; ranks in order and never lowered; privacy and no client writes | 30 |
+| `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
+| `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
 
 ## Deviations and simplifications in this slice
 
@@ -257,6 +271,7 @@ Each test file is self-contained:
 - **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity`. `editorial.record_review` is not built either, so staff insert their own reviews under RLS (`reviewer_id` must be the caller).
 - **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External review, red-team and the category-based second-approval triggers wait for their tables.
 - **`auth.users` deletion.** Erasure removes every RobotID row and queues the Auth user in `ops.auth_user_deletions`; `ops.purge_auth_users()` deletes `auth.users` as the migration owner, so no `service_role` key is needed in any runtime ([ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md)). `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
+- **Badges (increment 5).** One award per badge (a badge's stage comes from its criteria, so there is no second stage row), no OB 3.0 columns yet, and no Studio badge editing: the eight badges and their competencies are seeded from database_design.md §15. Criteria thresholds (Apply in the named competencies) are placeholders pending calibration, and special achievements are catalogue-only until the DREAMS & NIGHTMARES challenge engine exists.
 - **Not yet built.** Rate limiting (`ops.rate_limits`), complaint acknowledgement emails, and the re-verification and retention jobs. `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, `transition_status` and the two deletion jobs exist.
 - **`staff_roles` writes (slice 2).** §9.2 gives admins `S I U` on `editorial.staff_roles` through RLS. Here admins write only through `grant_staff_role` / `revoke_staff_role`. That is how no-self-elevation, MFA and serialisation are enforced.
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.

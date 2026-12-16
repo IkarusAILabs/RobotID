@@ -10,6 +10,7 @@ const STATIC = new Set([
   "/journey",
   "/dreams-nightmares",
   "/ready",
+  "/academy",
   "/ready/work",
   "/ready/work/path",
   "/ready/cases",

@@ -4,9 +4,11 @@
 // 1. Verifies the token with Supabase Auth; the user id comes from the token, never the body.
 // 2. In one transaction, as the database role scoring_service (SET LOCAL ROLE):
 //    learning.get_scoring_bundle → @platform/scoring → learning.apply_score_result.
-//    Then learning.get_progression_bundle → computeProgression → learning.apply_progression.
+//    Then learning.get_progression_bundle → computeProgression → learning.apply_progression,
+//    then learning.award_badges (confirmed levels only).
 // 3. Returns {attempt_id, correct, total} (plus passed, confirmed, recheck_due_at for an assessed
-//    check, and newly_awarded ranks). Re-running for a scored attempt returns the same result.
+//    check, newly_awarded ranks and newly_awarded_badges). Re-running for a scored attempt returns
+//    the same result.
 //
 // The web runtime never holds scoring rights: its server action only forwards the reader's token.
 import postgres from "postgres";
@@ -90,9 +92,13 @@ Deno.serve(async (req) => {
         select learning.apply_progression(${userId}::uuid, ${progressionBundle.ruleId}::uuid,
                                           ${tx.json(JSON.parse(JSON.stringify(progression)))})`;
 
+      // Core badges rest on the confirmed levels just written; re-running awards nothing new.
+      const [badges] = await tx`select learning.award_badges(${userId}::uuid) as awarded`;
+
       return {
         ...(applied?.summary as Record<string, unknown>),
         newly_awarded: progression.newly_awarded,
+        newly_awarded_badges: badges?.awarded ?? [],
       };
     });
     return reply(200, summary);

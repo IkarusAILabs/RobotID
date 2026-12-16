@@ -60,6 +60,14 @@ export function parseStartedCheck(raw: unknown): StartedCheck | null {
   return parsed.success ? parsed.data : null;
 }
 
+const AwardedBadgeSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  level_no: z.number().int().min(1).max(4),
+  lens: z.string().nullable(),
+});
+export type AwardedBadge = z.infer<typeof AwardedBadgeSchema>;
+
 const ScoredCheckSchema = z.object({
   correct: z.number().int().min(0),
   total: z.number().int().min(1),
@@ -68,6 +76,7 @@ const ScoredCheckSchema = z.object({
   confirmed: z.boolean(),
   recheck_due_at: z.string().nullable(),
   newly_awarded: z.array(z.string()).optional(),
+  newly_awarded_badges: z.array(AwardedBadgeSchema).optional(),
 });
 export type ScoredCheck = z.infer<typeof ScoredCheckSchema>;
 

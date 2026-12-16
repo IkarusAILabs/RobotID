@@ -8,6 +8,7 @@ export const ROUTES = [
   "/dreams-nightmares",
   "/journey",
   "/ready",
+  "/academy",
   "/ready/demo-or-deployment",
   "/ready/work",
   "/ready/work/path",
