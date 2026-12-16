@@ -4,11 +4,10 @@ import type { NextConfig } from "next";
 /**
  * Security headers (architecture_overview.md §9.1–§9.2).
  *
- * Baseline CSP without nonces: public pages are statically rendered, so a per-request nonce
- * is not available, and Next's App Router emits small inline bootstrap scripts. Until the
- * Stage 2 nonce spike (proxy.ts + dynamic rendering for nonce routes) lands, script-src
- * allows 'unsafe-inline' but no third-party origin. connect-src adds the Supabase origin only
- * when it is configured.
+ * CSP without nonces: public pages are statically rendered, so a per-request nonce is not
+ * available. Next's experimental SRI (hash-based) keeps them static, and script-src is
+ * 'self' only in production (SEC-06). style-src still allows 'unsafe-inline' for React style
+ * attributes. connect-src adds the Supabase origin only when it is configured.
  */
 const isDev = process.env.NODE_ENV === "development";
 
@@ -26,7 +25,7 @@ function contentSecurityPolicy(): string {
   const supabase = supabaseOrigin();
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", ...(isDev ? ["'unsafe-inline'", "'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...(supabase ? [supabase] : [])],
     "font-src": ["'self'"],
@@ -60,6 +59,7 @@ const workspaceRoot = path.resolve(process.cwd(), "../..");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: { sri: { algorithm: "sha256" } },
   poweredByHeader: false,
   transpilePackages: ["@platform/ui", "@platform/viewer3d", "@platform/content-schema"],
   outputFileTracingRoot: workspaceRoot,
