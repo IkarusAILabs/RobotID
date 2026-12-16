@@ -1,6 +1,6 @@
 # RobotID: product backlog and release plan
 
-**Date:** 2026-12-11 **Revision 2.8 (2026-12-11): readiness purpose (#DL169–#DL174): new epic EP-34 "Be ready" (10 stories: 7 Must, 2 Should, 1 Won't); "Demo or deployment?" (CSC-02, HOME-01) and the Work and career path brought forward to the slices after the first published profiles (§11.0).** **Revision 2.7 (2026-12-10): product name RobotID chosen (#DL168); EXT-01 now covers "RobotID" clearance; EXT-22 chosen, pending clearance; PRD-06 and POL-16 refer to "RobotID".**
+**Date:** 2026-12-16 **Revision 2.9 (2026-12-16): architecture review against `main` (`bfe1e39`): new §11.0a (status by epic and build-order deviation); §11.0 "what remains" re-ordered around the release gates; Stage 1 wording corrected. No story added, removed or re-prioritised; counts unchanged.** **Revision 2.8 (2026-12-11): readiness purpose (#DL169–#DL174): new epic EP-34 "Be ready" (10 stories: 7 Must, 2 Should, 1 Won't); "Demo or deployment?" (CSC-02, HOME-01) and the Work and career path brought forward to the slices after the first published profiles (§11.0).** **Revision 2.7 (2026-12-10): product name RobotID chosen (#DL168); EXT-01 now covers "RobotID" clearance; EXT-22 chosen, pending clearance; PRD-06 and POL-16 refer to "RobotID".**
 **Status:** Stage 1 — approved 2026-12-10 (revision 2.5); backlog decisions approved (#DL149–#DL156); **revision 2.6 (2026-12-10): under-18 re-verification changes applied (#DL162–#DL167): four new Must stories (POL-18, AUTH-08, PRF-07, TRU-09), POL-07, POL-08, AUTH-01, AUTH-05, PRF-03, PRF-05, COM-01, TRU-07, OBS-06 and EXT-07 updated, EXT-18 closed**; EXT items remain open client/external actions
 **Brief:** v2.8 (revised_product_brief.md (internal))
 **Owner role:** Delivery lead
@@ -127,7 +127,7 @@ Packages: `packages/scoring` (EP-20), `packages/case-engine` (EP-23), `packages/
 
 ## 3. Stage 1: architecture and policies
 
-Stage 1 is the current stage. Its engineering output is the Stage 1 document set; its **policy** output is the epic below. Policies are drafted in Stage 1, published as public pages in EP-31 and signed off in Stage 8. The roadmap moved them here because the review workflow is the product's safety system (implementation_impact_assessment.md (internal), Conclusion).
+Stage 1 produced the document set; its **policy** output is the epic below and is still being finished while Stage 2 and later work proceed (status in §11.0a). Policies are drafted in Stage 1, published as public pages in EP-31 and signed off in Stage 8. The roadmap moved them here because the review workflow is the product's safety system (implementation_impact_assessment.md (internal), Conclusion).
 
 ### EP-01 Editorial, safety and privacy policies (`studio`, `trust`) — Stage 1
 
@@ -823,11 +823,48 @@ New supporting items: **POL-19** readiness content policy (protective-only rule,
 
 Slices 1-3 are built (2026-12-11 to 2026-12-16; see Progress above): **"Demo or deployment?"** and the **Be ready** hub (RDY-04, RDY-01), the **Work and career** path with the readiness content policy (RDY-02, RDY-03, RDY-08, POL-19), and published-profile versions, withdrawal and corrections (remaining STU stories). The Phase 4 learning increments are built as well: practice quizzes, assessed checks with levels and ranks, data rights, the rights queue, scheduled deletion jobs, core badges and `/academy`.
 
-What remains, in order:
-1. **Home and personal safety** (RDY-05), after counsel review (EXT-23); signed-in early access exists at `/ready/members`, the open launch waits for the reviews.
-2. **Conflict and security** (RDY-06), after policy review.
+What remains, in order (revised 2026-12-16 after the architecture review):
+1. **Release gates that the live site has already outrun** (no new feature work needed, but each blocks the closed beta): a recorded decision on the site's status and indexing (see architecture_overview.md §0.1, risk 1); the CSP nonce spike (SEC-06); the tracker allow-list build check (SEC-08; first cut added, see §11.0a); the production deploy path and restore drill (PLT-03, OBS-05); the hosting ADR (D1).
+2. **Learning content, because the engine is built and the content is not:** write and review the assessed-check banks (EP-21), then calibrate pass marks, rank thresholds and badge criteria (ACA-04 to ACA-06). Until then label awards as provisional.
+3. **Real-robot evidence and 3D:** `tools/asset-pipeline` (ADR-008, POC-01 to POC-04) and the public 3D asset view; the Research Engine (EP-18) only if hand-curation cannot reach the 20-profile target (CNT-01).
+4. **Home and personal safety** (RDY-05), after counsel review (EXT-23); signed-in early access exists at `/ready/members`, the open launch waits for the reviews.
+5. **Conflict and security** (RDY-06), after policy review.
 
-Then the remaining Academy work (the real assessed-check banks EP-21, calibration, the remaining learning paths), the case-study engine and further 3D work (the real-robot viewer) continue as planned.
+Then the remaining learning paths, the case-study engine wiring (`packages/case-engine` exists; tables, UI and rubric evidence do not) and DREAMS & NIGHTMARES concept content continue as planned.
+
+### 11.0a Status by epic against the roadmap (2026-12-16)
+
+Epic-level only; story-level status is in the prose above. "Built" means in `main` with tests; it does not mean content is complete or reviewed.
+
+**Sequence note.** The plan ran Stage 2 → 3 (3D PoC) → 4 (Universe and Research Engine) → 5 (Academy). Delivery instead went learner-first after the first profiles: Academy scoring, badges and data rights were built before the 3D asset pipeline and the Research Engine. This is acceptable because those stages do not block the learning path, and it matches the readiness re-ordering of #DL174. It leaves Stage 3 and Stage 4 as the largest unbuilt engineering areas, and it means the first-release critical path (§12) is now content, review and external gates rather than engineering.
+
+| Epic | Status | Notes |
+|---|---|---|
+| EP-01 Policies | Partial | POL-19 drafted (`docs/editorial/readiness-content-policy.md`). The other policies are held outside this repository; sign-off status cannot be verified here |
+| EP-03 Delivery set-up | Not verifiable here | Internal |
+| EP-04 Platform | Built, gaps | Monorepo, CI, migrations, typegen with drift check, seed. Gaps: PLT-06 preview deployments; PLT-03 production project and pipeline (staging only) |
+| EP-05 Auth and age screen | Built | OTP sign-in, neutral age screen, staff MFA, underage removal, rights queue. AUTH-03 (anonymous progress, S) not built |
+| EP-06 Security and RLS | Mostly built | SEC-01 to SEC-05, SEC-07, SEC-09, SEC-12 built. SEC-06 partial (CSP uses `unsafe-inline`), SEC-08 first cut in CI (`tools/origin-check.mjs`: tracker-package deny-list and third-party resources in pre-rendered pages; dynamic pages and bundled JS are not scanned, the CSP is the runtime backstop), SEC-10 pen test and SEC-11 rate-limit coverage not verified |
+| EP-07 Design system | Built | `packages/ui`; labels and notices in use |
+| EP-08 Studio core | Partial | Entities, sources, claims, review and publish, corrections, withdrawal, roles, accounts, lessons, checks, reports, drafts. Not built: concept editor and asset registers (STU-07 to STU-10), external-review record (STU-14) |
+| EP-09 Observability | Not started | No logging, uptime or error-tracking work in the repository |
+| EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 budgets not enforced in CI |
+| EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. No asset pipeline, GLBs, device-budget measurements or concept assets |
+| EP-14 PWA | Manifest only | No service worker |
+| EP-15 Catalogue | Partial | Universe, profiles, category guide. Search, filters, compare not built |
+| EP-16 Evidence model | Built | Verbatim quote check, versions, evidence classes |
+| EP-17 Connections, EP-18 Research Engine | Not started | |
+| EP-19 Seed content | Partial | First profiles only; target is 20 (CNT-01) |
+| EP-20 Academy engine | Built, placeholders | Practice and assessed checks, 7-day re-check, levels, ranks, eight badges, `/academy`. Thresholds are placeholders. Not built: ACA-08 and ACA-09 (special achievements are catalogue-only), ACA-10 lenses beyond unlock records, ACA-11 pre/post instruments. ACA-01 paths live under `/ready`, not `/academy/paths/...` |
+| EP-21 Item banks | Not started | The main learning blocker |
+| EP-22 Profile | Mostly built | PRF-01, 04, 05, 07 built. PRF-02 partial; PRF-03 settings only cover theme |
+| EP-23 Case engine | Package only | Pure engine and validator with tests; no schema, UI or scoring wiring |
+| EP-24 to EP-28 Cases, Dragonfly, Observatory, D&N | Hub only | D&N hub with rules and labels, no concepts. Two readiness cases under EP-34 |
+| EP-29 Home | Built (first cut) | |
+| EP-30 Measurement | Not started | |
+| EP-31 Trust pages | Built, content pending | About, methods, content policy, corrections, accessibility, licences, privacy, terms. Counsel review (EXT-02, EXT-03) and named editor (TRU-01) outstanding |
+| EP-32 Production readiness | Not started | |
+| EP-34 Be ready | Mostly built | RDY-01 to RDY-04, RDY-07 (Work cases), RDY-08, RDY-09 first cut. RDY-05 and RDY-06 gated on review; Home material in early access only |
 
 ### 11.1 Increments
 
