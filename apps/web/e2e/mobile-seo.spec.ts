@@ -30,6 +30,8 @@ test.describe("on a phone-sized screen", () => {
   }
 
   test("the open menu passes axe", async ({ page }) => {
+    // Reduced motion removes the page's looping animations, which made contrast readings vary.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Readiness Academy" })).toBeVisible();
@@ -37,6 +39,7 @@ test.describe("on a phone-sized screen", () => {
     await page.evaluate(() =>
       Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
     );
+    await page.waitForTimeout(300);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
