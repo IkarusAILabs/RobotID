@@ -83,7 +83,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "admin_dp_requests":
+            "academy_catalogue":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_dp_requests":
 { Args: { "p_include_closed"?: boolean,"p_queue": string }; Returns: Json
                            },
 "admin_erase_on_request":
@@ -117,6 +120,9 @@ isOneToOne: false
 { Args: { "p_slug": string }; Returns: Json
                            },
 "member_documents":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_achievements":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_practice_record":

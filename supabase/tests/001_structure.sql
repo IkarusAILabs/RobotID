@@ -35,16 +35,17 @@ select ok(
            where r.oid = (select c.relowner from pg_catalog.pg_class c where c.oid = 'content.entities'::regclass)),
   'RLS is forced on every RobotID table');
 
--- 9: the slice has exactly the 41 tables it documents
+-- 9: the slice has exactly the 47 tables it documents
 select is(
   (select count(*)
      from pg_catalog.pg_class c
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops')
       and c.relkind in ('r', 'p')),
-  41::bigint,
-  'the schema has the 41 documented tables (26 in slice 1, plus editorial.corrections, error_reports and '
-  || 'member_documents, the six practice-quiz tables, the five assessed-check tables and the auth-user deletion queue)');
+  47::bigint,
+  'the schema has the 47 documented tables (26 in slice 1, plus editorial.corrections, error_reports and '
+  || 'member_documents, the six practice-quiz tables, the five assessed-check tables, the auth-user '
+  || 'deletion queue, and the six badge tables)');
 
 -- 10: public holds no tables (views and RPC wrappers only)
 select is(

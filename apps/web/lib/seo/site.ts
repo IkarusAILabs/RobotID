@@ -23,6 +23,7 @@ export function siteUrl(): URL {
 export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | "weekly" | "monthly"; priority: number }[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/ready", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/academy", changeFrequency: "monthly", priority: 0.7 },
   { path: "/ready/work", changeFrequency: "weekly", priority: 0.9 },
   { path: "/ready/work/path", changeFrequency: "monthly", priority: 0.8 },
   { path: "/ready/cases", changeFrequency: "monthly", priority: 0.8 },

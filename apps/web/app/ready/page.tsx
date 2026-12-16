@@ -145,9 +145,12 @@ export default async function ReadyPage() {
           Learning milestones
         </h2>
         <p className="max-w-prose text-ink-secondary">
-          Progress is recognised for what you can show, never for time spent or pages read. Milestones are private to you and will
-          be awarded only after your answers are checked on our servers. That service is not live yet, so no milestones are
-          awarded today.
+          Progress is recognised for what you can show, never for time spent or pages read. Milestones are private to you
+          and are awarded only after your answers are checked on our servers.{" "}
+          <Link href="/academy" className="font-semibold">
+            How levels, ranks and badges work
+          </Link>
+          .
         </p>
         <p className="mt-2 max-w-prose font-semibold">{RANK_DISCLAIMER}</p>
         <ol className="mt-4 grid gap-3 md:grid-cols-5">

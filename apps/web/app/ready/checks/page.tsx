@@ -45,7 +45,13 @@ export default async function ChecksPage() {
           <li>We do not show the right answers afterwards, because the questions are used again.</li>
           <li>Your results are private. There are no leaderboards and no public profiles.</li>
         </ul>
-        <p className="mt-3 text-sm text-ink-secondary">{RANK_DISCLAIMER} The pass marks are provisional until they are calibrated.</p>
+        <p className="mt-3 text-sm text-ink-secondary">
+          {RANK_DISCLAIMER} The pass marks are provisional until they are calibrated.{" "}
+          <Link href="/academy" className="font-semibold">
+            How levels, ranks and badges work
+          </Link>
+          .
+        </p>
       </header>
 
       <section aria-labelledby="checks-title" data-testid="checks-list">

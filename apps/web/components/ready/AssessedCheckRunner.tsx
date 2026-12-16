@@ -164,6 +164,7 @@ function ResultMessage({ result }: { result: ScoredCheck }) {
     return (
       <p data-testid="check-result">
         <strong>Confirmed.</strong> {score} This level is now part of your record. <Link href="/journey">See My Journey</Link>
+        <AwardedBadges badges={result.newly_awarded_badges} />
       </p>
     );
   }
@@ -171,6 +172,7 @@ function ResultMessage({ result }: { result: ScoredCheck }) {
     return (
       <p data-testid="check-result">
         <strong>Passed.</strong> {score} <Link href="/journey">See My Journey</Link>
+        <AwardedBadges badges={result.newly_awarded_badges} />
       </p>
     );
   }
@@ -178,6 +180,19 @@ function ResultMessage({ result }: { result: ScoredCheck }) {
     <p data-testid="check-result">
       <strong>Passed.</strong> {score} To confirm the level, take the re-check from {formatWhen(result.recheck_due_at)}: it
       shows the learning has lasted. <Link href="/journey">See My Journey</Link>
+      <AwardedBadges badges={result.newly_awarded_badges} />
     </p>
+  );
+}
+
+/** A quiet inline award note: no modal, no confetti (design_system.md §5.22). */
+function AwardedBadges({ badges }: { badges?: ScoredCheck["newly_awarded_badges"] }) {
+  if (!badges || badges.length === 0) return null;
+  const names = badges.map((b) => b.name).join(", ");
+  return (
+    <span className="mt-2 block rounded-lg border border-subtle bg-sunken p-3" data-testid="check-badges">
+      <strong>{badges.length === 1 ? "New badge: " : "New badges: "}</strong>
+      {names}. <Link href="/academy">See it in the Academy</Link>.
+    </span>
   );
 }
