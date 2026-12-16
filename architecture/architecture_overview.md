@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-10 · **Status:** Stage 1 — approved 2026-12-10 (revision 2.5); revision 2.6 (2026-12-10): under-18 re-verification changes applied (#DL162–#DL167; §8.2, §9.3, §10); counsel-dependent items (region, analytics PECR and the retry token, retention, LTBA) marked in §23 · **Brief:** v2.5 · **Owner:** senior software architect
 
+**Implementation review (2026-12-16):** §0.1 compares this design with the code at `main` (`bfe1e39`) and lists the deviations and open architecture decisions. Where §0.1 and a later section disagree, §0.1 describes what is built.
+
 **Companion Stage 1 documents:** [database_design.md](database_design.md) (tables, RLS policies, draft DDL) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · [product_backlog.md](product_backlog.md) · risk_register.md (internal) · ADRs in [adr/](adr/) (ADR-001 to ADR-016) · conventions in [_conventions.md](_conventions.md).
 
 **Authoritative inputs:** revised_product_brief.md (internal) (v2.4), decision_log.md (internal) (DL IDs cited as #DLnn), implementation_impact_assessment.md (internal) (authoritative table names, #DL17), information_architecture.md (internal), dreams_and_nightmares_extension_spec.md (internal), competency_and_progression_framework.md (internal), concerns_register.md (internal), technical_feasibility.md (internal), research_engine_design.md (internal), under18_requirements.md (internal).
@@ -45,6 +47,40 @@ Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, 
 | [ADR-014](adr/ADR-014-pwa-scope-serwist.md) | PWA scope via Serwist |
 | [ADR-015](adr/ADR-015-age-screen-and-session-model.md) | 18+ age screen, sign-in method and anonymous-session model |
 | [ADR-016](adr/ADR-016-auth-user-deletion-in-the-database.md) | Auth-user deletion in a database job, not an Edge Function |
+
+### 0.1 Implementation status and deviations (reviewed 2026-12-16)
+
+Review of `main` at `bfe1e39` against this document, the ADRs and the backlog.
+
+**Conforms to the design (verified in code):**
+
+| Design rule | Evidence |
+|---|---|
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 47 tables across 30 migrations; 21 pgTAP files with 500 planned assertions |
+| Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
+| No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
+| Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy` and `/ready/checks`; other public pages stay static |
+| Four-eyes publication, staff MFA | Migrations `editorial_core`, `editorial_publish`, `staff_mfa_guard`, `editorial_workflow` |
+| Quality gates | CI jobs: lint, typecheck, unit, schema lint, Deno type-check of the Edge Function, build, Playwright + axe, pgTAP, `db lint`, type-drift check, integration tests on a real Supabase, TruffleHog, `pnpm audit`, licence check |
+
+**Deviations from this document (the code is correct; the design text is behind):**
+
+| # | Design says | Built | Action |
+|---|---|---|---|
+| D1 | Vercel-style host with CDN, `revalidateTag` webhook, `revalidate-dispatch` cron and preview deployments (§3, §13, §15; PLT-06) | A self-hosted Node entry file (`apps/web/server.js`) behind the host's reverse proxy; Studio actions call `revalidatePath`; no webhook, no tag cache, no CDN for GLBs, no per-PR previews | **Open decision A3.** Record the hosting choice in a new ADR (suggested ADR-017) covering revalidation, CDN and egress (PERF-03, OBS-03) and previews. Until then §3 and §13 are aspirational |
+| D2 | `export-account` Edge Function (§3, §7.7) | The Profile server action calls `account.export_my_data()` directly with the user's JWT | Accepted: same security property, one less runtime. Treat the Edge Function as dropped unless export size forces it |
+| D3 | CSP with a per-request nonce (§9.1) | `script-src 'self' 'unsafe-inline'`, no third-party origin (comment in `next.config.ts` calls it interim) | Technical debt, tracked as SEC-06. Needs the nonce spike before the closed beta |
+| D4 | `packages/research-engine`, `tools/asset-pipeline`, `e2e/` at the root (§4) | None of the first two exists; e2e lives in `apps/web/e2e*`. `packages/case-engine` is a tested pure engine (engine, schema, validator) with no UI, tables or Edge Function wiring yet | Layout table is a proposal; see backlog §11.0a for what this blocks (real-robot 3D, evidence at scale, case studies) |
+| D5 | `deploy-db` pushes migrations to the hosted project (§15, §16) | `deploy-db.yml` targets the **staging** environment only; production has no workflow or reviewers yet | Production deployment, reviewer gate and restore drill (OBS-05) are open |
+| D6 | Stages 2 to 8 in sequence | Delivery has been slice-based and learner-first (Academy, scoring, badges, data rights) ahead of Stage 3 (3D PoC) and Stage 4 (Research Engine) | Sequence note and status by epic in backlog §11.0a |
+
+**Architecture risks to watch** (none is a defect today):
+
+1. **Public exposure ahead of the release gates.** The site is live. The release plan gates a public release on the DPIA and LTBA sign-off (EXT-07), counsel-reviewed privacy notice and terms (EXT-02, EXT-03), the naming gate (PRD-06) and a closed beta (Increment C). `robots.ts` currently allows indexing of the public pages and the name "RobotID" is in public use (POL-16 forbids that before clearance). Decide and record whether the live site is an editorial preview; if so, disallow indexing and label it until those gates are met, or record the owner's acceptance of the risk.
+2. **Placeholder learning parameters in a live scoring path.** Pass marks, rank thresholds and badge criteria are placeholders and the real item banks (EP-21) do not exist. The engine is sound; awards a reader sees today do not yet mean anything. Label the surfaces, or hold awards behind a flag, until calibration.
+3. **Early-access readiness content.** Home and Conflict material is served to any signed-in account at `/ready/members` before counsel (EXT-23) and policy review. It is an owner decision (readiness content policy §9) but it relaxes the RDY-05 and RDY-06 acceptance criteria. Give it an expiry date and a review owner.
+4. **Hosted function dependencies.** `score-attempt` runs only on Supabase Edge (Deno) and opens its own Postgres connection with `SUPABASE_DB_URL`. Confirm the hosted project grants it the `scoring_service` role and pooling limits (`max: 2`), as the integration job proves locally only.
+5. **Backlog has no per-story status.** Progress lives in one prose paragraph (§11.0). §11.0a now gives epic-level status; move to a status column or an issue tracker before the closed beta.
 
 ---
 
