@@ -1,6 +1,6 @@
 # Immersive redesign: assessment, direction and roadmap
 
-**Date:** 2026-12-12 · **Status:** Proposal, first increment implemented
+**Date:** 2026-12-16 · **Status:** Proposal; visual, Universe and 3D increments done, learning Phase 4 increments 1, 3 and 5 built (tracked in section 5)
 **Related:** [design_system.md](design_system.md) · [screen_map.md](screen_map.md) · ADR-007, ADR-008, ADR-010, ADR-011, ADR-012
 
 This document records the brief to turn the product into an immersive, exploratory and
@@ -43,8 +43,9 @@ and the conflict is listed in §2.4.
 
 ### 1.4 3D
 
-- ADR-007 adopts React Three Fiber v9 on WebGL 2, ADR-008 a licence-gated GLB pipeline. Neither is
-  built: there is **no `packages/viewer3d`, no three.js dependency and no GLB asset** in the repo.
+- ADR-007 is built: `packages/viewer3d` (React Three Fiber v9 on WebGL 2) drives the `/explore`
+  explorer with original procedural models. ADR-008's licence-gated GLB pipeline
+  (`tools/asset-pipeline`) is not built, and there is no GLB asset in the repo.
 - `content.assets_3d` and `content.asset_licences` exist in the database, with the
   `sensitive_system_no_3d` trigger, but **no public view exposes 3D assets**, so no real robot can
   show a model yet.
@@ -56,8 +57,11 @@ and the conflict is listed in §2.4.
 - Robot categories (humanoid, drone, …) do not exist in the data model. Entities have `kind`
   (robot, model, organisation, …) and claims may carry a kind-of-work tag
   (`qualifiers_json.task_group`, #DL170).
-- There is no `learning.*` schema and no `score-attempt` Edge Function yet, so **nothing can record
-  progress or award achievements server-side**. The scoring package is ready; the plumbing is not.
+- The `learning.*` schema and the `score-attempt` Edge Function are live (Phase 4 increments 1, 3
+  and 5): practice and assessed checks are scored server-side as `scoring_service`, and confirmed
+  levels, ranks, badges and lens unlocks are written in the same transaction. What is missing is
+  **content**: the real held-out item banks (EP-21) have not been written or reviewed yet, and pass
+  marks, rank thresholds and badge criteria are placeholders pending calibration.
 - DREAMS & NIGHTMARES has policy (ADR-012), tokens (valence, fiction frame) and components
   (`FictionBanner`), but no concept tables and no approved scenarios.
 
@@ -67,7 +71,7 @@ and the conflict is listed in §2.4.
 |---|---|---|
 | 3D previews of real robots | No licensed GLBs, no public asset view | 2D media region on every profile, with the reason stated; an original illustrative model for the explorer |
 | Category collections | No category field | An editorial category guide; placement derived from reviewed kind-of-work tags; form-factor categories wait for a field |
-| Achievements and progression | No learning schema or scoring function | The public rank catalogue (allowed by design_system §5.21) and a journey map; no client-side scores |
+| Achievements and progression | Real item banks (EP-21) and calibration are still open | Server-side levels, ranks and badges on `/journey` and `/academy`, with placeholder thresholds until the banks are written and calibrated; no client-side scores |
 | D&N scenarios | No approved concept content | A labelled hub that explains the zone and its rules; no unreviewed scenarios |
 
 ---
@@ -185,7 +189,7 @@ engines, readiness lesson content.
 | 1 Visual | Tokens, shell, navigation, homepage, responsive | **Done** | Theme switch (light/dark/system) stored in `user_profiles.settings`; self-hosted Inter once #DL141 closes |
 | 2 Universe | Category guide, category view, profile cards, profile header | **Done** (placement by kind-of-work tags) | Migration: `content.robot_categories` lookup + `entities.category_code` in the snapshot and Studio form, so humanoids and drones can be placed by form factor; manufacturer name in the snapshot |
 | 3 3D | Viewer package, explorer, hotspots, viewpoints, 2D, fullscreen | **Done** for illustrative models | `tools/asset-pipeline` (ADR-008); `public.published_assets_3d` view that excludes `sensitive_system_no_3d`; real-robot viewer on `/universe/[slug]?view=3d` with claim-backed hotspots (`hotspots_json` → claim ids) |
-| 4 Learning | Pathways, missions, progression | **Partly**: academy, missions, rank catalogue, journey map. **Increment 1 (2026-12-13):** lesson checks as practice quizzes (`content.quizzes`, `learning.quiz_attempts`/`quiz_answers`), published from the Studio (`/studio/lessons`); the `score-attempt` Edge Function scores saved answers as `scoring_service` (ADR-010); private practice record on `/journey`. Practice never counts towards milestones. **Increment 3 (2026-12-14):** assessed checks (`/ready/checks`) on held-out banks imported in the Studio (`/studio/checks`); provisional evidence confirmed by a 7-day re-check; levels and ranks computed by `@platform/scoring` in the Edge Function and shown on `/journey` | Writing and reviewing the real item banks (EP-21) and calibrating pass marks and rank thresholds; badges (ACA-06); case-study rubric evidence; Paths B and C published after policy review |
+| 4 Learning | Pathways, missions, progression | **Partly**: academy, missions, rank catalogue, journey map. **Increment 1 (2026-12-13):** lesson checks as practice quizzes (`content.quizzes`, `learning.quiz_attempts`/`quiz_answers`), published from the Studio (`/studio/lessons`); the `score-attempt` Edge Function scores saved answers as `scoring_service` (ADR-010); private practice record on `/journey`. Practice never counts towards milestones. **Increment 3 (2026-12-14):** assessed checks (`/ready/checks`) on held-out banks imported in the Studio (`/studio/checks`); provisional evidence confirmed by a 7-day re-check; levels and ranks computed by `@platform/scoring` in the Edge Function and shown on `/journey`. **Increment 5 (2026-12-16):** the eight core badges awarded in SQL from confirmed levels only (`learning.award_badges`, each award recording the evidence it rests on) with lenses unlocked by core badges, and `/academy` (ACA-12), the public competency framework with the five competencies, four levels, five ranks, eight badges and the reader's own state | Writing and reviewing the real item banks (EP-21) and calibrating pass marks, rank thresholds and badge criteria; case-study rubric evidence; Paths B and C published after policy review |
 | 5 Polish | Motion, performance, a11y, SEO, tests | Unit tests, typecheck, lint, build; axe and keyboard routes extended; hotspot markers kept apart on screen (SC 2.5.8) | Visual regression for fiction labels; Lighthouse budget in CI; real-device GPU testing |
 
 ### 5.1 External assets and licences still needed

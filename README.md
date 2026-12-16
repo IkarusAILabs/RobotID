@@ -45,10 +45,11 @@ We do not rate threats, rank robots or score jobs, and we never teach how to dis
 |---|---|
 | **Public robot profiles** | `/universe` and `/universe/<robot>`: maturity label, deployment status, last-verified date, evidence mix, and every claim with its quote and source |
 | **Robotics Universe and Explore** | Category guide (`/universe/category/<code>`) placing robots by reviewed kind-of-work tags, and an interactive 3D explorer (`/explore`) of two illustrative models with hotspots, viewpoints, keyboard control and a full 2D view. Security and military systems are text and 2D only |
-| **Readiness Academy** | `/ready`: three pathways with missions, the rank catalogue, and *My Journey* (`/journey`); progress is recorded only once server-side scoring is live |
+| **Readiness Academy** | `/ready`: three pathways with missions, *My Journey* (`/journey`) with confirmed levels, ranks and earned badges, `/ready/checks` for assessed checks, and `/academy` for the public competency framework; practice and assessed checks are scored on the server, never in the browser |
 | **Editorial Studio** | Staff-only, with MFA required. Editors record sources, write claims and attach quotes; quotes are checked word for word against the stored source |
 | **Four-eyes review** | Automated checks, then claim review and editorial review by someone other than the author; sensitive topics add policy review and a senior sign-off. Each review is bound to the exact version it approved |
-| **Accounts** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls and deletion |
+| **Accounts** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls, data export and deletion with a 14-day grace window |
+| **Data rights** | Download your data, delete your account, request erasure or complain from `/profile` and `/privacy`; admins work the queue with statutory deadlines at `/studio/admin/accounts` |
 | **Quality gates** | Every push runs lint, type checks, unit tests, database tests (pgTAP), accessibility checks (axe), browser tests against a real Supabase, and secret and dependency scans |
 
 ## How a claim gets published
@@ -79,7 +80,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 | [`packages/ui`](packages/ui) | Design system: tokens, labels, notices, forms |
 | [`packages/viewer3d`](packages/viewer3d) | WebGL viewer (three.js, React Three Fiber): capability checks, illustrative models, hero and explorer scenes |
 | [`packages/content-schema`](packages/content-schema) | Content vocabularies and generated database types |
-| [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning-module engines (early) |
+| [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning engines: server-side quiz and progression scoring (`scoring`, live), case-study engine (early) |
 | [`supabase`](supabase) | Migrations, row-level security, workflow functions, pgTAP tests, seed data |
 | [`tools/schema-lint`](tools/schema-lint) | Checks the schema against the design rules |
 | [`architecture`](architecture) | Architecture, decision records, database design, user journeys, design system, backlog |
@@ -107,9 +108,9 @@ pnpm lint && pnpm typecheck && pnpm test
 
 ## Roadmap
 
-- **Now:** the first real robot profiles, reviewed and published through the Studio.
-- **Next:** *Demo or deployment?*, the **Be ready** hub, and the **Work and career** readiness path; then updates and corrections to published profiles.
-- **Then:** **Home and personal safety** and **Conflict and security** readiness; learning paths and case studies; and *DREAMS & NIGHTMARES*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
+- **Now:** the evidence-backed robot profiles and the Robotics Universe, the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and badges, and the data-rights tools (export, deletion, erasure requests).
+- **Next:** writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); profile settings, and search and filters in the Universe.
+- **Then:** the case-study engine and the remaining Academy paths; and *DREAMS & NIGHTMARES*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 
 The detailed plan is in [architecture/product_backlog.md](architecture/product_backlog.md).
 

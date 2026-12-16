@@ -1,6 +1,6 @@
 # apps/web (`@platform/web`)
 
-The Next.js 16 App Router web app: Stage 2, slices 1 (shell, age screen) and 2 (sign-in and Studio access). It uses the design-system package `@platform/ui` (`packages/ui`), which the app compiles from source (`transpilePackages`).
+The Next.js 16 App Router web app: the public site (robot profiles, Robotics Universe, the 3D explorer, readiness and Academy), the Profile with data rights, sign-in, and the staff Studio. It uses the design-system package `@platform/ui` (`packages/ui`), which the app compiles from source (`transpilePackages`).
 
 The product name is never typed into source code. It comes from `brand.productName` in `packages/ui/src/tokens/brand.ts`. A lint rule fails the build if the literal name or the former provisional name appears anywhere else (tests and e2e specs are exempt).
 
@@ -8,8 +8,11 @@ The product name is never typed into source code. It comes from `brand.productNa
 
 | Route | Screen | Rendering | Notes |
 |---|---|---|---|
-| `/` | S-01 Home | Static | Accurate copy: planning stage, nothing published, no statistics |
+| `/` | S-01 Home | Static + ISR (300 s) | Featured published robots, the three readiness pathways with missions, and the trust lines; publishing revalidates it |
 | `/universe` | S-02 Browse (first cut) | Static + ISR (300 s) | Lists rows from the `public.evidence_profiles` view when Supabase env vars are set. Without them it shows an empty state that says there is no data source |
+| `/universe/category/[code]` | Category guide | Static + ISR (300 s) | Robots placed by reviewed kind-of-work tags (`lib/universe/categories.ts`), with category art and the tagged claims |
+| `/universe/[slug]` | Evidence profile | Static + ISR (300 s) | Maturity, deployment status, evidence mix, property table, every claim with its quote and source, corrections; publishing revalidates it |
+| `/explore` | 3D explorer | Static | Client `Explorer` from `packages/viewer3d`: two illustrative models with hotspots, viewpoints, keyboard control and a 2D fallback |
 | `/ready` | RDY-01 Be ready hub (Revision 2.8) | Static + ISR (300 s) | The three readiness areas; "How close is it?" counts published robots per band (deployed / piloted / only demonstrated, `lib/readiness/bands.ts`); boundaries. Publishing revalidates it |
 | `/ready/demo-or-deployment` | RDY-04 "Demo or deployment?" (CSC-02, HOME-01) | Static + ISR (300 s) | One published robot at a time: the reader picks a band, then sees the reviewed deployment status and use-related claims with quotes. Client component; nothing stored or scored |
 | `/ready/work` | RDY-02 Work and career (first cut) | Static + ISR (300 s) | Twelve kinds of work (`lib/readiness/work.ts`, mirroring `util.work_task_groups()`); for each, the published robots with a claim tagged with it, counted by band, the furthest band, and the tagged claims with quotes. Describes robots, never people or jobs. Publishing revalidates it |
@@ -19,11 +22,15 @@ The product name is never typed into source code. It comes from `brand.productNa
 | `/studio/checks` | Assessed checks in the Studio | Dynamic, staff only | A senior editor imports held-out banks (JSON from the private content repository); shows settings and bank sizes only |
 | `/journey` | My Journey | Dynamic (reads the session; proxy refreshes it) | The pathway map and milestone criteria for everyone; a signed-in reader also sees their own confirmed levels and earned badges (`my_progress()`, `my_achievements()`) and their saved lesson checks (`my_practice_record()`), latest result each |
 | `/studio/lessons` | Lesson checks | Dynamic, staff only | Shows whether each lesson's questions match the published version (`lib/learning/practice.ts` hashes them); a senior editor publishes them (`studio_import_practice_quizzes`). Answer keys stay in the database |
+| `/studio/entities` (+ `/new`, `/studio/entities/[id]`) | ST-03 profiles | Dynamic, staff only | The entity list and editor (`studio_entities`, `studio_save_entity`) with claims, references and the review workflow; staff at `aal2` only |
+| `/studio/sources` | ST-05 sources | Dynamic, staff only | Source list and snapshots (`studio_sources`, `studio_add_source_snapshot`) feeding the quote checks |
+| `/studio/reports` | Error-report inbox (DL38) | Dynamic, editors only | Readers' reports with the target profile and page (`studio_error_reports`); status changes with a note (`studio_set_error_report_status`); reporters are never identified |
 | `/ready/cases`, `/ready/cases/[slug]` | RDY-07 readiness cases | Static | Fictional scenarios in `lib/readiness/cases.ts`: three decisions each with rubric feedback (strong / partly / risky) and a debrief (`components/ready/CaseRunner.tsx`); nothing stored or scored. Home and Conflict cases wait for counsel and policy review |
 | `/ready/members`, `/ready/members/[slug]`, `/ready/members/cases/[slug]` | Early access (readiness content policy §9) | Dynamic, signed-in readers only (proxy `members` area + `requireMember`), noindex, not in sitemap | Text is **not in this repository**: it is read from `editorial.member_documents` through `member_documents()` / `member_document()`, which require an account and strip reviewers' notes. Parsed by `lib/readiness/members.ts`. Integration test (m) |
 | `/studio/drafts`, `/studio/drafts/[slug]` (+ `/review`) | Early-access content in the Studio | Dynamic, staff only | A senior editor imports the JSON file from the private content repository; previews show reviewers' notes; `/review` downloads a Markdown copy for counsel |
 | `/corrections` | Corrections log (DL38) | Static + ISR (300 s) | Reads `public.corrections_log`: dated corrections (public once the corrected version is published) and withdrawals with their reasons. Profiles show their own corrections. Publishing and withdrawing revalidate it |
 | `/corrections/report` (+ `/sent`) | Report an error | Dynamic, not indexed | Optional profile (preselected with `?profile=slug`), optional page, description; honeypot field; per-visitor limit in memory. Calls `public.report_error`; goes to editors only. Editors triage at `/studio/reports` |
+| `/dreams-nightmares` | DREAMS & NIGHTMARES hub | Static | The four labelled zones (dream, nightmare, mixed, safeguard) with the fiction banner and classification tiers; no concept content yet (ADR-012) |
 | `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/opengraph-image` | Search and sharing | Generated | `/studio`, `/auth`, `/profile` disallowed; sitemap lists public pages and published profiles (hourly); social card with the Ikarus AI Labs icon. Canonical addresses use `NEXT_PUBLIC_SITE_URL` (fallback: the live address) |
 | `/auth/sign-up` | S-26 sign-up, steps 1 to 3 | Dynamic | Age screen → email + terms → 6-digit code (see below) |
 | `/auth/sign-in` | S-25 sign-in | Dynamic | Email → 6-digit code (or the magic link in the same email). Neutral response whether or not the account exists. `?next=` (sanitised), `?error=link` |
@@ -31,7 +38,7 @@ The product name is never typed into source code. It comes from `brand.productNa
 | `/auth/sign-out` | Sign out | Dynamic | GET shows a button; only the POST server action signs out (`app/auth/sign-out/actions.ts`) |
 | `/profile` | S-24 profile (minimal) | Dynamic, `private, no-store` | Signed-in email, analytics opt-out (`set_analytics_opt_out`), sign out; **Download my data** (`export_my_data`, saved as `my-data-YYYY-MM-DD.json`, once an hour) and **Delete my account** (type DELETE; `delete_my_account`, 14-day grace window, then `/auth/deleted`). No public profile, display name or username (AUTH-06). Integration test (d) |
 | `/privacy#complaint` | PRF-07 complaint form | Static page, server action | No account needed; honeypot and per-visitor limit; `submit_dp_complaint` returns the reference shown as the acknowledgement of receipt |
-| `/studio` | ST-01 dashboard (shell) | Dynamic | Staff at `aal2` only. Placeholder sections that say "Not built yet" |
+| `/studio` | ST-01 dashboard | Dynamic | Staff at `aal2` only. The "Profiles in review" queue with pending-claim counts (`studio_entities`); the due re-verifications section still says "Not built yet" until re-verification schedules exist |
 | `/studio/mfa` | Staff MFA (AUTH-07) | Dynamic | TOTP enrolment (QR as a base64 SVG data URI plus the key as text) or a code challenge; raises the session to `aal2` |
 | `/studio/admin/accounts` | ST-16 accounts and data rights (AUTH-08, AUTH-05) | Dynamic, admin at `aal2` | Tabs: complaints and rights requests with statutory deadlines and overdue flags (`admin_dp_requests`), forward-only status with outcome and extension (`admin_update_dp_request`), log email/post requests, erase on request (confirm dialog); underage removal by email and reason (`find_account_by_email` → `remove_underage_account`). Integration test (r) |
 | `/studio/admin/roles` | ST-15 staff roles (AUTH-04) | Dynamic | Admin at `aal2` only. Staff directory (`staff_directory()`), grant/change (`find_account_by_email` → `grant_staff_role`) and revoke (`revoke_staff_role`), each confirmed in a native modal `<dialog>` |
@@ -115,13 +122,12 @@ pnpm --filter @platform/web e2e:integration  # playwright.integration.config.ts:
 
 - Anonymous sessions (AUTH-03) and the optional sign-up choices (reminders, learning-gain study).
 - Per-request CSP nonces. `script-src` still includes `'unsafe-inline'` because Next's inline bootstrap scripts need it on static pages. Tightening this is the Stage 2 nonce spike (architecture_overview.md §9.2).
-- Profile tabs other than settings, data export, account deletion and erasure requests; MFA recovery codes; the Studio queue, entities and every other Studio page; `/studio/admin/accounts` (AUTH-08).
+- Profile tabs other than settings, data export, account deletion and erasure requests; MFA recovery codes; the Studio dashboard's placeholder sections, content-policy flags and external review records.
 - `/api/csp-report` endpoint and CSP reporting.
-- `/universe` still uses the untyped session-free client with a structural type. The view column names that `lib/evidence-profiles.ts` accepts (`slug`, `name`/`display_name`, `maturity`, `last_verified_at`) are assumptions until the `public.evidence_profiles` migration lands. The RPC assumes a `public.record_age_screen` wrapper with the same argument names as `account.record_age_screen`.
-- Evidence profile pages (`/universe/[slug]`), search, filters, and the D&N, Case Studies, Academy, Observatory and Profile modules. The primary nav lists only routes that exist.
+- Search and filters in `/universe`, the case-study library, the Observatory, and the D&N concept pages beyond the hub. The primary nav lists only routes that exist.
 - Mobile bottom tab bar and menu drawer (§5.1). The header nav wraps on small screens for now.
 - Self-hosted Inter and IBM Plex Mono (pending the font licence check, #DL141). System font stacks are used meanwhile.
 - Theme and reduced-motion user settings. The tokens support `data-theme` and `data-motion`, but nothing sets them yet; the OS preferences apply.
-- The analytics opt-out for signed-out visitors and the complaint form on `/privacy`. Both sections are text placeholders, and no analytics are collected. Signed-in learners have the opt-out on `/profile`.
+- The analytics opt-out for signed-out visitors; no analytics are collected yet. Signed-in learners have the opt-out on `/profile`.
 - i18n message catalogue. Copy is inline English (en-GB) for now.
 - Token build pipeline (Style Dictionary), the contrast validator and the lint rules for raw colours and banned icons (design_system.md §9.3).
