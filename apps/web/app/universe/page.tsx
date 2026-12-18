@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
 import { CategoryArt } from "../../components/art/CategoryArt";
-import { ProfileCard } from "../../components/universe/ProfileCard";
+import { ProfileExplorer, ProfileList } from "../../components/universe/ProfileExplorer";
 import { loadPublishedProfiles } from "../../lib/published-profiles";
 import { pageMetadata } from "../../lib/seo/site";
 import { CATEGORIES, profilesInCategory } from "../../lib/universe/categories";
@@ -99,13 +100,9 @@ export default async function UniversePage() {
         ) : null}
 
         {profiles.length > 0 ? (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Published evidence profiles">
-            {profiles.map((p) => (
-              <li key={p.slug}>
-                <ProfileCard profile={p} />
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<ProfileList profiles={[...profiles].sort((a, b) => a.name.localeCompare(b.name, "en-GB"))} />}>
+            <ProfileExplorer profiles={profiles} />
+          </Suspense>
         ) : null}
       </section>
 
