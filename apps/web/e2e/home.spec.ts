@@ -202,6 +202,18 @@ test("the explorer opens a hotspot, steps through hotspots and switches to 2D", 
   await expect(page.getByText("Illustrative model: not a real product")).toBeVisible();
 });
 
+test("a shared explorer link opens that model and hotspot, and keeps the address", async ({ page }) => {
+  await page.goto("/explore?model=industrial-arm&part=gripper");
+  await expect(page.getByRole("radio", { name: "Industrial arm" })).toBeChecked();
+  const panel = page.getByRole("region", { name: "Hotspot information" });
+  await expect(panel.getByRole("heading", { level: 3 })).toContainText("Gripper");
+  await expect(page).toHaveURL(/model=industrial-arm&part=gripper/);
+  // An unknown part is ignored rather than breaking the page.
+  await page.goto("/explore?model=humanoid&part=nonsense");
+  await expect(page.getByRole("region", { name: "Hotspot information" })).toHaveAttribute("data-open", "false");
+  await expect(page).toHaveURL(/model=humanoid$/);
+});
+
 test("DREAMS & NIGHTMARES carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
   await page.goto("/dreams-nightmares");
   await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
