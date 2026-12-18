@@ -2,13 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { prefers2d } from "../../lib/preferences";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import {
-  hasWebGL2,
-  readsReducedMotion,
-  readsSaveData,
-  type FallbackReason,
-} from "@platform/viewer3d";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { canDrawWebGL2, useClientValue } from "../../lib/client-value";
+import { readsReducedMotion, readsSaveData, type FallbackReason } from "@platform/viewer3d";
 import { HumanoidFigure } from "../art/ModelFigures";
 
 const HeroCanvas = dynamic(() => import("@platform/viewer3d/hero"), { ssr: false });
@@ -24,6 +20,14 @@ function subscribeWide(cb: () => void) {
 const noSubscription = () => () => undefined;
 
 type Phase = "poster" | "loading" | "live";
+
+function readIntroSeen(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * The hero's visual: the illustrative humanoid in 3D when the device can draw it, otherwise a
@@ -43,44 +47,28 @@ export function HeroStage() {
     () => window.matchMedia(WIDE).matches,
     () => true,
   );
-  const [phase, setPhase] = useState<Phase>("poster");
-  const [reduced, setReduced] = useState(true);
-  const [intro, setIntro] = useState(false);
+  // Decided on the client: device capability and reader preferences (PRF-03 "prefer 2D" and
+  // Save-Data keep the drawn poster).
+  const reduced = useClientValue(readsReducedMotion, true);
+  const can3d = useClientValue(() => canDrawWebGL2() && !readsSaveData() && !prefers2d(), false);
+  const seenIntro = useClientValue(readIntroSeen, true);
+  const [live, setLive] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
   const [paused, setPaused] = useState(false);
   const [fallback, setFallback] = useState<FallbackReason | null>(null);
-
-  useEffect(() => {
-    const reduce = readsReducedMotion();
-    // Decided once on the client: device capability and reader preferences.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setReduced(reduce);
-    // PRF-03 "prefer 2D" keeps the drawn poster, like Save-Data does.
-    if (!hasWebGL2() || readsSaveData() || prefers2d()) return;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(INTRO_KEY) === "1";
-    } catch {
-      seen = false;
-    }
-    setIntro(!reduce && !seen);
-    setPhase("loading");
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+  const phase: Phase = !can3d || fallback ? "poster" : live ? "live" : "loading";
+  const intro = phase !== "poster" && !reduced && !seenIntro && !introDone;
 
   const endIntro = useCallback(() => {
-    setIntro(false);
+    setIntroDone(true);
     try {
       sessionStorage.setItem(INTRO_KEY, "1");
     } catch {
       // private mode: the intro may play again next visit
     }
   }, []);
-  const onFallback = useCallback((reason: FallbackReason) => {
-    setFallback(reason);
-    setPhase("poster");
-    setIntro(false);
-  }, []);
-  const onReady = useCallback(() => setPhase("live"), []);
+  const onFallback = useCallback((reason: FallbackReason) => setFallback(reason), []);
+  const onReady = useCallback(() => setLive(true), []);
 
   const showCanvas = hydrated && fallback === null && phase !== "poster";
   const ambient = !reduced && !paused && !intro;

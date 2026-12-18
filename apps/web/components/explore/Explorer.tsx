@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { canDrawWebGL2, useClientValue } from "../../lib/client-value";
 import { prefers2d } from "../../lib/preferences";
 import {
   useCallback,
@@ -16,7 +17,6 @@ import {
 import {
   FALLBACK_REASSURANCE,
   FALLBACK_TEXT,
-  hasWebGL2,
   readsReducedMotion,
   VIEW_NAMES,
   type CameraApi,
@@ -55,43 +55,46 @@ type Mode = "3d" | "2d";
  * the information panel is plain HTML. No auto-rotate; camera moves cut under reduced motion.
  */
 export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId }) {
-  const [modelId, setModelId] = useState<ModelId>(initialModel);
+  // Device capability, reader preferences and a deep link (?model=&part=) decide the start;
+  // the reader's own choices (the "picked" state) then take over.
+  const hydrated = useClientValue(() => true, false);
+  const webgl2 = useClientValue(canDrawWebGL2, true);
+  const wants2d = useClientValue(prefers2d, false);
+  const reduced = useClientValue(readsReducedMotion, true);
+  const canFullscreen = useClientValue(() => Boolean(document.fullscreenEnabled), false);
+  const linkModel = useClientValue(
+    () => new URLSearchParams(window.location.search).get("model"),
+    null,
+  );
+  const linkPart = useClientValue(
+    () => new URLSearchParams(window.location.search).get("part"),
+    null,
+  );
+
+  const [pickedModel, setPickedModel] = useState<ModelId | null>(null);
+  const modelId =
+    pickedModel ?? EXPLORER_MODELS.find((x) => x.id === linkModel)?.id ?? initialModel;
   const model = EXPLORER_MODELS.find((m) => m.id === modelId) as ExplorerModel;
-  const [mode, setMode] = useState<Mode>("3d");
-  const [fallback, setFallback] = useState<FallbackReason | null>(null);
-  const [reduced, setReduced] = useState(true);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [pickedMode, setPickedMode] = useState<Mode | null>(null);
+  // PRF-03: the reader asked for 2D views; 3D stays one click away.
+  const mode: Mode = pickedMode ?? (!webgl2 || wants2d ? "2d" : "3d");
+  const [runtimeFallback, setRuntimeFallback] = useState<FallbackReason | null>(null);
+  const fallback: FallbackReason | null = webgl2 ? runtimeFallback : "no-webgl2";
+  const [pickedPart, setPickedPart] = useState<string | null | undefined>(undefined);
+  const selected =
+    pickedPart !== undefined
+      ? pickedPart
+      : linkPart && model.hotspots.some((h) => h.part === linkPart)
+        ? linkPart
+        : null;
   const [hovered, setHovered] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [canFullscreen, setCanFullscreen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const camera = useRef<CameraApi | null>(null);
   const markers = useRef(new Map<string, HTMLElement>());
   const descId = useId();
   const panelId = useId();
-
-  // Device capability, reader preference and a deep link (?model=&part=) are read once.
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setReduced(readsReducedMotion());
-    setCanFullscreen(Boolean(document.fullscreenEnabled));
-    if (!hasWebGL2()) {
-      setFallback("no-webgl2");
-      setMode("2d");
-    }
-    // PRF-03: the reader asked for 2D views; 3D stays one click away.
-    else if (prefers2d()) setMode("2d");
-    const params = new URLSearchParams(window.location.search);
-    const m = params.get("model");
-    const found = EXPLORER_MODELS.find((x) => x.id === m);
-    if (found) setModelId(found.id);
-    const part = params.get("part");
-    if (part && (found ?? model).hotspots.some((h) => h.part === part)) setSelected(part);
-    /* eslint-enable react-hooks/set-state-in-effect */
-    // Only on first load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === rootRef.current);
@@ -101,30 +104,29 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
 
   // Keep the address shareable without adding history entries.
   useEffect(() => {
+    // Not during hydration, before the deep link has been read from the address.
+    if (!hydrated) return;
     const url = new URL(window.location.href);
     url.searchParams.set("model", modelId);
     if (selected) url.searchParams.set("part", selected);
     else url.searchParams.delete("part");
     window.history.replaceState(null, "", url);
-  }, [modelId, selected]);
+  }, [hydrated, modelId, selected]);
 
   const index = selected ? model.hotspots.findIndex((h) => h.part === selected) : -1;
   const hotspot = index >= 0 ? model.hotspots[index] : undefined;
 
-  const select = useCallback(
-    (part: string | null) => {
-      setSelected(part);
-      if (part) {
-        const i = model.hotspots.findIndex((h) => h.part === part);
-        const h = model.hotspots[i];
-        if (h) setAnnouncement(`Hotspot ${i + 1} of ${model.hotspots.length}: ${h.title}`);
-        camera.current?.focusPart(part);
-      } else {
-        setAnnouncement("Hotspot panel closed");
-      }
-    },
-    [model],
-  );
+  const select = (part: string | null) => {
+    setPickedPart(part);
+    if (part) {
+      const i = model.hotspots.findIndex((h) => h.part === part);
+      const h = model.hotspots[i];
+      if (h) setAnnouncement(`Hotspot ${i + 1} of ${model.hotspots.length}: ${h.title}`);
+      camera.current?.focusPart(part);
+    } else {
+      setAnnouncement("Hotspot panel closed");
+    }
+  };
 
   const step = (delta: number) => {
     const n = model.hotspots.length;
@@ -134,8 +136,8 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
 
   const switchModel = (id: ModelId) => {
     if (id === modelId) return;
-    setModelId(id);
-    setSelected(null);
+    setPickedModel(id);
+    setPickedPart(null);
     setHovered(null);
     markers.current.clear();
     const m = EXPLORER_MODELS.find((x) => x.id === id);
@@ -143,8 +145,8 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
   };
 
   const onFallback = useCallback((reason: FallbackReason) => {
-    setFallback(reason);
-    setMode("2d");
+    setRuntimeFallback(reason);
+    setPickedMode("2d");
   }, []);
 
   const toggleFullscreen = async () => {
@@ -215,8 +217,8 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
               aria-pressed={show3d}
               disabled={fallback === "no-webgl2"}
               onClick={() => {
-                setFallback((f) => (f === "no-webgl2" ? f : null));
-                setMode("3d");
+                setRuntimeFallback(null);
+                setPickedMode("3d");
               }}
             >
               3D
@@ -225,7 +227,7 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
               type="button"
               className="ds-btn ds-btn--ghost ds-btn--small"
               aria-pressed={!show3d}
-              onClick={() => setMode("2d")}
+              onClick={() => setPickedMode("2d")}
             >
               2D
             </button>
