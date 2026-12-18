@@ -863,6 +863,20 @@
   .ds-rise {
     animation: ds-rise calc(640ms * var(--ds-motion-scale)) var(--ds-ease-enter) both;
   }
+  /* For a page's largest text (headline, lede): slides in but is never invisible, so the
+     browser counts it as painted at once (PERF-01 LCP). An opacity-0 start delayed LCP to
+     8-10 s on a slow CI runner while the hero's 3D scene loaded. */
+  @keyframes ds-rise-visible {
+    from {
+      transform: translateY(14px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  .ds-rise.ds-rise--visible {
+    animation-name: ds-rise-visible;
+  }
   .ds-rise--2 {
     animation-delay: calc(120ms * var(--ds-motion-scale));
   }

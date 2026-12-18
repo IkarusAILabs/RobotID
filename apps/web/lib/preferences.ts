@@ -1,7 +1,7 @@
 /**
  * PRF-03 display and motion preferences. Stored on the account (public.set_my_preferences) and
  * mirrored in this browser's localStorage, because public pages are static and cannot read the
- * session: PreferenceSync applies the mirror to <html> on every page, and /profile refreshes it
+ * session: PREFERENCES_BOOT_SCRIPT (in <head>) applies the mirror before first paint, and /profile refreshes it
  * from the account on each visit. Nothing here is sent anywhere.
  */
 export type TextSize = "default" | "large" | "x_large";
@@ -79,10 +79,19 @@ export function clearStoredPreferences(): void {
 export function prefers2d(): boolean {
   if (typeof document === "undefined") return false;
   if (document.documentElement.dataset.prefer2d === "true") return true;
-  // Effects can run before PreferenceSync's; read the stored copy too.
+  // The head script normally set the attribute already; read the stored copy as a fallback.
   try {
     return parsePreferences(window.localStorage.getItem(PREFERENCES_KEY))?.prefer2d === true;
   } catch {
     return false;
   }
 }
+
+/**
+ * Inline script for <head>: applies the stored preferences before first paint, so Large text or
+ * reduced motion never starts as the default and then reflows (PERF-01 CLS). Same rules as
+ * parsePreferences and applyPreferences; it never throws and reads nothing else.
+ */
+export const PREFERENCES_BOOT_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
+  PREFERENCES_KEY,
+)})||"null");if(!p)return;var d=document.documentElement.dataset;if(p.reducedMotion===true)d.motion="reduced";if(p.prefer2d===true)d.prefer2d="true";if(p.textSize==="large"||p.textSize==="x_large")d.textSize=p.textSize}catch(e){}})();`;

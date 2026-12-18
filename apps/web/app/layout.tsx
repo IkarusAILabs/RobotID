@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { brand } from "@platform/ui";
-import { PreferenceSync } from "../components/PreferenceSync";
+import { PREFERENCES_BOOT_SCRIPT } from "../lib/preferences";
 import { ShellWithPath } from "../components/ShellWithPath";
 import { siteUrl } from "../lib/seo/site";
 import "./globals.css";
@@ -38,9 +38,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" data-theme="dark">
+    // The head script may add data-* preference attributes to <html> before React hydrates.
+    <html lang="en-GB" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
+      </head>
       <body>
-        <PreferenceSync />
         <ShellWithPath>{children}</ShellWithPath>
       </body>
     </html>

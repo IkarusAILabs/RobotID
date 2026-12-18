@@ -848,7 +848,7 @@ Epic-level only; story-level status is in the prose above. "Built" means in `mai
 | EP-07 Design system | Built | `packages/ui`; labels and notices in use |
 | EP-08 Studio core | Partial | Entities, sources, claims, review and publish, corrections, withdrawal, roles, accounts, lessons, checks, reports, drafts. Not built: concept editor and asset registers (STU-07 to STU-10), external-review record (STU-14) |
 | EP-09 Observability | Not started | No logging, uptime or error-tracking work in the repository |
-| EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 JS budget and 3D-at-start check in CI (2026-12-18, 195 KB ceiling; 170 KB target not met yet); LCP/CLS lab check in the Playwright suite (2026-12-18); INP real-user only (OBS-04) |
+| EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 JS budget and 3D-at-start check in CI (170 KB limit met: about 137–149 KB; corrected 2026-12-19); LCP/CLS lab check in the Playwright suite (2026-12-18); INP real-user only (OBS-04) |
 | EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. No asset pipeline, GLBs, device-budget measurements or concept assets |
 | EP-14 PWA | Manifest only | No service worker |
 | EP-15 Catalogue | Partial | Universe, profiles, category guide. Search, filters, compare not built |

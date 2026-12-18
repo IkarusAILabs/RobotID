@@ -87,10 +87,10 @@ export default async function HomePage() {
               {brand.productName} · {brand.tagline}
             </p>
             <h1 id="hero-title" className="ds-display">
-              <span className="ds-display__line ds-rise ds-rise--2">The world is changing.</span>{" "}
-              <span className="ds-display__line ds-display__accent ds-rise ds-rise--3">Are you ready?</span>
+              <span className="ds-display__line ds-rise ds-rise--visible ds-rise--2">The world is changing.</span>{" "}
+              <span className="ds-display__line ds-display__accent ds-rise ds-rise--visible ds-rise--3">Are you ready?</span>
             </h1>
-            <p className="ds-lede hero__lede ds-rise ds-rise--3">
+            <p className="ds-lede hero__lede ds-rise ds-rise--visible ds-rise--3">
               Discover intelligent machines. Understand their impact. Prepare for tomorrow.
             </p>
             <div className="hero__actions ds-rise ds-rise--4">

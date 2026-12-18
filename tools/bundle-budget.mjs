@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // PERF-01: JavaScript budget per pre-rendered route (architecture_overview.md §11.1).
 //
-// 1. Initial JS (gzip) of every pre-rendered page must stay under BUDGET_KB. The proposal is
-//    170 KB; the site measured 175-187 KB when this check landed (2026-12-18), so the gate holds
-//    today's size as a ceiling and stops regressions. Lower BUDGET_KB as pages get lighter.
+// 1. Initial JS (gzip) of every pre-rendered page must stay under BUDGET_KB, the 170 KB in the
+//    proposal. Pages measured about 137-149 KB on 2026-12-19 (the first version of this check
+//    also counted noModule polyfills and reported 175-187 KB).
 // 2. 3D code ships 0 KB until the reader asks for 3D: no initial script may contain three.js.
 //
 // Run after `pnpm build:web`:  node tools/bundle-budget.mjs   (--report prints every route)
@@ -13,8 +13,7 @@ import { gzipSync } from "node:zlib";
 import process from "node:process";
 import console from "node:console";
 
-export const BUDGET_KB = 195;
-export const PROPOSED_KB = 170;
+export const BUDGET_KB = 170;
 const THREE_MARKERS = ["WebGLRenderer", "THREE.WebGLRenderer"];
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -29,10 +28,19 @@ function* htmlFiles(dir) {
   }
 }
 
-/** Script URLs a page loads at start: <script src> and modulepreload/preload of .js. */
+/**
+ * Script URLs a modern browser loads at start: <script src> and <link> preloads of .js.
+ * `noModule` scripts (Next's legacy polyfills) are skipped: browsers with ES modules never
+ * download them, and counting them overstated every page by about 38 KB.
+ */
 export function initialScripts(html) {
   const out = new Set();
-  for (const m of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"?#]+\.js)/g)) out.add(m[1]);
+  for (const m of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (/\bnomodule\b/i.test(tag)) continue;
+    const url = tag.match(/(?:src|href)="(\/_next\/static\/[^"?#]+\.js)/);
+    if (url) out.add(url[1]);
+  }
   return [...out];
 }
 
@@ -75,7 +83,7 @@ function main() {
   if (process.argv.includes("--report")) for (const r of rows) console.log(`${r.kb.toFixed(1).padStart(7)} KB  ${r.route}`);
   const top = rows[0];
   console.log(
-    `${rows.length} routes; largest ${top?.route} ${top?.kb.toFixed(1)} KB (budget ${BUDGET_KB}, proposal ${PROPOSED_KB}); 3D in initial JS: ${rows.some((r) => r.has3d) ? "yes" : "none"}.`,
+    `${rows.length} routes; largest ${top?.route} ${top?.kb.toFixed(1)} KB (budget ${BUDGET_KB} KB); 3D in initial JS: ${rows.some((r) => r.has3d) ? "yes" : "none"}.`,
   );
   if (problems.length) {
     console.error("Budget exceeded:\n" + problems.map((p) => `  - ${p}`).join("\n"));
