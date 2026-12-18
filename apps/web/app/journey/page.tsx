@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
 import { getSessionContext } from "../../lib/auth/session";
-import { COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
+import { AWARDS_PROVISIONAL, COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
 import { badgeStage, parseAchievements, type Achievements } from "../../lib/learning/academy";
 import { formatWhen, levelLabel, parseProgress, type Progress } from "../../lib/learning/checks";
 import { lessonPath, parsePracticeRecord, practiceQuizSlug, type PracticeRecordEntry } from "../../lib/learning/practice";
@@ -135,6 +135,7 @@ export default async function JourneyPage() {
           Learning milestones
         </h2>
         <p className="max-w-prose font-semibold">{RANK_DISCLAIMER}</p>
+        <p className="max-w-prose text-sm text-ink-secondary" data-testid="awards-provisional">{AWARDS_PROVISIONAL}</p>
         <ol className="mt-4 grid gap-3">
           {RANKS.map((r) => (
             <li

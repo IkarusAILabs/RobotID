@@ -11,7 +11,7 @@ import { brand } from "@platform/ui";
 import { AchievementMedallion } from "../../components/academy/AchievementMedallion";
 import { BadgeMedallion } from "../../components/academy/BadgeMedallion";
 import { getSessionContext } from "../../lib/auth/session";
-import { RANK_CRITERIA, RANK_DISCLAIMER } from "../../lib/journey/ranks";
+import { AWARDS_PROVISIONAL, RANK_CRITERIA, RANK_DISCLAIMER } from "../../lib/journey/ranks";
 import {
   achievementByCode,
   badgeStage,
@@ -112,6 +112,7 @@ export default async function AcademyPage() {
               Five ranks
             </h2>
             <p className="max-w-prose font-semibold">{RANK_DISCLAIMER}</p>
+            <p className="max-w-prose text-sm text-ink-secondary" data-testid="awards-provisional">{AWARDS_PROVISIONAL}</p>
             <p className="mt-2 max-w-prose text-ink-secondary">
               A rank is a milestone, not a certificate. It is awarded server-side from confirmed levels and never taken
               away.
@@ -134,6 +135,7 @@ export default async function AcademyPage() {
               A badge names the competencies it rests on and the level each needs. It is awarded only when every one of
               those levels is confirmed by a re-check. A badge may unlock a learning lens; neither changes your rank.
             </p>
+            <p className="mb-4 max-w-prose text-sm text-ink-secondary">{AWARDS_PROVISIONAL}</p>
             {session.kind === "signed_out" ? (
               <p className="mb-4">
                 <Link href="/auth/sign-in?next=%2Facademy">Sign in</Link> to see which badges you hold.
