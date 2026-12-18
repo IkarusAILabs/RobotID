@@ -314,6 +314,26 @@ The remaining public views (§7.15) and the functions in §10.2–10.6 arrive wi
 | Environment | Project ref | How migrations are applied |
 |---|---|---|
 | staging | set as the `SUPABASE_PROJECT_REF` variable of the `staging` environment | `.github/workflows/deploy-db.yml` runs `supabase db push` after CI passes on `main`, or by hand from the Actions tab |
-| production | not created yet | to be added with required reviewers |
+| production | set as the `SUPABASE_PROJECT_REF` variable of the `production` environment (project not created yet) | `.github/workflows/deploy-db-production.yml`, by hand only, after review |
 
 The workflow needs two secrets in the GitHub `staging` environment, set by the project owner (never committed or pasted into chat): `SUPABASE_ACCESS_TOKEN` (Supabase dashboard → Account → Access Tokens) and `SUPABASE_DB_PASSWORD` (the project's database password). Without them the deploy job is skipped with a warning. `seed.sql` is never pushed to a hosted project.
+
+### Production
+
+**One-time setup (owner):**
+
+1. Create the production Supabase project (Pro plan, UK/EU region, architecture_overview.md §13) with point-in-time recovery enabled.
+2. In GitHub → Settings → Environments, create `production`. Add **required reviewers** (at least one person other than whoever usually runs the deploy) and limit deployment branches to `main`. The workflow refuses to run while the environment has no protection rules.
+3. On that environment set the variable `SUPABASE_PROJECT_REF` and the secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. Use a different token from staging.
+4. Set up staging the same way first: the production workflow only promotes a commit whose staging deploy succeeded, and the staging job counts as successful even when it skips for missing secrets.
+5. After the first deploy, enable pg_cron if needed and run `select ops.schedule_maintenance();`.
+
+**Each deploy:** Actions → *Deploy database (production)* → Run workflow on `main`, with the full commit SHA (already on staging) and the phrase `deploy production`. A reviewer approves; the job saves a schema-only snapshot (no rows) as an artifact for 30 days, shows the pending migrations, applies them and deploys `score-attempt`. Migrations follow expand/contract, so the running web build keeps working until Hostinger is redeployed (ADR-017).
+
+**Restore drill (OBS-05), once before the closed beta and then each quarter:**
+
+1. Note the time, then in the Supabase dashboard restore production with point-in-time recovery into a **new** project (never over production).
+2. Point a local build at it (`NEXT_PUBLIC_SUPABASE_URL` and the publishable key of the restored project) and check: published profiles load, a test account can sign in, `/journey` shows that account's record.
+3. Run `select ops.schedule_maintenance();` and confirm `cron.job` lists both jobs.
+4. Record the date, the restore point, the time it took and any problem in the operations log, then delete the restored project. Restored projects hold real personal data: never share their keys, and delete them the same day.
+

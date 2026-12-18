@@ -1,7 +1,7 @@
 name: Deploy database
 
 # Applies supabase/migrations to the hosted staging project after CI passes on main.
-# Production is not wired up yet; it will get its own environment with required reviewers.
+# Production is promoted by hand from deploy-db-production.yml, behind required reviewers.
 # The seed file is never pushed to a hosted project: it holds development sample data only.
 
 on:
