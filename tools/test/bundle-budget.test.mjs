@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { initialScripts, measure } from "../bundle-budget.mjs";
 
-const html = `<link rel="modulepreload" href="/_next/static/chunks/a.js"/><script src="/_next/static/chunks/b.js" async></script><script src="/_next/static/chunks/a.js"></script><a href="/x.js">x</a>`;
+const html = `<link rel="modulepreload" href="/_next/static/chunks/a.js"/><script src="/_next/static/chunks/b.js" async></script><script src="/_next/static/chunks/a.js"></script><a href="/x.js">x</a><script src="/_next/static/chunks/polyfills.js" noModule=""></script>`;
 
 test("collects distinct initial scripts, ignoring links", () => {
   assert.deepEqual(initialScripts(html), ["/_next/static/chunks/a.js", "/_next/static/chunks/b.js"]);

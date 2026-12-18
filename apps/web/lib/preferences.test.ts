@@ -6,6 +6,7 @@ import {
   DEFAULT_PREFERENCES,
   parsePreferences,
   prefers2d,
+  PREFERENCES_BOOT_SCRIPT,
   PREFERENCES_KEY,
   storePreferences,
 } from "./preferences";
@@ -46,5 +47,21 @@ describe("display preferences", () => {
     clearStoredPreferences();
     expect(window.localStorage.getItem(PREFERENCES_KEY)).toBeNull();
     expect(prefers2d()).toBe(false);
+  });
+});
+
+describe("head boot script", () => {
+  it("applies stored preferences like applyPreferences and ignores bad values", () => {
+    const root = document.documentElement;
+    applyPreferences(root, DEFAULT_PREFERENCES);
+    window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ reducedMotion: true, prefer2d: true, textSize: "large" }));
+    new Function(PREFERENCES_BOOT_SCRIPT)();
+    expect(root.dataset.motion).toBe("reduced");
+    expect(root.dataset.prefer2d).toBe("true");
+    expect(root.dataset.textSize).toBe("large");
+    applyPreferences(root, DEFAULT_PREFERENCES);
+    window.localStorage.setItem(PREFERENCES_KEY, '{"textSize":"huge"');
+    expect(() => new Function(PREFERENCES_BOOT_SCRIPT)()).not.toThrow();
+    expect(root.dataset.textSize).toBeUndefined();
   });
 });

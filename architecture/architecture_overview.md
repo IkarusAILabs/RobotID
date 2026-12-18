@@ -675,7 +675,7 @@ upgrade-insecure-requests;
 | LCP | ≤ 2.5 s | `apps/web/e2e/web-vitals.spec.ts` in CI (2026-12-18): phone viewport, 4× CPU, throttled network, 6 key routes; about 0.7–0.8 s. Lab check on a CI runner, not a reference device; RUM is OBS-04 |
 | INP | ≤ 200 ms | RUM |
 | CLS | ≤ 0.1 | Same test. It found the homepage at 0.57 (the mobile menu folded after hydration); fixed, now ≤ 0.01 |
-| JS on non-3D routes (compressed) | ≤ 170 KB initial [Proposal, tune in Stage 2] | `tools/bundle-budget.mjs` in CI (2026-12-18). Pages measured 175–187 KB gzip, so the gate is a 195 KB ceiling against regression; getting under 170 KB is open work |
+| JS on non-3D routes (compressed) | ≤ 170 KB initial [Proposal, tune in Stage 2] | `tools/bundle-budget.mjs` in CI, limit 170 KB. Met: pages measure about 137–149 KB gzip (2026-12-19). The first version (2026-12-18) wrongly counted Next's `noModule` polyfills and reported 175–187 KB |
 | 3D code | 0 KB until the user requests 3D (dynamic import on intent) | Same check: fails if three.js is in any page's initial scripts (none today) |
 
 The Core Web Vitals thresholds above are the commonly published "good" thresholds ([web.dev Web Vitals](https://web.dev/articles/vitals), not fetched in Stage 1 [Verify]).
