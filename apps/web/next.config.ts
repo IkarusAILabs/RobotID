@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import type { NextConfig } from "next";
 
@@ -58,7 +59,23 @@ const securityHeaders = [
 // Monorepo root (apps/web -> repo root). `next build` / `next start` run with cwd = apps/web.
 const workspaceRoot = path.resolve(process.cwd(), "../..");
 
+/**
+ * The commit this build was made from, published at /version.json so the live-site check
+ * (.github/workflows/live-site.yml, ADR-017) can tell when the host is behind `main`.
+ * CI sets GITHUB_SHA; a host building from a Git checkout falls back to `git rev-parse`.
+ */
+function buildCommit(): string {
+  const fromEnv = process.env.BUILD_COMMIT ?? process.env.GITHUB_SHA;
+  if (fromEnv && /^[0-9a-f]{7,40}$/.test(fromEnv)) return fromEnv;
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "unknown";
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { BUILD_COMMIT: buildCommit(), BUILD_TIME: new Date().toISOString() },
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@platform/ui", "@platform/viewer3d", "@platform/content-schema"],

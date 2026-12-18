@@ -1,0 +1,74 @@
+# Live-site check (ADR-017). Deploys to Hostinger are manual, so the live site can fall
+# behind `main` without anyone noticing. This job compares the commit the site reports at
+# /version.json with `main`, and smoke-tests key public routes.
+name: Live site check
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site
+  cancel-in-progress: true
+
+env:
+  SITE: https://robotid.ikaruslabs.net
+  # Hours a merge to main may wait for its manual redeploy before the check fails.
+  GRACE_HOURS: 24
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 50
+      - name: Smoke-test public routes
+        run: |
+          fail=0
+          for route in / /universe /explore /ready /academy /dreams-nightmares /methods /privacy /robots.txt /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$route")
+            echo "$code $route"
+            [ "$code" = "200" ] || fail=1
+          done
+          exit $fail
+      - name: Compare the live build with main
+        run: |
+          live=$(curl -sf --max-time 20 "$SITE/version.json" | jq -r '.commit // "unknown"' || echo "missing")
+          head=$(git rev-parse HEAD)
+          echo "live: $live"
+          echo "main: $head"
+          if [ "$live" = "$head" ]; then
+            echo "Live site is on the latest main."
+            exit 0
+          fi
+          if [ "$live" = "missing" ] || [ "$live" = "unknown" ]; then
+            echo "::warning::The live site does not report its build commit yet (first deploy after this check was added?)."
+          elif git merge-base --is-ancestor "$live" "$head" 2>/dev/null; then
+            echo "Live site is $(git rev-list --count "$live..$head") commit(s) behind main."
+          else
+            echo "::warning::Live commit $live is not in the last 50 commits of main."
+          fi
+          # Fail only once the oldest undeployed commit is older than the grace window.
+          if git cat-file -e "$live^{commit}" 2>/dev/null; then
+            oldest=$(git log --reverse --format=%ct "$live..$head" | head -1)
+          else
+            oldest=$(git log -1 --format=%ct "$head")
+          fi
+          age_h=$(( ( $(date +%s) - oldest ) / 3600 ))
+          if [ "$age_h" -ge "$GRACE_HOURS" ]; then
+            echo "::error::main has been ahead of the live site for ${age_h}h. Redeploy from the Hostinger panel (ADR-017)."
+            exit 1
+          fi
+          echo "::notice::Undeployed for ${age_h}h (grace ${GRACE_HOURS}h). Redeploy from the Hostinger panel when ready."
