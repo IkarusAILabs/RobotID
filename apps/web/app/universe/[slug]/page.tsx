@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
 import { propertyLabel } from "../../../lib/profile/properties";
+import { compareHref } from "../../../lib/universe/compare";
 import { evidenceMix, parseProfileSnapshot, type ProfileClaim, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { categoriesForProfile } from "../../../lib/universe/categories";
@@ -230,6 +231,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           </h2>
           <CorrectionsList entries={corrected} showName={false} />
         </section>
+      ) : null}
+
+      {p.maturity !== "speculative" ? (
+        <p className="mb-6">
+          <Link href={compareHref([p.slug])} data-testid="compare-link">
+            Compare {p.name} with other robots
+          </Link>
+        </p>
       ) : null}
 
       <footer className="border-t border-subtle pt-4 text-sm text-ink-secondary">

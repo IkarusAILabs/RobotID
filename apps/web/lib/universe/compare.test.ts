@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
+import {
+  buildRows,
+  compareHref,
+  differs,
+  idsFromParams,
+  parseIds,
+  resolveColumns,
+} from "./compare";
+
+const claim = (property: string, value: string, over: Partial<ProfileClaim> = {}): ProfileClaim =>
+  ({
+    id: `${property}-${value}`,
+    property,
+    value,
+    unit: null,
+    evidenceClass: "MD",
+    confidence: null,
+    unverified: false,
+    disputed: false,
+    inference: false,
+    lastVerified: null,
+    taskGroup: null,
+    ...over,
+  }) as ProfileClaim;
+
+const robot = (slug: string, over: Partial<ProfileSnapshot> = {}): ProfileSnapshot =>
+  ({
+    slug,
+    name: slug.toUpperCase(),
+    modelLine: null,
+    deploymentStatus: "Pilot",
+    deploymentStatusCode: "pilot",
+    deploymentStatusDiscontinued: false,
+    deploymentEvidencedOn: null,
+    maturity: "existing",
+    summary: null,
+    nonAffiliationName: "Maker",
+    lastVerified: null,
+    claims: [],
+    ...over,
+  }) as ProfileSnapshot;
+
+const A = robot("arm-a", {
+  claims: [claim("payload_kg", "10", { unit: "kg" }), claim("limitation", "Needs a fenced cell")],
+});
+const B = robot("arm-b", { claims: [claim("payload_kg", "10", { unit: "kg" })] });
+const C = robot("concept-x", { maturity: "speculative" });
+
+describe("compare", () => {
+  it("parses up to three distinct, well-formed slugs in order", () => {
+    expect(parseIds("b,a,b,../etc,c,d")).toEqual(["b", "a", "c"]);
+    expect(idsFromParams(new URLSearchParams("a=x&b=y&c="))).toEqual(["x", "y"]);
+    expect(compareHref(["x", "y"])).toBe("/universe/compare?ids=x,y");
+  });
+  it("keeps the reader's order and rejects speculative or unknown robots", () => {
+    const cols = resolveColumns([A, B, C], ["arm-b", "concept-x", "nope"]);
+    expect(cols.map((c) => (c.kind === "profile" ? c.slug : `${c.slug}:${c.reason}`))).toEqual([
+      "arm-b",
+      "concept-x:speculative",
+      "nope:not_found",
+    ]);
+  });
+  it("builds factual rows, marks differences, and keeps limitations", () => {
+    const rows = buildRows(resolveColumns([A, B], ["arm-a", "arm-b"]));
+    const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+    expect(byKey["claim:payload_kg"]!.label).toBe("Payload");
+    expect(differs(byKey["claim:payload_kg"]!)).toBe(false);
+    expect(differs(byKey["claim:limitation"]!)).toBe(true);
+    expect(byKey["claim:limitation"]!.alwaysShow).toBe(true);
+    expect(byKey["maker"]!.cells.map((c) => c?.text)).toEqual(["Maker", "Maker"]);
+  });
+  it("has no total, score or ranking row", () => {
+    const keys = buildRows(resolveColumns([A, B], ["arm-a", "arm-b"]))
+      .map((r) => `${r.key} ${r.label}`)
+      .join(" ");
+    expect(keys).not.toMatch(/total|score|rank|winner|danger|threat/i);
+  });
+});

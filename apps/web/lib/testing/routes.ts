@@ -6,6 +6,7 @@ import { CATEGORY_CODES } from "../universe/categories";
 const STATIC = new Set([
   "/",
   "/universe",
+  "/universe/compare",
   "/explore",
   "/journey",
   "/dreams-nightmares",
