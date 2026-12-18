@@ -41,6 +41,10 @@ jobs:
       - run: pnpm run build:web
       - name: Third-party origin and tracker check (SEC-08)
         run: node tools/origin-check.mjs
+      - name: JavaScript budget per route, no 3D code at start (PERF-01)
+        run: |
+          node --test tools/test/bundle-budget.test.mjs
+          node tools/bundle-budget.mjs --report
       - name: Start the Hostinger entry file from the repository root
         run: |
           PORT=3123 node apps/web/server.js > server.log 2>&1 &
