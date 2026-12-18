@@ -1,5 +1,6 @@
 import type { EvidenceClass } from "@platform/ui";
-import { claimValueText, type ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText } from "../profile/format";
+import type { ProfileSnapshot } from "../profile/snapshot";
 import { BANDS, deploymentBand, type DeploymentBand } from "./bands";
 
 /**

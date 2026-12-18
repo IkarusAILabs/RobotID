@@ -1,4 +1,5 @@
-import { claimValueText, type ProfileClaim, type ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText } from "../profile/format";
+import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
 
 /**

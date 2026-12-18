@@ -1,5 +1,6 @@
 import type { EvidenceClass } from "@platform/ui";
-import { claimValueText, type ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText } from "../profile/format";
+import type { ProfileSnapshot } from "../profile/snapshot";
 
 /**
  * Readiness bands (decision_log.md #DL173): how far a robot has got into real use, read from

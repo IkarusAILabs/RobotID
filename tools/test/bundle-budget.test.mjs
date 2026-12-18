@@ -15,3 +15,9 @@ test("sums gzip size and flags three.js", () => {
   assert.ok(r.kb > 0 && r.kb < 1);
   assert.equal(measure(html, () => "plain").has3d, false);
 });
+
+test("flags server-only libraries in initial JS", () => {
+  const chunks = { "/_next/static/chunks/a.js": "class ZodError extends Error{}", "/_next/static/chunks/b.js": "" };
+  assert.deepEqual(measure(html, (s) => chunks[s] ?? null).serverOnly, ["zod"]);
+  assert.deepEqual(measure(html, () => "plain").serverOnly, []);
+});

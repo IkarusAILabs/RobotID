@@ -4,6 +4,7 @@ import Link from "next/link";
 import { brand } from "@platform/ui";
 import { CompareBody, CompareView } from "../../../components/universe/CompareView";
 import { loadPublishedProfiles } from "../../../lib/published-profiles";
+import { toBrowserProfile } from "../../../lib/profile/snapshot";
 import { pageMetadata } from "../../../lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
@@ -19,7 +20,8 @@ export const revalidate = 300;
 
 export default async function ComparePage() {
   const result = await loadPublishedProfiles();
-  const profiles = result.kind === "ok" ? result.profiles : [];
+  // Compare shows values and evidence classes, never source quotes: send no sources.
+  const profiles = result.kind === "ok" ? result.profiles.map(toBrowserProfile) : [];
   return (
     <div>
       <header className="ds-bleed ds-space page-head">
