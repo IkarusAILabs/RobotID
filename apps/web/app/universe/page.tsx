@@ -5,6 +5,7 @@ import { brand } from "@platform/ui";
 import { CategoryArt } from "../../components/art/CategoryArt";
 import { ProfileExplorer, ProfileList } from "../../components/universe/ProfileExplorer";
 import { loadPublishedProfiles } from "../../lib/published-profiles";
+import { toBrowserProfile } from "../../lib/profile/snapshot";
 import { pageMetadata } from "../../lib/seo/site";
 import { CATEGORIES, profilesInCategory } from "../../lib/universe/categories";
 
@@ -23,6 +24,8 @@ export const revalidate = 300;
 export default async function UniversePage() {
   const result = await loadPublishedProfiles();
   const profiles = result.kind === "ok" ? result.profiles : [];
+  // Search runs in the browser: send it what the cards and filters use, not the sources.
+  const browserProfiles = profiles.map(toBrowserProfile);
 
   return (
     <div>
@@ -105,8 +108,8 @@ export default async function UniversePage() {
         ) : null}
 
         {profiles.length > 0 ? (
-          <Suspense fallback={<ProfileList profiles={[...profiles].sort((a, b) => a.name.localeCompare(b.name, "en-GB"))} />}>
-            <ProfileExplorer profiles={profiles} />
+          <Suspense fallback={<ProfileList profiles={[...browserProfiles].sort((a, b) => a.name.localeCompare(b.name, "en-GB"))} />}>
+            <ProfileExplorer profiles={browserProfiles} />
           </Suspense>
         ) : null}
       </section>

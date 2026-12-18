@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useId, useMemo, useState, type ChangeEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { EvidenceClassChip, LastVerified, MaturityLabel } from "@platform/ui";
-import { claimValueText, type ProfileSnapshot } from "../../lib/profile/snapshot";
+import { claimValueText } from "../../lib/profile/format";
+import type { ProfileSnapshot } from "../../lib/profile/snapshot";
 import {
   buildRows,
   canCompare,

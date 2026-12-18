@@ -88,3 +88,45 @@ describe("evidenceMix and labels", () => {
     expect(propertyLabel("arm_reach_m")).toBe("Arm reach m");
   });
 });
+
+describe("toBrowserProfile", () => {
+  it("drops sources and the summary, keeps what cards, filters and Compare use", async () => {
+    const { toBrowserProfile } = await import("./snapshot");
+    const p = {
+      slug: "a",
+      name: "A",
+      modelLine: null,
+      deploymentStatus: "Pilot",
+      deploymentStatusCode: "pilot",
+      deploymentStatusDiscontinued: false,
+      deploymentEvidencedOn: null,
+      maturity: "existing" as const,
+      summary: "Long summary",
+      nonAffiliationName: "Maker",
+      lastVerified: "2026-12-01",
+      claims: [
+        {
+          id: "c1",
+          property: "payload_kg",
+          value: "10",
+          unit: "kg",
+          evidenceClass: "MD" as const,
+          confidence: null,
+          unverified: false,
+          disputed: false,
+          inference: false,
+          lastVerified: null,
+          taskGroup: "logistics",
+          references: [{ quote: "a verbatim quote" } as never],
+        },
+      ],
+    };
+    const b = toBrowserProfile(p);
+    expect(b.summary).toBeNull();
+    expect(b.claims[0]!.references).toEqual([]);
+    expect(b.claims[0]!.taskGroup).toBe("logistics");
+    expect(b.claims[0]!.evidenceClass).toBe("MD");
+    expect(JSON.stringify(b)).not.toContain("verbatim");
+    expect(p.claims[0]!.references).toHaveLength(1);
+  });
+});

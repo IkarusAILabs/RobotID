@@ -187,7 +187,14 @@ export function evidenceMix(claims: readonly ProfileClaim[]): { evidenceClass: E
     .filter((x) => x.count > 0);
 }
 
-/** A claim's value with its unit, unless the value already includes it ("10 kg", "Pilot"). */
-export function claimValueText(c: { value: string; unit: string | null }): string {
-  return c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
+/**
+ * The part of a profile that browser-side views (Universe search, Compare) use: every field
+ * they show or filter on, without claim sources (titles, links, verbatim quotes) or the summary.
+ * Those stay on the profile page, which renders them on the server. Keeps page payloads from
+ * growing with the size of the evidence base.
+ */
+export function toBrowserProfile(p: ProfileSnapshot): ProfileSnapshot {
+  return { ...p, summary: null, claims: p.claims.map((c) => ({ ...c, references: [] })) };
 }
+
+export { claimValueText } from "./format";
