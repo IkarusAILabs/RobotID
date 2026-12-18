@@ -1,5 +1,5 @@
 import type { EvidenceClass } from "@platform/ui";
-import type { ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText, type ProfileSnapshot } from "../profile/snapshot";
 
 /**
  * Readiness bands (decision_log.md #DL173): how far a robot has got into real use, read from
@@ -85,7 +85,7 @@ export function buildExerciseItems(profiles: readonly ProfileSnapshot[]): Exerci
         return {
           id: c.id,
           property: c.property,
-          value: c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value,
+          value: claimValueText(c),
           evidenceClass: c.evidenceClass,
           quote: ref?.quote ?? "",
           sourceTitle: ref?.title ?? null,

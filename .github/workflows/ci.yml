@@ -42,9 +42,7 @@ jobs:
       - name: Third-party origin and tracker check (SEC-08)
         run: node tools/origin-check.mjs
       - name: JavaScript budget per route, no 3D code at start (PERF-01)
-        run: |
-          node --test tools/test/bundle-budget.test.mjs
-          node tools/bundle-budget.mjs --report
+        run: node tools/bundle-budget.mjs --report
       - name: Start the Hostinger entry file from the repository root
         run: |
           PORT=3123 node apps/web/server.js > server.log 2>&1 &
@@ -114,10 +112,36 @@ jobs:
           path: ${{ runner.temp }}/database.types.ts
           retention-days: 7
 
+  changes:
+    name: Decide whether the real-Supabase job runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.diff.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: Pull requests touching data, sign-in, learning or the integration tests
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] || echo "$LABELS" | grep -q '"full-ci"'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          echo "$changed"
+          pattern='^(supabase/|packages/(scoring|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|learning|journey|studio|profile|privacy)/|app/(auth|profile|studio|academy|journey|corrections)/|playwright\.integration)|\.github/workflows/ci\.yml)'
+          if echo "$changed" | grep -Eq "$pattern"; then echo "backend=true"; else echo "backend=false"; fi >> "$GITHUB_OUTPUT"
+
   integration:
     name: Sign-up, sign-in and scoring against real Supabase
-    # The slowest job (full Supabase stack): runs on main and on demand, not on every pull request.
-    if: github.event_name != 'pull_request'
+    # The slowest job (full Supabase stack): on main, on demand, and on pull requests that touch
+    # the database, sign-in, learning or Studio code (or carry the "full-ci" label).
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

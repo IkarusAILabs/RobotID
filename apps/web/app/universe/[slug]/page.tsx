@@ -5,7 +5,7 @@ import { cache } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
 import { propertyLabel } from "../../../lib/profile/properties";
 import { compareHref } from "../../../lib/universe/compare";
-import { evidenceMix, parseProfileSnapshot, type ProfileClaim, type ProfileSnapshot } from "../../../lib/profile/snapshot";
+import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { categoriesForProfile } from "../../../lib/universe/categories";
 import { loadCorrections } from "../../../lib/corrections";
@@ -65,10 +65,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     siteName: brand.productName,
     type: "article",
   });
-}
-
-function valueText(c: ProfileClaim): string {
-  return c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
 }
 
 /** S03 evidence profile (J04): rendered from the latest immutable published version. */
@@ -171,7 +167,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             <div key={c.id} className="rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
               <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
               <dd>
-                <p className="mb-2 text-xl">{valueText(c)}</p>
+                <p className="mb-2 text-xl">{claimValueText(c)}</p>
                 <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
                   <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
                   {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
