@@ -1,0 +1,23 @@
+{
+  "name": "@platform/asset-pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "node --check src/index.mjs && node --check src/glb.mjs && node --check src/gates.mjs && node --check src/cli.mjs",
+    "test": "vitest run",
+    "check": "node src/cli.mjs ../../assets"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}
