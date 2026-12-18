@@ -55,7 +55,7 @@ jobs:
       - uses: supabase/setup-cli@v3
         if: steps.secrets.outputs.ready == 'true'
         with:
-          version: 3.6.0
+          version: 3.7.0
       - name: Link the staging project
         if: steps.secrets.outputs.ready == 'true'
         run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
