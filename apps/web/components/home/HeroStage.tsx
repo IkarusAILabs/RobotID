@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { prefers2d } from "../../lib/preferences";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   hasWebGL2,
@@ -53,7 +54,8 @@ export function HeroStage() {
     // Decided once on the client: device capability and reader preferences.
     /* eslint-disable react-hooks/set-state-in-effect */
     setReduced(reduce);
-    if (!hasWebGL2() || readsSaveData()) return;
+    // PRF-03 "prefer 2D" keeps the drawn poster, like Save-Data does.
+    if (!hasWebGL2() || readsSaveData() || prefers2d()) return;
     let seen = false;
     try {
       seen = sessionStorage.getItem(INTRO_KEY) === "1";

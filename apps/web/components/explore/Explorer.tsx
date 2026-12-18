@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { prefers2d } from "../../lib/preferences";
 import {
   useCallback,
   useEffect,
@@ -79,6 +80,8 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
       setFallback("no-webgl2");
       setMode("2d");
     }
+    // PRF-03: the reader asked for 2D views; 3D stays one click away.
+    else if (prefers2d()) setMode("2d");
     const params = new URLSearchParams(window.location.search);
     const m = params.get("model");
     const found = EXPLORER_MODELS.find((x) => x.id === m);

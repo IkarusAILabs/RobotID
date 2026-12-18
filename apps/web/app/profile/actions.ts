@@ -14,6 +14,7 @@ import {
   type DeleteResult,
   type ExportResult,
 } from "../../lib/privacy/rights";
+import { isTextSize, type DisplayPreferences } from "../../lib/preferences";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 /** PRF-04: everything the account holds, as a JSON file the browser saves. Logged; one per hour. */
@@ -73,5 +74,35 @@ export async function saveAnalyticsOptOut(_previous: ActionResult, formData: For
     message: optOut
       ? "Saved. You are opted out of statistics."
       : "Saved. Your visits may be counted in aggregate statistics.",
+  };
+}
+
+export interface PreferencesResult extends ActionResult {
+  preferences?: DisplayPreferences;
+}
+
+/** PRF-03: display and motion preferences. Returns the stored values so the page can apply them. */
+export async function savePreferences(_previous: PreferencesResult, formData: FormData): Promise<PreferencesResult> {
+  const textSize = formData.get("text_size");
+  if (!isTextSize(textSize)) return { status: "invalid", message: "Choose a text size." };
+  const wanted = {
+    p_reduced_motion: isTicked(formData.get("reduced_motion")),
+    p_prefer_2d: isTicked(formData.get("prefer_2d")),
+    p_text_size: textSize,
+  };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) return { status: "error", message: "Your session has ended. Sign in again." };
+
+  const { data, error } = await supabase.rpc("set_my_preferences", wanted);
+  const row = Array.isArray(data) ? data[0] : null;
+  if (error || !row || !isTextSize(row.text_size)) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+
+  revalidatePath("/profile");
+  return {
+    status: "saved",
+    message: "Saved. These settings now apply on this device, and on others after you open your profile there.",
+    preferences: { reducedMotion: row.reduced_motion, prefer2d: row.prefer_2d, textSize: row.text_size },
   };
 }

@@ -857,7 +857,7 @@ Epic-level only; story-level status is in the prose above. "Built" means in `mai
 | EP-19 Seed content | Partial | First profiles only; target is 20 (CNT-01) |
 | EP-20 Academy engine | Built, placeholders | Practice and assessed checks, 7-day re-check, levels, ranks, eight badges, `/academy`. Thresholds are placeholders. Not built: ACA-08 and ACA-09 (special achievements are catalogue-only), ACA-10 lenses beyond unlock records, ACA-11 pre/post instruments. ACA-01 paths live under `/ready`, not `/academy/paths/...` |
 | EP-21 Item banks | Not started | The main learning blocker |
-| EP-22 Profile | Mostly built | PRF-01, 04, 05, 07 built. PRF-02 partial; PRF-03 settings only cover theme |
+| EP-22 Profile | Mostly built | PRF-01, 04, 05, 07 built. PRF-02 partial; PRF-03 first cut (2026-12-18): analytics opt-out, reduced motion, prefer 2D, text size. Content-note and email preferences wait for the features they control |
 | EP-23 Case engine | Package only | Pure engine and validator with tests; no schema, UI or scoring wiring |
 | EP-24 to EP-28 Cases, Dragonfly, Observatory, D&N | Hub only | D&N hub with rules and labels, no concepts. Two readiness cases under EP-34 |
 | EP-29 Home | Built (first cut) | |

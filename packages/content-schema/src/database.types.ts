@@ -165,6 +165,11 @@ isOneToOne: false
 "set_analytics_opt_out":
 { Args: { "p_opt_out": boolean }; Returns: boolean
                            },
+"set_my_preferences":
+{ Args: { "p_prefer_2d": boolean,"p_reduced_motion": boolean,"p_text_size": string }; Returns: {
+              "prefer_2d": boolean,"reduced_motion": boolean,"text_size": string
+            }[]
+                           },
 "staff_directory":
 { Args: Record<PropertyKey, never>; Returns: {
               "capabilities": (string)[],"email": string,"granted_at": string,"granted_by": string,"mfa_enrolled": boolean,"role": string,"user_id": string

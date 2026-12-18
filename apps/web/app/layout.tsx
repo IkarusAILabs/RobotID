@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { brand } from "@platform/ui";
+import { PreferenceSync } from "../components/PreferenceSync";
 import { ShellWithPath } from "../components/ShellWithPath";
 import { siteUrl } from "../lib/seo/site";
 import "./globals.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB" data-theme="dark">
       <body>
+        <PreferenceSync />
         <ShellWithPath>{children}</ShellWithPath>
       </body>
     </html>

@@ -5,7 +5,9 @@ import { SignOutButton } from "../../components/auth/SignOutButton";
 import { notice } from "../../components/ui-classes";
 import { getSessionContext } from "../../lib/auth/session";
 import { signInPathFor } from "../../lib/auth/redirect";
+import { DEFAULT_PREFERENCES, isTextSize, type DisplayPreferences } from "../../lib/preferences";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
+import { DisplayPreferencesForm } from "./DisplayPreferencesForm";
 import { DeleteMyAccount, ExportMyData, RequestErasure } from "./DataRights";
 
 /** editorial.policy_parameters account_deletion_grace_days (#DL123). */
@@ -39,9 +41,20 @@ export default async function ProfilePage() {
 
   const { supabase, email } = session;
   let optOut = false;
+  let preferences: DisplayPreferences = DEFAULT_PREFERENCES;
   try {
-    const { data } = await supabase.from("my_settings").select("analytics_opt_out").maybeSingle();
+    const { data } = await supabase
+      .from("my_settings")
+      .select("analytics_opt_out, reduced_motion, prefer_2d, text_size")
+      .maybeSingle();
     optOut = data?.analytics_opt_out === true;
+    if (data) {
+      preferences = {
+        reducedMotion: data.reduced_motion === true,
+        prefer2d: data.prefer_2d === true,
+        textSize: isTextSize(data.text_size) ? data.text_size : "default",
+      };
+    }
   } catch {
     optOut = false;
   }
@@ -72,6 +85,14 @@ export default async function ProfilePage() {
           you. <Link href="/privacy#analytics">How statistics work</Link>.
         </p>
         <AnalyticsOptOutForm initialOptOut={optOut} />
+      </section>
+
+      <section aria-labelledby="display-title" className="mb-10">
+        <h2 id="display-title" className="text-2xl font-semibold mb-2">
+          Display and motion
+        </h2>
+        <p className="mb-4">Saved to your account and kept on this device, so pages look right before you sign in.</p>
+        <DisplayPreferencesForm initialPreferences={preferences} />
       </section>
 
       <section aria-labelledby="rights-title" className="mb-10">

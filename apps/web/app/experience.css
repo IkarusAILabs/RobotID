@@ -729,3 +729,11 @@
     vector-effect: non-scaling-stroke;
   }
 }
+
+/* PRF-03 text size: scales every rem-based size from the root. */
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+:root[data-text-size="x_large"] {
+  font-size: 125%;
+}
