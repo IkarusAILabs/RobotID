@@ -71,6 +71,11 @@ export default async function UniversePage() {
         <h2 id="profiles-title" className="ds-title text-2xl">
           Published robot profiles
         </h2>
+        {profiles.length >= 2 ? (
+          <p className="mb-4">
+            <Link href="/universe/compare">Compare robots side by side</Link>
+          </p>
+        ) : null}
 
         {result.kind === "not_configured" ? (
           <div className="featured-empty max-w-3xl" data-testid="universe-empty">

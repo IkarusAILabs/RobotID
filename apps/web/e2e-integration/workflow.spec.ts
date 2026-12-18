@@ -157,6 +157,12 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await filters.getByRole("button", { name: "Clear search and filters" }).click();
   await expect(reader.getByRole("link", { name })).toBeVisible();
   await expectNoAxeViolations(reader);
+  // CAT-06: one published robot is not enough to compare; the profile links to Compare.
+  await reader.goto(`/universe/${slug}`);
+  await reader.getByTestId("compare-link").click();
+  await expect(reader).toHaveURL(new RegExp(`/universe/compare\\?ids=${slug}$`));
+  await expect(reader.getByRole("heading", { level: 1, name: "Compare robots" })).toBeVisible();
+  await expectNoAxeViolations(reader);
 
   // ---- A reader reports an error on the profile; an editor closes the report
   await reader.goto(`/universe/${slug}`);
