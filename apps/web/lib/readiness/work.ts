@@ -1,5 +1,5 @@
 import type { EvidenceClass } from "@platform/ui";
-import type { ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText, type ProfileSnapshot } from "../profile/snapshot";
 import { BANDS, deploymentBand, type DeploymentBand } from "./bands";
 
 /**
@@ -80,7 +80,7 @@ export function summariseWork(profiles: readonly ProfileSnapshot[]): WorkGroupSu
           band,
           claimId: c.id,
           property: c.property,
-          value: c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value,
+          value: claimValueText(c),
           evidenceClass: c.evidenceClass,
           quote: ref?.quote ?? "",
           sourceTitle: ref?.title ?? null,

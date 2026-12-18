@@ -1,4 +1,4 @@
-import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
+import { claimValueText, type ProfileClaim, type ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
 
 /**
@@ -71,10 +71,6 @@ export interface Row {
   alwaysShow: boolean;
 }
 
-const claimText = (c: ProfileClaim) =>
-  c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
-export { claimText };
-
 const ALWAYS = new Set(["limitation", "autonomy"]);
 const ORDER = new Map<string, number>(PROPERTY_OPTIONS.map((o, i) => [o.value, i]));
 
@@ -108,7 +104,15 @@ export function buildRows(columns: readonly Column[]): Row[] {
       cells: profiles.map((p) => {
         if (!p) return null;
         const claims = p.claims.filter((c) => c.property === prop);
-        return { text: claims.map(claimText).sort().join(" | "), claims };
+        // The evidence class is part of the value: "10 kg, demonstrated" and "10 kg, claimed"
+        // are different facts and must not hide under "differences only".
+        return {
+          text: claims
+            .map((c) => `${claimValueText(c)} [${c.evidenceClass}]`)
+            .sort()
+            .join(" | "),
+          claims,
+        };
       }),
     });
   }

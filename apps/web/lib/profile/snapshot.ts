@@ -186,3 +186,8 @@ export function evidenceMix(claims: readonly ProfileClaim[]): { evidenceClass: E
     .map((evidenceClass) => ({ evidenceClass, count: claims.filter((c) => c.evidenceClass === evidenceClass).length }))
     .filter((x) => x.count > 0);
 }
+
+/** A claim's value with its unit, unless the value already includes it ("10 kg", "Pilot"). */
+export function claimValueText(c: { value: string; unit: string | null }): string {
+  return c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
+}

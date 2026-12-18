@@ -78,3 +78,18 @@ describe("compare", () => {
     expect(keys).not.toMatch(/total|score|rank|winner|danger|threat/i);
   });
 });
+
+describe("compare evidence", () => {
+  it("treats the same value with different evidence as a difference", () => {
+    const X = robot("x", {
+      claims: [claim("payload_kg", "10", { unit: "kg", evidenceClass: "MD" })],
+    });
+    const Y = robot("y", {
+      claims: [claim("payload_kg", "10", { unit: "kg", evidenceClass: "PR" })],
+    });
+    const row = buildRows(resolveColumns([X, Y], ["x", "y"])).find(
+      (r) => r.key === "claim:payload_kg",
+    )!;
+    expect(differs(row)).toBe(true);
+  });
+});
