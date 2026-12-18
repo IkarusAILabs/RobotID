@@ -142,6 +142,21 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
 
   await reader.goto("/universe");
   await expect(reader.getByRole("link", { name })).toBeVisible();
+  // CAT-01/CAT-02: search by maker, filter state kept in the URL, an honest empty result.
+  const filters = reader.getByTestId("universe-filters");
+  await filters.getByLabel("Search by name or maker").fill("Test Maker");
+  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await expect(reader).toHaveURL(/q=Test\+Maker/);
+  await filters.getByLabel("Deployment status").selectOption("commercially_available");
+  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await reader.reload();
+  await expect(filters.getByLabel("Deployment status")).toHaveValue("commercially_available");
+  await expect(filters.getByLabel("Search by name or maker")).toHaveValue("Test Maker");
+  await filters.getByLabel("Search by name or maker").fill("zz no such robot");
+  await expect(reader.getByTestId("universe-no-match")).toBeVisible();
+  await filters.getByRole("button", { name: "Clear search and filters" }).click();
+  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await expectNoAxeViolations(reader);
 
   // ---- A reader reports an error on the profile; an editor closes the report
   await reader.goto(`/universe/${slug}`);
