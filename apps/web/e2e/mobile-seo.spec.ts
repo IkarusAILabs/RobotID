@@ -96,3 +96,12 @@ test("icons, manifest and social image are served", async ({ request }) => {
   const manifest = (await (await request.get("/manifest.webmanifest")).json()) as { icons?: { src: string }[] };
   expect(manifest.icons?.[0]?.src).toBe("/icon.png");
 });
+
+test.describe("without JavaScript", () => {
+  test.use({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  test("the full menu is shown and there is no Menu button", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Robotics Universe" })).toBeVisible();
+  });
+});
