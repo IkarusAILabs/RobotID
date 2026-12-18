@@ -675,8 +675,8 @@ upgrade-insecure-requests;
 | LCP | ≤ 2.5 s | Lighthouse CI on key routes; RUM |
 | INP | ≤ 200 ms | RUM |
 | CLS | ≤ 0.1 | Lighthouse CI |
-| JS on non-3D routes (compressed) | ≤ 170 KB initial [Proposal, tune in Stage 2] | Bundle-size check in CI |
-| 3D code | 0 KB until the user requests 3D (dynamic import on intent) | Bundle analyser assertion |
+| JS on non-3D routes (compressed) | ≤ 170 KB initial [Proposal, tune in Stage 2] | `tools/bundle-budget.mjs` in CI (2026-12-18). Pages measured 175–187 KB gzip, so the gate is a 195 KB ceiling against regression; getting under 170 KB is open work |
+| 3D code | 0 KB until the user requests 3D (dynamic import on intent) | Same check: fails if three.js is in any page's initial scripts (none today) |
 
 The Core Web Vitals thresholds above are the commonly published "good" thresholds ([web.dev Web Vitals](https://web.dev/articles/vitals), not fetched in Stage 1 [Verify]).
 
