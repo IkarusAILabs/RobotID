@@ -182,6 +182,15 @@
       display: none;
     }
   }
+  /* No JavaScript: no working toggle, so show the whole list and hide the button. */
+  @media (max-width: 74.99rem) and (scripting: none) {
+    .ds-nav__toggle {
+      display: none;
+    }
+    .ds-nav__list[data-collapsed="true"] {
+      display: flex;
+    }
+  }
   .ds-nav__list {
     display: flex;
     flex-wrap: wrap;

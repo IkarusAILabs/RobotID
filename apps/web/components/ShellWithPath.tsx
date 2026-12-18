@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AppShell, type NavItem, type ShellLinkProps } from "@platform/ui";
 
 /**
@@ -32,21 +32,20 @@ function NextAnchor({ href, className, children, ...rest }: ShellLinkProps) {
   );
 }
 
-const noSubscription = () => () => undefined;
-
 /**
  * Client wrapper so the shell can mark the current page with aria-current. On narrow screens
- * the primary navigation folds behind a Menu button once scripts run (server HTML keeps it
- * open), and it closes again whenever the page changes.
+ * the primary navigation is folded behind a Menu button (server HTML too, so nothing jumps; with JavaScript
+ * off, CSS shows the whole list), and it closes again whenever the page changes.
  */
 export function ShellWithPath({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
-  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
-  const navMenu = hydrated ? { open, onToggle: () => setOpenOn(open ? null : pathname) } : undefined;
+  // Rendered collapsed from the server so the page does not jump when JavaScript arrives
+  // (PERF-01 CLS). With JavaScript off, CSS (@media (scripting: none)) shows the full list.
+  const navMenu = { open, onToggle: () => setOpenOn(open ? null : pathname) };
   return (
-    <AppShell navItems={NAV_ITEMS} actionItems={ACTION_ITEMS} currentPath={pathname || undefined} linkAs={NextAnchor} {...(navMenu ? { navMenu } : {})}>
+    <AppShell navItems={NAV_ITEMS} actionItems={ACTION_ITEMS} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu}>
       {children}
     </AppShell>
   );
