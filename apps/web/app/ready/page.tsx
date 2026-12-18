@@ -5,7 +5,7 @@ import { loadPublishedProfiles } from "../../lib/published-profiles";
 import { pageMetadata } from "../../lib/seo/site";
 import { BAND_TEXT, BANDS, bandCounts } from "../../lib/readiness/bands";
 import { PATHWAYS } from "../../lib/readiness/pathways";
-import { COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
+import { AWARDS_PROVISIONAL, COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
 
 export const metadata: Metadata = pageMetadata({
   title: "Readiness Academy",
@@ -153,6 +153,7 @@ export default async function ReadyPage() {
           .
         </p>
         <p className="mt-2 max-w-prose font-semibold">{RANK_DISCLAIMER}</p>
+        <p className="max-w-prose text-sm text-ink-secondary" data-testid="awards-provisional">{AWARDS_PROVISIONAL}</p>
         <ol className="mt-4 grid gap-3 md:grid-cols-5">
           {RANKS.map((r) => (
             <li key={r.rank} className="ds-card">

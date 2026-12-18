@@ -33,3 +33,11 @@ export const RANKS = RANK_VALUES.map((rank) => ({
 export const COMPETENCIES = COMPETENCY_VALUES.map((c) => ({ code: c, name: COMPETENCY_NAME[c] }));
 
 export { RANK_DISCLAIMER };
+
+/**
+ * Shown wherever levels, ranks or badges appear until the item banks (EP-21) are written and
+ * pass marks, rank thresholds and badge criteria are calibrated (architecture_overview.md §0.1,
+ * risk 2). Remove only with the calibration sign-off.
+ */
+export const AWARDS_PROVISIONAL =
+  "Provisional: pass marks, rank thresholds and badge criteria are still being calibrated, so a level, rank or badge awarded today is a practice milestone, not a measure of competence.";
