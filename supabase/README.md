@@ -210,6 +210,13 @@ Migration `20261218000001_data_rights.sql`:
 - Deletion uses the existing `account.delete_my_account` (14-day grace window); the Profile now has the form.
 - Tests: `tests/017_data_rights.sql` (14 assertions); integration test (d).
 
+## Display preferences (PRF-03)
+
+Migration `20261223000001_display_preferences.sql` (no new tables: the columns already existed on `account.user_profiles` with privacy-protective defaults):
+- `account.set_my_preferences(p_reduced_motion, p_prefer_2d, p_text_size)` (`public` wrapper, authenticated, own row only): `text_size` is `default`, `large` or `x_large`; nulls are refused. Returns the stored values. `public.my_settings` already exposes them.
+- The web app mirrors the values in the browser's `localStorage` and applies them before first paint; signing out clears that copy.
+- Tests: `tests/022_display_preferences.sql` (9 assertions); integration test in `e2e-integration/sign-in.spec.ts`.
+
 ## Seed data
 
 ### Test accounts (local and CI only)
@@ -273,6 +280,7 @@ Each test file is self-contained:
 | `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
 | `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
+| `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change | 9 |
 
 ## Deviations and simplifications in this slice
 

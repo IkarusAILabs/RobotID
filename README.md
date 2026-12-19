@@ -43,14 +43,16 @@ We do not rate threats, rank robots or score jobs, and we never teach how to dis
 
 | | |
 |---|---|
-| **Public robot profiles** | `/universe` and `/universe/<robot>`: maturity label, deployment status, last-verified date, evidence mix, and every claim with its quote and source |
+| **Public robot profiles** | `/universe` and `/universe/<robot>`: maturity label, deployment status, last-verified date, evidence mix, and every claim with its quote and source. The first profiles are still in editorial review, so the live catalogue is empty for now |
+| **Search, filters and Compare** | Search the Universe by name or maker and filter by category, maturity, deployment status and evidence class; the filters live in the address, so a search can be shared. `/universe/compare` puts two or three robots side by side, fact by fact with each value's evidence class, with no total, score or winner |
 | **Robotics Universe and Explore** | Category guide (`/universe/category/<code>`) placing robots by reviewed kind-of-work tags, and an interactive 3D explorer (`/explore`) of two illustrative models with hotspots, viewpoints, keyboard control and a full 2D view. Security and military systems are text and 2D only |
 | **Readiness Academy** | `/ready`: three pathways with missions, *My Journey* (`/journey`) with confirmed levels, ranks and earned badges, `/ready/checks` for assessed checks, and `/academy` for the public competency framework; practice and assessed checks are scored on the server, never in the browser |
 | **Editorial Studio** | Staff-only, with MFA required. Editors record sources, write claims and attach quotes; quotes are checked word for word against the stored source |
 | **Four-eyes review** | Automated checks, then claim review and editorial review by someone other than the author; sensitive topics add policy review and a senior sign-off. Each review is bound to the exact version it approved |
-| **Accounts** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls, data export and deletion with a 14-day grace window |
+| **Accounts and settings** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls, data export and deletion with a 14-day grace window. Display settings on `/profile`: reduce motion, prefer 2D views over 3D, and larger text, applied before the page first paints |
 | **Data rights** | Download your data, delete your account, request erasure or complain from `/profile` and `/privacy`; admins work the queue with statutory deadlines at `/studio/admin/accounts` |
-| **Quality gates** | Every push runs lint, type checks, unit tests, database tests (pgTAP), accessibility checks (axe), browser tests against a real Supabase, and secret and dependency scans |
+| **Quality gates** | Every pull request runs lint, type checks, unit tests, database tests (pgTAP), accessibility checks (axe), browser tests, a JavaScript size budget, page-speed and layout-shift checks, and secret and dependency scans. Browser tests against a real Supabase run on `main` and on pull requests that touch the database, sign-in or learning code |
+| **Operations** | Structured server logs with personal data scrubbed and a request ID on every response; `/health` reports whether the database can be read; a scheduled check smoke-tests the live site, its sign-in journey and whether it runs the latest `main` |
 
 ## How a claim gets published
 
@@ -83,10 +85,12 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 | [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning engines: server-side quiz and progression scoring (`scoring`, live), case-study engine (early) |
 | [`supabase`](supabase) | Migrations, row-level security, workflow functions, pgTAP tests, seed data |
 | [`tools/schema-lint`](tools/schema-lint) | Checks the schema against the design rules |
+| [`tools/asset-pipeline`](tools/asset-pipeline), [`assets`](assets) | Licence, policy and size gates for future 3D model files (no real-robot models yet) |
+| [`tools`](tools) | Also: the JavaScript size budget, the third-party origin check and the licence check run in CI |
 | [`architecture`](architecture) | Architecture, decision records, database design, user journeys, design system, backlog |
 | [`docs/editorial`](docs/editorial) | Worked guides for editors and the readiness content policy |
 
-The site is deployed by Ikarus AI Labs from `main`; database migrations are applied to the hosted **staging** project by the `deploy-db` workflow after CI passes (a production pipeline is not wired up yet).
+The site is deployed by Ikarus AI Labs from `main` to a Node.js host ([ADR-017](architecture/adr/ADR-017-self-hosted-node-on-hostinger.md)); deploys are started by hand, and the `live-site` workflow flags when the live site falls behind `main`. Database migrations are applied to the hosted **staging** project by the `deploy-db` workflow after CI passes. A manual, reviewed production workflow (`deploy-db-production`) exists, but the production project is not set up yet ([supabase/README.md](supabase/README.md)).
 
 ## Run it locally
 
@@ -108,8 +112,8 @@ pnpm lint && pnpm typecheck && pnpm test
 
 ## Roadmap
 
-- **Now:** the evidence-backed robot profiles and the Robotics Universe, the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and badges, and the data-rights tools (export, deletion, erasure requests).
-- **Next:** writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); profile settings, and search and filters in the Universe; and the groundwork for a public release: production deployment, a licence-gated pipeline for real-robot 3D models, and the privacy, naming and accessibility sign-offs.
+- **Built:** the evidence record and Studio with four-eyes review; the Robotics Universe with search, filters and Compare; the 3D explorer with a full 2D view; the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and (provisional) badges; accounts, display settings and the data-rights tools; and the engineering base: CI gates, performance budgets, structured logs and live-site checks.
+- **Next:** publishing the first reviewed robot profiles; writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); and the groundwork for a public release: the production database, counsel-reviewed privacy notice and terms, the naming check, an accessibility review, and the first real-robot 3D models through the licence-gated pipeline.
 - **Then:** the case-study engine and the remaining Academy paths; and *DREAMS & NIGHTMARES*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 
 The detailed plan is in [architecture/product_backlog.md](architecture/product_backlog.md).
