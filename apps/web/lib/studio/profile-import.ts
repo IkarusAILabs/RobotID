@@ -2,6 +2,7 @@ import { z } from "zod";
 import { PROPERTY_PATTERN } from "../profile/properties";
 import { isWorkTaskGroup } from "../readiness/work";
 import { SLUG_PATTERN } from "./parse";
+import { missingQuotes } from "./page-text";
 import { CONFIDENCE_OPTIONS, DEPLOYMENT_STATUSES } from "./vocab";
 
 /*
@@ -127,11 +128,21 @@ export function parseProfileFile(
   return problems.length > 0 ? { ok: false, problems } : { ok: true, file: parsed.data };
 }
 
+/** How a source's text reached the import: copied by the server, or pasted by the editor. */
+export type Capture = "server_copy" | "editor_paste";
+
+export interface CapturedSource {
+  text: string;
+  capture: Capture;
+  /** Title from the copied page or typed by the editor; the file's title is used if empty. */
+  title?: string;
+}
+
 export interface ImportInput {
-  /** Source text pasted by the editor, by source key. Wins over any text in the file. */
-  texts: Record<string, string>;
-  /** Page titles typed by the editor, by source key. Win over any title in the file. */
-  titles: Record<string, string>;
+  /** The text for each source, by source key. */
+  sources: Record<string, CapturedSource>;
+  /** The editor confirmed opening each source and checking its quotes. */
+  confirmed: boolean;
   /** The day the editor checked the sources (deployment status evidenced on). */
   checkedOn: string;
   today: string;
@@ -141,7 +152,15 @@ export interface ImportInput {
 export const sourceTextField = (key: string) => `import-source-${key}`;
 export const sourceTitleField = (key: string) => `import-title-${key}`;
 export const CHECKED_ON_FIELD = "import-checked-on";
+export const CONFIRM_FIELD = "import-confirm-read";
 export const FILE_FIELD = "import-file";
+
+/** The quotes the file takes from one source. */
+export function quotesFrom(file: ProfileFile, key: string): string[] {
+  return file.claims.flatMap((c) => c.quotes.filter((q) => q.source === key).map((q) => q.quote));
+}
+
+const list = (quotes: string[]) => quotes.map((q) => `“${q}”`).join("; ");
 
 /** The document for public.studio_import_entity_draft, or field errors keyed by form field. */
 export function buildImportDoc(
@@ -149,19 +168,35 @@ export function buildImportDoc(
   input: ImportInput,
 ): { ok: true; doc: Record<string, unknown> } | { ok: false; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
+  if (!input.confirmed) {
+    errors[CONFIRM_FIELD] =
+      "Confirm that you opened each page and found every quote in the table on it.";
+  }
   if (!DAY.test(input.checkedOn))
     errors[CHECKED_ON_FIELD] = "Give the date you checked the sources, as year-month-day.";
   else if (input.checkedOn > input.today)
     errors[CHECKED_ON_FIELD] = "The date you checked cannot be in the future.";
 
   const sources = file.sources.map((s) => {
-    const text = (input.texts[s.key] ?? s.text ?? "").trim();
-    if (text.length < 20)
-      errors[sourceTextField(s.key)] =
-        `Paste the text you read on ${s.url} (at least 20 characters).`;
-    else if (text.length > 200000)
-      errors[sourceTextField(s.key)] = "Paste at most 200,000 characters.";
-    const title = (input.titles[s.key] ?? "").trim() || s.title || "";
+    const got = input.sources[s.key];
+    const text = (got?.text ?? "").trim();
+    const field = sourceTextField(s.key);
+    if (!got || text.length < 20) {
+      errors[field] =
+        `There is no text for ${s.url}. Paste the lines that contain these quotes: ${list(quotesFrom(file, s.key))}.`;
+    } else if (text.length > 200000) {
+      errors[field] =
+        "Paste at most 200,000 characters: only the lines with the quotes are needed.";
+    } else {
+      const missing = missingQuotes(text, quotesFrom(file, s.key));
+      if (missing.length > 0) {
+        errors[field] =
+          got.capture === "server_copy"
+            ? `The copy of ${s.url} made now does not contain ${list(missing)}. The page may have changed: check it. If the text is there, paste the lines that contain it below.`
+            : `What you pasted for ${s.url} does not contain ${list(missing)}, word for word. Copy the lines that contain them from the page.`;
+      }
+    }
+    const title = (got?.title ?? "").trim() || s.title || "";
     if (!title)
       errors[sourceTitleField(s.key)] = "Give the title shown in your browser tab for this page.";
     else if (title.length > 300) errors[sourceTitleField(s.key)] = "Give at most 300 characters.";
@@ -172,8 +207,9 @@ export function buildImportDoc(
       title,
       tier: s.tier,
       published_at: s.published_at ?? null,
-      fetch_mode: s.fetch_mode,
+      fetch_mode: got?.capture === "server_copy" ? "full" : s.fetch_mode,
       archived_url: s.archived_url ?? null,
+      capture: got?.capture ?? "editor_paste",
       text,
     };
   });
@@ -201,6 +237,7 @@ export function buildImportDoc(
   return {
     ok: true,
     doc: {
+      editor_confirmed_read: true,
       entity: {
         ...file.entity,
         model: file.entity.model ?? null,
