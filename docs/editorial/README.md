@@ -19,4 +19,6 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Booster T2 (Booster Robotics) | [profile-booster-t2.md](profile-booster-t2.md) | Ready to enter |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
+**Faster entry.** The guides marked ready are also in Studio → Profiles → **Import a profile**. Choose the robot, open the maker's page, paste the passages the page lists into the text box, and import. The profile, source, claims and quotes are created as a draft in one step. If any quote isn't word for word in what you pasted, nothing is saved and the message names the claim. Then follow steps 4 onwards of [the Spot guide](first-profile-spot.md): another editor reviews every claim. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too.
+
 Not prepared: the Universal Robots UR5e. Its official page has no specifications, and it is not in Universal Robots' current product lists.

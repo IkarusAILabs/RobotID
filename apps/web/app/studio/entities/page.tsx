@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../components/studio/StudioChrome";
-import { notice, primaryButton } from "../../../components/ui-classes";
+import { notice, primaryButton, secondaryButton } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { WORKFLOW_STATUS_LABELS } from "../../../lib/studio/vocab";
 
@@ -30,9 +30,14 @@ export default async function EntitiesPage() {
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/entities">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold">Profiles</h1>
-        <Link href="/studio/entities/new" className={primaryButton}>
-          New profile
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/studio/import" className={secondaryButton}>
+            Import a profile
+          </Link>
+          <Link href="/studio/entities/new" className={primaryButton}>
+            New profile
+          </Link>
+        </div>
       </div>
       {error ? <p className={notice}>The profiles could not be loaded. Reload the page to try again.</p> : null}
       {!error && rows.length === 0 ? (

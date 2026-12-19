@@ -51,6 +51,8 @@ export const metadata: Metadata = { title: "Profile · Studio", robots: { index:
 
 const DONE: Record<string, string> = {
   created: "Draft profile created. Next, record a source and add claims that quote it.",
+  imported:
+    "Draft profile imported, with its source and claims; every quote was checked against the text you pasted. Another editor now reviews each claim.",
   saved: "Profile details saved.",
   "claim-added": "Claim added. Add a quote from a source, then ask another editor to review it.",
   "claim-deleted": "Claim deleted.",

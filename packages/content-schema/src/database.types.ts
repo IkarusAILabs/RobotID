@@ -213,6 +213,9 @@ isOneToOne: false
 "studio_import_assessed_checks":
 { Args: { "p_import": Json }; Returns: number
                            },
+"studio_import_entity_draft":
+{ Args: { "p_doc": Json }; Returns: string
+                           },
 "studio_import_member_documents":
 { Args: { "p_docs": Json }; Returns: number
                            },
