@@ -847,11 +847,11 @@ Epic-level only; story-level status is in the prose above. "Built" means in `mai
 | EP-06 Security and RLS | Mostly built | SEC-01 to SEC-05, SEC-07, SEC-09, SEC-12 built. SEC-06 partial (CSP uses `unsafe-inline`; spike 2026-12-16: Next's experimental SRI with `script-src 'self'` blocked the inline bootstrap scripts and broke hydration on every route, so the only remaining route is nonces with dynamic rendering of all pages, which gives up static caching), SEC-08 first cut in CI (`tools/origin-check.mjs`: tracker-package deny-list and third-party resources in pre-rendered pages; dynamic pages and bundled JS are not scanned, the CSP is the runtime backstop), SEC-10 pen test and SEC-11 rate-limit coverage not verified |
 | EP-07 Design system | Built | `packages/ui`; labels and notices in use |
 | EP-08 Studio core | Partial | Entities, sources, claims, review and publish, corrections, withdrawal, roles, accounts, lessons, checks, reports, drafts. Not built: concept editor and asset registers (STU-07 to STU-10), external-review record (STU-14) |
-| EP-09 Observability | Not started | No logging, uptime or error-tracking work in the repository |
+| EP-09 Observability | Started | OBS-01 first slice (2026-12-19): structured, scrubbed JSON server logs with request IDs, failed Supabase calls and render errors; no third-party provider. OBS-02 partial: `live-site.yml` smoke-tests 10 public routes every 6 hours. Not built: log retention/DPIA entry, journey checks (sign-in, quiz submit), cost alerts (OBS-03), RUM (OBS-04), runbook (OBS-06) |
 | EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 JS budget and 3D-at-start check in CI (170 KB limit met: about 137–149 KB; corrected 2026-12-19); LCP/CLS lab check in the Playwright suite (2026-12-18); INP real-user only (OBS-04) |
-| EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. No asset pipeline, GLBs, device-budget measurements or concept assets |
+| EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. `tools/asset-pipeline` first slice (licence, policy and budget gates; 2026-12-18). No GLBs, device-budget measurements or concept assets |
 | EP-14 PWA | Manifest only | No service worker |
-| EP-15 Catalogue | Partial | Universe, profiles, category guide. Search, filters, compare not built |
+| EP-15 Catalogue | Mostly built | Universe, profiles, category guide, search and filters (CAT-01, CAT-02), Compare (CAT-06). Catalogue size is limited by seed content (EP-19) |
 | EP-16 Evidence model | Built | Verbatim quote check, versions, evidence classes |
 | EP-17 Connections, EP-18 Research Engine | Not started | |
 | EP-19 Seed content | Partial | First profiles only; target is 20 (CNT-01) |
