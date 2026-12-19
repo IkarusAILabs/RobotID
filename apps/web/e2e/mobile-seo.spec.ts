@@ -105,3 +105,13 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Robotics Universe" })).toBeVisible();
   });
 });
+
+test("/health answers without a database and is never cached (OBS-02)", async ({ request }) => {
+  const res = await request.get("/health");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["cache-control"]).toContain("no-store");
+  expect(res.headers()["x-request-id"]).toBeTruthy();
+  const body = await res.json();
+  expect(body).toMatchObject({ status: "ok", database: "not_configured" });
+  expect(Object.keys(body).sort()).toEqual(["checkedAt", "commit", "database", "status"]);
+});
