@@ -1,6 +1,6 @@
 # First published profile: Spot (Boston Dynamics)
 
-A worked entry for the first real profile on the live site. Everything below was checked against Boston Dynamics' Spot product page on 2026-12-11. It takes about 20 minutes and **two staff accounts**: the author (you, as admin) and a second person with at least the **editor** role, because nobody may review their own work.
+A worked entry for the first real profile on the live site. Everything below was checked against Boston Dynamics' Spot product page on 2026-12-11 and again on 2026-12-19. It takes about 20 minutes and **two staff accounts**: the author (you, as admin) and a second person with at least the **editor** role, because nobody may review their own work.
 
 Before you start:
 
@@ -42,7 +42,9 @@ On the profile page, open **Add a page you read for this profile**:
 
 **Text of the source.** Open the page yourself and copy two parts, as one paste or one after the other:
 
-- the short description of Spot near the top of the page (it includes the words "dynamic sensing and industrial inspection");
+- the line under the heading at the top of the page (it starts "Automate sensing and inspection");
+- the sentence about where Spot works (it starts "From factory floors to construction sites");
+- the sentence about operating without interventions (it starts "Spot can operate without interventions");
 - the whole **Spot Specifications** section (all tables).
 
 The Studio stores this text permanently, and every quote is checked word for word against it. Line breaks and tabs from a pasted table are fine: spaces are normalised before matching.
@@ -59,7 +61,10 @@ For each row, open **Add a claim**, save it, then use **Add a quote** on that cl
 | Mass | `33.8 kg (74.5 lb), with battery` | kg | MD | Medium | `Net Mass/Weight (Spot with battery) 33.8 kg (74.5 lb)` | Specifications: Base robot |
 | Top speed | `1.6 m/s` | m/s | MD | Medium | `Max Speed 1.6 m/s` | Specifications: Locomotion |
 | Battery life | `90 minutes on average; varies with payload and conditions` | min | MD | Medium | `Average Runtime* 90 mins` | Specifications: Battery |
-| Where it is used | `Sensing and industrial inspection` | | MD | Medium | `Our agile mobile robot for dynamic sensing and industrial inspection` | Product description |
+| Where it is used | `Factory floors, construction sites and research labs` | | MD | Medium | `From factory floors to construction sites to research labs and beyond` | Body text |
+| Capability (status **Claimed**) | `Operates without interventions: charges itself, replans around new obstacles and rights itself after a fall` | | MD | Medium | `Spot can operate without interventions` | Body text |
+
+The "Where it is used" quote changed on 2026-12-19: the earlier phrase ("dynamic sensing and industrial inspection") now appears only in the site's menu, which is not a good source passage. For the capability, also add a second quote on the same claim for the detail: `autonomously charging, dynamically replanning around new obstacles, and self-righting if it falls`. The status is **Claimed** because only the maker says so; nobody has tested it independently.
 
 **If a quote is refused** ("not word-for-word"), the pasted text differs slightly, for example a missing asterisk or the label in another column. Look at the stored text in Studio → Sources and copy the passage exactly as it appears there. The value alone (for example `20.43 kg (45 lbs)`) is acceptable when the label isn't next to it.
 
@@ -87,4 +92,6 @@ The page `https://robotid.ikaruslabs.net/universe/spot` is public within about f
 
 ## After publishing
 
-Published profiles are locked in this release. To correct something, tell the developer: the "new version", withdrawal and correction tools are the next Studio work.
+Published profiles are locked. To change one, use **Update this profile** under Workflow: it reopens the profile as a draft, and readers keep seeing the published version until the next one is reviewed and published. A wrong published figure gets a public correction; a claim that no longer holds is retired from the next version.
+
+**Re-verification.** Each claim is due to be checked again on a schedule (published on `/methods`): 12 months for the specifications and 6 months for where Spot is used and what it can do. Due and overdue claims appear on the Studio dashboard under **Due re-verifications**. To re-check, reopen the profile, open the source, and use **Mark as re-verified** on each claim that still holds (someone other than the claim's writer). Then submit the profile for review and publish as above.
