@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(14);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -115,7 +115,16 @@ set local role authenticated;
 select throws_like($$select public.studio_import_entity_draft(current_setting('t.doc')::jsonb)$$,
   'import_failed: profile — %', 'a second profile with the same address is refused');
 
--- 11-12: four eyes: the importer is the author; another editor reviews
+-- 11-12: robots without maker or model do not clash; the same model still does
+reset role;
+select lives_ok($$insert into content.entities (kind, canonical_name, slug) values ('robot', 'Second Bot', 'second-bot-024')$$,
+  'a second robot without maker, model or variant can be created');
+insert into content.entities (kind, canonical_name, slug, model) values ('robot', 'Model Bot', 'model-bot-024', 'MB-1');
+select throws_like($$insert into content.entities (kind, canonical_name, slug, model) values ('robot', 'Model Bot 2', 'model-bot-2-024', 'mb-1')$$,
+  '%uq_entities__resolution_key%', 'two robots with the same maker, model and variant still clash');
+set local role authenticated;
+
+-- 13-14: four eyes: the importer is the author; another editor reviews
 select throws_like($$select public.record_review('claim',
     current_setting('t.claim')::uuid,
     'claim', 'accept')$$,
