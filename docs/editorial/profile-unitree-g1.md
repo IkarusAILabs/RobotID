@@ -40,7 +40,7 @@ All claims: evidence class **MD · Manufacturer documented**, confidence **Mediu
 |---|---|---|---|
 | Mass | `About 35 kg with battery (G1 EDU: more than 35 kg)` | kg | `Approx. 35kg` (row "Weight (With Battery)") |
 | Battery life | `About 2 hours (both versions)` | h | `Approx. 2h` (row "Battery Life") |
-| Capability (status **Claimed**) | `Hands with force-position control for precise handling of objects` | | `can simulate human hands to achieve precise operation of objects` |
+| Capability (status **Claimed**) | `Hands that imitate human hands for precise handling of objects` | | `can simulate human hands to achieve precise operation of objects` |
 
 ## Not entered, and why
 

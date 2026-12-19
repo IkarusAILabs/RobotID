@@ -167,6 +167,7 @@ export function studioErrorMessage(error: unknown): string {
   if (codes.length > 0) return codes.map(checkFailureMessage).join(" ");
   const rules: [RegExp, string][] = [
     [/^invalid_quiz_import/, "The lesson checks could not be published: a question on the site is not valid. Tell the developers."],
+    [/^invalid_profile_import/, "The profile file is missing parts: it needs a profile, 1 to 10 sources and 1 to 60 claims."],
     [/^invalid_import/, "The import file does not match the expected format. Use the file from the private content repository."],
     [/^not_authorised/, "You do not have the Studio role this needs. Verify with your authenticator app, then retry."],
     [/^mfa_required/, "Verify with your authenticator app again, then retry."],
