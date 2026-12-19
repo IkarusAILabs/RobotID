@@ -9,9 +9,10 @@ The product name is never typed into source code. It comes from `brand.productNa
 | Route | Screen | Rendering | Notes |
 |---|---|---|---|
 | `/` | S-01 Home | Static + ISR (300 s) | Featured published robots, the three readiness pathways with missions, and the trust lines; publishing revalidates it |
-| `/universe` | S-02 Browse (first cut) | Static + ISR (300 s) | Lists rows from the `public.evidence_profiles` view when Supabase env vars are set. Without them it shows an empty state that says there is no data source |
+| `/universe` | S-02 Browse with search and filters (CAT-01, CAT-02) | Static + ISR (300 s) | Rows from the `public.evidence_profiles` view when Supabase env vars are set, otherwise an empty state that says there is no data source. Search (name, model line, maker) and filters (category, maturity, deployment status, evidence class) run in the browser on a slim copy without sources (`toBrowserProfile`); the state lives in the query string (`lib/universe/filter.ts`) |
 | `/universe/category/[code]` | Category guide | Static + ISR (300 s) | Robots placed by reviewed kind-of-work tags (`lib/universe/categories.ts`), with category art and the tagged claims |
 | `/universe/[slug]` | Evidence profile | Static + ISR (300 s) | Maturity, deployment status, evidence mix, property table, every claim with its quote and source, corrections; publishing revalidates it |
+| `/universe/compare` | S-05 Compare (CAT-06) | Static + ISR (300 s) | Two or three non-speculative robots from `?ids=a,b,c`, in the reader's order: a table of maker, model, status and every claim property with its evidence class. No totals, winner or ordering by attribute; "differences only" never hides limitations or autonomy (`lib/universe/compare.ts`). The picker is a GET form, so it works without JavaScript |
 | `/explore` | 3D explorer | Static | Client `Explorer` from `packages/viewer3d`: two illustrative models with hotspots, viewpoints, keyboard control and a 2D fallback |
 | `/ready` | RDY-01 Be ready hub (Revision 2.8) | Static + ISR (300 s) | The three readiness areas; "How close is it?" counts published robots per band (deployed / piloted / only demonstrated, `lib/readiness/bands.ts`); boundaries. Publishing revalidates it |
 | `/ready/demo-or-deployment` | RDY-04 "Demo or deployment?" (CSC-02, HOME-01) | Static + ISR (300 s) | One published robot at a time: the reader picks a band, then sees the reviewed deployment status and use-related claims with quotes. Client component; nothing stored or scored |
@@ -31,12 +32,14 @@ The product name is never typed into source code. It comes from `brand.productNa
 | `/corrections` | Corrections log (DL38) | Static + ISR (300 s) | Reads `public.corrections_log`: dated corrections (public once the corrected version is published) and withdrawals with their reasons. Profiles show their own corrections. Publishing and withdrawing revalidate it |
 | `/corrections/report` (+ `/sent`) | Report an error | Dynamic, not indexed | Optional profile (preselected with `?profile=slug`), optional page, description; honeypot field; per-visitor limit in memory. Calls `public.report_error`; goes to editors only. Editors triage at `/studio/reports` |
 | `/dreams-nightmares` | DREAMS & NIGHTMARES hub | Static | The four labelled zones (dream, nightmare, mixed, safeguard) with the fiction banner and classification tiers; no concept content yet (ADR-012) |
+| `/health` | Health check (OBS-02) | Dynamic, `no-store` | `{status, database: ok / unreachable / not_configured, commit, checkedAt}`; 503 when the database cannot be read. One probe per 30 s (`lib/ops/health.ts`) |
+| `/version.json` | Build identity (ADR-017) | Static | `{commit, builtAt}` for the live-site check |
 | `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/opengraph-image` | Search and sharing | Generated | `/studio`, `/auth`, `/profile` disallowed; sitemap lists public pages and published profiles (hourly); social card with the Ikarus AI Labs icon. Canonical addresses use `NEXT_PUBLIC_SITE_URL` (fallback: the live address) |
 | `/auth/sign-up` | S-26 sign-up, steps 1 to 3 | Dynamic | Age screen → email + terms → 6-digit code (see below) |
 | `/auth/sign-in` | S-25 sign-in | Dynamic | Email → 6-digit code (or the magic link in the same email). Neutral response whether or not the account exists. `?next=` (sanitised), `?error=link` |
 | `/auth/callback` | S-27 callback (route handler) | Dynamic | Magic-link landing: `?code=` (PKCE) or `?token_hash=&type=`. Success → `next` (query, then the `auth_next` cookie, then `/profile`); failure → `/auth/sign-in?error=link` |
 | `/auth/sign-out` | Sign out | Dynamic | GET shows a button; only the POST server action signs out (`app/auth/sign-out/actions.ts`) |
-| `/profile` | S-24 profile (minimal) | Dynamic, `private, no-store` | Signed-in email, analytics opt-out (`set_analytics_opt_out`), sign out; **Download my data** (`export_my_data`, saved as `my-data-YYYY-MM-DD.json`, once an hour) and **Delete my account** (type DELETE; `delete_my_account`, 14-day grace window, then `/auth/deleted`). No public profile, display name or username (AUTH-06). Integration test (d) |
+| `/profile` | S-24 profile | Dynamic, `private, no-store` | Signed-in email, analytics opt-out (`set_analytics_opt_out`), display and motion settings (PRF-03: reduce motion, prefer 2D, text size; `set_my_preferences`, mirrored in `localStorage` and applied by an inline `<head>` script before first paint; cleared on sign-out), sign out; **Download my data** (`export_my_data`, saved as `my-data-YYYY-MM-DD.json`, once an hour) and **Delete my account** (type DELETE; `delete_my_account`, 14-day grace window, then `/auth/deleted`). No public profile, display name or username (AUTH-06). Integration test (d) |
 | `/privacy#complaint` | PRF-07 complaint form | Static page, server action | No account needed; honeypot and per-visitor limit; `submit_dp_complaint` returns the reference shown as the acknowledgement of receipt |
 | `/studio` | ST-01 dashboard | Dynamic | Staff at `aal2` only. The "Profiles in review" queue with pending-claim counts (`studio_entities`); the due re-verifications section still says "Not built yet" until re-verification schedules exist |
 | `/studio/mfa` | Staff MFA (AUTH-07) | Dynamic | TOTP enrolment (QR as a base64 SVG data URI plus the key as text) or a code challenge; raises the session to `aal2` |
@@ -63,7 +66,7 @@ The product name is never typed into source code. It comes from `brand.productNa
 
 **Sign-in (#DL98).** Email codes or magic links only; no passwords. `shouldCreateUser: false`, and the response is the same whether or not the address has an account (only a rate-limit message differs). After any sign-in the app calls `cancel_pending_deletion()` (signing in during the deletion grace window cancels it).
 
-**`proxy.ts` (Next 16's replacement for `middleware.ts`).** Exports `proxy(request)` and a `matcher` of `/auth/:path*`, `/profile/:path*` and `/studio/:path*`; public pages are not matched, so they stay static and cost no Auth round trip. It refreshes the Supabase session cookies (@supabase/ssr `getAll`/`setAll` pattern; cookies are copied onto redirects) and applies `lib/auth/gate.ts`:
+**`proxy.ts` (Next 16's replacement for `middleware.ts`).** Exports `proxy(request)` and a `matcher` of `/auth/**`, `/profile/**`, `/studio/**`, `/ready/members/**`, `/ready/checks/**`, `/journey` and `/academy` (the last two only refresh the session; they are open to everyone); other public pages are not matched, so they stay static and cost no Auth round trip. It refreshes the Supabase session cookies (@supabase/ssr `getAll`/`setAll` pattern; cookies are copied onto redirects) and applies `lib/auth/gate.ts`:
 - `/profile/**`: no session → `/auth/sign-in?next=…`.
 - `/studio/**`: no session → sign-in; not staff (`my_staff_roles()` empty) → `/profile`; staff at `aal1` → `/studio/mfa?next=…`; `/studio/mfa` itself needs staff at any level.
 - Pages repeat these checks server-side (`lib/auth/studio.ts`), and the database enforces them again (every staff privilege needs `aal2`).
@@ -84,6 +87,7 @@ The product name is never typed into source code. It comes from `brand.productNa
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL. If it is missing, the app runs in "not configured" mode |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Anon (publishable) key. The service-role key is never used in the web runtime |
 | `NEXT_PUBLIC_SITE_URL` | No | Origin for magic-link redirects (`<origin>/auth/callback`). Without it the request's Host header is used; Supabase only honours URLs on its redirect allow list |
+| `BUILD_COMMIT` | No | Commit reported by `/version.json` and `/health`. Falls back to `GITHUB_SHA`, then `git rev-parse HEAD` at build time |
 | `MAILPIT_URL` | Integration e2e only | Mailpit base URL (default `http://127.0.0.1:54324`) |
 | `E2E_BASE_URL` | Integration e2e only | App URL (default `http://127.0.0.1:3000`; must match Supabase `site_url`) |
 
@@ -95,8 +99,8 @@ CI builds and runs e2e **without** these variables, so every page must work with
 
 ```
 pnpm --filter @platform/web dev         # next dev
-pnpm --filter @platform/web build       # next build (Turbopack)
-pnpm --filter @platform/web start       # next start -p 3000
+pnpm --filter @platform/web build       # next build --webpack
+pnpm --filter @platform/web start       # node server.js (the Hostinger entry file; PORT, default 3000)
 pnpm --filter @platform/web lint        # eslint . (eslint-config-next flat config + product-name rule)
 pnpm --filter @platform/web typecheck   # tsc --noEmit
 pnpm --filter @platform/web test        # vitest run (lib/**/*.test.ts)
@@ -106,17 +110,13 @@ pnpm --filter @platform/web e2e:integration  # playwright.integration.config.ts:
 
 ## Tests
 
-- **Unit (Vitest):** `lib/age-screen.test.ts` covers the 18th-birthday boundary (exactly today, the day before, the day after), leap-day birthdays, a "today" of 29 February, future dates, impossible dates, the 120-year limit, the input schema and the Europe/London date. `lib/evidence-profiles.test.ts` covers defensive parsing of view rows.
-- **E2E (Playwright, Chromium):**
-  - axe with tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa` on every route, including the 404
-  - home shows the product name, endorsement line and trust links
-  - security headers are present
-  - skip link works from the keyboard
-  - age screen: neutral fields; under-18 neutral message; re-entry hold; adult without a service gives "not configured"; future-date and malformed-input validation
-  - the a11y sweep also covers `/auth/sign-in`, `/auth/sign-out`, `/profile`, `/studio`, `/studio/mfa` and `/studio/admin/roles` in "not configured" mode
-- **Unit (auth helpers):** `lib/auth/redirect.test.ts` (open-redirect cases), `cookies.test.ts` (cookie options, UUID check), `validation.test.ts` (terms required, metadata keys, email and code), `gate.test.ts` (route decisions), `staff.test.ts` (RPC parsing, error mapping), `mfa.test.ts` (QR data URI, factors), `origin.test.ts`.
-- **Integration (Playwright, `e2e-integration/`, needs `supabase start`):** full sign-up with the code read from Mailpit; wrong code; under-18 creates no auth user and no email; learner sign-in, analytics opt-out round trip, Studio refused, sign out; neutral sign-in response; safe `next`; bad magic link; editor at `aal1` → `/studio/mfa` → TOTP (computed in-test, RFC 6238) → `/studio`; staff-nomfa enrolment (QR + key → verify); admin roles page and confirm dialog; axe on every auth, profile and Studio state. Runs serially with no retries (Supabase sends one email per address per minute).
+- **Unit (Vitest, `lib/**/*.test.ts`):** age screen, auth helpers (redirects, cookies, gate, MFA, staff parsing), evidence snapshots, Universe filters and Compare, readiness content (bands, work, path, cases, members), learning (Academy, assessed checks, practice), preferences, and the operations helpers (log scrubbing, the logging fetch, health).
+- **End-to-end without a backend (`e2e/`, Playwright + axe):** axe (WCAG 2.2 AA tags) on every route in `e2e/routes.ts`, security headers, keyboard and skip link, the age screen, the phone menu with and without JavaScript, the explorer (hotspots, 2D, shared links), `/health`, and LCP/CLS on six key routes with a throttled phone profile (`e2e/web-vitals.spec.ts`).
+- **End-to-end against a real Supabase (`e2e-integration/`):** sign-up with the code read from Mailpit, sign-in, profile settings, Studio MFA, roles, authoring and publishing, Universe search and Compare links, assessed checks and scoring, data rights, and `/health`. Runs serially with no retries (Supabase sends one email per address per minute).
+- **CI also runs** the JavaScript budget (`tools/bundle-budget.mjs`: 170 KB gzip per page, no three.js or zod at start) and the third-party origin check after the build.
 - **packages/ui:** Vitest and Testing Library (jsdom) tests for every component.
+
+**Observability (OBS-01).** `server.js` sets an `x-request-id` on every response and writes one JSON access line per request (no IP, user agent, cookies or query string). The server-side Supabase clients log each failed call once through `lib/ops/supabase-fetch.ts`, and `instrumentation.ts` logs unexpected render, action and route errors with Next's digest. Everything goes through `lib/ops/log.ts`, which scrubs personal data; nothing is sent to a third party.
 
 ## Deferred (not in this slice)
 
@@ -124,10 +124,10 @@ pnpm --filter @platform/web e2e:integration  # playwright.integration.config.ts:
 - Per-request CSP nonces. `script-src` still includes `'unsafe-inline'` because Next's inline bootstrap scripts need it on static pages. Tightening this is the Stage 2 nonce spike (architecture_overview.md §9.2).
 - Profile tabs other than settings, data export, account deletion and erasure requests; MFA recovery codes; the Studio dashboard's placeholder sections, content-policy flags and external review records.
 - `/api/csp-report` endpoint and CSP reporting.
-- Search and filters in `/universe`, the case-study library, the Observatory, and the D&N concept pages beyond the hub. The primary nav lists only routes that exist.
-- Mobile bottom tab bar and menu drawer (§5.1). The header nav wraps on small screens for now.
+- The case-study library, the Observatory, and the D&N concept pages beyond the hub. The primary nav lists only routes that exist.
+- Mobile bottom tab bar (§5.1). On small screens the primary nav folds behind a Menu button (shown open when JavaScript is off).
 - Self-hosted Inter and IBM Plex Mono (pending the font licence check, #DL141). System font stacks are used meanwhile.
-- Theme and reduced-motion user settings. The tokens support `data-theme` and `data-motion`, but nothing sets them yet; the OS preferences apply.
+- A theme setting. The tokens support `data-theme`, but only the dark theme is offered. Reduced motion, prefer 2D and text size are settings on `/profile`.
 - The analytics opt-out for signed-out visitors; no analytics are collected yet. Signed-in learners have the opt-out on `/profile`.
 - i18n message catalogue. Copy is inline English (en-GB) for now.
 - Token build pipeline (Style Dictionary), the contrast validator and the lint rules for raw colours and banned icons (design_system.md §9.3).

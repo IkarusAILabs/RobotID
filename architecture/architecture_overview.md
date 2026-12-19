@@ -49,7 +49,7 @@ Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, 
 | [ADR-016](adr/ADR-016-auth-user-deletion-in-the-database.md) | Auth-user deletion in a database job, not an Edge Function |
 | [ADR-017](adr/ADR-017-self-hosted-node-on-hostinger.md) | Self-hosted Node.js entry on Hostinger; manual deploys, no previews or CDN yet |
 
-### 0.1 Implementation status and deviations (reviewed 2026-12-16)
+### 0.1 Implementation status and deviations (reviewed 2026-12-16; quality gates updated 2026-12-19)
 
 Review of `main` at `bfe1e39` against this document, the ADRs and the backlog.
 
@@ -62,7 +62,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog.
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy` and `/ready/checks`; other public pages stay static |
 | Four-eyes publication, staff MFA | Migrations `editorial_core`, `editorial_publish`, `staff_mfa_guard`, `editorial_workflow` |
-| Quality gates | CI jobs: lint, typecheck, unit, schema lint, Deno type-check of the Edge Function, build, Playwright + axe, pgTAP, `db lint`, type-drift check, integration tests on a real Supabase, TruffleHog, `pnpm audit`, licence check |
+| Quality gates | CI jobs: lint, typecheck, unit, schema lint, Deno type-check of the Edge Function, build, third-party origin check, JavaScript budget (170 KB gzip per page; no three.js or zod at start), Playwright + axe, LCP/CLS lab check, pgTAP, `db lint`, type-drift check, integration tests on a real Supabase (on `main`, on demand, and on pull requests touching data, sign-in, learning or Studio code), TruffleHog, `pnpm audit`, licence check. `live-site.yml` checks the deployed site every 6 hours (routes, `/health`, sign-in, signed-out redirects, build commit) |
 
 **Deviations from this document (the code is correct; the design text is behind):**
 

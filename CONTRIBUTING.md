@@ -11,6 +11,7 @@ Thank you for helping. RobotID helps adults be ready for the changes robots and 
 | **A developer** | Pick an issue labelled `good first issue` or `help wanted`, or improve tests, performance or tooling |
 | **An accessibility specialist** | Test with a screen reader, keyboard or zoom and tell us where it falls short. We aim for WCAG 2.2 AA |
 | **A designer or writer** | Improve how evidence is explained to non-experts: labels, notices, empty states, plain-language copy |
+| **A writer, advocate or community builder** | Pick an issue labelled [`documentation`](https://github.com/IkarusAILabs/RobotID/labels/documentation), [`community`](https://github.com/IkarusAILabs/RobotID/labels/community) or [`marketing`](https://github.com/IkarusAILabs/RobotID/labels/marketing). No Git needed: paste your draft in a comment, or edit files with GitHub's web editor. Posts go out from the project's accounts after a maintainer checks them |
 
 ## Evidence rules
 
@@ -30,7 +31,7 @@ Publishing happens in the Studio, by staff, with four-eyes review. Suggestions f
 1. **Set up.** Follow [Run it locally](README.md#run-it-locally). Node 24 and pnpm 10 are required.
 2. **Branch** from `main` and keep each pull request to one change.
 3. **Check locally:** `pnpm lint && pnpm typecheck && pnpm test`. Database changes also need `supabase db reset` and `supabase test db`.
-4. **Open a pull request** describing what changed and why. CI must pass: lint, types, unit tests, pgTAP, axe, Playwright end-to-end tests (with and without a backend), and secret and dependency scans.
+4. **Open a pull request** describing what changed and why. CI must pass: lint, types, unit tests, pgTAP and the database type-drift check, Playwright end-to-end tests with axe, the JavaScript size budget (170 KB per page, no 3D or server-only libraries at start) and page-speed checks, and secret and dependency scans. The end-to-end tests against a real Supabase run automatically when a pull request touches the database, sign-in, learning, Studio or profile code; a maintainer can add the `full-ci` label to run them on any pull request (it takes effect from the next push).
 
 House rules the checks enforce or reviewers will ask for:
 
