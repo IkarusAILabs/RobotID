@@ -81,3 +81,12 @@ export function formatDay(iso: string | null): string | null {
     ? null
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+/** The latest withdrawal of the profile at this address, if it was withdrawn (STU-12). */
+export function withdrawalFor(entries: readonly CorrectionEntry[], slug: string): CorrectionEntry | null {
+  return (
+    entries
+      .filter((e) => e.kind === "withdrawal" && e.slug === slug)
+      .sort((a, b) => (b.loggedOn ?? "").localeCompare(a.loggedOn ?? ""))[0] ?? null
+  );
+}

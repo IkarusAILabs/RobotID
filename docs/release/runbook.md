@@ -61,3 +61,4 @@ Migrations only ever add to the schema in a way the previous web version still w
 - Watch `/health`, the live-site workflow and the server logs (each line carries a request ID) for the first 48 hours.
 - Errors readers report arrive in Studio → Reports, and complaints in Studio → Accounts.
 - Write down anything that went differently from this runbook, and update the runbook.
+- If something goes wrong, follow the [incident runbook](incident-runbook.md).

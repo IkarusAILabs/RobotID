@@ -9,7 +9,7 @@ import { compareHref } from "../../../lib/universe/compare";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { categoriesForProfile } from "../../../lib/universe/categories";
-import { loadCorrections } from "../../../lib/corrections";
+import { formatDay, loadCorrections, withdrawalFor, type CorrectionEntry } from "../../../lib/corrections";
 import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work";
 import { pageMetadata } from "../../../lib/seo/site";
 import { SLUG_PATTERN } from "../../../lib/studio/parse";
@@ -55,10 +55,22 @@ const loadProfile = cache(async (slug: string): Promise<Loaded | null> => {
   };
 });
 
+/** A profile that was withdrawn keeps a notice at its address (STU-12), instead of "not found". */
+const findWithdrawal = cache(async (slug: string): Promise<CorrectionEntry | null> => {
+  if (!SLUG_PATTERN.test(slug)) return null;
+  const log = await loadCorrections(slug);
+  return log.kind === "ok" ? withdrawalFor(log.entries, slug) : null;
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const loaded = await loadProfile(slug);
-  if (!loaded) return { title: "Profile not found" };
+  if (!loaded) {
+    const withdrawn = await findWithdrawal(slug);
+    return withdrawn
+      ? { title: `${withdrawn.name}: withdrawn`, robots: { index: false, follow: true } }
+      : { title: "Profile not found" };
+  }
   return pageMetadata({
     title: `${loaded.profile.name}: evidence profile`,
     description: loaded.profile.summary ?? `What ${loaded.profile.name} can verifiably do, with sources.`,
@@ -72,7 +84,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const loaded = await loadProfile(slug);
-  if (!loaded) notFound();
+  if (!loaded) {
+    const withdrawn = await findWithdrawal(slug);
+    if (withdrawn) return <WithdrawnProfile entry={withdrawn} />;
+    notFound();
+  }
   const { profile: p, versionNo, publishedOn } = loaded;
   const corrections = await loadCorrections(slug);
   const corrected = corrections.kind === "ok" ? corrections.entries.filter((c) => c.kind === "correction") : [];
@@ -256,6 +272,26 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           <Link href={`/corrections/report?profile=${p.slug}`}>report an error on this profile</Link>.
         </p>
       </footer>
+    </article>
+  );
+}
+
+function WithdrawnProfile({ entry }: { entry: CorrectionEntry }) {
+  const day = formatDay(entry.loggedOn);
+  return (
+    <article aria-labelledby="withdrawn-title" className="ds-space" data-testid="profile-withdrawn">
+      <p className="ds-eyebrow">Evidence profile</p>
+      <h1 id="withdrawn-title" className="ds-title">
+        {entry.name} has been withdrawn
+      </h1>
+      <p className="mb-2 max-w-prose">
+        We took this profile off the site{day ? ` on ${day}` : ""}. The reason we gave:
+      </p>
+      <blockquote className="mb-4 max-w-prose border-l-4 border-subtle pl-3">{entry.summary}</blockquote>
+      <p className="max-w-prose">
+        Every withdrawal and correction is listed in the <Link href="/corrections">corrections log</Link>. You can
+        also <Link href="/universe">browse the profiles that are published</Link>.
+      </p>
     </article>
   );
 }
