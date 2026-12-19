@@ -864,7 +864,7 @@ Epic-level only; story-level status is in the prose above (§11.0 is not updated
 | EP-29 Home | Built (first cut) | |
 | EP-30 Measurement | Not started | |
 | EP-31 Trust pages | Built, content pending | About, methods, content policy, corrections, accessibility, licences, privacy, terms. Counsel review (EXT-02, EXT-03) and named editor (TRU-01) outstanding |
-| EP-32 Production readiness | Not started | |
+| EP-32 Production readiness | Started (2026-12-19) | PRD-06 and PRD-11 first cut: release gates in `release/gates.json` (from §11.1 and §13), checked in CI by `tools/release-gate.mjs`, which refuses a stage while any of its gates is open and refuses the public release until the name is `cleared`; manual, reviewer-gated `release.yml` marks a stage with a tag; working title through `NEXT_PUBLIC_PRODUCT_NAME`; `docs/release/runbook.md` (go/no-go, deploy order, rollback). Every external gate is open. PRD-01 to PRD-05 and PRD-07 to PRD-10 not started (most are blocked on external reviews) |
 | EP-34 Be ready | Mostly built | RDY-01 to RDY-04, RDY-07 (Work cases), RDY-08, RDY-09 first cut. RDY-05 and RDY-06 gated on review; Home material in early access only |
 
 ### 11.1 Increments

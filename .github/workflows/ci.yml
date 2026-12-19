@@ -31,6 +31,8 @@ jobs:
       - run: pnpm run test
       - name: Schema lint (RLS on every table, no tables in public, definer search_path, no threat scores)
         run: pnpm --filter @platform/schema-lint run check
+      - name: Release gates file is valid (PRD-06, PRD-11)
+        run: node tools/release-gate.mjs --check
       - name: 3D asset licence, policy and budget gates (ADR-008)
         run: pnpm --filter @platform/asset-pipeline run check
       - uses: denoland/setup-deno@v2

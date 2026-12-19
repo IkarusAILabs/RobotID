@@ -1,0 +1,123 @@
+{
+  "$comment": "Release gates (PRD-06, PRD-11). Close a gate only by pull request, with evidence (a repository path or an https link) and the date. tools/release-gate.mjs checks this file in CI and refuses a release stage while any of its gates is open. Sources: architecture/product_backlog.md §11.1 (increments C and R1) and §13 (Definition of Done map).",
+  "stages": {
+    "closed_beta": "Increment C: invited adults, 18+ screen, no marketing, neutral working title",
+    "public_release": "Release R1: first public release, adults only"
+  },
+  "gates": [
+    {
+      "id": "EXT-07",
+      "title": "DPIA with the likely-to-be-accessed assessment signed, with counsel input (POL-07)",
+      "stages": ["closed_beta", "public_release"],
+      "owner": "DPO",
+      "status": "open"
+    },
+    {
+      "id": "TRU-07",
+      "title": "Privacy notice and 18+ terms reviewed by counsel (EXT-02, EXT-03) and published without the Draft note",
+      "stages": ["closed_beta", "public_release"],
+      "owner": "DPO",
+      "status": "open"
+    },
+    {
+      "id": "AUTH-01",
+      "title": "Sign-up with the 18+ terms and the neutral age screen works end to end",
+      "stages": ["closed_beta", "public_release"],
+      "owner": "Tech lead",
+      "status": "closed",
+      "evidence": "apps/web/e2e-integration/sign-up.spec.ts",
+      "closed_on": "2026-12-19",
+      "note": "Built and tested in CI on main against a real Supabase. Reopen if the beta runs on a project where it has not been checked."
+    },
+    {
+      "id": "AUTH-05",
+      "title": "Underage-account removal workflow works and is recorded",
+      "stages": ["closed_beta", "public_release"],
+      "owner": "Tech lead",
+      "status": "closed",
+      "evidence": "supabase/tests/007_underage_removal.sql",
+      "closed_on": "2026-12-19",
+      "note": "Database tests in CI; the admin screen is covered by apps/web/e2e-integration/rights-queue.spec.ts."
+    },
+    {
+      "id": "SEC-02",
+      "title": "Row-level security test suite green in CI for every role",
+      "stages": ["closed_beta", "public_release"],
+      "owner": "Tech lead",
+      "status": "closed",
+      "evidence": "supabase/tests",
+      "closed_on": "2026-12-19",
+      "note": "pgTAP suite runs on every pull request and on main."
+    },
+    {
+      "id": "BETA-NAME",
+      "title": "The beta runs under a neutral working title (NEXT_PUBLIC_PRODUCT_NAME at build, and the hosted sign-in email templates), or the name is cleared",
+      "stages": ["closed_beta"],
+      "owner": "Owner",
+      "status": "open"
+    },
+    {
+      "id": "DECISION-3",
+      "title": "Owner approval to run the closed beta (backlog §11.1, increment C)",
+      "stages": ["closed_beta"],
+      "owner": "Owner",
+      "status": "open"
+    },
+    {
+      "id": "PLT-03",
+      "title": "Production Supabase project with environment protection, first deploy and a restore drill",
+      "stages": ["public_release"],
+      "owner": "Owner",
+      "status": "open"
+    },
+    {
+      "id": "EXT-01",
+      "title": "Trade-mark clearance result for the product name (PRD-06)",
+      "stages": ["public_release"],
+      "owner": "Owner",
+      "status": "open"
+    },
+    {
+      "id": "EXT-22",
+      "title": "Naming decision: keep the name or adopt an approved alternative (PRD-06)",
+      "stages": ["public_release"],
+      "owner": "Owner",
+      "status": "open"
+    },
+    {
+      "id": "EXT-12",
+      "title": "External review of the information-hazard, case-study and concept policies (PRD-09)",
+      "stages": ["public_release"],
+      "owner": "Editorial lead",
+      "status": "open"
+    },
+    {
+      "id": "EXT-13",
+      "title": "External dual-use red-team of the first-release cases (CSC-04)",
+      "stages": ["public_release"],
+      "owner": "Editorial lead",
+      "status": "open"
+    },
+    {
+      "id": "EXT-14",
+      "title": "External sign-offs for Project Dragonfly (DNC-06), or Dragonfly withheld from the release",
+      "stages": ["public_release"],
+      "owner": "Editorial lead",
+      "status": "open"
+    },
+    {
+      "id": "DOD-MAP",
+      "title": "Every line of the Definition of Done map (backlog §13) verified, including the independent WCAG 2.2 AA audit (EXT-20)",
+      "stages": ["public_release"],
+      "owner": "Delivery lead",
+      "status": "open"
+    },
+    {
+      "id": "PRD-11",
+      "title": "Go/no-go meeting held: every Must story done, rollback rehearsed (docs/release/runbook.md)",
+      "stages": ["public_release"],
+      "owner": "Delivery lead",
+      "status": "open"
+    }
+  ]
+}
