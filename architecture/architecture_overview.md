@@ -737,7 +737,8 @@ A Stage 3 test (brief DoD "anonymous-session cache isolation tested") signs in t
 
 | Signal | Source | Use |
 |---|---|---|
-| Server traces and logs | Next.js `instrumentation.ts` (OpenTelemetry) → exporter [Decision on backend, §23]; Edge Function logs; Postgres logs | Latency, errors; PII scrubbing at source (no emails or tokens in logs) |
+| Server logs (built, OBS-01 first slice, 2026-12-19) | JSON lines on the Node process's stdout/stderr, kept by the host (Hostinger) with the app output. `server.js`: an `x-request-id` per request (a sane incoming one is kept) and one access line (method, path without query, status, ms; no IP, user agent or cookies; static assets skipped). `lib/ops/supabase-fetch.ts`: every failed Supabase call from the server clients, once (method, API path without query, status, API error code, ms, request ID; never messages or bodies). `instrumentation.ts` `onRequestError`: unexpected render, action and route errors with Next's digest. All through `lib/ops/log.ts`, which drops personal-looking fields and redacts emails, JWTs, bearer tokens, IPs, UUIDs and long tokens in text | Diagnose failures by request ID or error digest. **Open:** host log retention [Verify on Hostinger] and DPIA entry; no third-party exporter (would need SEC-08 allow-list and privacy notice) |
+| Server traces | Next.js `instrumentation.ts` (OpenTelemetry) → exporter [Decision on backend, §23]; Edge Function logs; Postgres logs | Latency, errors; PII scrubbing at source (no emails or tokens in logs) |
 | Front-end errors | First-party error endpoint or EU-hosted vendor with PII scrubbing [Decision] | Crash and regression detection |
 | RUM | First-party Web Vitals beacon (aggregate) | §11 budgets |
 | 3D telemetry | Aggregate counters: 3D opened, 2D fallback triggered, PerformanceMonitor decline, decode time buckets, by coarse device class (no fingerprinting) | Validate device budgets after launch |

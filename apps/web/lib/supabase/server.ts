@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { loggingFetch } from "../ops/supabase-fetch";
 import { getSupabaseEnv } from "./env";
 import type { AppSupabaseClient, Database } from "./types";
 
@@ -13,7 +14,10 @@ export async function createSupabaseServerClient(): Promise<AppSupabaseClient | 
   const env = getSupabaseEnv();
   if (!env) return null;
   const cookieStore = await cookies();
+  const requestId = (await headers()).get("x-request-id");
   return createServerClient<Database>(env.url, env.anonKey, {
+    // OBS-01: failed calls are logged once, scrubbed, with the request ID.
+    global: { fetch: loggingFetch(requestId) },
     cookies: {
       getAll() {
         return cookieStore.getAll();

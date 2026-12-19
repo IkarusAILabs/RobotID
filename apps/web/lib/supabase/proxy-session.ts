@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { loggingFetch } from "../ops/supabase-fetch";
 import { NextResponse, type NextRequest } from "next/server";
 import { decideAccess, protectedAreaOf, type Aal } from "../auth/gate";
 import { parseStaffRoles } from "../auth/staff";
@@ -21,6 +22,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const extraHeaders: Record<string, string> = {};
 
   const supabase = createServerClient<Database>(env.url, env.anonKey, {
+    global: { fetch: loggingFetch(request.headers.get("x-request-id")) },
     cookies: {
       getAll() {
         return request.cookies.getAll();
