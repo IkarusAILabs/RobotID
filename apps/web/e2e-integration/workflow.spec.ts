@@ -326,8 +326,13 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await done(senior, "withdrawn");
   await expect(senior.getByTestId("entity-status")).toContainText("Withdrawn");
 
-  const gone = await reader.goto(`/universe/${slug}`);
-  expect(gone?.status()).toBe(404);
+  // The address keeps a withdrawal notice with the public reason (STU-12), not indexed.
+  await reader.goto(`/universe/${slug}`);
+  const notice = reader.getByTestId("profile-withdrawn");
+  await expect(notice).toContainText("has been withdrawn");
+  await expect(notice).toContainText("Test profile created by the automated checks.");
+  await expect(reader.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expectNoAxeViolations(reader);
   await reader.goto("/corrections");
   await expect(reader.getByTestId("corrections-list")).toContainText("Test profile created by the automated checks.");
 });
