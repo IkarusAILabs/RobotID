@@ -43,6 +43,31 @@ jobs:
             [ "$code" = "200" ] || fail=1
           done
           exit $fail
+      - name: Journey checks (OBS-02)
+        run: |
+          fail=0
+          # Health: the web server answers and can read the database.
+          body=$(curl -s --max-time 20 -w '\n%{http_code}' "$SITE/health")
+          code=$(echo "$body" | tail -1); json=$(echo "$body" | head -n -1)
+          db=$(echo "$json" | jq -r '.database // "missing"' 2>/dev/null || echo "missing")
+          echo "health: HTTP $code, database $db"
+          if [ "$code" = "503" ] || [ "$db" = "unreachable" ]; then echo "::error::The live site cannot read its database."; fail=1;
+          elif [ "$db" = "not_configured" ]; then echo "::warning::The live site has no database configured.";
+          elif [ "$code" != "200" ] && [ "$code" != "404" ]; then echo "::error::/health returned $code."; fail=1;
+          elif [ "$code" = "404" ]; then echo "::warning::/health not deployed yet."; fi
+          # Sign-in: the page renders its email form.
+          if curl -s --max-time 20 "$SITE/auth/sign-in" | grep -q 'name="email"'; then echo "sign-in form: ok";
+          else echo "::error::The sign-in page has no email field."; fail=1; fi
+          # Profile and Studio: signed-out readers are sent to sign-in, with the page to return to.
+          for route in /profile /studio; do
+            out=$(curl -s -o /dev/null --max-time 20 -w '%{http_code} %{redirect_url}' "$SITE$route")
+            echo "$route: $out"
+            case "$out" in
+              30[1237]\ *"/auth/sign-in?next="*) ;;
+              *) echo "::error::$route does not send signed-out readers to sign-in."; fail=1 ;;
+            esac
+          done
+          exit $fail
       - name: Compare the live build with main
         run: |
           live=$(curl -sf --max-time 20 "$SITE/version.json" | jq -r '.commit // "unknown"' || echo "missing")
