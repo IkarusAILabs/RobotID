@@ -851,6 +851,7 @@ Epic-level only; story-level status is in the prose above (§11.0 is not updated
 | EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 JS budget and 3D-at-start check in CI (170 KB limit met: about 137–149 KB; corrected 2026-12-19); LCP/CLS lab check in the Playwright suite (2026-12-18); INP real-user only (OBS-04) |
 | EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. `tools/asset-pipeline` first slice (licence, policy and budget gates; 2026-12-18). No GLBs, device-budget measurements or concept assets |
 | EP-14 PWA | Manifest only | No service worker |
+| EVD-04 / POL-14 re-verification | Built (first cut, 2026-12-19) | Due dates computed per claim from a draft 6 / 12 / 36-month schedule (policy parameter, pending the property vocabulary, D14); shown on profiles and published on `/methods`; Studio queue (STU-13 first cut, claims only) and re-verify action. Open: the daily flag job and source re-fetch (RE-06), Observatory counts (OBV-04) |
 | EP-15 Catalogue | Mostly built | Universe, profiles, category guide, search and filters (CAT-01, CAT-02), Compare (CAT-06; built for 2–3 robots, per screen_map S-05 and design_system §5.14, not the 2–4 in the story). Catalogue size is limited by seed content (EP-19): no profile is published on the live site yet |
 | EP-16 Evidence model | Built | Verbatim quote check, versions, evidence classes |
 | EP-17 Connections, EP-18 Research Engine | Not started | |

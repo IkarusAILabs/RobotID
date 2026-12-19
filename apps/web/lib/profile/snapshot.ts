@@ -36,6 +36,7 @@ const claimSchema = z.object({
   is_allegation_disputed: z.boolean().nullish(),
   inference: z.boolean().nullish(),
   last_verified_at: z.string().nullish(),
+  reverify_due_at: z.string().nullish(),
   qualifiers_json: z.record(z.string(), z.unknown()).nullish(),
   references: z.array(z.unknown()).nullish(),
 });
@@ -84,6 +85,8 @@ export interface ProfileClaim {
   disputed: boolean;
   inference: boolean;
   lastVerified: string | null;
+  /** When the claim is next due for re-verification (POL-14), from the snapshot. */
+  reverifyDue: string | null;
   /** Kind of work this claim is about (readiness, #DL170), when an editor tagged it. */
   taskGroup: string | null;
   references: ProfileReference[];
@@ -103,6 +106,8 @@ export interface ProfileSnapshot {
   nonAffiliationName: string | null;
   /** The profile's own date, or else the oldest claim check (the conservative reading). */
   lastVerified: string | null;
+  /** The earliest re-verification date among the claims, if any snapshot carries one. */
+  nextCheckDue: string | null;
   claims: ProfileClaim[];
 }
 
@@ -151,6 +156,7 @@ function parseClaim(raw: unknown): ProfileClaim | null {
     disputed: Boolean(c.data.is_allegation_disputed),
     inference: Boolean(c.data.inference),
     lastVerified: isoDay(c.data.last_verified_at),
+    reverifyDue: isoDay(c.data.reverify_due_at),
     taskGroup: typeof c.data.qualifiers_json?.task_group === "string" ? c.data.qualifiers_json.task_group : null,
     references,
   };
@@ -175,6 +181,7 @@ export function parseProfileSnapshot(raw: unknown): ProfileSnapshot | null {
     summary: e.summary ?? null,
     nonAffiliationName: e.non_affiliation_name ?? null,
     lastVerified: isoDay(e.last_verified_at) ?? claimDates[0] ?? null,
+    nextCheckDue: claims.map((c) => c.reverifyDue).filter((d): d is string => d !== null).sort()[0] ?? null,
     claims,
   };
 }

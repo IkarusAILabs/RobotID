@@ -6,7 +6,7 @@ import type { ActionResult, FieldErrors } from "../../../lib/auth/form-state";
 import { getSessionContext } from "../../../lib/auth/session";
 import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
 import { SLUG_PATTERN, UUID_PATTERN, slugify } from "../../../lib/studio/parse";
-import { CONFIDENCE_OPTIONS, studioErrorMessage } from "../../../lib/studio/vocab";
+import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
 
 /*
@@ -357,4 +357,27 @@ export async function setClaimRetired(_previous: ActionResult, formData: FormDat
   if (error) return { status: "error", message: studioErrorMessage(error) };
   revalidatePath(entityPage(id));
   redirect(entityPage(id, retire ? "claim-retired" : "claim-kept"));
+}
+
+/** Records that a published claim was re-checked against its source (profile reopened). */
+export async function reverifyClaim(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const claimId = text(formData, "claimId");
+  if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(claimId)) {
+    return { status: "error", message: "The claim could not be found. Reload the page." };
+  }
+  const note = text(formData, "note");
+  if (note.length < 5) {
+    return { status: "invalid", fieldErrors: { [`reverify-note-${claimId}`]: "Say what you checked, e.g. which source and what it still says." } };
+  }
+  if (note.length > 2000) {
+    return { status: "invalid", fieldErrors: { [`reverify-note-${claimId}`]: "Use at most 2,000 characters." } };
+  }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_reverify_claim", { p_claim_id: claimId, p_note: note });
+  if (error) return { status: "error", message: reverifyErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  revalidatePath("/studio");
+  redirect(entityPage(id, "claim-reverified"));
 }

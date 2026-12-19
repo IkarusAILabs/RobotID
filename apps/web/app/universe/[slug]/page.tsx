@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
 import { propertyLabel } from "../../../lib/profile/properties";
+import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
@@ -80,6 +81,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const evidencedLong = p.deploymentEvidencedOn ? formatLongDate(p.deploymentEvidencedOn) : null;
   const categories = categoriesForProfile(p);
   const policy2d = categories.some((c) => c.policy2dOnly);
+  const today = todayIso();
 
   return (
     <article aria-labelledby="profile-title">
@@ -102,7 +104,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {p.modelLine ? <p className="mb-3 text-ink-secondary">{p.modelLine}</p> : null}
             <div className="mb-3 flex flex-wrap items-center gap-3">
               {p.maturity ? <MaturityLabel maturity={p.maturity} discontinued={p.deploymentStatusDiscontinued} /> : null}
-              {p.lastVerified ? <LastVerified date={p.lastVerified} variant="profile" /> : null}
+              {p.lastVerified ? (
+                <LastVerified
+                  date={p.lastVerified}
+                  variant="profile"
+                  nextCheckDue={p.nextCheckDue ? (formatLongDate(p.nextCheckDue) ?? p.nextCheckDue) : undefined}
+                  dueForReverification={isDueForReverification(p.nextCheckDue, today)}
+                />
+              ) : null}
             </div>
             {p.deploymentStatus ? (
               <p className="mb-2">
@@ -177,7 +186,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
                   {c.taskGroup && isWorkTaskGroup(c.taskGroup) ? (
                     <Link href={`/ready/work#${c.taskGroup}`}>Kind of work: {workTaskGroupName(c.taskGroup)}</Link>
                   ) : null}
-                  {c.lastVerified ? <LastVerified date={c.lastVerified} /> : null}
+                  {c.lastVerified ? (
+                    <LastVerified date={c.lastVerified} dueForReverification={isDueForReverification(c.reverifyDue, today)} />
+                  ) : null}
                 </p>
                 <details>
                   <summary className="cursor-pointer">

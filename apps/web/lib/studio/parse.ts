@@ -27,6 +27,7 @@ const claimSchema = z.object({
   rank: z.string(),
   status: z.string(),
   last_verified_at: z.string().nullish(),
+  reverify_due_at: z.string().nullish(),
   written_by_me: z.boolean().nullish(),
   qualifiers_json: z.record(z.string(), z.unknown()).nullish(),
   deprecation_reason: z.string().nullish(),
