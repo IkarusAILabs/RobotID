@@ -217,6 +217,17 @@ Migration `20261223000001_display_preferences.sql` (no new tables: the columns a
 - The web app mirrors the values in the browser's `localStorage` and applies them before first paint; signing out clears that copy.
 - Tests: `tests/022_display_preferences.sql` (9 assertions); integration test in `e2e-integration/sign-in.spec.ts`.
 
+## Re-verification schedule (EVD-04, POL-14, STU-13 first cut)
+
+Migration `20261224000001_reverification_schedule.sql` (no new tables):
+- The intervals live in `editorial.policy_parameters` key `reverify_months`: 6 months for deployment, autonomy, capability and limitation claims, 12 for specifications, 36 for developer and first-shown dates, 12 for anything else. **Draft** until the claim property vocabulary is decided (database_design.md §20 D14, gap G2). `content.reverify_months()` falls back to 12 if the parameter is missing or invalid.
+- Trigger `tg_claims__reverify_due` sets `reverify_due_at` whenever `last_verified_at` or the property changes; existing claims were backfilled without change events. Changing the parameter moves no existing date until a claim is next verified.
+- `build_entity_snapshot` adds `reverify_due_at` to each claim, so profiles show "Next check due by" and "Due for re-verification" from the published version.
+- `editorial.reverify_claim` (`public.studio_reverify_claim`, editor at `aal2`): records a re-check of a published claim with a note, as an accepted claim review flagged `reverification`, and sets `last_verified_at` to now. Only while the profile is reopened (the new date reaches readers through the next version's four-eyes review), never by the claim's writer, never for a retired claim, and only with a verified quote.
+- `public.studio_reverification_queue(p_within_days default 60)`: overdue and soon-due published claims of live profiles, earliest first, at most 200, with totals.
+- Not yet: the daily `ops.flag_due_for_reverification` job and source re-fetching (design §13); the queue is computed when it is opened. Concepts are not in the queue (no D&N concepts exist yet).
+- Tests: `tests/023_reverification_schedule.sql` (22 assertions); the Studio integration test checks the dashboard loads the queue.
+
 ## Seed data
 
 ### Test accounts (local and CI only)
@@ -280,6 +291,7 @@ Each test file is self-contained:
 | `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
 | `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
+| `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change | 9 |
 
 ## Deviations and simplifications in this slice

@@ -4,19 +4,14 @@ import Link from "next/link";
 import { card } from "../../components/ui-classes";
 import { WORKFLOW_STATUS_LABELS } from "../../lib/studio/vocab";
 import { requireStudio } from "../../lib/auth/studio";
+import { formatLongDate } from "@platform/ui";
+import { propertyLabel } from "../../lib/profile/properties";
+import { parseReverificationQueue } from "../../lib/studio/reverification";
 
 export const metadata: Metadata = {
   title: "Studio",
   robots: { index: false, follow: false },
 };
-
-const NOT_BUILT: { id: string; title: string; body: string }[] = [
-  {
-    id: "checks",
-    title: "Due re-verifications",
-    body: "Claims due for re-verification will appear here once re-verification schedules exist. Not built yet.",
-  },
-];
 
 interface QueueRow {
   id: string;
@@ -27,7 +22,7 @@ interface QueueRow {
 
 const WAITING = new Set(["editorial_review", "policy_review", "second_approval", "approved"]);
 
-/** ST-01 Studio dashboard (shell only). Staff at aal2 only (AUTH-07). */
+/** ST-01 Studio dashboard. Staff at aal2 only (AUTH-07). */
 export default async function StudioPage() {
   const ctx = await requireStudio("/studio");
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Studio" />;
@@ -36,6 +31,8 @@ export default async function StudioPage() {
   const rows: QueueRow[] = Array.isArray(data) ? (data as QueueRow[]) : [];
   const waiting = rows.filter((r) => WAITING.has(r.status));
   const claimsWaiting = rows.filter((r) => r.pending_claims > 0);
+  const { data: queueData } = await ctx.supabase.rpc("studio_reverification_queue", { p_within_days: 60 });
+  const queue = parseReverificationQueue(queueData);
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio">
@@ -72,17 +69,32 @@ export default async function StudioPage() {
             ))}
           </ul>
         </section>
-        {NOT_BUILT.map((s) => (
-          <section key={s.id} aria-labelledby={`${s.id}-title`} className={card} data-testid={`studio-${s.id}`}>
-            <h2 id={`${s.id}-title`} className="text-xl font-semibold mb-2">
-              {s.title}
-            </h2>
-            <p className="mb-2">
-              <strong>Not built yet.</strong>
-            </p>
-            <p className="text-ink-secondary">{s.body}</p>
-          </section>
-        ))}
+        <section aria-labelledby="reverify-title" className={`${card} md:col-span-2`} data-testid="studio-reverify">
+          <h2 id="reverify-title" className="text-xl font-semibold mb-2">
+            Due re-verifications
+          </h2>
+          {queue === null ? (
+            <p>The re-verification list could not be loaded. Reload the page.</p>
+          ) : queue.items.length === 0 ? (
+            <p>No published claim is overdue or due in the next {queue.withinDays} days.</p>
+          ) : (
+            <>
+              <p className="mb-2">
+                {queue.overdue} overdue, {queue.dueSoon} due in the next {queue.withinDays} days. To re-check a claim,
+                reopen its profile with “Update this profile”, then use “Mark as re-verified” on the claim.
+                {queue.items.length < queue.overdue + queue.dueSoon ? ` Showing the first ${queue.items.length}.` : ""}
+              </p>
+              <ul className="list-disc pl-6">
+                {queue.items.map((i) => (
+                  <li key={i.claimId}>
+                    <Link href={`/studio/entities/${i.entityId}`}>{i.entityName}</Link>: {propertyLabel(i.property)} “{i.value}” —{" "}
+                    {i.overdue ? <strong>overdue since {formatLongDate(i.due) ?? i.due}</strong> : <>due {formatLongDate(i.due) ?? i.due}</>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       </div>
     </StudioChrome>
   );

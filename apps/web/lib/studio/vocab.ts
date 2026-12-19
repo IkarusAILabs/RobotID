@@ -151,6 +151,15 @@ export function blockedCodes(error: unknown): string[] {
   return m?.[1] ? m[1].split(",").map((c) => c.trim()).filter(Boolean) : [];
 }
 
+/** Error sentences for re-verifying a claim, where the general ones would mislead. */
+export function reverifyErrorMessage(error: unknown): string {
+  const text = errorText(error);
+  if (/^self_review/.test(text)) return "You wrote this claim, so another editor must re-verify it.";
+  if (/^note_required/.test(text)) return "Say what you checked, e.g. which source and what it still says.";
+  if (/^claim_not_published/.test(text)) return "Only published claims kept in the next version can be re-verified.";
+  return studioErrorMessage(error);
+}
+
 /** One sentence for any Studio database error. */
 export function studioErrorMessage(error: unknown): string {
   const text = errorText(error);

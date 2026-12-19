@@ -29,6 +29,11 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await page.goto("/studio");
   await expect(page.getByRole("heading", { level: 1, name: "Studio" })).toBeVisible();
   await expect(page.getByTestId("studio-queue")).toBeVisible();
+  // The re-verification queue loads from the database (EVD-04); it is never a placeholder.
+  const reverify = page.getByTestId("studio-reverify");
+  await expect(reverify).toBeVisible();
+  await expect(reverify).not.toContainText("could not be loaded");
+  await expect(reverify).not.toContainText("Not built yet");
   await expectNoAxeViolations(page);
 
   // Editors are not admins: the roles page is not theirs.

@@ -10,6 +10,8 @@ import {
   MaturityLabel,
 } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
+import { propertyLabel } from "../../lib/profile/properties";
+import { REVERIFY_DEFAULT_MONTHS, scheduleGroups } from "../../lib/profile/reverification";
 
 export const metadata: Metadata = { title: "Methods and evidence standards" };
 
@@ -66,10 +68,38 @@ export default function MethodsPage() {
           id: "re-verification",
           heading: "Dates and re-verification",
           body: (
-            <p>
-              Every claim will show when it was last verified. The re-verification schedule (6, 12
-              or 36 months depending on the kind of claim) is a draft.
-            </p>
+            <>
+              <p>
+                Every claim shows when an editor last checked it against its source. From that date,
+                each claim is due to be checked again after a set time that depends on what it is
+                about. Things that change quickly, such as where a robot is used, are checked
+                sooner. When a check is overdue the claim says “Due for re-verification” until it
+                has been checked and the profile republished. Re-checks go through the same review
+                as any change.
+              </p>
+              <table className="my-4">
+                <caption className="text-left font-semibold mb-2">Re-verification schedule (draft)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left pr-6">Checked again after</th>
+                    <th scope="col" className="text-left">Kinds of claim</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {scheduleGroups().map((g) => (
+                    <tr key={g.months}>
+                      <td className="pr-6 align-top">{g.months} months</td>
+                      <td>{g.properties.map(propertyLabel).join(", ")}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td className="pr-6 align-top">{REVERIFY_DEFAULT_MONTHS} months</td>
+                    <td>Anything else</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>This schedule is a draft and may change before the public release.</p>
+            </>
           ),
         },
         {

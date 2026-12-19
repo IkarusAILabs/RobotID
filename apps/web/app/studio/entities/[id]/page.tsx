@@ -43,6 +43,7 @@ import {
   reviewEntity,
   saveEntity,
   setClaimRetired,
+  reverifyClaim,
   withdrawEntity,
 } from "../actions";
 
@@ -65,6 +66,7 @@ const DONE: Record<string, string> = {
   reopened: "Reopened as a draft. Readers keep seeing the published version until the next one is published.",
   "correction-logged": "Correction logged. It becomes public when the next version is published.",
   "claim-retired": "Claim retired from the next version. Readers still see it in the published version until then.",
+  "claim-reverified": "Claim re-verified. Readers see the new date when the next version is reviewed and published.",
   "claim-kept": "Claim kept in the next version.",
   withdrawn: "Withdrawn. The profile is no longer on the public site, and the withdrawal is in the public corrections log.",
   published: "Published. The public profile is live.",
@@ -453,6 +455,16 @@ function ClaimCard({
         <span data-testid="claim-status">
           Status: <strong>{CLAIM_STATUS_LABELS[claim.status] ?? claim.status}</strong>
         </span>
+        {claim.last_verified_at ? <span>Last verified: {claim.last_verified_at.slice(0, 10)}</span> : null}
+        {claim.reverify_due_at ? (
+          <span data-testid="claim-reverify-due">
+            {claim.reverify_due_at.slice(0, 10) <= new Date().toISOString().slice(0, 10) ? (
+              <strong>Due for re-verification since {claim.reverify_due_at.slice(0, 10)}</strong>
+            ) : (
+              <>Next check due: {claim.reverify_due_at.slice(0, 10)}</>
+            )}
+          </span>
+        ) : null}
         {typeof claim.qualifiers_json?.task_group === "string" ? (
           <span data-testid="claim-task-group">Kind of work: {workTaskGroupName(claim.qualifiers_json.task_group)}</span>
         ) : null}
@@ -521,6 +533,20 @@ function ClaimCard({
             </p>
           </StudioForm>
         ) : (
+          <>
+          <details className="mt-2">
+            <summary className="cursor-pointer font-medium">Mark as re-verified</summary>
+            <StudioForm action={reverifyClaim} submitLabel="Mark as re-verified" className="mt-2 max-w-2xl" testId="reverify-claim">
+              <input type="hidden" name="entityId" value={entityId} />
+              <input type="hidden" name="claimId" value={claim.id} />
+              <p className="text-sm mb-2">
+                Open the source, check that the quote is still there and still supports the claim. If it does not, retire
+                the claim instead and add a new one. Another editor than the claim&apos;s writer must do this.
+              </p>
+              <TextArea id={`reverify-note-${claim.id}`} name="note" rows={2} label="What you checked"
+                hint="e.g. “Maker’s data sheet, December 2026 edition, still says 12 kg.”" />
+            </StudioForm>
+          </details>
           <details className="mt-2">
             <summary className="cursor-pointer font-medium">Retire from the next version</summary>
             <StudioForm action={setClaimRetired} submitLabel="Retire claim" submitName="retire" submitValue="yes"
@@ -531,6 +557,7 @@ function ClaimCard({
                 hint="e.g. “Misread: the data sheet says 15 kg” or “Out of date”." />
             </StudioForm>
           </details>
+          </>
         )
       ) : null}
 

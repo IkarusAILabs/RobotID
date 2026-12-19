@@ -231,6 +231,12 @@ isOneToOne: false
 "studio_reopen_entity":
 { Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
                            },
+"studio_reverification_queue":
+{ Args: { "p_within_days"?: number }; Returns: Json
+                           },
+"studio_reverify_claim":
+{ Args: { "p_claim_id": string,"p_note": string }; Returns: Json
+                           },
 "studio_save_entity":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string
                            },
