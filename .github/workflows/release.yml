@@ -1,0 +1,94 @@
+name: Release
+
+# Marks a release stage (closed beta or first public release) on a tested commit of main, and
+# only when every gate for that stage in release/gates.json is closed (PRD-06, PRD-11). It
+# creates a tag and a GitHub release with the gate table; it does not deploy anything (see
+# docs/release/runbook.md for the deploy order). Gated twice, like the production database
+# deploy: the commit must be on main with a successful CI run, and the job runs in the
+# "release" environment, which must have required reviewers.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Release stage"
+        type: choice
+        options: [closed_beta, public_release]
+        required: true
+      commit:
+        description: "Full commit SHA on main to mark"
+        required: true
+      confirm:
+        description: 'Type "release" to confirm'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  gates:
+    name: Check the commit and the release gates
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.commit }}
+      CONFIRM: ${{ inputs.confirm }}
+      STAGE: ${{ inputs.stage }}
+    steps:
+      - name: Confirmation phrase
+        run: |
+          [ "$CONFIRM" = "release" ] || { echo "::error::Confirmation phrase does not match."; exit 1; }
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Give the full 40-character commit SHA."; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Commit is on main and passed CI
+        run: |
+          git merge-base --is-ancestor "$COMMIT" origin/main || { echo "::error::$COMMIT is not on main."; exit 1; }
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$COMMIT&status=success&per_page=1" --jq '.total_count')
+          [ "$n" -ge 1 ] || { echo "::error::No successful CI run for $COMMIT."; exit 1; }
+      - name: The release environment has protection rules
+        run: |
+          rules=$(gh api "repos/${{ github.repository }}/environments/release" --jq '.protection_rules | length' 2>/dev/null || echo 0)
+          [ "$rules" -ge 1 ] || { echo "::error::Create the 'release' environment with required reviewers first (docs/release/runbook.md)."; exit 1; }
+      - name: Every gate for the stage is closed (gates as of the commit)
+        run: |
+          git checkout -q "$COMMIT"
+          node tools/release-gate.mjs --stage "$STAGE" --summary | tee -a "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: Tag and publish the release record
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.commit }}
+      STAGE: ${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Create the tag and the release
+        run: |
+          tag="${STAGE//_/-}-$(date -u +%Y-%m-%d)-${COMMIT:0:7}"
+          node tools/release-gate.mjs --stage "$STAGE" --summary > notes.md
+          flag=""; [ "$STAGE" = "closed_beta" ] && flag="--prerelease"
+          gh release create "$tag" --target "$COMMIT" --title "$tag" --notes-file notes.md $flag

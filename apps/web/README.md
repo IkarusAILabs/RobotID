@@ -87,6 +87,7 @@ The product name is never typed into source code. It comes from `brand.productNa
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL. If it is missing, the app runs in "not configured" mode |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Anon (publishable) key. The service-role key is never used in the web runtime |
 | `NEXT_PUBLIC_SITE_URL` | No | Origin for magic-link redirects (`<origin>/auth/callback`). Without it the request's Host header is used; Supabase only honours URLs on its redirect allow list |
+| `NEXT_PUBLIC_PRODUCT_NAME` | No | A neutral working title shown instead of the default product name (closed beta, PRD-06). Read at build time; invalid values are ignored. See `docs/release/runbook.md` |
 | `BUILD_COMMIT` | No | Commit reported by `/version.json` and `/health`. Falls back to `GITHUB_SHA`, then `git rev-parse HEAD` at build time |
 | `MAILPIT_URL` | Integration e2e only | Mailpit base URL (default `http://127.0.0.1:54324`) |
 | `E2E_BASE_URL` | Integration e2e only | App URL (default `http://127.0.0.1:3000`; must match Supabase `site_url`) |
