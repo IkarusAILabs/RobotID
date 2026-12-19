@@ -11,7 +11,8 @@ import {
 /*
  * Studio profile import: a file whose quote is not in the source text saves nothing; the
  * corrected file creates a draft with proposed claims. Uses a made-up test robot, never a
- * prepared profile of a real maker.
+ * prepared profile of a real maker. Named to run after studio.spec.ts, which signs the
+ * editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
@@ -56,7 +57,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await waitForEmailCooldown(ACCOUNTS.editor);
   await signInWithEmailCode(page, ACCOUNTS.editor, "/studio/import");
   await verifyTotp(page, SEED_TOTP_SECRET);
-  await page.goto("/studio/import");
+  await expect(page).toHaveURL(/\/studio\/import$/);
   await expect(page.getByRole("heading", { level: 1, name: "Import a profile" })).toBeVisible();
   await expect(page.getByTestId("import-prepared-list").getByRole("link")).not.toHaveCount(0);
   await expectNoAxeViolations(page);
