@@ -9,6 +9,7 @@ import { SLUG_PATTERN, UUID_PATTERN, slugify } from "../../../lib/studio/parse";
 import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
 import { APPROVE_ALL_CONFIRM_FIELD } from "../../../lib/studio/bulk";
+import { CAPABILITY_SLUG_PATTERN } from "../../../lib/studio/capabilities";
 
 /*
  * ST-03 / ST-04 / ST-13 entity workspace actions. The database is the authority: every RPC
@@ -425,4 +426,22 @@ export async function reverifyClaim(_previous: ActionResult, formData: FormData)
   revalidatePath(entityPage(id));
   revalidatePath("/studio");
   redirect(entityPage(id, "claim-reverified"));
+}
+
+export async function linkCapability(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const entityId = text(formData, "entityId");
+  const claimId = text(formData, "claimId");
+  if (!UUID_PATTERN.test(entityId) || !UUID_PATTERN.test(claimId)) {
+    return { status: "error", message: "The claim could not be found. Reload the page." };
+  }
+  const slug = text(formData, "capabilityClass");
+  if (slug && !CAPABILITY_SLUG_PATTERN.test(slug)) {
+    return { status: "invalid", fieldErrors: { [`capability-class-${claimId}`]: "Choose a class from the list, or none." } };
+  }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_link_capability", { p_claim_id: claimId, p_node_slug: slug });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(entityId));
+  redirect(entityPage(entityId, "capability-linked"));
 }

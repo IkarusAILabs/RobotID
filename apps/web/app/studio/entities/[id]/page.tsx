@@ -9,6 +9,7 @@ import { StudioForm } from "../../../../components/studio/StudioForm";
 import { CheckboxField, RadioGroup, SelectField, TextArea, TextField } from "../../../../components/studio/fields";
 import { card, dangerButton, notice, secondaryButton } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
+import { parseCapabilityClasses, parseCapabilityLinks, type CapabilityClass } from "../../../../lib/studio/capabilities";
 import { PROPERTY_OPTIONS, propertyLabel } from "../../../../lib/profile/properties";
 import { WORK_TASK_GROUPS, workTaskGroupName } from "../../../../lib/readiness/work";
 import {
@@ -36,6 +37,7 @@ import {
   addClaim,
   addReference,
   deleteClaim,
+  linkCapability,
   logCorrection,
   moveEntity,
   publishEntity,
@@ -58,6 +60,7 @@ const DONE: Record<string, string> = {
   saved: "Profile details saved.",
   "claim-added": "Claim added. Add a quote from a source, then ask another editor to review it.",
   "claim-deleted": "Claim deleted.",
+  "capability-linked": "Capability class saved. The robot appears under it on the Connections page once this version is published.",
   "quote-added": "Quote added and checked against the source.",
   "claim-approved": "Claim approved.",
   "claims-approved": "All the claims you could review are approved. When every claim is approved, the author submits the profile for review.",
@@ -91,10 +94,14 @@ export default async function EntityWorkspace({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profile" />;
   const { done } = await searchParams;
 
-  const [entityResult, sourcesResult] = await Promise.all([
+  const [entityResult, sourcesResult, classesResult, linksResult] = await Promise.all([
     ctx.supabase.rpc("studio_entity", { p_id: id }),
     ctx.supabase.rpc("studio_sources"),
+    ctx.supabase.rpc("studio_capability_nodes"),
+    ctx.supabase.rpc("studio_claim_capabilities", { p_entity_id: id }),
   ]);
+  const capabilityClasses = parseCapabilityClasses(classesResult.data);
+  const capabilityLinks = parseCapabilityLinks(linksResult.data);
   if (!entityResult.error && entityResult.data === null) notFound();
   const data = parseStudioEntity(entityResult.data);
   const sources = parseStudioSources(sourcesResult.data);
@@ -175,7 +182,15 @@ export default async function EntityWorkspace({
         ) : null}
         <ul className="grid gap-4">
           {data.claims.map((c) => (
-            <ClaimCard key={c.id} claim={c} entityId={e.id} sources={sources} locked={locked} />
+            <ClaimCard
+              key={c.id}
+              claim={c}
+              entityId={e.id}
+              sources={sources}
+              locked={locked}
+              capabilityClasses={capabilityClasses}
+              capabilityClass={capabilityLinks[c.id] ?? null}
+            />
           ))}
         </ul>
         {!locked ? <AddClaim entityId={e.id} /> : null}
@@ -461,16 +476,58 @@ function ReviewForm({ entityId, stage }: { entityId: string; stage: string }) {
   );
 }
 
+function CapabilityClassControl({
+  claimId,
+  entityId,
+  locked,
+  classes,
+  current,
+}: {
+  claimId: string;
+  entityId: string;
+  locked: boolean;
+  classes: CapabilityClass[];
+  current: string | null;
+}) {
+  const currentName = classes.find((c) => c.slug === current)?.name ?? null;
+  return (
+    <div className="mb-2 text-sm" data-testid="claim-capability-class">
+      <p>
+        Capability class (Connections): <strong>{currentName ?? "none yet"}</strong>
+      </p>
+      {!locked ? (
+        <StudioForm action={linkCapability} submitLabel="Save class" className="mt-1 max-w-2xl" testId="link-capability">
+          <input type="hidden" name="entityId" value={entityId} />
+          <input type="hidden" name="claimId" value={claimId} />
+          <SelectField
+            id={`capability-class-${claimId}`}
+            name="capabilityClass"
+            label="Capability class"
+            hint="Puts this robot on the Connections page under the class, once the profile is published."
+            defaultValue={current ?? ""}
+            placeholder="None"
+            options={classes.map((c) => ({ value: c.slug, label: c.name }))}
+          />
+        </StudioForm>
+      ) : null}
+    </div>
+  );
+}
+
 function ClaimCard({
   claim,
   entityId,
   sources,
   locked,
+  capabilityClasses,
+  capabilityClass,
 }: {
   claim: StudioClaim;
   entityId: string;
   sources: StudioSource[];
   locked: boolean;
+  capabilityClasses: CapabilityClass[];
+  capabilityClass: string | null;
 }) {
   const editable = !locked && claim.status !== "published" && claim.status !== "superseded";
   const snapshotOptions = sources.flatMap((s) => s.snapshots.map((ss) => ({ value: ss.id, label: snapshotOptionLabel(s, ss) })));
@@ -500,6 +557,16 @@ function ClaimCard({
           <span data-testid="claim-task-group">Kind of work: {workTaskGroupName(claim.qualifiers_json.task_group)}</span>
         ) : null}
       </p>
+
+      {claim.property === "capability" ? (
+        <CapabilityClassControl
+          claimId={claim.id}
+          entityId={entityId}
+          locked={locked}
+          classes={capabilityClasses}
+          current={capabilityClass}
+        />
+      ) : null}
 
       {claim.references.length === 0 ? (
         <p className="text-sm">No quote yet. A claim needs a quote before it can be approved.</p>

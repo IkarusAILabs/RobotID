@@ -121,6 +121,7 @@ export default async function ImportProfilePage({
                     <td className="py-1 pr-3">
                       {propertyLabel(c.property)}
                       {c.capability_status ? ` (${c.capability_status})` : ""}
+                      {c.capability_class ? `, class: ${c.capability_class}` : ""}
                     </td>
                     <td className="py-1 pr-3">{c.value}</td>
                     <td className="py-1 pr-3">

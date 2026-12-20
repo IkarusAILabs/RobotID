@@ -193,6 +193,12 @@ isOneToOne: false
 "studio_assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_capability_nodes":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_claim_capabilities":
+{ Args: { "p_entity_id": string }; Returns: Json
+                           },
 "studio_delete_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
                            },
@@ -222,6 +228,9 @@ isOneToOne: false
 "studio_import_practice_quizzes":
 { Args: { "p_import": Json }; Returns: number
                            },
+"studio_link_capability":
+{ Args: { "p_claim_id": string,"p_node_slug": string }; Returns: undefined
+                           },
 "studio_log_correction":
 { Args: { "p_id": string,"p_summary": string }; Returns: string
                            },
@@ -239,6 +248,9 @@ isOneToOne: false
                            },
 "studio_reverify_claim":
 { Args: { "p_claim_id": string,"p_note": string }; Returns: Json
+                           },
+"studio_save_capability_node":
+{ Args: { "p_description": string,"p_name": string,"p_slug": string }; Returns: undefined
                            },
 "studio_save_entity":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string

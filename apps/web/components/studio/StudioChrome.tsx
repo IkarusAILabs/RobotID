@@ -8,6 +8,7 @@ export type StudioPath =
   | "/studio"
   | "/studio/entities"
   | "/studio/sources"
+  | "/studio/capabilities"
   | "/studio/reports"
   | "/studio/drafts"
   | "/studio/lessons"
@@ -34,6 +35,7 @@ export function StudioChrome({
     { href: "/studio", label: "Dashboard" },
     { href: "/studio/entities", label: "Profiles" },
     { href: "/studio/sources", label: "Sources" },
+    { href: "/studio/capabilities", label: "Capability classes" },
     { href: "/studio/reports", label: "Error reports" },
     { href: "/studio/drafts", label: "Early access" },
     { href: "/studio/lessons", label: "Lesson checks" },
