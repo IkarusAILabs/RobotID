@@ -58,6 +58,12 @@ describe("profile import files", () => {
     expect(preparedProfile("nope")).toBeUndefined();
   });
 
+  it("every prepared capability claim has a capability class for Connections", () => {
+    const caps = PREPARED_PROFILES.flatMap((p) => p.claims.filter((c) => c.property === "capability"));
+    expect(caps.length).toBeGreaterThan(0);
+    expect(caps.every((c) => typeof c.capability_class === "string")).toBe(true);
+  });
+
   it("prepared profiles carry no source text and only maker-documented, quoted claims", () => {
     for (const p of PREPARED_PROFILES) {
       expect(p.sources.every((s) => s.text === undefined)).toBe(true);

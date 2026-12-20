@@ -6,6 +6,7 @@ import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerifi
 import { propertyLabel } from "../../../lib/profile/properties";
 import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
+import { STATUS_LABEL } from "../../../lib/connections";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { categoriesForProfile } from "../../../lib/universe/categories";
@@ -199,6 +200,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
                   {c.unverified && c.evidenceClass !== "UC" ? <span className="font-semibold">Unverified</span> : null}
                   {c.disputed ? <span className="font-semibold">Disputed</span> : null}
                   {c.inference ? <span>Editorial inference</span> : null}
+                  {c.capabilityStatus ? <span>{STATUS_LABEL[c.capabilityStatus]}</span> : null}
+                  {c.capabilityClass ? (
+                    <Link href={`/universe/connections#capability-${c.capabilityClass.slug}`}>
+                      Connections: {c.capabilityClass.name}
+                    </Link>
+                  ) : null}
                   {c.taskGroup && isWorkTaskGroup(c.taskGroup) ? (
                     <Link href={`/ready/work#${c.taskGroup}`}>Kind of work: {workTaskGroupName(c.taskGroup)}</Link>
                   ) : null}

@@ -98,6 +98,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "autonomous-operation",
         quotes: [
           { source: "spot-page", quote: "Spot can operate without interventions" },
           {
@@ -160,6 +161,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "sensing-inspection",
         quotes: [
           {
             source: "anymal-page",
@@ -219,6 +221,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "legged-locomotion",
         quotes: [
           {
             source: "go2-page",
@@ -277,6 +280,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "manipulation",
         quotes: [
           {
             source: "g1-page",
@@ -348,6 +352,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "programmable-control",
         quotes: [
           {
             source: "fr3-page",
@@ -485,6 +490,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "load-handling",
         quotes: [
           { source: "stretch-page", quote: "With the ability to move hundreds of cases an hour" },
         ],
@@ -495,6 +501,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "autonomous-operation",
         quotes: [
           {
             source: "stretch-page",
@@ -717,6 +724,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "programmable-control",
         quotes: [
           {
             source: "gen3-page",
@@ -776,6 +784,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "farm-work",
         quotes: [
           {
             source: "oz-page",
@@ -789,6 +798,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "autonomous-navigation",
         quotes: [{ source: "oz-page", quote: "Maximize your planted area with RTK autoguidance" }],
       },
       {
@@ -884,6 +894,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         evidence_class: "MD",
         confidence: "medium",
         capability_status: "claimed",
+        capability_class: "autonomous-navigation",
         quotes: [
           {
             source: "starship-page",

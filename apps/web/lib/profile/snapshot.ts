@@ -37,6 +37,8 @@ const claimSchema = z.object({
   inference: z.boolean().nullish(),
   last_verified_at: z.string().nullish(),
   reverify_due_at: z.string().nullish(),
+  capability_status: z.enum(["demonstrated", "claimed", "target"]).nullish(),
+  capability: z.object({ slug: z.string(), name: z.string() }).nullish(),
   qualifiers_json: z.record(z.string(), z.unknown()).nullish(),
   references: z.array(z.unknown()).nullish(),
 });
@@ -89,6 +91,10 @@ export interface ProfileClaim {
   reverifyDue: string | null;
   /** Kind of work this claim is about (readiness, #DL170), when an editor tagged it. */
   taskGroup: string | null;
+  /** For capability claims: demonstrated, claimed or target. */
+  capabilityStatus: "demonstrated" | "claimed" | "target" | null;
+  /** For capability claims an editor classed (Connections, EP-17). */
+  capabilityClass: { slug: string; name: string } | null;
   references: ProfileReference[];
 }
 
@@ -158,6 +164,8 @@ function parseClaim(raw: unknown): ProfileClaim | null {
     lastVerified: isoDay(c.data.last_verified_at),
     reverifyDue: isoDay(c.data.reverify_due_at),
     taskGroup: typeof c.data.qualifiers_json?.task_group === "string" ? c.data.qualifiers_json.task_group : null,
+    capabilityStatus: c.data.capability_status ?? null,
+    capabilityClass: c.data.capability ?? null,
     references,
   };
 }
