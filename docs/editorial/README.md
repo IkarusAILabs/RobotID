@@ -7,6 +7,18 @@
 | [readiness-content-policy.md](readiness-content-policy.md) | The rules for readiness content (draft) |
 | [first-profile-spot.md](first-profile-spot.md) | The first profile, step by step, including the review and publishing steps every profile follows |
 
+## Software stack (standard for every profile)
+
+Every profile has a **Software stack** section. Fill it with claims whose property is `software` (“Software stack” in the Studio): the operating system, robot frameworks (such as ROS), developer kits and APIs, AI models, and the apps or fleet software people use with the robot. One claim can name several parts; quote each part.
+
+- Prefer the maker's own pages: product page, developer documentation, the maker's code repository (T2), or its press releases (T3). Enter these as “Manufacturer documented”.
+- If the maker's pages can't be copied, reputable trade press (T4) is allowed, entered as “Publicly reported”.
+- Name a model or framework only as the source does. Don't infer one from another robot by the same maker.
+- A promised feature (“coming soon”, “through an upcoming update”) stays worded as a promise.
+- A published profile without software claims shows “No software stack is documented for this profile yet.”: add one at its next re-verification.
+
+All prepared profiles include at least one software claim; a test checks this.
+
 ## Profile entry guides
 
 Each guide was prepared from the maker's own pages, with the date it was read. Open the source yourself before entering anything: pages change, and every quote is checked word for word against the text you store. Facts a page doesn't state clearly are listed under "Not entered".

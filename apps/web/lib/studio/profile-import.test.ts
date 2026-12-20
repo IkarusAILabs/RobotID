@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PREPARED_PROFILES, preparedProfile } from "./prepared-profiles";
+import { isSoftwareClaim } from "../profile/properties";
 import {
   buildImportDoc,
   CHECKED_ON_FIELD,
@@ -80,10 +81,21 @@ describe("profile import files", () => {
     expect(caps.every((c) => typeof c.capability_class === "string")).toBe(true);
   });
 
-  it("prepared profiles carry no source text and only maker-documented, quoted claims", () => {
+  it("prepared profiles carry no source text and only quoted claims: maker-documented, or publicly reported from trade press", () => {
     for (const p of PREPARED_PROFILES) {
       expect(p.sources.every((s) => s.text === undefined)).toBe(true);
-      expect(p.claims.every((c) => c.evidence_class === "MD" && c.quotes.length > 0)).toBe(true);
+      const tier = new Map(p.sources.map((s) => [s.key, s.tier]));
+      for (const c of p.claims) {
+        expect(c.quotes.length, p.entity.slug).toBeGreaterThan(0);
+        if (c.evidence_class === "PR") expect(c.quotes.every((q) => tier.get(q.source) === "T4"), p.entity.slug).toBe(true);
+        else expect(c.evidence_class, p.entity.slug).toBe("MD");
+      }
+    }
+  });
+
+  it("every prepared profile documents its software stack", () => {
+    for (const p of PREPARED_PROFILES) {
+      expect(p.claims.filter(isSoftwareClaim).length, p.entity.slug).toBeGreaterThan(0);
     }
   });
 

@@ -15,6 +15,7 @@ export const PROPERTY_OPTIONS = [
   { value: "limitation", label: "Known limitation" },
   { value: "developer", label: "Developer" },
   { value: "first_shown", label: "First shown" },
+  { value: "software", label: "Software stack" },
 ] as const;
 
 const LABELS = new Map<string, string>(PROPERTY_OPTIONS.map((o) => [o.value, o.label]));
@@ -27,4 +28,11 @@ export function propertyLabel(property: string): string {
   if (known) return known;
   const words = property.replace(/_/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Every profile has a software stack section; claims with this property fill it. */
+export const SOFTWARE_PROPERTY = "software";
+
+export function isSoftwareClaim(claim: { property: string }): boolean {
+  return claim.property === SOFTWARE_PROPERTY;
 }
