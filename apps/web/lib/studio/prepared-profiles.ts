@@ -441,6 +441,459 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
     ],
   },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    entity: {
+      canonical_name: "Stretch",
+      slug: "boston-dynamics-stretch",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Stretch is a mobile robot made by Boston Dynamics for handling boxes in warehouses, such as unloading trailers and containers.",
+      non_affiliation_name: "Boston Dynamics",
+    },
+    sources: [
+      {
+        key: "stretch-page",
+        url: "https://bostondynamics.com/products/stretch/",
+        publisher: "Boston Dynamics",
+        title: "Stretch - Mobile Warehouse Robots | Boston Dynamics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The sections “Elevate case handling”, “Fast to Deploy”, “Flexible”, “Trailer Unloading” and the customer quotes.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "Boxes up to 50 pounds",
+        unit: "lb",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "stretch-page",
+            quote:
+              "Stretch can handle a wide range of package types and sizes, from standard brown to highly graphical, up to 50 pounds.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Moves hundreds of cases an hour",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [
+          { source: "stretch-page", quote: "With the ability to move hundreds of cases an hour" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Decides in real time, so no pre-programming is needed before work",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [
+          {
+            source: "stretch-page",
+            quote:
+              "Since the robot makes all decisions in real time, no pre-programming is required before putting Stretch to work.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Unloading trailers and containers in warehouses; the page quotes customers including Gap Inc.",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "stretch-page",
+            quote: "For unloading trailers and containers, let Stretch do the heavy lifting.",
+          },
+          {
+            source: "stretch-page",
+            quote: "Safety is a big reason we want Stretch to unload trailers.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "The B2 page shows no price or way to buy (only the site-wide store link), so the status is “Status unclear”. If Unitree's store sells the B2, change the status on the draft before submitting and add the store page as a source.",
+      "The page's application sections (power inspection, emergency rescue, industrial inspection) are what it is designed for, not named deployments, so they are not entered.",
+    ],
+    entity: {
+      canonical_name: "B2",
+      slug: "unitree-b2",
+      deployment_status_code: "status_unclear",
+      summary: "B2 is an industrial four-legged robot made by Unitree Robotics.",
+      non_affiliation_name: "Unitree Robotics",
+    },
+    sources: [
+      {
+        key: "b2-page",
+        url: "https://www.unitree.com/b2/",
+        publisher: "Unitree Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The B2 figures (speed, loads, endurance) and the weight and battery rows.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "About 60 kg with battery",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "b2-page", quote: "60kg Total weight (battery included)" }],
+      },
+      {
+        property: "payload_kg",
+        value: "More than 40 kg while walking continuously; at least 120 kg standing",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "b2-page", quote: "Continuous walking load >40kg" },
+          { source: "b2-page", quote: "Standing load ≥120kg" },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "More than 6 m/s running",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "b2-page", quote: "Fastest running industrial-grade quadruped robot at6m/s" },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "4 to 6 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "b2-page", quote: "Battery life 4-6h" }],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: ["The page also shows the heavier H1-2. Every figure here is from the H1 column only."],
+    entity: {
+      canonical_name: "H1",
+      slug: "unitree-h1",
+      deployment_status_code: "commercially_available",
+      summary:
+        "H1 is a full-size humanoid robot made by Unitree Robotics. A later, heavier version, H1-2, is listed on the same page.",
+      non_affiliation_name: "Unitree Robotics",
+    },
+    sources: [
+      {
+        key: "h1-page",
+        url: "https://www.unitree.com/h1/",
+        publisher: "Unitree Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The “Unitree H1” figures and the notes at the end of the parameter table.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "About 180 cm",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "h1-page", quote: "Height about 180CM" }],
+      },
+      {
+        property: "mass_kg",
+        value: "About 47 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "h1-page", quote: "Weight about 47kg" }],
+      },
+      {
+        property: "moving_speed_m_s",
+        value: "3.3 m/s (the maker calls it a world record)",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "h1-page", quote: "Moving speed of 3.3m/s(world record)" }],
+      },
+      {
+        property: "limitation",
+        value:
+          "The maker says humanoid robots are at an early stage and advises buyers to understand their limitations first",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "h1-page",
+            quote:
+              "Individual users are strongly advised to thoroughly understand the limitations of humanoid robots before making a purchase.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Gen3 comes with six or seven joints; values that differ say which version they belong to.",
+    ],
+    entity: {
+      canonical_name: "Gen3",
+      slug: "kinova-gen3",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Gen3 is a lightweight robot arm made by Kinova for research and professional use, with six or seven joints.",
+      non_affiliation_name: "Kinova",
+    },
+    sources: [
+      {
+        key: "gen3-page",
+        url: "https://www.kinovarobotics.com/product/gen3-robots",
+        publisher: "Kinova",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications block, the introduction and the answer to “What is the repeatability of Gen3?”.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "2 kg over its full reach, 4 kg in mid-range (both versions)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "gen3-page", quote: "Payload (full-range continuous) 2 kg / 4.4 lbs" },
+          { source: "gen3-page", quote: "Payload (mid-range continuous) 4 kg / 8.8 lbs" },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "6 or 7, by version",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "gen3-page", quote: "You can have either six or seven degrees of freedom" },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "7.2 kg (6 joints) or 8.2 kg (7 joints)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "gen3-page", quote: "Total weight 7.2 kg / 16 lbs / 8.2 kg / 18 lbs" }],
+      },
+      {
+        property: "reach_mm",
+        value: "891 mm (6 joints) or 902 mm (7 joints)",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "gen3-page", quote: "Maximum reach 891 mm / 902 mm" }],
+      },
+      {
+        property: "capability",
+        value: "Low-level and high-level control, for all levels of expertise",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [
+          {
+            source: "gen3-page",
+            quote: "adaptable for all levels of expertise with low-level and high-level control",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Research and development at universities, startups and companies",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gen3-page",
+            quote: "hundreds of universities, startups, and corporations are trusting",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    entity: {
+      canonical_name: "Oz",
+      slug: "naio-oz",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Oz is a small autonomous farm robot made by Naïo Technologies in France, for sowing and weeding in market gardens and specialty crops.",
+      non_affiliation_name: "Naïo Technologies",
+    },
+    sources: [
+      {
+        key: "oz-page",
+        url: "https://www.naio-technologies.com/en/oz-robot/",
+        publisher: "Naïo Technologies",
+        title: "OZ Robot - Naïo Technologies",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The opening lines, “Up to 8 hours of operation”, the farm stories and the question about maps.",
+      },
+    ],
+    claims: [
+      {
+        property: "battery_life_h",
+        value: "Up to 8 hours of operation",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [{ source: "oz-page", quote: "Up to 8 hours of operation" }],
+      },
+      {
+        property: "capability",
+        value: "Sows, marks rows, cultivates and weeds",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [
+          {
+            source: "oz-page",
+            quote: "Sow, mark rows, cultivate, and weed in market gardening or specialty crops.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Guides itself with RTK positioning, so rows need no string lines",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [{ source: "oz-page", quote: "Maximize your planted area with RTK autoguidance" }],
+      },
+      {
+        property: "limitation",
+        value: "Needs a map of each crop, which the user makes",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "oz-page",
+            quote:
+              "To operate, the OZ robot needs a map that the user can create in just a few minutes for each crop.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Market gardens and specialty crops; the page names farms using it, such as La Soléiade",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "oz-page", quote: "OZ transforms aromatic plant cultivation at La Soléiade" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "The autonomy claim is the maker's own wording (“99% autonomous”, “Level 4”). Apply the autonomy rubric before approving it, and keep it as the maker's claim.",
+    ],
+    entity: {
+      canonical_name: "Starship robot",
+      slug: "starship-robot",
+      deployment_status_code: "operational",
+      summary:
+        "The Starship robot is a small six-wheeled robot made by Starship Technologies that delivers food, groceries and supplies on sidewalks and at industrial sites.",
+      non_affiliation_name: "Starship Technologies",
+    },
+    sources: [
+      {
+        key: "starship-page",
+        url: "https://www.starship.xyz/",
+        publisher: "Starship Technologies",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The section “The only Physical AI proven at scale” and the news headlines.",
+      },
+    ],
+    claims: [
+      {
+        property: "autonomy",
+        value: "The maker says its robots are 99% autonomous and operate at Level 4",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "starship-page",
+            quote: "Starship robots are 99% autonomous and operate at Level 4.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "More than 10 million deliveries of hot food, groceries and industrial supplies",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "starship-page", quote: "They have completed over 10 million deliveries" },
+          {
+            source: "starship-page",
+            quote: "Our robots deliver hot food, groceries and industrial supplies",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Grocery deliveries in Finland with S Group (one million completed)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "starship-page",
+            quote: "One Million Grocery Deliveries Completed in Finland with S Group",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds its way using radar, cameras, other sensors and machine learning",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        quotes: [
+          {
+            source: "starship-page",
+            quote:
+              "using a combination of radars, cameras, sensors and machine learning to identify objects and navigate the world around them",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A prepared profile by its web address, or undefined. */

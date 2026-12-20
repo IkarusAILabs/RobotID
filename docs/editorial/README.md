@@ -19,8 +19,23 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | G1 (Unitree Robotics) | [profile-unitree-g1.md](profile-unitree-g1.md) | Ready to enter (short) |
 | Franka Research 3 (Franka Robotics) | [profile-franka-research-3.md](profile-franka-research-3.md) | Ready to enter |
 | Booster T2 (Booster Robotics) | [profile-booster-t2.md](profile-booster-t2.md) | Ready to enter |
+| Stretch (Boston Dynamics) | Studio import only | Ready to import |
+| B2 (Unitree Robotics) | Studio import only | Ready; status left as “Status unclear” (no price on the page) |
+| H1 (Unitree Robotics) | Studio import only | Ready to import |
+| Gen3 (Kinova) | Studio import only | Ready to import |
+| Oz (Naïo Technologies) | Studio import only | Ready to import |
+| Starship robot (Starship Technologies) | Studio import only | Ready; check the autonomy claim against the rubric |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Faster entry.** The guides marked ready are also in Studio → Profiles → **Import a profile**. Choose the robot and open the maker's page from the link. Find each quote in the table on the page, tick **I opened the page and found every quote in the table on it**, and import. You don't paste anything: the Studio saves its own copy of the page, checks every quote word for word against it, and records your confirmation with your name. If a quote isn't in the copy (the page may have changed), nothing is saved and the message names the quote. Some sites refuse automatic copies (ANYbotics does). For those, open "Only if the Studio can't copy…" and paste just the lines that contain the quotes. Then follow steps 4 onwards of [the Spot guide](first-profile-spot.md): another editor reviews every claim. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too.
 
-Not prepared: the Universal Robots UR5e. Its official page has no specifications, and it is not in Universal Robots' current product lists.
+Not prepared, and why (checked 2026-12-20):
+
+- Universal Robots UR5e: its official page has no specifications, and it is not in Universal Robots' current product lists.
+- Agility Digit: the maker's page features Digit 5, which it says is in development with specifications subject to change.
+- KUKA LBR iisy, OTTO and Locus: their pages cover families of models with different figures, not one robot. A profile per model needs that model's own page.
+- Hello Robot Stretch 3: the product address returned "page not found".
+- DJI Agras T50: the page has almost no readable text without a browser, so it can't be copied or checked.
+- Zipline: the page has no robot specifications.
+
+The "Studio import only" entries were prepared directly as import data (`apps/web/lib/studio/prepared-profiles.ts`). Every quote was checked against the Studio's own copy of the live page on the date given, and the import page shows each claim, its quote and the notes for editors.
