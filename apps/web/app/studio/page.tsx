@@ -39,14 +39,21 @@ export default async function StudioPage() {
       <h1 className="text-3xl font-semibold mb-2">Studio</h1>
       <p className="mb-8 max-w-prose text-ink-secondary">
         The editorial workspace. Build evidence profiles under Profiles, record what you read
-        under Sources, and review each other&apos;s work here.
+        under Sources, and review each other&apos;s work here. New here? Start with the{" "}
+        <Link href="/studio/guide">staff guide</Link>.
       </p>
       <div className="grid gap-6 md:grid-cols-2">
         <section aria-labelledby="queue-title" className={card} data-testid="studio-queue">
           <h2 id="queue-title" className="text-xl font-semibold mb-2">
             Profiles in review
           </h2>
-          {waiting.length === 0 ? <p>No profiles are waiting for review.</p> : null}
+          {waiting.length === 0 ? (
+            <p>
+              No profiles are waiting for review. You can review only what someone else has written
+              and submitted: see{" "}
+              <Link href="/studio/guide#editor">how a profile reaches review</Link>.
+            </p>
+          ) : null}
           <ul className="list-disc pl-6">
             {waiting.map((r) => (
               <li key={r.id}>

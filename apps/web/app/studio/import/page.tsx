@@ -48,7 +48,8 @@ export default async function ImportProfilePage({
         Creates a draft profile with its source and claims in one step, instead of typing each one.
         You paste the source text from the live page, and every quote is checked word for word
         against it: if one doesn’t match, nothing is saved. You become the author, so another editor
-        reviews every claim as usual.
+        reviews every claim as usual. First profile? The{" "}
+        <Link href="/studio/guide#editor">staff guide</Link> shows each step from import to publication.
       </p>
 
       {chosen ? (

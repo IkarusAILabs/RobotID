@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { CAPABILITY_LABELS, ROLE_LABELS, parseStaffDirectory } from "../../../../lib/auth/staff";
@@ -48,6 +49,11 @@ export default async function StaffRolesPage({
       <p className="mb-6 max-w-prose text-ink-secondary">
         Roles are editor, senior editor and admin, plus capability flags. You cannot change your
         own role, and there must always be one admin. Every change is logged.
+      </p>
+      <p className="mb-6 max-w-prose" data-testid="roles-guide-link">
+        After you give someone a role, send them the link to the{" "}
+        <Link href="/studio/guide">staff guide</Link>. It takes them from their first sign-in to
+        their first reviewed profile.
       </p>
       <p role="status" className="mb-4 font-medium text-success" data-testid="roles-status">
         {done ?? ""}

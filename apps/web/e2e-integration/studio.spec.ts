@@ -13,6 +13,15 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await signInWithEmailCode(page, ACCOUNTS.editor, "/studio");
   await expect(page).toHaveURL(/\/studio\/mfa\?next=%2Fstudio$/);
   await expect(page.getByTestId("totp-verify")).toBeVisible();
+  await expect(page.getByTestId("mfa-guide-link").getByRole("link", { name: "staff guide" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // The staff guide opens before two-step verification, and says it is the next step.
+  await page.goto("/studio/guide");
+  await expect(page).toHaveURL(/\/studio\/guide$/);
+  await expect(page.getByRole("heading", { level: 1, name: /Studio$/ })).toBeVisible();
+  await expect(page.getByTestId("guide-mfa-next")).toBeVisible();
+  await expect(page.getByTestId("guide-progress")).toHaveText("2 of 9 steps done");
   await expectNoAxeViolations(page);
 
   // Still aal1: every other Studio page bounces back here.
@@ -35,6 +44,24 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await expect(reverify).not.toContainText("could not be loaded");
   await expect(reverify).not.toContainText("Not built yet");
   await expectNoAxeViolations(page);
+
+  // The guide is in the Studio menu. At aal2 two-step verification is ticked too, and the
+  // editor path opens at the first step still to do.
+  await page.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "Staff guide" }).click();
+  await expect(page).toHaveURL(/\/studio\/guide$/);
+  await expect(page.getByTestId("guide-progress")).toHaveText("3 of 9 steps done");
+  await expect(page.getByRole("heading", { level: 2, name: "Find your way around" })).toBeVisible();
+  await page.getByRole("button", { name: "Done, next step" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Write your first profile" })).toBeFocused();
+  await expect(page.getByTestId("guide-progress")).toHaveText("4 of 9 steps done");
+  await page.getByRole("button", { name: /^Admin/ }).click();
+  await expect(page).toHaveURL(/\/studio\/guide#admin$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Check the sign-in code length" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Staff see the Studio and the guide on their profile.
+  await page.goto("/profile");
+  await expect(page.getByTestId("profile-staff").getByRole("link", { name: "Staff guide" })).toBeVisible();
 
   // Editors are not admins: the roles page is not theirs.
   await page.goto("/studio/admin/roles");

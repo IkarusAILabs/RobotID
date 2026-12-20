@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "../../../components/auth/SignOutButton";
 import { StudioNotConfigured } from "../../../components/studio/StudioChrome";
@@ -43,6 +44,10 @@ export default async function StudioMfaPage({
       <p className="mb-6 text-ink-secondary">
         The Studio can change what is published, so staff accounts need a second step: a code
         from an authenticator app, as well as the email code.
+      </p>
+      <p className="mb-6" data-testid="mfa-guide-link">
+        New to the Studio? The <Link href="/studio/guide">staff guide</Link> walks you through
+        this step and everything after it.
       </p>
       {factorId ? (
         <section aria-labelledby="totp-verify-title" data-testid="totp-verify">

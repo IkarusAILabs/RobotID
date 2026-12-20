@@ -11,6 +11,8 @@ describe("protectedAreaOf", () => {
     expect(protectedAreaOf("/studio")).toBe("studio");
     expect(protectedAreaOf("/studio/admin/roles")).toBe("studio");
     expect(protectedAreaOf("/studio/mfa")).toBe("studio_mfa");
+    expect(protectedAreaOf("/studio/guide")).toBe("studio_mfa");
+    expect(protectedAreaOf("/studio/guidex")).toBe("studio");
     expect(protectedAreaOf("/studiox")).toBeNull();
     expect(protectedAreaOf("/ready/members")).toBe("members");
     expect(protectedAreaOf("/ready/members/cases/x")).toBe("members");
@@ -50,6 +52,7 @@ describe("decideAccess", () => {
   it("sends non-staff away from every studio path, including /studio/mfa", () => {
     expect(decideAccess({ ...base, pathname: "/studio" })).toEqual({ kind: "redirect", to: "/profile" });
     expect(decideAccess({ ...base, pathname: "/studio/mfa" })).toEqual({ kind: "redirect", to: "/profile" });
+    expect(decideAccess({ ...base, pathname: "/studio/guide" })).toEqual({ kind: "redirect", to: "/profile" });
   });
 
   it("sends staff at aal1 to /studio/mfa", () => {
@@ -58,6 +61,7 @@ describe("decideAccess", () => {
       to: "/studio/mfa?next=%2Fstudio",
     });
     expect(decideAccess({ ...base, pathname: "/studio/mfa", isStaff: true })).toEqual({ kind: "allow" });
+    expect(decideAccess({ ...base, pathname: "/studio/guide", isStaff: true })).toEqual({ kind: "allow" });
   });
 
   it("allows staff at aal2", () => {
