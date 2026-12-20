@@ -214,7 +214,7 @@ test("a shared explorer link opens that model and hotspot, and keeps the address
   await expect(page).toHaveURL(/model=humanoid$/);
 });
 
-test("DREAMS & NIGHTMARES carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
+test("Dreams & Nightmares carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
   await page.goto("/dreams-nightmares");
   await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
   await expect(page.getByText("In editorial review")).toHaveCount(4);

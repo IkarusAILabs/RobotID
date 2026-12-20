@@ -350,7 +350,7 @@ erDiagram
   }
 ```
 
-### 6.6 DREAMS & NIGHTMARES: futures articles and speculative concepts
+### 6.6 Dreams & Nightmares: futures articles and speculative concepts
 
 ```mermaid
 erDiagram
@@ -859,7 +859,7 @@ Trigger on insert: auto-creates `fictional_concept` flag and, when `ai_generated
 #### `content.signposting_resources` [GAP → §20 D15; PDC §2]
 `id` PK · `name NN` · `url NN` · `region text NN` (e.g. `UK`) · `description` · `verified_on date NN` · `verified_by uuid NN` · `reverify_due_on date NN` · + workflow, + audit. Required (≥ 1 published, `reverify_due_on >= current_date`) for any case or perspective carrying a `content_note` flag that needs support signposting (Dragonfly). PDC states the list "is not yet compiled or verified".
 
-### 7.8 Schema `content`: DREAMS & NIGHTMARES (9 tables)
+### 7.8 Schema `content`: Dreams & Nightmares (9 tables)
 
 #### `content.futures_articles` [IIA; Brief §9; DNF]
 `id` PK · `slug UNIQUE NN` · `title NN` · `scenario_notice text NN default 'This is one possible future, not a prediction.'` · `scenario text NN` · `valence valence NN` · `what_would_have_to_be_true text NN` · `what_you_can_do_area jsonb NN` (Anticipate/Reflect/Engage/Act keys; CHECK all four present) · `related_case_study_id uuid N` · `is_military_policy_level bool NN default false` · + workflow, + audit.
@@ -996,7 +996,7 @@ No 3D column and no `case_study_*` table can reference `assets_3d` or a `model_3
 | `competency_alignments` [IIA new] | `id` PK · `competency_level_id NN` · `framework framework_code NN` · `framework_ref text NN` · `verified_against_official_text bool NN default false` · + audit | CPF caveat: map competence IDs only after reading official texts; public "aligned with" display requires `verified_against_official_text` [DL46] |
 | `badges` [IIA #20; DL34] | `id` PK · `code UNIQUE` · `name UNIQUE` · `client_original_name` · `achievement_type_code NN CHECK = 'core_badge'` · `criteria_json NN` · `criteria_narrative NN` · `required_evidence_json NN` · `unlocks_lens_id N` → `learning_lenses` · `ob3_achievement_type text N` · `ob3_alignment_targets jsonb N` · `rule_version int NN` · + workflow, + audit | 8 rows (§15). OB 3.0-ready fields stored but not issued [DL36] |
 | `badge_competencies` [IA ER "BADGE requires level in COMPETENCY"] | `badge_id`, `competency_id` PK · `min_level_no smallint N` | |
-| `special_achievements` [IIA Rev 2.2; DL82, DL88] | `id` PK · `code UNIQUE` · `name UNIQUE` · `formerly_name` · `subtitle text NN default 'DREAMS & NIGHTMARES achievement'` · `plain_description NN` · `achievement_type_code NN CHECK = 'special_achievement'` · `criteria_json NN` · `required_challenge_evidence_json NN` · `recheck_rule_json NN` · `challenge_dimension_codes text[] NN` · `rule_version int NN` · + workflow, + audit | **No lens column and no rank column** (I12). Criteria seeded as "pending calibration" [§19 X3] |
+| `special_achievements` [IIA Rev 2.2; DL82, DL88] | `id` PK · `code UNIQUE` · `name UNIQUE` · `formerly_name` · `subtitle text NN default 'Dreams & Nightmares achievement'` · `plain_description NN` · `achievement_type_code NN CHECK = 'special_achievement'` · `criteria_json NN` · `required_challenge_evidence_json NN` · `recheck_rule_json NN` · `challenge_dimension_codes text[] NN` · `rule_version int NN` · + workflow, + audit | **No lens column and no rank column** (I12). Criteria seeded as "pending calibration" [§19 X3] |
 | `scoring_rule_versions` [DB-Proposal; CPF rule 2] | `id` PK · `rule_family text NN` (`quiz_keyed`, `case_structured`, `dn_challenge`, `progression`, `badge`, `special_achievement`) · `version text NN` · `package_version text NN` (`packages/scoring` semver) · `rules_json jsonb NN` (thresholds, caps, intervals) · `effective_from timestamptz NN` · `retired_at N` · + created | UNIQUE `(rule_family, version)`; immutable once referenced (trigger) |
 
 ### 7.11 Schema `learning` (16 tables)
@@ -1428,7 +1428,7 @@ All seeds are idempotent `insert … on conflict do nothing` scripts in `supabas
 | `achievement_types` | 2 | `core_badge`, `special_achievement` [DL82] |
 | `learning_lenses` | 7 (+1 child) | Evidence · Sensor · Autonomy · Governance (child: Oversight annotations) · Dual-use · Futures · Safety [Brief §10.5; CPF] |
 | `badges` | 8 | Evidence & Claims (EA → Evidence lens) · Sensing & Perception (SU → Sensor lens) · Autonomy & Human Control (EA, SU → Autonomy lens) · Human Oversight (SA, RDM → Governance/Oversight annotations) · Responsible Innovation (RDM → Governance lens) · Dual-Use Awareness (CT, RDM → Dual-use lens) · Futures Thinking (CT → Futures lens) · Safety & Resilience (SA → Safety lens) [DL34; Brief §10.4; CPF lens column]. `client_original_name` filled. Criteria from CPF; numeric thresholds ("a set accuracy threshold") are placeholders [GAP → §20 D12] |
-| `special_achievements` | 6 | Daybreak · Lantern · Twin Paths · Signal Reader · Tomorrow's Steward · Foresight Architect, subtitle "DREAMS & NIGHTMARES achievement", `formerly_name` per DL88; criteria seeded from the **single authoritative criteria table** in competency_and_progression_framework.md (internal) "Special achievements" [Stage 1 reconciliation — proposed]; counts and thresholds (e.g. `min_challenges: 2`, accuracy threshold) are parameters in `criteria_json`/`scoring_rule_versions`, so they rise as more concepts are fully developed without a code change; `calibration_status` stays `pending` until the learning-design lead calibrates thresholds [§19 X3] |
+| `special_achievements` | 6 | Daybreak · Lantern · Twin Paths · Signal Reader · Tomorrow's Steward · Foresight Architect, subtitle "Dreams & Nightmares achievement", `formerly_name` per DL88; criteria seeded from the **single authoritative criteria table** in competency_and_progression_framework.md (internal) "Special achievements" [Stage 1 reconciliation — proposed]; counts and thresholds (e.g. `min_challenges: 2`, accuracy threshold) are parameters in `criteria_json`/`scoring_rule_versions`, so they rise as more concepts are fully developed without a code change; `calibration_status` stays `pending` until the learning-design lead calibrates thresholds [§19 X3] |
 | `rubric_criteria` / `rubric_levels` | 7 / 28 | R1–R6 (CPF, both templates) + R7 Balanced reasoning (`dn_seven_stage`) with Beginning/Developing/Proficient/Advanced descriptors [CPF; DNX §8.4]; exemplars added per case |
 | `scoring_rule_versions` | 6 | `v1` for each rule family; `rules_json` holds the 7-day re-check, optional 30-day retention, R7/R6 cap rules, dimension score formula (25 per level + 0–24) |
 | `policy_parameters` | ≈ 10 | B4 ratios (Nightmares ≤ 0.5, Dreams ≥ 0.25, rolling quarter) [DL26]; re-verification half-lives 6/12/36 months [DL20]; age-screen token lifetime 30 min; external-review "first N concepts" [GAP] |

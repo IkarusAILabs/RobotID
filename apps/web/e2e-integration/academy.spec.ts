@@ -3,7 +3,7 @@ import { expectNoAxeViolations } from "./helpers";
 
 /*
  * (d) The Academy framework (ACA-12): the catalogue is public, so a visitor sees the five
- * competencies, the ranks, the eight core badges and the separate DREAMS & NIGHTMARES section.
+ * competencies, the ranks, the eight core badges and the separate Dreams & Nightmares section.
  * Nothing is shown as earned, because nothing has been confirmed.
  */
 test("(d) the Academy framework is public and shows badges and achievements", async ({ page }) => {
@@ -24,7 +24,7 @@ test("(d) the Academy framework is public and shows badges and achievements", as
 
   const achievements = page.getByTestId("academy-achievements");
   await expect(achievements.getByRole("listitem")).toHaveCount(6);
-  await expect(achievements).toContainText("DREAMS & NIGHTMARES achievement");
+  await expect(achievements).toContainText("Dreams & Nightmares achievement");
   await expect(achievements).toContainText("criteria are still being calibrated");
 
   await expectNoAxeViolations(page);

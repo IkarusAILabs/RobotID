@@ -269,7 +269,7 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {/* 7. DREAMS & NIGHTMARES */}
+      {/* 7. Dreams & Nightmares */}
       <section aria-labelledby="dn-title" className="ds-bleed dn-teaser">
         <div className="ds-bleed__inner ds-section">
           <p className="dn-teaser__label">{FICTION_LABEL}</p>

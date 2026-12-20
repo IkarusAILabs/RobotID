@@ -3,7 +3,7 @@ import { SPECIAL_ACHIEVEMENT_SUBTITLE } from "@platform/content-schema";
 /**
  * A special-achievement medallion (design_system.md §5.22): a rounded hexagon with a thin double
  * ring, deliberately distinct from the core badge circle. It carries the mandatory subtitle and,
- * until the DREAMS & NIGHTMARES challenge engine exists, no earned state.
+ * until the Dreams & Nightmares challenge engine exists, no earned state.
  */
 export function AchievementMedallion({ name }: { name: string }) {
   return (

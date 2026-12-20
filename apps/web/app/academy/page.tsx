@@ -33,7 +33,7 @@ export const metadata: Metadata = pageMetadata({
 
 /**
  * ACA-12: the competency framework page. Five dimensions, the four levels, the ranks and the eight
- * core badges, then the DREAMS & NIGHTMARES achievements in their own section. A signed-in reader
+ * core badges, then the Dreams & Nightmares achievements in their own section. A signed-in reader
  * sees which badges they hold and what the next unmet criterion is; nothing is awarded here
  * (ADR-010). The catalogue is public, so visitors see the same framework.
  */
@@ -173,11 +173,11 @@ export default async function AcademyPage() {
 
           <section aria-labelledby="achievements-title" data-testid="academy-achievements">
             <h2 id="achievements-title" className="ds-title text-2xl">
-              DREAMS &amp; NIGHTMARES achievements
+              Dreams &amp; Nightmares achievements
             </h2>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-dusk">{SPECIAL_ACHIEVEMENT_SUBTITLE}</p>
+            <p className="mb-2 text-sm font-semibold text-dusk">{SPECIAL_ACHIEVEMENT_SUBTITLE}</p>
             <p className="mb-4 max-w-prose text-ink-secondary">
-              A separate category, awarded only for demonstrated reasoning in the DREAMS &amp; NIGHTMARES challenges. They
+              A separate category, awarded only for demonstrated reasoning in the Dreams &amp; Nightmares challenges. They
               unlock no lens and have no effect on rank. The challenge engine is not live yet and their criteria are
               still being calibrated, so none is awarded today. Reading the Nightmares section earns nothing.
             </p>

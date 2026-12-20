@@ -40,7 +40,7 @@ export const brand = {
   endorserName: "Ikarus AI Labs",
   /** The endorser's icon, served by the app from public/brand/. Also the site icon. */
   endorserIconPath: "/brand/ikarus-ai-labs.png",
-  dnModuleName: "DREAMS & NIGHTMARES",
+  dnModuleName: "Dreams & Nightmares",
   dnModuleAlias: "Future Robotics",
   dnTagline: "A speculative robotics universe by Ikarus AI Labs",
   wordmark: { kind: "typeset", family: "display", weight: 650, tracking: "0.04em", case: "as-set" },

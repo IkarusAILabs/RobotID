@@ -62,7 +62,7 @@ and the conflict is listed in §2.4.
   levels, ranks, badges and lens unlocks are written in the same transaction. What is missing is
   **content**: the real held-out item banks (EP-21) have not been written or reviewed yet, and pass
   marks, rank thresholds and badge criteria are placeholders pending calibration.
-- DREAMS & NIGHTMARES has policy (ADR-012), tokens (valence, fiction frame) and components
+- Dreams & Nightmares has policy (ADR-012), tokens (valence, fiction frame) and components
   (`FictionBanner`), but no concept tables and no approved scenarios.
 
 ### 1.6 Gaps the brief depends on
@@ -137,7 +137,7 @@ Home  /
 │   ├─ /ready/work, /ready/work/path/*      Path A: workforce readiness (published)
 │   ├─ /ready/members/*                     Paths B and C: early access while reviews finish
 │   └─ /ready/demo-or-deployment            interactive challenge
-├─ DREAMS & NIGHTMARES  /dreams-nightmares  speculative zone hub (fiction-labelled)
+├─ Dreams & Nightmares  /dreams-nightmares  speculative zone hub (fiction-labelled)
 ├─ Case Studies  /ready/cases               decision scenarios (existing route, now a primary destination)
 └─ My Journey  /journey                     pathways map, rank criteria, what to do next; links to /profile for account settings
 ```
@@ -196,6 +196,6 @@ engines, readiness lesson content.
 
 - Licensed GLB models for real robots (each with its own LICENSE, through the ADR-008 gates).
 - A typeface licence decision (#DL141) if Inter is to be self-hosted.
-- Commissioned concept models and illustrations for DREAMS & NIGHTMARES (ADR-012 provenance log).
+- Commissioned concept models and illustrations for Dreams & Nightmares (ADR-012 provenance log).
 - The illustrative models in `packages/viewer3d` are original procedural geometry written for this
   project (Apache-2.0 with the code); they need no external licence.

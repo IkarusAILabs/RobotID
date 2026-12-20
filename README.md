@@ -114,7 +114,7 @@ pnpm lint && pnpm typecheck && pnpm test
 
 - **Built:** the evidence record and Studio with four-eyes review; the Robotics Universe with search, filters and Compare; the 3D explorer with a full 2D view; the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and (provisional) badges; accounts, display settings and the data-rights tools; and the engineering base: CI gates, performance budgets, structured logs and live-site checks.
 - **Next:** publishing the first reviewed robot profiles; writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); and the groundwork for a public release: the production database, counsel-reviewed privacy notice and terms, the naming check, an accessibility review, and the first real-robot 3D models through the licence-gated pipeline.
-- **Then:** the case-study engine and the remaining Academy paths; and *DREAMS & NIGHTMARES*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
+- **Then:** the case-study engine and the remaining Academy paths; and *Dreams & Nightmares*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 
 The detailed plan is in [architecture/product_backlog.md](architecture/product_backlog.md). What must be true before the closed beta and the public release is tracked in [release/gates.json](release/gates.json); see the [release runbook](docs/release/runbook.md).
 
