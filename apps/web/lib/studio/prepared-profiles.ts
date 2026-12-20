@@ -2207,7 +2207,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary: "Saros Z70 is a robot vacuum and mop made by Roborock with a folding arm that picks up small household items and moves them out of the way.",
       non_affiliation_name: "Roborock",
       categories: ["domestic"],
-      body_form: "other",
+      body_form: "floor_cleaner",
     },
     sources: [
       {
@@ -2319,7 +2319,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary: "LaserWeeder G2 is a farm implement made by Carbon Robotics. Pulled by a tractor, it uses cameras and AI to find weeds among crops and kills them with lasers, without herbicides.",
       non_affiliation_name: "Carbon Robotics",
       categories: ["agricultural"],
-      body_form: "other",
+      body_form: "towed_implement",
     },
     sources: [
       {

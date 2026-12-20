@@ -11,6 +11,10 @@ export const FIGURE_VIEWBOX: Record<ModelId, { w: number; h: number }> = {
   quadruped: { w: 520, h: 360 },
   "mobile-manipulator": { w: 560, h: 460 },
   "delivery-robot": { w: 460, h: 380 },
+  drone: { w: 520, h: 340 },
+  "field-robot": { w: 480, h: 360 },
+  "floor-cleaner": { w: 480, h: 320 },
+  "field-implement": { w: 560, h: 360 },
 };
 
 export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> = {
@@ -50,6 +54,34 @@ export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> 
     sensors: [330, 256],
     visibility: [152, 52],
     connectivity: [270, 194],
+  },
+  drone: {
+    frame: [260, 150],
+    rotors: [90, 104],
+    sensors: [352, 214],
+    payload: [240, 226],
+    link: [205, 70],
+  },
+  "field-robot": {
+    chassis: [230, 178],
+    wheels: [345, 300],
+    tool: [240, 310],
+    guidance: [150, 62],
+    safety: [404, 232],
+  },
+  "floor-cleaner": {
+    body: [300, 232],
+    brushes: [390, 282],
+    sensors: [318, 196],
+    dock: [110, 92],
+    connectivity: [270, 214],
+  },
+  "field-implement": {
+    hitch: [500, 214],
+    frame: [270, 110],
+    wheels: [90, 290],
+    cameras: [372, 168],
+    units: [250, 262],
   },
 };
 
@@ -452,6 +484,160 @@ export function DeliveryRobotFigure({
   );
 }
 
+export function DroneFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 520 340" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="312" x2="510" y2="312" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "frame")}>
+        <rect x="120" y="138" width="280" height="10" rx="5" fill={GRAPHITE} />
+        <rect x="196" y="126" width="128" height="40" rx="14" fill={SHELL} />
+        {[210, 310].map((x) => (
+          <g key={x}>
+            <line x1={x} y1="166" x2={x - 10} y2="300" stroke={GRAPHITE} strokeWidth="5" />
+            <rect x={x - 46} y="298" width="72" height="8" rx="4" fill={JOINT} />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "rotors")}>
+        {[130, 390].map((x) => (
+          <g key={x}>
+            <rect x={x - 14} y="112" width="28" height="26" rx="6" fill={JOINT} />
+            <ellipse cx={x} cy="106" rx="84" ry="9" fill={GRAPHITE} fillOpacity="0.55" />
+            <rect x={x - 70} y="102" width="140" height="6" rx="3" fill={JOINT} />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <rect x="318" y="168" width="10" height="20" fill={GRAPHITE} />
+        <circle cx="330" cy="204" r="18" fill={JOINT} />
+        <circle cx="342" cy="204" r="7" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+        <rect x="322" y="136" width="4" height="16" rx="2" fill={BLUE} />
+      </g>
+      <g style={hl(selected, "payload")}>
+        <rect x="186" y="170" width="112" height="56" rx="16" fill="#3d6fae" />
+      </g>
+      <g style={hl(selected, "link")}>
+        {[196, 214].map((x) => (
+          <line key={x} x1={x} y1="126" x2={x} y2="84" stroke={GRAPHITE} strokeWidth="3" />
+        ))}
+        <rect x="236" y="122" width="48" height="4" rx="2" fill={TEAL} />
+        <rect x="196" y="140" width="4" height="12" rx="2" fill={AMBER} />
+      </g>
+    </svg>
+  );
+}
+
+export function FieldRobotFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 480 360" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="332" x2="470" y2="332" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "chassis")}>
+        <rect x="90" y="150" width="300" height="96" rx="22" fill={SHELL} />
+        <rect x="170" y="148" width="140" height="4" rx="2" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "wheels")}>
+        {[130, 350].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="270" r="60" fill={JOINT} />
+            <circle cx={x} cy="270" r="22" fill={GRAPHITE} />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "tool")}>
+        <rect x="236" y="246" width="12" height="40" fill={GRAPHITE} />
+        <rect x="200" y="282" width="84" height="10" rx="4" fill={GRAPHITE} />
+        {[210, 238, 266].map((x) => (
+          <path key={x} d={`M${x} 292 l8 0 l10 30 l-8 0 Z`} fill="#3d6fae" />
+        ))}
+      </g>
+      <g style={hl(selected, "guidance")}>
+        <line x1="150" y1="150" x2="150" y2="70" stroke={GRAPHITE} strokeWidth="5" />
+        <ellipse cx="150" cy="66" rx="30" ry="9" fill={SHELL} stroke={SHELL_SHADE} />
+        <rect x="384" y="170" width="14" height="30" rx="4" fill={GRAPHITE} />
+        <circle cx="398" cy="185" r="6" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+      </g>
+      <g style={hl(selected, "safety")}>
+        <rect x="388" y="214" width="16" height="22" rx="6" fill={JOINT} />
+        <circle cx="300" cy="140" r="12" fill={AMBER} stroke={GRAPHITE} strokeWidth="3" />
+      </g>
+    </svg>
+  );
+}
+
+export function FloorCleanerFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 480 320" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="292" x2="470" y2="292" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "dock")}>
+        <rect x="50" y="80" width="120" height="210" rx="18" fill={SHELL} />
+        <rect x="166" y="150" width="4" height="80" fill={GRAPHITE} />
+        <rect x="150" y="286" width="120" height="6" rx="3" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "body")}>
+        <rect x="200" y="226" width="220" height="58" rx="26" fill={SHELL} />
+        <rect x="218" y="222" width="150" height="6" rx="3" fill={SHELL_SHADE} />
+        <circle cx="262" cy="284" r="10" fill={JOINT} />
+        <circle cx="358" cy="284" r="10" fill={JOINT} />
+      </g>
+      <g style={hl(selected, "brushes")}>
+        <rect x="290" y="286" width="90" height="6" rx="3" fill="#3d6fae" />
+        <line x1="380" y1="290" x2="420" y2="284" stroke="#3d6fae" strokeWidth="3" />
+        <line x1="380" y1="290" x2="410" y2="296" stroke="#3d6fae" strokeWidth="3" />
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <rect x="292" y="204" width="52" height="20" rx="8" fill={GRAPHITE} />
+        <rect x="294" y="210" width="48" height="6" rx="3" fill="#05080e" />
+        <circle cx="416" cy="252" r="5" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+      </g>
+      <g style={hl(selected, "connectivity")}>
+        <circle cx="250" cy="222" r="5" fill={TEAL} />
+        <rect x="96" y="76" width="28" height="5" rx="2" fill={TEAL} />
+      </g>
+    </svg>
+  );
+}
+
+export function FieldImplementFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 560 360" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="332" x2="550" y2="332" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "frame")}>
+        <rect x="90" y="110" width="350" height="70" rx="16" fill={SHELL} />
+        <rect x="90" y="176" width="370" height="12" rx="4" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "hitch")}>
+        <path d="M440 188 L520 214 L440 200 Z" fill={GRAPHITE} />
+        <circle cx="520" cy="214" r="9" fill={JOINT} />
+        <rect x="506" y="214" width="6" height="118" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "wheels")}>
+        <rect x="84" y="180" width="12" height="80" fill={GRAPHITE} />
+        <circle cx="90" cy="290" r="42" fill={JOINT} />
+        <circle cx="90" cy="290" r="16" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "cameras")}>
+        <rect x="340" y="166" width="100" height="14" rx="4" fill={GRAPHITE} />
+        {[356, 388, 420].map((x) => (
+          <circle key={x} cx={x} cy="182" r="5" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+        ))}
+      </g>
+      <g style={hl(selected, "units")}>
+        {[150, 230, 310].map((x) => (
+          <g key={x}>
+            <rect x={x} y="188" width="64" height="60" rx="10" fill="#3d6fae" />
+            <rect x={x + 8} y="200" width="48" height="4" rx="2" fill={AMBER} />
+            <rect x={x + 4} y="248" width="56" height="34" fill={JOINT} />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function ModelFigure({
   model,
   selected,
@@ -473,5 +659,13 @@ export function ModelFigure({
       return <MobileManipulatorFigure {...props} />;
     case "delivery-robot":
       return <DeliveryRobotFigure {...props} />;
+    case "drone":
+      return <DroneFigure {...props} />;
+    case "field-robot":
+      return <FieldRobotFigure {...props} />;
+    case "floor-cleaner":
+      return <FloorCleanerFigure {...props} />;
+    case "field-implement":
+      return <FieldImplementFigure {...props} />;
   }
 }

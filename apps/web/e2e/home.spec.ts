@@ -226,6 +226,10 @@ test("the illustrative models linked from profiles open from a shared link, in 3
     ["quadruped", "Four-legged", "legs", "Legs: walking on rough ground"],
     ["mobile-manipulator", "Mobile arm", "gripper", "Gripper: holding boxes"],
     ["delivery-robot", "Delivery robot", "visibility", "Visibility: being seen"],
+    ["drone", "Drone", "link", "Link: the pilot behind the drone"],
+    ["field-robot", "Field robot", "guidance", "Guidance: finding the row"],
+    ["floor-cleaner", "Floor cleaner", "sensors", "Sensors: mapping your home"],
+    ["field-implement", "Towed implement", "cameras", "Cameras: telling crop from weed"],
   ] as const) {
     await page.goto(`/explore?model=${id}&part=${part}`);
     await expect(page.getByRole("radio", { name: radio })).toBeChecked();

@@ -357,10 +357,11 @@ function ProfileMedia({ name, bodyForm, model }: { name: string; bodyForm: strin
   }
   return (
     <>
-      <p className="mb-2 font-semibold">3D model not yet published</p>
+      <p className="mb-2 font-semibold">No 3D view for this robot yet</p>
       <p className="text-sm text-ink-secondary">
-        A 3D view appears here only when a licensed model has passed licence and content checks. Everything we know about
-        this robot is in the text below.
+        A 3D view of this robot appears here only when a licensed model has passed licence and content checks, and an
+        illustrative model of its kind of body appears once editors set its body form. Everything we know about this
+        robot is in the text below.
       </p>
       <p className="mt-3 text-sm">
         <Link href="/explore">See how robots like this are built in the 3D explorer</Link>

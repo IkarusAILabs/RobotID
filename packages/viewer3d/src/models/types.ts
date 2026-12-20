@@ -6,7 +6,11 @@ export type ModelId =
   | "industrial-arm"
   | "quadruped"
   | "mobile-manipulator"
-  | "delivery-robot";
+  | "delivery-robot"
+  | "drone"
+  | "field-robot"
+  | "floor-cleaner"
+  | "field-implement";
 
 export interface ModelProps {
   /** State per part id; parts not listed are at rest. */

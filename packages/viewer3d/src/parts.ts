@@ -17,3 +17,7 @@ export const DELIVERY_ROBOT_PARTS = [
   "visibility",
   "connectivity",
 ] as const;
+export const DRONE_PARTS = ["frame", "rotors", "sensors", "payload", "link"] as const;
+export const FIELD_ROBOT_PARTS = ["chassis", "wheels", "tool", "guidance", "safety"] as const;
+export const FLOOR_CLEANER_PARTS = ["body", "brushes", "sensors", "dock", "connectivity"] as const;
+export const FIELD_IMPLEMENT_PARTS = ["hitch", "frame", "wheels", "cameras", "units"] as const;
