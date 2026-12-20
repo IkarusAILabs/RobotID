@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODEL_SCENES } from "@platform/viewer3d";
@@ -6,13 +6,21 @@ import { explorerModel } from "../explore/models";
 import { BODY_FORMS, BODY_FORM_CODES, bodyFormByCode, isBodyFormCode } from "./body-forms";
 import { CATEGORY_CODES } from "./categories";
 
-const migration = readFileSync(
-  join(__dirname, "../../../../supabase/migrations/20261228000001_profile_placement.sql"),
-  "utf8",
-);
+const MIGRATIONS = join(__dirname, "../../../../supabase/migrations");
+
+/** The latest migration that defines a util function: later ones replace earlier ones. */
+function latestDefinition(fn: string): string {
+  const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql")).sort();
+  for (const f of files.reverse()) {
+    const sql = readFileSync(join(MIGRATIONS, f), "utf8");
+    if (sql.includes(`function util.${fn}()`)) return sql;
+  }
+  throw new Error(`no migration defines util.${fn}()`);
+}
 
 /** The quoted codes in the array a util function returns, in order. */
 function sqlCodes(fn: string): string[] {
+  const migration = latestDefinition(fn);
   const body = migration.slice(migration.indexOf(`function util.${fn}()`));
   const list = body.slice(body.indexOf("array["), body.indexOf("]::text[]"));
   return [...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1] as string);
@@ -26,6 +34,10 @@ describe("body forms", () => {
 
   it("uses the same category codes as the database", () => {
     expect(sqlCodes("robot_category_codes")).toEqual([...CATEGORY_CODES]);
+  });
+
+  it("gives every body form except \"other\" an illustrative model", () => {
+    for (const f of BODY_FORMS) if (f.code !== "other") expect(f.explorerModel, f.code).not.toBeNull();
   });
 
   it("links each body form only to an illustrative model that exists, with a phrase for the link", () => {

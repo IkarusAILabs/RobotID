@@ -10,6 +10,10 @@ import type { PartState } from "./models/materials";
 import { Humanoid } from "./models/Humanoid";
 import { IndustrialArm } from "./models/IndustrialArm";
 import { DeliveryRobot } from "./models/DeliveryRobot";
+import { Drone } from "./models/Drone";
+import { FieldImplement } from "./models/FieldImplement";
+import { FieldRobot } from "./models/FieldRobot";
+import { FloorCleaner } from "./models/FloorCleaner";
 import { MobileManipulator } from "./models/MobileManipulator";
 import { Quadruped } from "./models/Quadruped";
 import type { ModelId, ModelProps } from "./models/types";
@@ -106,5 +110,13 @@ function ModelBody({ model, ...props }: { model: ModelId } & ModelProps) {
       return <MobileManipulator {...props} />;
     case "delivery-robot":
       return <DeliveryRobot {...props} />;
+    case "drone":
+      return <Drone {...props} />;
+    case "field-robot":
+      return <FieldRobot {...props} />;
+    case "floor-cleaner":
+      return <FloorCleaner {...props} />;
+    case "field-implement":
+      return <FieldImplement {...props} />;
   }
 }

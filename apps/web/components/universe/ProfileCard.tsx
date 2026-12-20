@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LastVerified, MaturityLabel } from "@platform/ui";
 import type { ProfileSnapshot } from "../../lib/profile/snapshot";
 import { categoriesForProfile } from "../../lib/universe/categories";
+import { bodyFormByCode } from "../../lib/universe/body-forms";
 
 /**
  * A published robot as an exploration card: name, maker, category, deployment status,
@@ -18,6 +19,7 @@ export function ProfileCard({
   const categories = categoriesForProfile(p);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const policy2d = categories.some((c) => c.policy2dOnly);
+  const illustrative = Boolean(bodyFormByCode(p.bodyForm)?.explorerModel);
   return (
     <article className="ds-card" data-testid="profile-card">
       <p className="ds-card__meta">
@@ -39,7 +41,7 @@ export function ProfileCard({
         {p.deploymentStatus ? <span className="ds-tag">{p.deploymentStatus}</span> : null}
       </div>
       <p className="text-sm text-ink-secondary">
-        {policy2d ? "Shown in 2D by policy" : "2D profile · 3D model not yet published"}
+        {policy2d ? "Shown in 2D by policy" : illustrative ? "Illustrative 3D model of this kind of robot" : "2D profile"}
         {" · "}
         {p.claims.length} reviewed {p.claims.length === 1 ? "claim" : "claims"}
       </p>
