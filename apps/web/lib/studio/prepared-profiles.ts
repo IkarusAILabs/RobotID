@@ -113,6 +113,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-19",
     notes: [
+      "ANYbotics' site refuses automatic copies, so the Studio cannot copy it: open “Only if the Studio can’t copy…” and paste the lines that contain the four quotes.",
       "The page names no model (such as D). Don't mix in figures from the separate ANYmal X page.",
       "Choose “Commercially available” only if the page shows ANYmal can be ordered; otherwise change the status before submitting, or stop and ask a senior editor.",
       "Battery life is left out: its figures are split across lines on the page. Add it by hand from the stored text if it reads clearly.",

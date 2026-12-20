@@ -64,10 +64,12 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
 
   const form = page.getByTestId("import-file-form");
   await form.getByLabel("Profile file (JSON)").fill(file("Payload: 13 kg"));
+  // Without the read confirmation nothing is imported.
   await form.getByRole("button", { name: "Import as a draft" }).click();
-  await expect(form.getByRole("alert")).toContainText(
-    "Nothing was saved. Problem with claim 1 (payload_kg) quote 1",
-  );
+  await expect(form.getByRole("alert")).toContainText("Confirm that you opened each page");
+  await form.getByLabel("I opened every source in the file and found each quote on it.").check();
+  await form.getByRole("button", { name: "Import as a draft" }).click();
+  await expect(form.getByRole("alert")).toContainText("does not contain “Payload: 13 kg”");
   await expectNoAxeViolations(page);
 
   await form.getByLabel("Profile file (JSON)").fill(file("Payload: 12 kg"));

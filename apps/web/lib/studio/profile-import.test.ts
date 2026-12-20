@@ -3,6 +3,7 @@ import { PREPARED_PROFILES, preparedProfile } from "./prepared-profiles";
 import {
   buildImportDoc,
   CHECKED_ON_FIELD,
+  CONFIRM_FIELD,
   parseProfileFile,
   sourceTextField,
   sourceTitleField,
@@ -40,8 +41,10 @@ const file = {
   ],
 };
 const input = {
-  texts: { sheet: "Data sheet. Payload: 12 kg. Weight 30 kg." },
-  titles: {},
+  sources: {
+    sheet: { text: "Data sheet. Payload: 12 kg. Weight 30 kg.", capture: "server_copy" as const },
+  },
+  confirmed: true,
   checkedOn: "2026-12-20",
   today: "2026-12-20",
 };
@@ -85,19 +88,25 @@ describe("profile import files", () => {
     expect(parseProfileFile(badStatus).ok).toBe(false);
   });
 
-  it("builds the database document with the pasted text and the checked date", () => {
+  it("builds the database document with the copied text, the confirmation and the checked date", () => {
     const parsed = parseProfileFile(file);
     if (!parsed.ok) throw new Error("fixture should parse");
     const built = buildImportDoc(parsed.file, input);
     expect(built.ok).toBe(true);
     if (!built.ok) return;
     const doc = built.doc as {
+      editor_confirmed_read: boolean;
       entity: Record<string, unknown>;
-      sources: { text: string }[];
+      sources: Record<string, unknown>[];
       claims: Record<string, unknown>[];
     };
+    expect(doc.editor_confirmed_read).toBe(true);
     expect(doc.entity.deployment_status_evidenced_on).toBe("2026-12-20");
-    expect(doc.sources[0]!.text).toBe(input.texts.sheet);
+    expect(doc.sources[0]).toMatchObject({
+      text: input.sources.sheet.text,
+      capture: "server_copy",
+      fetch_mode: "full",
+    });
     expect(doc.claims[0]).toMatchObject({
       value_raw_text: "12 kg",
       confidence: 0.4,
@@ -105,20 +114,37 @@ describe("profile import files", () => {
     });
   });
 
-  it("asks for missing source text and a sensible date", () => {
+  it("needs the confirmation and a sensible date, and names missing quotes", () => {
     const parsed = parseProfileFile(file);
     if (!parsed.ok) throw new Error("fixture should parse");
-    const built = buildImportDoc(parsed.file, {
-      texts: { sheet: "short" },
-      titles: {},
-      checkedOn: "2027-01-01",
-      today: "2026-12-20",
-    });
-    expect(built).toEqual({
+    expect(
+      buildImportDoc(parsed.file, { ...input, confirmed: false, checkedOn: "2027-01-01" }),
+    ).toEqual({
       ok: false,
       errors: {
+        [CONFIRM_FIELD]: expect.stringContaining("Confirm"),
         [CHECKED_ON_FIELD]: expect.stringContaining("future"),
-        [sourceTextField("sheet")]: expect.stringContaining("at least 20 characters"),
+      },
+    });
+    const changed = {
+      sheet: { text: "Data sheet. Payload: 13 kg. Weight 30 kg.", capture: "server_copy" as const },
+    };
+    expect(buildImportDoc(parsed.file, { ...input, sources: changed })).toEqual({
+      ok: false,
+      errors: {
+        [sourceTextField("sheet")]: expect.stringMatching(
+          /does not contain “Payload: 12 kg”.*page may have changed/,
+        ),
+      },
+    });
+    const pasted = { sheet: { text: "Specifications. Payload:\n12  kg, tested.", capture: "editor_paste" as const } };
+    expect(buildImportDoc(parsed.file, { ...input, sources: pasted }).ok).toBe(true);
+    expect(buildImportDoc(parsed.file, { ...input, sources: {} })).toEqual({
+      ok: false,
+      errors: {
+        [sourceTextField("sheet")]: expect.stringContaining(
+          "Paste the lines that contain these quotes: “Payload: 12 kg”",
+        ),
       },
     });
     const untitled = {
@@ -129,7 +155,8 @@ describe("profile import files", () => {
       ok: false,
       errors: { [sourceTitleField("sheet")]: expect.stringContaining("browser tab") },
     });
-    expect(buildImportDoc(untitled, { ...input, titles: { sheet: "Bot sheet" } }).ok).toBe(true);
+    const titled = { sheet: { ...input.sources.sheet, title: "Bot sheet" } };
+    expect(buildImportDoc(untitled, { ...input, sources: titled }).ok).toBe(true);
   });
 
   it("splits the database's import errors into item and cause", () => {

@@ -153,3 +153,41 @@ export function RadioGroup({
     </fieldset>
   );
 }
+
+/** A single checkbox with its label beside it (a confirmation). */
+export function CheckboxField({
+  id,
+  name,
+  label,
+  hint,
+  value = "yes",
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  value?: string;
+}) {
+  return (
+    <div className="mb-4">
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          id={id}
+          name={name}
+          value={value}
+          className="mt-1 h-5 w-5 shrink-0"
+          aria-describedby={hint ? `${id}-hint` : undefined}
+        />
+        <label htmlFor={id} className="font-medium">
+          {label}
+        </label>
+      </div>
+      {hint ? (
+        <p id={`${id}-hint`} className="ml-8 mt-1 text-sm text-ink-secondary">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}

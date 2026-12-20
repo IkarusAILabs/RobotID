@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../components/studio/StudioForm";
-import { TextArea, TextField } from "../../../components/studio/fields";
+import { CheckboxField, TextArea, TextField } from "../../../components/studio/fields";
 import { requireStudio } from "../../../lib/auth/studio";
 import { todayIso } from "../../../lib/profile/reverification";
 import { PREPARED_PROFILES, preparedProfile } from "../../../lib/studio/prepared-profiles";
 import {
   CHECKED_ON_FIELD,
+  CONFIRM_FIELD,
   FILE_FIELD,
   sourceTextField,
   sourceTitleField,
@@ -15,7 +16,6 @@ import {
 import {
   DEPLOYMENT_STATUSES,
   EVIDENCE_CLASS_OPTIONS,
-  SOURCE_TIERS,
 } from "../../../lib/studio/vocab";
 import { PROPERTY_OPTIONS } from "../../../lib/profile/properties";
 import { importProfile } from "./actions";
@@ -135,6 +135,30 @@ export default async function ImportProfilePage({
             testId="import-form"
           >
             <input type="hidden" name="prepared" value={chosen.entity.slug} />
+            <h3 className="mb-2 text-xl font-semibold">Check the page</h3>
+            <ol className="mb-4 list-decimal space-y-1 pl-6">
+              {chosen.sources.map((s) => (
+                <li key={s.key}>
+                  Open{" "}
+                  <a href={s.url} className="underline" rel="noopener noreferrer" target="_blank">
+                    {s.publisher}’s page
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>{" "}
+                  <span className="break-all text-ink-secondary">({s.url})</span>.
+                </li>
+              ))}
+              <li>
+                Find each quote in the table above on the page (your browser’s Find, Ctrl+F or
+                Cmd+F, helps).
+              </li>
+              <li>If every quote is there and the values match, confirm below.</li>
+            </ol>
+            <CheckboxField
+              id={CONFIRM_FIELD}
+              name={CONFIRM_FIELD}
+              label="I opened the page and found every quote in the table on it."
+              hint="Recorded with your name. When you import, the Studio saves its own copy of the page and checks each quote against it, so you don’t need to paste anything."
+            />
             <TextField
               id={CHECKED_ON_FIELD}
               name={CHECKED_ON_FIELD}
@@ -145,37 +169,29 @@ export default async function ImportProfilePage({
               required
             />
             {chosen.sources.map((s) => (
-              <fieldset key={s.key} className="mt-4 rounded border border-subtle p-4">
-                <legend className="px-1 font-semibold">
-                  Source: {s.publisher}, {label(SOURCE_TIERS, s.tier).split(" · ")[0]}
-                </legend>
-                <p className="mb-2">
-                  Open{" "}
-                  <a href={s.url} className="underline" rel="noopener noreferrer" target="_blank">
-                    {s.url}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>{" "}
-                  and copy the passages below.
+              <details key={s.key} className="mb-2 rounded border border-subtle p-3">
+                <summary className="cursor-pointer font-medium">
+                  Only if the Studio can’t copy {s.publisher}’s page
+                </summary>
+                <p className="my-2 text-ink-secondary">
+                  Some sites refuse automatic copies. If the import says so, paste just the lines
+                  from the page that contain the quotes.
                 </p>
-                {s.what_to_copy ? (
-                  <p className="mb-2 text-ink-secondary">{s.what_to_copy}</p>
-                ) : null}
                 <TextField
                   id={sourceTitleField(s.key)}
                   name={sourceTitleField(s.key)}
-                  label="Title of the page"
-                  hint="As shown in your browser tab."
+                  label="Title of the page (optional)"
+                  hint="Read from the page automatically when it can be copied."
                   defaultValue={s.title}
-                  required
                 />
                 <TextArea
                   id={sourceTextField(s.key)}
                   name={sourceTextField(s.key)}
-                  label="Text you copied from the page"
-                  hint="Stored permanently with the source. Line breaks and tabs are fine."
-                  rows={10}
+                  label="Lines from the page that contain the quotes (optional)"
+                  hint="Leave empty to let the Studio copy the page. If you paste here, your text is used instead."
+                  rows={6}
                 />
-              </fieldset>
+              </details>
             ))}
           </StudioForm>
         </section>
@@ -209,7 +225,8 @@ export default async function ImportProfilePage({
             </h2>
             <p className="mb-3 max-w-prose text-ink-secondary">
               Paste a profile file in the “profile-draft-v1” format. It must include each source’s
-              title and the text you read, because there are no separate fields for them here.
+              title and the lines that contain its quotes, because the Studio copies pages only for
+              the prepared profiles.
             </p>
             <StudioForm
               action={importProfile}
@@ -218,6 +235,11 @@ export default async function ImportProfilePage({
               testId="import-file-form"
             >
               <TextArea id={FILE_FIELD} name="file" label="Profile file (JSON)" rows={14} />
+              <CheckboxField
+                id={`${CONFIRM_FIELD}-file`}
+                name={CONFIRM_FIELD}
+                label="I opened every source in the file and found each quote on it."
+              />
               <TextField
                 id={CHECKED_ON_FIELD}
                 name={CHECKED_ON_FIELD}
