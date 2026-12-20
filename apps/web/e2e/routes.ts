@@ -29,6 +29,7 @@ export const ROUTES = [
   "/profile",
   "/studio",
   "/studio/mfa",
+  "/studio/guide",
   "/studio/drafts",
   "/studio/lessons",
   "/studio/checks",

@@ -1,5 +1,7 @@
 # Editorial guides
 
+**New staff** start with the step-by-step staff guide in the Studio at `/studio/guide`: one path each for editors, senior editors and admins. Staff can open it before setting up two-step verification; it is linked from the Studio menu, the two-step verification page, the dashboard, Staff roles and Your profile. Its text is in `apps/web/lib/studio/onboarding.ts`: when a Studio button or heading it quotes changes, change it there too.
+
 | Guide | What it is |
 |---|---|
 | [readiness-content-policy.md](readiness-content-policy.md) | The rules for readiness content (draft) |

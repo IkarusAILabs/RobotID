@@ -46,9 +46,10 @@ export default async function ImportProfilePage({
       <h1 className="mb-2 text-3xl font-semibold">Import a profile</h1>
       <p className="mb-6 max-w-prose text-ink-secondary">
         Creates a draft profile with its source and claims in one step, instead of typing each one.
-        You check the maker’s page and confirm it; the Studio saves a copy of the page and checks
-        every quote word for word against it. If one doesn’t match, nothing is saved and the quote
-        is named. You become the author, so another editor reviews every claim as usual.
+        You paste the source text from the live page, and every quote is checked word for word
+        against it: if one doesn’t match, nothing is saved. You become the author, so another editor
+        reviews every claim as usual. First profile? The{" "}
+        <Link href="/studio/guide#editor">staff guide</Link> shows each step from import to publication.
       </p>
 
       {chosen ? (

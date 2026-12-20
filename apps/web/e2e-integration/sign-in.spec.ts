@@ -43,10 +43,12 @@ test("(c) learner signs in with an email code, sees the profile, is kept out of 
   await expect(page.locator("html")).not.toHaveAttribute("data-text-size", /.+/);
 
   // Non-staff never reach any Studio page, including the MFA page.
-  for (const path of ["/studio", "/studio/mfa", "/studio/admin/roles"]) {
+  for (const path of ["/studio", "/studio/mfa", "/studio/guide", "/studio/admin/roles"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/profile$/);
   }
+  // The profile never mentions the Studio to readers without a staff role.
+  await expect(page.getByTestId("profile-staff")).toHaveCount(0);
 
   // Sign out (POST), then /profile needs sign-in again.
   await page.getByRole("button", { name: "Sign out" }).click();

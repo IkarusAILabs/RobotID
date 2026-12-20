@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOutButton } from "../../components/auth/SignOutButton";
 import { notice } from "../../components/ui-classes";
-import { getSessionContext } from "../../lib/auth/session";
+import { getSessionContext, loadStaffGrants } from "../../lib/auth/session";
+import { ROLE_LABELS, highestRole } from "../../lib/auth/staff";
 import { signInPathFor } from "../../lib/auth/redirect";
 import { DEFAULT_PREFERENCES, isTextSize, type DisplayPreferences } from "../../lib/preferences";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
@@ -40,6 +41,8 @@ export default async function ProfilePage() {
   if (session.kind === "signed_out") redirect(signInPathFor("/profile"));
 
   const { supabase, email } = session;
+  // Staff only: readers without a role are never told the Studio exists.
+  const staffRole = highestRole(await loadStaffGrants(supabase));
   let optOut = false;
   let preferences: DisplayPreferences = DEFAULT_PREFERENCES;
   try {
@@ -75,6 +78,26 @@ export default async function ProfilePage() {
         </p>
         <SignOutButton />
       </section>
+
+      {staffRole ? (
+        <section aria-labelledby="staff-title" className="mb-10" data-testid="profile-staff">
+          <h2 id="staff-title" className="text-2xl font-semibold mb-2">
+            Studio
+          </h2>
+          <p className="mb-3">
+            You are on the editorial team. Your role: {ROLE_LABELS[staffRole]}.
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li>
+              <Link href="/studio/guide">Staff guide</Link>: your steps, from two-step verification to your first
+              reviewed profile.
+            </li>
+            <li>
+              <Link href="/studio">Open the Studio</Link>
+            </li>
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="statistics-title" className="mb-10">
         <h2 id="statistics-title" className="text-2xl font-semibold mb-2">
