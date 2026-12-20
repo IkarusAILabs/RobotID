@@ -15,5 +15,11 @@ export type { FallbackReason } from "./capability";
 export { VIEW_NAMES } from "./views";
 export type { CameraApi, RigConfig, ViewName } from "./views";
 export type { ModelId } from "./models/types";
-export { ARM_PARTS, HUMANOID_PARTS } from "./parts";
+export {
+  ARM_PARTS,
+  DELIVERY_ROBOT_PARTS,
+  HUMANOID_PARTS,
+  MOBILE_MANIPULATOR_PARTS,
+  QUADRUPED_PARTS,
+} from "./parts";
 export { MODEL_SCENES } from "./scenes";

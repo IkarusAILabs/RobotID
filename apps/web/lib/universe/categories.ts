@@ -6,9 +6,10 @@ import { isWorkTaskGroup, type WorkTaskGroup } from "../readiness/work";
  * are general editorial explanations of a kind of robot. They make no claim about any product;
  * everything about a specific robot comes from its reviewed profile.
  *
- * Placement: a published profile appears in a category when one of its reviewed claims carries
- * a kind-of-work tag (qualifiers_json.task_group, #DL170) mapped to that category. Form-factor
- * categories (humanoids, drones) have no tag and wait for a category field in the Studio.
+ * Placement: a published profile appears in a category when its editors placed it there in the
+ * Studio (content.entities.category_codes, reviewed with the profile), when its body form is
+ * humanoid, or when one of its reviewed claims carries a kind-of-work tag
+ * (qualifiers_json.task_group, #DL170) mapped to that category.
  */
 export const CATEGORY_CODES = [
   "humanoid",
@@ -178,14 +179,19 @@ export function categoryByCode(code: CategoryCode): RobotCategory {
   return BY_CODE.get(code) as RobotCategory;
 }
 
-/** Categories a profile belongs to, from its reviewed kind-of-work tags, in guide order. */
+/**
+ * Categories a profile belongs to, in guide order: the ones its editors chose, humanoids by
+ * their body form, and the ones its reviewed kind-of-work tags map to.
+ */
 export function categoriesForProfile(profile: ProfileSnapshot): RobotCategory[] {
+  const chosen = new Set<string>(profile.categories);
+  if (profile.bodyForm === "humanoid") chosen.add("humanoid");
   const tags = new Set<string>(
     profile.claims
       .map((c) => c.taskGroup)
       .filter((t): t is string => t !== null && isWorkTaskGroup(t)),
   );
-  return CATEGORIES.filter((c) => c.taskGroups.some((t) => tags.has(t)));
+  return CATEGORIES.filter((c) => chosen.has(c.code) || c.taskGroups.some((t) => tags.has(t)));
 }
 
 export function profilesInCategory(

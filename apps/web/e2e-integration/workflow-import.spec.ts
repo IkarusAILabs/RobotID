@@ -33,6 +33,8 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
         deployment_status_code: "prototype",
         summary: "A made-up robot for the import test.",
         non_affiliation_name: "Test Maker",
+        categories: ["research"],
+        body_form: "robot_arm",
       },
       sources: [
         {
@@ -95,6 +97,14 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page).toHaveURL(/\/studio\/entities\/[0-9a-f-]+\?done=imported$/);
   await expect(page.getByTestId("entity-status")).toContainText("Draft");
   await expect(page.getByText("Payload: 12 kg").first()).toBeVisible();
+  // The file's placement came with it, and the author can change it on the draft.
+  const placement = page.getByTestId("placement-form");
+  await expect(placement.getByLabel("Research and education robots")).toBeChecked();
+  await expect(placement.getByLabel("Body form")).toHaveValue("robot_arm");
+  await placement.getByLabel("Industrial and logistics robots").check();
+  await placement.getByRole("button", { name: "Save placement" }).click();
+  await expect(page).toHaveURL(/\?done=placement-saved$/);
+  await expect(page.getByTestId("placement-form").getByLabel("Industrial and logistics robots")).toBeChecked();
   // The author cannot approve their own claims, one by one or all at once.
   await expect(page.getByTestId("approve-all-claims")).toHaveCount(0);
   const profileUrl = page.url().replace(/\?.*$/, "");

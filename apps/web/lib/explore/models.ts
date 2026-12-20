@@ -339,6 +339,354 @@ export const EXPLORER_MODELS: readonly ExplorerModel[] = [
       },
     ],
   },
+  {
+    id: "quadruped",
+    name: "Four-legged",
+    kind: "Illustrative four-legged robot",
+    intro:
+      "Four-legged robots walk where wheels struggle: stairs, gravel and plant floors. Explore what each part does, then how to judge the claims made about it.",
+    description:
+      "An illustrative four-legged robot standing on a round platform: a long white body with dark side panels and a teal light strip, four jointed legs with knees bent backwards, a dark sensor head with two round camera windows at the front, and mounting rails on its back carrying a blue sensor box with a round scanner. Beside it, a tablet controller on a stand. Five hotspots: body, legs, sensors, payload and operator.",
+    hotspots: [
+      {
+        part: "body",
+        title: "Body: power and computing",
+        short: "Battery, computers and the frame everything attaches to",
+        whatItDoes:
+          "The body holds the battery, the computers that balance and steer the robot, and the frame the legs and payloads attach to.",
+        typically: [
+          "A swappable battery",
+          "Computers for balance, mapping and navigation",
+          "A sealed frame against dust and rain",
+        ],
+        evidence: {
+          IV: "An independent test of runtime and ingress protection under stated conditions.",
+          MD: "Battery runtime and protection ratings in the maker's datasheet.",
+          RD: "Research papers using the robot as a platform, which say what it carried and for how long.",
+          PR: "Reports from sites about how often batteries are swapped during a shift.",
+          ND: "Often missing: runtime with a full payload in cold or wet weather.",
+        },
+        askThis: "Is the stated runtime with a payload on board, or with the robot carrying nothing?",
+        learn: { href: "/ready/work/path/reading-a-claim", label: "Lesson: reading a robot claim" },
+      },
+      {
+        part: "legs",
+        title: "Legs: walking on rough ground",
+        short: "Motors in each joint, balance and footing",
+        whatItDoes:
+          "Each leg has motors at the hip and knee. Balance software adjusts every step, which lets the robot climb stairs and walk on uneven ground.",
+        typically: [
+          "Three motors per leg",
+          "Contact sensing in the feet or joints",
+          "Balance control that recovers from slips",
+        ],
+        evidence: {
+          IV: "An independent trial over stated terrain, with how often the robot fell or needed help.",
+          MD: "The maker's figures for top speed, step height and slope.",
+          RD: "Research on new walking controllers, often shown first in a lab or on a test course.",
+          PR: "Videos and reports of the robot walking at real sites.",
+          ND: "Often missing: how often a person had to step in during a long deployment.",
+        },
+        askThis: "Was the walking shown in one take on a prepared course, or across many days at a real site?",
+        learn: { href: "/ready/demo-or-deployment", label: "Practise: demo or deployment?" },
+      },
+      {
+        part: "sensors",
+        title: "Sensors: seeing the way",
+        short: "Cameras and depth sensors for walking and avoiding obstacles",
+        whatItDoes:
+          "Cameras and depth sensors around the body let the robot place its feet, avoid obstacles and follow a mapped route.",
+        typically: [
+          "Stereo or depth cameras on several sides",
+          "Sometimes a laser scanner",
+          "Lights for dark spaces",
+        ],
+        evidence: {
+          IV: "An independent evaluation of obstacle detection in stated lighting and clutter.",
+          MD: "The list of fitted sensors in the maker's documentation.",
+          RD: "Papers on perception and mapping using the robot.",
+          PR: "Coverage of the robot working in plants, tunnels or construction sites.",
+          ND: "Often missing: what the cameras record, where it is stored and who can see it.",
+        },
+        askThis: "What do its cameras record while it works near people, and who can see the footage?",
+        learn: { href: "/ready", label: "Readiness Academy" },
+      },
+      {
+        part: "payload",
+        title: "Payload: the job it carries",
+        short: "Rails for inspection sensors, cameras or an arm",
+        whatItDoes:
+          "Rails on the back carry the equipment that does the actual job, such as thermal cameras, gas sensors, laser scanners or an arm.",
+        typically: [
+          "Mounting rails with power and data",
+          "Inspection sensors or a pan-and-tilt camera",
+          "Sometimes a small arm for doors and valves",
+        ],
+        evidence: {
+          IV: "An independent check of inspection results against readings taken by people.",
+          MD: "The maximum payload and the list of supported attachments.",
+          RD: "Research on new attachments and tasks.",
+          PR: "Reports of which inspections a site has handed to the robot.",
+          ND: "Often missing: which readings still need a person to check them.",
+        },
+        askThis: "Which inspection results are acted on directly, and which are checked by a person first?",
+        learn: { href: "/ready/work/path/your-work-as-tasks", label: "Lesson: your work as tasks" },
+      },
+      {
+        part: "operator",
+        title: "Operator: who is in control",
+        short: "Remote control, planned missions and stopping the robot",
+        whatItDoes:
+          "A trained operator drives the robot with a tablet controller or plans missions it then walks on its own. The operator can pause or stop it.",
+        typically: [
+          "A hand-held tablet controller",
+          "Planned routes it repeats on its own",
+          "A stop function the operator can reach",
+        ],
+        evidence: {
+          IV: "Safety certification of the stop functions by an independent body.",
+          MD: "The maker's description of remote and autonomous modes.",
+          RD: "Research on robots that plan their own missions.",
+          PR: "Reports of how many robots one operator supervises at a site.",
+          ND: "Often missing: how often the robot is driven by hand in practice.",
+        },
+        askThis: "Is it walking on its own here, or is someone driving it out of shot?",
+        learn: { href: "/ready/demo-or-deployment", label: "Practise: demo or deployment?" },
+      },
+    ],
+  },
+  {
+    id: "mobile-manipulator",
+    name: "Mobile arm",
+    kind: "Illustrative mobile robot with an arm",
+    intro:
+      "Mobile robots with an arm move boxes in warehouses, from trailers to conveyors. Explore what each part does, then how to judge the claims made about it.",
+    description:
+      "An illustrative warehouse robot on a dark wheeled base with an amber light strip, a white mast rising from a turntable, a camera head on top of the mast, and a jointed arm reaching towards a stack of cardboard boxes, ending in a blue plate with four suction cups. Five hotspots: base, mast, arm, gripper and perception.",
+    hotspots: [
+      {
+        part: "base",
+        title: "Base: moving around the site",
+        short: "Wheels, battery and getting from task to task",
+        whatItDoes:
+          "The wheeled base carries the robot between trailers, shelves and conveyors and holds the battery that powers it.",
+        typically: [
+          "Wheels that can turn on the spot",
+          "A large battery for a working shift",
+          "Lights that show when it is on and moving",
+        ],
+        evidence: {
+          IV: "An independent site trial that records time between faults over weeks.",
+          MD: "The maker's figures for battery runtime and footprint.",
+          RD: "Research on navigation in busy warehouses.",
+          PR: "Reports of which sites run the robot and for how many shifts.",
+          ND: "Often missing: how much the site was changed to make room for the robot.",
+        },
+        askThis: "What had to change in the warehouse before the robot could work there?",
+        learn: { href: "/ready/cases/employer-pilots-warehouse-robots", label: "Case: your employer pilots robots" },
+      },
+      {
+        part: "mast",
+        title: "Mast: reach and stability",
+        short: "The column that sets how high and how far it reaches",
+        whatItDoes:
+          "The mast and turntable lift and turn the arm, setting how high and how far it reaches, and keeping the robot stable while it lifts.",
+        typically: [
+          "A turntable that turns the arm",
+          "Counterweight or a low battery to stay stable",
+          "Limits on reach while lifting heavy boxes",
+        ],
+        evidence: {
+          IV: "An independent test of stability with the heaviest stated box at full reach.",
+          MD: "Reach and box-weight limits in the maker's documentation.",
+          RD: "Research on whole-body planning for mobile manipulators.",
+          PR: "Coverage of the kinds of trailers and stacks the robot handles.",
+          ND: "Often missing: what happens with boxes that are crushed, wet or badly stacked.",
+        },
+        askThis: "Is the stated box weight for the full stack height, or only near the floor?",
+        learn: { href: "/ready/work/path/reading-a-claim", label: "Lesson: reading a robot claim" },
+      },
+      {
+        part: "arm",
+        title: "Arm: moving the load",
+        short: "Joints that move boxes from the stack to a conveyor",
+        whatItDoes:
+          "The arm moves each box from the stack to a conveyor or pallet, planning a path that avoids the walls and other boxes.",
+        typically: [
+          "Several powered joints",
+          "Path planning around the stack",
+          "Speed limits when people are near",
+        ],
+        evidence: {
+          IV: "Boxes per hour measured independently over a full shift.",
+          MD: "The maker's figures for boxes per hour, usually at best conditions.",
+          RD: "Research on picking from mixed and messy stacks.",
+          PR: "Reports from operators about real throughput.",
+          ND: "Often missing: the rate across a whole shift, including stops and restarts.",
+        },
+        askThis: "Is the boxes-per-hour figure a peak, or an average over a real shift?",
+        learn: { href: "/ready/work/path/reading-a-claim", label: "Lesson: reading a robot claim" },
+      },
+      {
+        part: "gripper",
+        title: "Gripper: holding boxes",
+        short: "Suction cups that grip boxes of many sizes",
+        whatItDoes:
+          "Suction cups hold a box by its face. Software chooses which cups to switch on for the size of box in front of it.",
+        typically: [
+          "An array of suction cups",
+          "Pressure sensing to check the grip",
+          "A plate sized for common box faces",
+        ],
+        evidence: {
+          IV: "Independent counts of dropped or damaged boxes.",
+          MD: "The maker's list of box sizes and weights it handles.",
+          RD: "Research on gripping soft, wrapped or damaged packaging.",
+          PR: "Reports from sites about which loads are still unloaded by hand.",
+          ND: "Often missing: which boxes it cannot pick, and who handles those.",
+        },
+        askThis: "Which boxes does the robot leave for people, and how heavy are they?",
+        learn: { href: "/ready/work/path/your-work-as-tasks", label: "Lesson: your work as tasks" },
+      },
+      {
+        part: "perception",
+        title: "Perception: finding the next box",
+        short: "Cameras that find box edges and see people nearby",
+        whatItDoes:
+          "Cameras on the mast find the edges of each box in the stack and watch the space around the robot so it can slow or stop when someone comes close.",
+        typically: [
+          "Depth cameras facing the stack",
+          "Sensors that watch for people nearby",
+          "Software that picks the next box",
+        ],
+        evidence: {
+          IV: "An independent safety assessment of how the robot detects people.",
+          MD: "The maker's description of its safety zones and sensors.",
+          RD: "Research on recognising boxes in cluttered stacks.",
+          PR: "Coverage of how workers and robots share the loading dock.",
+          ND: "Often missing: the site's own risk assessment, which belongs to the employer.",
+        },
+        askThis: "How close can people work to it, and who decided that?",
+        learn: { href: "/ready/cases/employer-pilots-warehouse-robots", label: "Case: your employer pilots robots" },
+      },
+    ],
+  },
+  {
+    id: "delivery-robot",
+    name: "Delivery robot",
+    kind: "Illustrative delivery robot",
+    intro:
+      "Small delivery robots carry food and parcels along pavements. Explore what each part does, then how to judge the claims made about it.",
+    description:
+      "An illustrative small delivery robot on six dark wheels: a white box-shaped body with a lid on top, a dark front panel with three round camera windows, a blue light at the front and an amber light at the back, a tall thin pole with an amber flag, and a small round antenna on the lid. Five hotspots: wheels, cargo, sensors, visibility and connectivity.",
+    hotspots: [
+      {
+        part: "wheels",
+        title: "Wheels: pavements and kerbs",
+        short: "Six wheels for kerbs, slopes and uneven paving",
+        whatItDoes:
+          "Six wheels on linked arms let the robot climb low kerbs and keep steady on uneven paving at walking pace.",
+        typically: [
+          "Six driven wheels",
+          "Suspension arms that tilt over kerbs",
+          "A speed limit close to walking pace",
+        ],
+        evidence: {
+          IV: "Independent records of how the robots cope with kerbs, snow or crowds.",
+          MD: "The maker's figures for speed, range and the kerbs it climbs.",
+          RD: "Research on robots moving among pedestrians.",
+          PR: "Local news about robots on particular streets and campuses.",
+          ND: "Often missing: how often a robot gets stuck and needs someone to help it.",
+        },
+        askThis: "What happens when it meets a high kerb, a pushchair or a crowd?",
+        learn: { href: "/ready/demo-or-deployment", label: "Practise: demo or deployment?" },
+      },
+      {
+        part: "cargo",
+        title: "Cargo: the locked compartment",
+        short: "The compartment that only the recipient opens",
+        whatItDoes:
+          "The body is a locked compartment. The person who placed the order opens it, usually from an app, when the robot arrives.",
+        typically: [
+          "A lid that locks while the robot travels",
+          "Unlocking from the recipient's phone",
+          "Room for a few bags or parcels",
+        ],
+        evidence: {
+          IV: "An independent review of the service, including delivery times and failures.",
+          MD: "The maker's figures for capacity and weight limits.",
+          RD: "Studies of how people use robot delivery.",
+          PR: "Reports of the service in named cities and campuses.",
+          ND: "Often missing: how many deliveries fail and why.",
+        },
+        askThis: "What happens to the delivery if the robot cannot reach you?",
+        learn: { href: "/ready/work/path/reading-a-claim", label: "Lesson: reading a robot claim" },
+      },
+      {
+        part: "sensors",
+        title: "Sensors: seeing the street",
+        short: "Cameras and sensors for finding the way and avoiding people",
+        whatItDoes:
+          "Cameras and other sensors let the robot follow its route, find crossings and avoid people, animals and obstacles.",
+        typically: [
+          "Cameras facing in several directions",
+          "Sensors for nearby obstacles",
+          "Maps of the pavements it uses",
+        ],
+        evidence: {
+          IV: "An independent assessment of how the robot detects and avoids people.",
+          MD: "The maker's description of its sensors and how it navigates.",
+          RD: "Research on navigation among pedestrians.",
+          PR: "Coverage of incidents and how the service responded.",
+          ND: "Often missing: what the cameras record about passers-by, and how long it is kept.",
+        },
+        askThis: "What does it record about people who walk past it, and for how long?",
+        learn: { href: "/ready", label: "Readiness Academy" },
+      },
+      {
+        part: "visibility",
+        title: "Visibility: being seen",
+        short: "Flag and lights so people notice it",
+        whatItDoes:
+          "A tall flag and lights at the front and back make the low robot easier to notice for pedestrians, cyclists and drivers.",
+        typically: [
+          "A tall flag on a thin pole",
+          "Front and rear lights",
+          "Sometimes sounds or a screen",
+        ],
+        evidence: {
+          IV: "Independent studies of how easily people notice and pass the robots.",
+          MD: "The maker's description of lights and signals.",
+          RD: "Research on how robots signal what they will do next.",
+          PR: "Reports from people who use wheelchairs, canes or pushchairs on the same pavements.",
+          ND: "Often missing: how the robots affect people with limited sight or mobility.",
+        },
+        askThis: "How does it make way for someone using a wheelchair or a cane?",
+        learn: { href: "/ready/cases", label: "Case: decide with incomplete information" },
+      },
+      {
+        part: "connectivity",
+        title: "Connectivity: people behind the robot",
+        short: "Mobile data link and remote help",
+        whatItDoes:
+          "A mobile data link connects the robot to the service. Remote staff can see where it is and help it when it is unsure.",
+        typically: [
+          "A mobile data connection",
+          "Remote staff who help with hard crossings",
+          "Location tracking for the recipient",
+        ],
+        evidence: {
+          IV: "An independent account of how much driving is done by remote staff.",
+          MD: "The service's description of remote assistance.",
+          RD: "Research on remote supervision of many robots by few people.",
+          PR: "Reports on the jobs created to supervise and maintain the robots.",
+          ND: "Often missing: how many robots one person supervises, and how often they step in.",
+        },
+        askThis: "How much of the trip is the robot deciding, and how much is a remote person?",
+        learn: { href: "/ready/demo-or-deployment", label: "Practise: demo or deployment?" },
+      },
+    ],
+  },
 ];
 
 export function explorerModel(id: string): ExplorerModel | null {

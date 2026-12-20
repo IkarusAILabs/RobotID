@@ -221,6 +221,22 @@ test("a shared explorer link opens that model and hotspot, and keeps the address
   await expect(page).toHaveURL(/model=humanoid$/);
 });
 
+test("the illustrative models linked from profiles open from a shared link, in 3D and 2D", async ({ page }) => {
+  for (const [id, radio, part, title] of [
+    ["quadruped", "Four-legged", "legs", "Legs: walking on rough ground"],
+    ["mobile-manipulator", "Mobile arm", "gripper", "Gripper: holding boxes"],
+    ["delivery-robot", "Delivery robot", "visibility", "Visibility: being seen"],
+  ] as const) {
+    await page.goto(`/explore?model=${id}&part=${part}`);
+    await expect(page.getByRole("radio", { name: radio })).toBeChecked();
+    const panel = page.getByRole("region", { name: "Hotspot information" });
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveText(title);
+    await page.getByRole("button", { name: "2D", exact: true }).click();
+    await expect(page.getByRole("button", { name: new RegExp(`\\d\\. ${title}`) })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Illustrative model: not a real product")).toBeVisible();
+  }
+});
+
 test("Dreams & Nightmares carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
   await page.goto("/dreams-nightmares");
   await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");

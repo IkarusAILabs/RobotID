@@ -1,0 +1,76 @@
+import type { ModelId } from "@platform/viewer3d";
+
+/**
+ * A robot's general body plan, set on its profile in the Studio (content.entities.body_form;
+ * util.body_form_codes() in migration 20261228000001 refuses any other code). It places
+ * humanoids in their category and picks the ORIGINAL illustrative 3D model that explains this
+ * kind of body. That model is never presented as the product: a model of the robot itself needs
+ * a licence and content checks (content.assets_3d).
+ */
+export const BODY_FORM_CODES = [
+  "humanoid",
+  "quadruped",
+  "robot_arm",
+  "mobile_manipulator",
+  "wheeled_delivery",
+  "wheeled_field",
+  "multirotor",
+  "other",
+] as const;
+export type BodyFormCode = (typeof BODY_FORM_CODES)[number];
+
+export interface BodyForm {
+  code: BodyFormCode;
+  /** For the Studio list and the profile: "Four-legged robot". */
+  name: string;
+  /** The illustrative explorer model for this body plan, if there is one. */
+  explorerModel: ModelId | null;
+  /** "an illustrative four-legged robot", for the link on the profile. */
+  modelPhrase: string | null;
+}
+
+export const BODY_FORMS: readonly BodyForm[] = [
+  {
+    code: "humanoid",
+    name: "Humanoid",
+    explorerModel: "humanoid",
+    modelPhrase: "an illustrative humanoid",
+  },
+  {
+    code: "quadruped",
+    name: "Four-legged robot",
+    explorerModel: "quadruped",
+    modelPhrase: "an illustrative four-legged robot",
+  },
+  {
+    code: "robot_arm",
+    name: "Robot arm",
+    explorerModel: "industrial-arm",
+    modelPhrase: "an illustrative robot arm",
+  },
+  {
+    code: "mobile_manipulator",
+    name: "Mobile robot with an arm",
+    explorerModel: "mobile-manipulator",
+    modelPhrase: "an illustrative mobile robot with an arm",
+  },
+  {
+    code: "wheeled_delivery",
+    name: "Small wheeled delivery robot",
+    explorerModel: "delivery-robot",
+    modelPhrase: "an illustrative delivery robot",
+  },
+  { code: "wheeled_field", name: "Wheeled field robot", explorerModel: null, modelPhrase: null },
+  { code: "multirotor", name: "Multirotor drone", explorerModel: null, modelPhrase: null },
+  { code: "other", name: "Other", explorerModel: null, modelPhrase: null },
+];
+
+const BY_CODE = new Map<string, BodyForm>(BODY_FORMS.map((f) => [f.code, f]));
+
+export function isBodyFormCode(value: unknown): value is BodyFormCode {
+  return typeof value === "string" && BY_CODE.has(value);
+}
+
+export function bodyFormByCode(code: string | null | undefined): BodyForm | null {
+  return code ? (BY_CODE.get(code) ?? null) : null;
+}

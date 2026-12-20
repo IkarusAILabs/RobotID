@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EvidenceClassChip } from "@platform/ui";
 import { EntityFields } from "../../../../components/studio/EntityFields";
+import { PlacementFields } from "../../../../components/studio/PlacementFields";
 import { SourceFields } from "../../../../components/studio/SourceFields";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../components/studio/StudioForm";
@@ -46,6 +47,7 @@ import {
   reviewClaim,
   reviewEntity,
   saveEntity,
+  savePlacement,
   setClaimRetired,
   reverifyClaim,
   withdrawEntity,
@@ -58,6 +60,7 @@ const DONE: Record<string, string> = {
   imported:
     "Draft profile imported, with its source and claims; every quote was checked against the text you pasted. Another editor now reviews each claim.",
   saved: "Profile details saved.",
+  "placement-saved": "Placement saved. Readers see it once this version is reviewed, approved and published.",
   "claim-added": "Claim added. Add a quote from a source, then ask another editor to review it.",
   "claim-deleted": "Claim deleted.",
   "capability-linked": "Capability class saved. The robot appears under it on the Connections page once this version is published.",
@@ -80,6 +83,14 @@ const DONE: Record<string, string> = {
   published: "Published. The public profile is live.",
 };
 
+function parseStudioPlacement(raw: unknown): { categories: string[]; bodyForm: string | null } {
+  const r = raw && typeof raw === "object" ? (raw as { category_codes?: unknown; body_form?: unknown }) : {};
+  const categories = Array.isArray(r.category_codes)
+    ? r.category_codes.filter((c): c is string => typeof c === "string")
+    : [];
+  return { categories, bodyForm: typeof r.body_form === "string" ? r.body_form : null };
+}
+
 /** ST-03 entity workspace: details, claims with quotes, review workflow, publication. */
 export default async function EntityWorkspace({
   params,
@@ -94,12 +105,14 @@ export default async function EntityWorkspace({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profile" />;
   const { done } = await searchParams;
 
-  const [entityResult, sourcesResult, classesResult, linksResult] = await Promise.all([
+  const [entityResult, sourcesResult, classesResult, linksResult, placementResult] = await Promise.all([
     ctx.supabase.rpc("studio_entity", { p_id: id }),
     ctx.supabase.rpc("studio_sources"),
     ctx.supabase.rpc("studio_capability_nodes"),
     ctx.supabase.rpc("studio_claim_capabilities", { p_entity_id: id }),
+    ctx.supabase.rpc("studio_entity_placement", { p_id: id }),
   ]);
+  const placement = parseStudioPlacement(placementResult.data);
   const capabilityClasses = parseCapabilityClasses(classesResult.data);
   const capabilityLinks = parseCapabilityLinks(linksResult.data);
   if (!entityResult.error && entityResult.data === null) notFound();
@@ -210,6 +223,29 @@ export default async function EntityWorkspace({
           </details>
         </section>
       ) : null}
+
+      <section aria-labelledby="placement-title" className="mb-10" data-testid="placement">
+        <h2 id="placement-title" className="mb-2 text-2xl font-semibold">
+          Where this robot appears
+        </h2>
+        <p className="mb-4 max-w-prose text-ink-secondary">
+          Readers find the published profile under these categories on the Robotics Universe page. Like every other detail,
+          a change is reviewed and approved before it is published.
+        </p>
+        {published ? (
+          <p className={notice}>To change the placement of a published profile, reopen it with “Update this profile” under Workflow.</p>
+        ) : null}
+        {locked ? (
+          <div className="max-w-2xl">
+            <PlacementFields categories={placement.categories} bodyForm={placement.bodyForm} disabled />
+          </div>
+        ) : (
+          <StudioForm action={savePlacement} submitLabel="Save placement" className="max-w-2xl" testId="placement-form">
+            <input type="hidden" name="entityId" value={e.id} />
+            <PlacementFields categories={placement.categories} bodyForm={placement.bodyForm} />
+          </StudioForm>
+        )}
+      </section>
 
       <section aria-labelledby="details-title" className="mb-10">
         <h2 id="details-title" className="mb-2 text-2xl font-semibold">

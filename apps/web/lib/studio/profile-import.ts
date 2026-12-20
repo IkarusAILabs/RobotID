@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { PROPERTY_PATTERN } from "../profile/properties";
 import { isWorkTaskGroup } from "../readiness/work";
+import { BODY_FORM_CODES } from "../universe/body-forms";
+import { CATEGORY_CODES } from "../universe/categories";
 import { SLUG_PATTERN } from "./parse";
 import { missingQuotes } from "./page-text";
 import { CONFIDENCE_OPTIONS, DEPLOYMENT_STATUSES } from "./vocab";
@@ -73,6 +75,10 @@ export const profileFileSchema = z.object({
     deployment_status_code: z.enum(STATUS_CODES),
     summary: z.string().trim().min(1).max(1000),
     non_affiliation_name: z.string().trim().min(1).max(200),
+    /** Robotics Universe categories (lib/universe/categories.ts), reviewed with the profile. */
+    categories: z.array(z.enum(CATEGORY_CODES)).max(CATEGORY_CODES.length).optional(),
+    /** Body plan (lib/universe/body-forms.ts); picks the illustrative 3D model. */
+    body_form: z.enum(BODY_FORM_CODES).optional(),
   }),
   sources: z.array(sourceSchema).min(1).max(10),
   claims: z.array(claimSchema).min(1).max(60),
@@ -251,6 +257,8 @@ export function buildImportDoc(
         ...file.entity,
         model: file.entity.model ?? null,
         variant: file.entity.variant ?? null,
+        categories: file.entity.categories ?? [],
+        body_form: file.entity.body_form ?? null,
         deployment_status_evidenced_on: input.checkedOn,
       },
       sources,

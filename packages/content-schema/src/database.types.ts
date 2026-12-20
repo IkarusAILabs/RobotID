@@ -213,6 +213,9 @@ isOneToOne: false
 "studio_entity":
 { Args: { "p_id": string }; Returns: Json
                            },
+"studio_entity_placement":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "studio_error_reports":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -257,6 +260,9 @@ isOneToOne: false
                            },
 "studio_set_claim_retired":
 { Args: { "p_claim_id": string,"p_reason"?: string,"p_retired": boolean }; Returns: undefined
+                           },
+"studio_set_entity_placement":
+{ Args: { "p_body_form": string,"p_category_codes": (string)[],"p_id": string }; Returns: undefined
                            },
 "studio_set_error_report_status":
 { Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined

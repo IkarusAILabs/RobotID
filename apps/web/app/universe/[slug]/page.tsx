@@ -10,6 +10,7 @@ import { STATUS_LABEL } from "../../../lib/connections";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { categoriesForProfile } from "../../../lib/universe/categories";
+import { bodyFormByCode } from "../../../lib/universe/body-forms";
 import { formatDay, loadCorrections, withdrawalFor, type CorrectionEntry } from "../../../lib/corrections";
 import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work";
 import { pageMetadata } from "../../../lib/seo/site";
@@ -148,16 +149,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {policy2d ? (
               <p>Shown in 2D by policy: {brand.productName} does not present military or security systems as interactive models.</p>
             ) : (
-              <>
-                <p className="mb-2 font-semibold">3D model not yet published</p>
-                <p className="text-sm text-ink-secondary">
-                  A 3D view appears here only when a licensed model has passed licence and content checks. Everything we know about
-                  this robot is in the text below.
-                </p>
-                <p className="mt-3 text-sm">
-                  <Link href="/explore">See how robots like this are built in the 3D explorer</Link>
-                </p>
-              </>
+              <ProfileMedia name={p.name} bodyForm={p.bodyForm} />
             )}
           </aside>
         </div>
@@ -300,5 +292,41 @@ function WithdrawnProfile({ entry }: { entry: CorrectionEntry }) {
         also <Link href="/universe">browse the profiles that are published</Link>.
       </p>
     </article>
+  );
+}
+
+/**
+ * The media panel when the profile has no licensed 3D model: an ORIGINAL illustrative model of
+ * the same kind of body, clearly labelled, never presented as the product itself.
+ */
+function ProfileMedia({ name, bodyForm }: { name: string; bodyForm: string | null }) {
+  const form = bodyFormByCode(bodyForm);
+  if (form?.explorerModel && form.modelPhrase) {
+    return (
+      <div data-testid="profile-illustrative-model">
+        <p className="mb-2 font-semibold">Explore this kind of robot in 3D</p>
+        <p className="text-sm text-ink-secondary">
+          Turn and open the parts of {form.modelPhrase}, drawn for {brand.productName}. It is not a model of {name}: a 3D view of
+          {" "}{name} itself appears here only when a licensed model has passed licence and content checks.
+        </p>
+        <p className="mt-3">
+          <Link className="ds-btn ds-btn--primary" href={`/explore?model=${form.explorerModel}`}>
+            Open the 3D explorer
+          </Link>
+        </p>
+      </div>
+    );
+  }
+  return (
+    <>
+      <p className="mb-2 font-semibold">3D model not yet published</p>
+      <p className="text-sm text-ink-secondary">
+        A 3D view appears here only when a licensed model has passed licence and content checks. Everything we know about
+        this robot is in the text below.
+      </p>
+      <p className="mt-3 text-sm">
+        <Link href="/explore">See how robots like this are built in the 3D explorer</Link>
+      </p>
+    </>
   );
 }

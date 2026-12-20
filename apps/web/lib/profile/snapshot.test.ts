@@ -120,6 +120,8 @@ describe("toBrowserProfile", () => {
       nonAffiliationName: "Maker",
       lastVerified: "2026-12-01",
       nextCheckDue: null,
+      categories: [],
+      bodyForm: null,
       claims: [
         {
           id: "c1",
