@@ -25,6 +25,16 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Gen3 (Kinova) | Studio import only | Ready to import |
 | Oz (Naïo Technologies) | Studio import only | Ready to import |
 | Starship robot (Starship Technologies) | Studio import only | Ready; check the autonomy claim against the rubric |
+| Moxi (Diligent Robotics) | Studio import only | Ready; check the status and the autonomy claim |
+| TIAGo (PAL Robotics) | Studio import only | Ready to import |
+| TALOS (PAL Robotics) | Studio import only | Ready to import |
+| NEO (1X Technologies) | Studio import only | Ready; status “Announced” (orders with a deposit); check the remote-supervision claim against the rubric |
+| Figure 03 (Figure AI) | Studio import only | Ready; status left as “Status unclear” (no sales or deployments on the page) |
+| R1 (Unitree Robotics) | Studio import only | Ready to import |
+| Walker S2 (UBTECH Robotics) | Studio import only | Ready; status left as “Status unclear” (no deliveries named) |
+| Elios 3 (Flyability) | Studio import only | Ready to import |
+| Saros Z70 (Roborock) | Studio import only | Ready to import |
+| LaserWeeder G2 (Carbon Robotics) | Studio import only | Ready to import |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Connections.** Every capability claim should have a capability class (Studio → Capability classes lists them; senior editors add or rename classes). The class puts the robot on the public Connections page once that version is published. The prepared profiles already name a class for each capability claim. Classes describe kinds of ability only, never how good a robot is.
@@ -43,5 +53,9 @@ Not prepared, and why (checked 2026-12-20):
 - Hello Robot Stretch 3: the product address returned "page not found".
 - DJI Agras T50: the page has almost no readable text without a browser, so it can't be copied or checked.
 - Zipline: the page has no robot specifications.
+- Ameca (Engineered Arts) and Fourier GR-3: the pages show no readable text without a browser.
+- Serve Robotics: the home page has animated counters instead of figures, and the robot page returned "page not found". Kiwibot: the address now redirects to another site, which the Studio does not follow.
+- FANUC CRX-10iA (page not found), ABB GoFa and Monarch MK-V (no response in time): try again later.
+- TIAGo Pro: left for a later pass, to avoid two near-identical PAL profiles at once.
 
 The "Studio import only" entries were prepared directly as import data (`apps/web/lib/studio/prepared-profiles.ts`). Every quote was checked against the Studio's own copy of the live page on the date given, and the import page shows each claim, its quote and the notes for editors.

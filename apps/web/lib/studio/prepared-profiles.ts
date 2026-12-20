@@ -929,6 +929,1071 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
     ],
   },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Status: the page invites hospitals to add Moxi and quotes hospital staff using it. Keep “Commercially available” only if the page still offers it to hospitals.",
+      "The autonomy claim is the maker's own wording. Apply the autonomy rubric before approving it.",
+    ],
+    entity: {
+      canonical_name: "Moxi",
+      slug: "diligent-moxi",
+      deployment_status_code: "commercially_available",
+      summary: "Moxi is a hospital robot made by Diligent Robotics. It drives through hospitals with an arm and hand, fetching and delivering supplies, lab samples and medications for clinical staff.",
+      non_affiliation_name: "Diligent Robotics",
+      categories: ["healthcare"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "moxi-page",
+        url: "https://www.diligentrobots.com/moxi",
+        publisher: "Diligent Robotics",
+        title: "Moxi: Hospital Robot created by Diligent Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The list after “Moxi helps hospitals run 24/7”, and the “More than automation” and “A.I. with heart” sections.",
+      },
+    ],
+    claims: [
+      {
+        property: "deployment",
+        value: "Hospitals: running supplies, delivering lab samples and medications, distributing PPE, for clinical staff",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "moxi-page",
+            quote: "Moxi helps hospitals run 24/7 by assisting clinical staff with non-patient-facing tasks like:",
+          },
+          {
+            source: "moxi-page",
+            quote: "Delivering lab samples",
+          },
+          {
+            source: "moxi-page",
+            quote: "Delivering medications",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Grabs, pulls, opens and guides objects with its arm, without human help",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "moxi-page",
+            quote: "Mobile manipulation: Moxi can grab, pull, open and guide objects, with no human assistance",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Opens elevators and doors on its own and avoids people and objects in hallways",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "moxi-page",
+            quote: "opens elevators and doors on its own",
+          },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "The maker says Moxi completes tasks end to end on its own, working alongside staff",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "moxi-page",
+            quote: "Autonomous: Completes tasks end-to-end",
+          },
+          {
+            source: "moxi-page",
+            quote: "Teammate: Works side-by-side with staff",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Several figures depend on the configuration chosen (arms, base, batteries). Keep the values as ranges, as the page gives them.",
+    ],
+    entity: {
+      canonical_name: "TIAGo",
+      slug: "pal-tiago",
+      deployment_status_code: "commercially_available",
+      summary: "TIAGo is a mobile manipulator made by PAL Robotics for research: a wheeled base with a lifting torso, a head with sensors and up to two arms.",
+      non_affiliation_name: "PAL Robotics",
+      categories: ["research"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "tiago-page",
+        url: "https://pal-robotics.com/robot/tiago/",
+        publisher: "PAL Robotics",
+        title: "TIAGo | Mobile Manipulator Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Features section and the SPECS list (Height, Arm Payload, Battery autonomy).",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "110 to 145 cm, depending on torso height",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "110-145 cm",
+            locator: "SPECS: Height",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "3 kg per arm, without the end-effector",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "3 Kg (without end-effector)",
+            locator: "SPECS: Arm Payload",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "4 to 5 hours with one battery; 8 to 10 hours with two",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "4-5h (1 battery)/8-10h (2 batteries)",
+            locator: "SPECS: Battery autonomy",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "7 per arm; available with no arm, one or two",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "The 7 DoF arms is ideal for grasping objects",
+          },
+          {
+            source: "tiago-page",
+            quote: "TIAGo is available with no arms, or up to 2 arms.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Combines perception, navigation, manipulation and human-robot interaction",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "Combining perception, navigation, manipulation, and Human-Robot Interaction",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Runs on ROS, with an open-source simulation",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "Get started right away with TIAGo",
+          },
+          {
+            source: "tiago-page",
+            quote: "open source simulation",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Research labs and robotics competitions",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "tiago-page",
+            quote: "Used in various competitions and research areas",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Battery figures use a decimal comma on the page (1,5h). Keep the value as written in the quote.",
+    ],
+    entity: {
+      canonical_name: "TALOS",
+      slug: "pal-talos",
+      deployment_status_code: "commercially_available",
+      summary: "TALOS is a full-size walking humanoid robot made by PAL Robotics for research, built to handle heavy tools.",
+      non_affiliation_name: "PAL Robotics",
+      categories: ["humanoid", "research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "talos-page",
+        url: "https://pal-robotics.com/robot/talos/",
+        publisher: "PAL Robotics",
+        title: "TALOS | High-Performance Humanoid Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The sentence starting “A walking biped robot”, the payload paragraph and the SPECS list.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "1.75 m",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "175 cm",
+            locator: "SPECS: Height",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "95 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "95 kg",
+            locator: "SPECS: Weight",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "6 kg per arm, with the arm fully extended",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "6 Kg (arm stretched)",
+            locator: "SPECS: Arm Payload",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "1.5 hours walking; 3 hours standing by",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "1,5h (walking) / 3h (stand-by)",
+            locator: "SPECS: Battery autonomy",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Walks on two legs and lifts up to 6 kg with one arm fully extended",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "legged-locomotion",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "A walking biped robot capable of lifting objects up to 6 kg with one arm fully extended.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Fully developed in ROS and configurable",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "talos-page",
+            quote: "It is completely configurable, thanks to being fully developed in ROS.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Status: the page takes orders with a $200 deposit and describes “Early Access”. Keep “Announced” unless a source shows NEO being delivered to homes.",
+      "The page gives height in feet and inches with curly quote marks, so height is left out. Weights are in pounds; the values give kilograms too.",
+      "The autonomy claim matters for readers: tasks NEO doesn't know are done under remote supervision by 1X staff. Apply the autonomy rubric.",
+    ],
+    entity: {
+      canonical_name: "NEO",
+      slug: "1x-neo",
+      deployment_status_code: "announced",
+      summary: "NEO is a humanoid home robot made by 1X Technologies, sold for household chores. Tasks it cannot yet do alone can be done under remote supervision by 1X staff.",
+      non_affiliation_name: "1X Technologies",
+      categories: ["humanoid", "domestic"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "neo-page",
+        url: "https://www.1x.tech/neo",
+        publisher: "1X Technologies",
+        title: "NEO Home Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Utility and Intelligence sections, “Scheduled Expert Mode”, and the Hardware list (Weight, Lift, Carry, Speed, Battery).",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "66 lb (about 30 kg)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Weight 66 lbs",
+            locator: "Hardware: Weight",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "Lifts 154 lb (about 70 kg); carries 55 lb (about 25 kg)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Lift 154 lbs",
+            locator: "Hardware: Lift, Carry",
+          },
+          {
+            source: "neo-page",
+            quote: "Carry 55 lbs",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "Walks at 1.4 m/s; runs at up to 6.2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Walking speed 1.4 m/s",
+            locator: "Hardware: Speed",
+          },
+          {
+            source: "neo-page",
+            quote: "Max run speed 6.2 m/s",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "4 hours (842 Wh battery)",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Run-time 4h",
+            locator: "Hardware: Battery",
+          },
+          {
+            source: "neo-page",
+            quote: "842 Wh",
+          },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Basic autonomy at first; for tasks it doesn't know, a 1X expert can supervise it remotely at scheduled times. Owners can also control it remotely.",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "NEO arrives with basic autonomy for early owners and grows in capability overtime.",
+          },
+          {
+            source: "neo-page",
+            quote: "an Expert from 1X can remotely supervise its actions at scheduled times",
+          },
+          {
+            source: "neo-page",
+            quote: "Pilot your NEO from anywhere in the world",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Homes: chores scheduled by the owner",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Give your NEO a list of chores, schedule a time you want them done",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Soft body and tendon-driven joints designed for safe contact in the home",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "neo-page",
+            quote: "Tendon-driven actuators create safe movements",
+          },
+          {
+            source: "neo-page",
+            quote: "Deformable 3D lattice wraps internal components for cushion",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Status: the page says Figure 03 is “now moving into the home” but does not say it can be bought or where it works. “Status unclear” until a source shows deployments or sales.",
+      "The figures on the page are in capitals (20KG, 1.2M/S). The quotes keep them as written.",
+      "“All autonomously” is the maker's claim. Apply the autonomy rubric before approving it.",
+    ],
+    entity: {
+      canonical_name: "Figure 03",
+      slug: "figure-03",
+      deployment_status_code: "status_unclear",
+      summary: "Figure 03 is a humanoid robot made by Figure AI, presented for household tasks such as laundry, cleaning and dishes, driven by the maker's AI system Helix.",
+      non_affiliation_name: "Figure AI",
+      categories: ["humanoid", "domestic"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "figure-page",
+        url: "https://www.figure.ai/figure",
+        publisher: "Figure AI",
+        title: "Figure 03 | Figure",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The sentence starting “Figure takes care of household tasks” and the figures under it (Height to System).",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "20 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "Payload 20KG",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "61 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "Weight 61KG",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "5 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "Runtime 5HR",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "1.2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "Speed 1.2M/S",
+          },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "The maker says it does household tasks such as laundry, cleaning and dishes autonomously",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "Figure takes care of household tasks like laundry, cleaning, and doing dishes, all autonomously.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Moving from workplaces into homes, in the maker's words",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "figure-page",
+            quote: "After meaningful progress in the workforce, Figure is now moving into the home",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Degrees of freedom are left out: the page gives 20-26 in one place and 26-40 in its table, depending on version.",
+      "Mass differs by version (about 27 kg for R1 AIR, about 29 kg otherwise); the claim uses the headline figure.",
+    ],
+    entity: {
+      canonical_name: "R1",
+      slug: "unitree-r1",
+      model: "R1",
+      deployment_status_code: "commercially_available",
+      summary: "R1 is a small, light humanoid robot made by Unitree Robotics, sold from $4,900 with open interfaces for developers.",
+      non_affiliation_name: "Unitree Robotics",
+      categories: ["humanoid", "research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "r1-page",
+        url: "https://www.unitree.com/R1",
+        publisher: "Unitree Robotics",
+        title: "Unitree R1 | Unitree Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The lines under “Unitree R1”, “Lightweight structure, easy maintenance” and the parameter table (dimensions, weight).",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "About 29 kg (about 27 kg for R1 AIR)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "r1-page",
+            quote: "ultra-lightweight at about 29kg",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "1.23 m standing (1230 x 357 x 190 mm)",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "r1-page",
+            quote: "1230x357x190mm",
+            locator: "Parameters: Height, Width and Thickness (Stand)",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Open control interfaces for joints and sensors, with support for common simulators",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "r1-page",
+            quote: "Fully open control interfaces for joints and sensors, with support for mainstream simulation platforms",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "A large multimodal model for voice and images is built in",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "r1-page",
+            quote: "Integrated with a Large Multimodal Model for voice and images",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "On sale; price from $4,900 before tax and shipping",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "r1-page",
+            quote: "Price from $4,900",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Status: a section is headed “Mass Production and Delivery” but the page names no customers or numbers, and the specification table is an image. “Status unclear” until a source shows deliveries.",
+      "“World's first” claims on the page are left out: they are the maker's marketing and cannot be checked here.",
+    ],
+    entity: {
+      canonical_name: "Walker S2",
+      slug: "ubtech-walker-s2",
+      deployment_status_code: "status_unclear",
+      summary: "Walker S2 is an industrial humanoid robot made by UBTECH Robotics for factory work, able to swap its own battery.",
+      non_affiliation_name: "UBTECH Robotics",
+      categories: ["humanoid", "industrial"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "walker-page",
+        url: "https://www.ubtrobot.com/en/humanoid/products/walker-s2",
+        publisher: "UBTECH Robotics",
+        title: "UBTECH Walker S2 Humanoid Robot | Autonomous Battery Swapping for Mass Production Delivery",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The paragraphs under “Autonomous Battery Swapping”, “Bend Free and Work Faster” and “Deep Squat and Stoop Lifting”.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "15 kg, within a working range from the floor to 1.8 m",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "walker-page",
+            quote: "handle 15kg payload within 0-1.8 meters workspace",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Swaps its own battery in under 3 minutes, for continuous operation",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "walker-page",
+            quote: "Walker S2 is able to swap battery autonomously within 3 minutes.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Bends at the waist to lift from the floor and reach further",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "walker-page",
+            quote: "Walker S2 can lift 15kg payload and reach",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Sees depth with two colour cameras in its head (stereo vision)",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "walker-page",
+            quote: "The pure RGB binocular stereo vision solution is built in Walker S2's head.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Flight time depends on the battery fitted; the claim uses the high-capacity battery figure.",
+    ],
+    entity: {
+      canonical_name: "Elios 3",
+      slug: "flyability-elios-3",
+      deployment_status_code: "commercially_available",
+      summary: "Elios 3 is a caged inspection drone made by Flyability for flying inside confined spaces such as tanks, boilers and mines, where satellite positioning does not work.",
+      non_affiliation_name: "Flyability",
+      categories: ["drones", "industrial"],
+      body_form: "multirotor",
+    },
+    sources: [
+      {
+        key: "elios3-page",
+        url: "https://www.flyability.com/elios-3",
+        publisher: "Flyability",
+        title: "Elios 3 - Insights beyond human reach",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The sections “Built for challenging indoor inspections”, “An indoor inspection drone”, the accessories list and the FAQ answers.",
+      },
+    ],
+    claims: [
+      {
+        property: "battery_life_h",
+        value: "Up to 17 minutes of flight with the high-capacity battery",
+        unit: "min",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "elios3-page",
+            quote: "17-min max flight time",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Maps its surroundings and tracks its own position without satellite positioning (lidar, cameras and SLAM)",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "elios3-page",
+            quote: "The Elios 3 confined-space drone is built for GPS-denied environments.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Survives collisions: a protective cage and reversing propellers let it recover and keep flying",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "elios3-page",
+            quote: "allowing the Elios 3 to recover from impact and continue operating",
+          },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Flown by a pilot, with autonomy features that reduce the pilot's workload",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "elios3-page",
+            quote: "By reducing pilot workload and reinforcing safety margins",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Indoor inspections of confined, cluttered, dark and dusty spaces, reducing the need for people to enter them",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "elios3-page",
+            quote: "Confined, cluttered, dark, and dusty environments challenge traditional inspection methods",
+          },
+          {
+            source: "elios3-page",
+            quote: "The Elios 3 reduces the need for personnel to enter confined, elevated, or hazardous environments",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "Figures on the page carry footnote numbers (for example 300g3). The quotes stop before them.",
+      "The object-sorting feature needs the app, and the page says performance may vary. That is entered as a limitation.",
+    ],
+    entity: {
+      canonical_name: "Saros Z70",
+      slug: "roborock-saros-z70",
+      deployment_status_code: "commercially_available",
+      summary: "Saros Z70 is a robot vacuum and mop made by Roborock with a folding arm that picks up small household items and moves them out of the way.",
+      non_affiliation_name: "Roborock",
+      categories: ["domestic"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "saros-page",
+        url: "https://us.roborock.com/pages/roborock-saros-z70",
+        publisher: "Roborock",
+        title: "Saros Z70 - Grasp the Future with Intelligence. | Roborock US Official Store",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, the OmniGrip paragraphs (“Sees, Thinks, and Acts”, “Powerful Yet Gentle”) and the suction section.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "A folding five-axis arm that moves obstacles out of the way while it cleans",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "saros-page",
+            quote: "the first mass-produced robotic vacuum with a foldable five-axis mechanical arm",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Recognises household items and puts them in set places, such as socks by the closet",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "saros-page",
+            quote: "The Saros Z70 identifies and relocates household items to their designated spots, as programmed in its software.",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "The arm will not lift items over 300 g (weight sensor)",
+        unit: "g",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "saros-page",
+            quote: "A built-in weight sensor prevents it from lifting items over a safe threshold (300g",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Sorting objects needs the app to be set up, and results vary with software and surroundings",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "saros-page",
+            quote: "App connection and setup are required for the obstacle management feature.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Homes: vacuuming and mopping hard floors and carpets",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "saros-page",
+            quote: "lifts dirt, hair, and debris across surfaces like hardwood, tile, and carpets",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "LaserWeeder is pulled by a tractor rather than driving itself, so its body form is “Other”.",
+      "Yield and cost figures on the page are left out: they are the maker's sales claims. The third-party study quoted there should be entered from the study itself, not from this page.",
+      "The safety warning is entered as a limitation, word for word.",
+    ],
+    entity: {
+      canonical_name: "LaserWeeder G2",
+      slug: "carbon-robotics-laserweeder-g2",
+      deployment_status_code: "commercially_available",
+      summary: "LaserWeeder G2 is a farm implement made by Carbon Robotics. Pulled by a tractor, it uses cameras and AI to find weeds among crops and kills them with lasers, without herbicides.",
+      non_affiliation_name: "Carbon Robotics",
+      categories: ["agricultural"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "laserweeder-page",
+        url: "https://carbonrobotics.com/laserweeder-g2",
+        publisher: "Carbon Robotics",
+        title: "LaserWeeder G2: Boost Crop Yields and Cut Weed Control Costs",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The weeding module list (lasers, cameras, shoot width), the sentence with “Available in sizes” and the laser safety warning.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Each weeding module has two 240 W lasers and three high-resolution cameras",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "farm-work",
+        quotes: [
+          {
+            source: "laserweeder-page",
+            quote: "2 Powerful 240W Lasers",
+          },
+          {
+            source: "laserweeder-page",
+            quote: "3 High-Resolution Cameras",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Weeds without herbicides or mechanical cultivation, without disturbing soil or crop",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "farm-work",
+        quotes: [
+          {
+            source: "laserweeder-page",
+            quote: "all without herbicides or mechanical cultivation",
+          },
+          {
+            source: "laserweeder-page",
+            quote: "No soil disruption or root damage",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Farms; sold in working widths from 8 ft to 40 ft",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "laserweeder-page",
+            quote: "Available in sizes from 8ft to 40ft.",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Class 4 laser product: invisible laser radiation; avoid eye or skin exposure",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "laserweeder-page",
+            quote: "Class 4 Laser Product",
+          },
+          {
+            source: "laserweeder-page",
+            quote: "Invisible laser radiation. Avoid eye or skin exposure to direct or scattered radiation.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A prepared profile by its web address, or undefined. */
