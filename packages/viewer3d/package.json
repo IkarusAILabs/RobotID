@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./hero": "./src/HeroCanvas.tsx",
-    "./explorer": "./src/ExplorerCanvas.tsx"
+    "./explorer": "./src/ExplorerCanvas.tsx",
+    "./model": "./src/ModelCanvas.tsx"
   },
   "sideEffects": false,
   "scripts": {

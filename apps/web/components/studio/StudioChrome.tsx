@@ -13,6 +13,7 @@ export type StudioPath =
   | "/studio/drafts"
   | "/studio/lessons"
   | "/studio/checks"
+  | "/studio/models"
   | "/studio/admin/roles"
   | "/studio/admin/accounts"
   | "/studio/guide";
@@ -40,6 +41,7 @@ export function StudioChrome({
     { href: "/studio/drafts", label: "Early access" },
     { href: "/studio/lessons", label: "Lesson checks" },
     { href: "/studio/checks", label: "Assessed checks" },
+    { href: "/studio/models", label: "3D models" },
     ...(admin
       ? [
           { href: "/studio/admin/roles" as const, label: "Staff roles" },

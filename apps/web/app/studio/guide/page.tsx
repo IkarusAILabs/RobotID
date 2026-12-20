@@ -111,7 +111,7 @@ function Reference(): ReactNode {
           </div>
           <p className="mt-2 text-sm text-ink-secondary">
             &ldquo;Not own&rdquo; means not on work you wrote or last edited. &ldquo;With capability&rdquo; means the
-            person also holds the policy review capability. The database checks every one of these.
+            person also holds the capability named in brackets. The database checks every one of these.
           </p>
         </div>
         <div>

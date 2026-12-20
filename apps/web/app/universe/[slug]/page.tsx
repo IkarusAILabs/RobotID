@@ -16,6 +16,9 @@ import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work"
 import { pageMetadata } from "../../../lib/seo/site";
 import { SLUG_PATTERN } from "../../../lib/studio/parse";
 import { createSupabasePublicClient } from "../../../lib/supabase/public";
+import { LicensedModel } from "../../../components/models/LicensedModel";
+import { liveModelFor, type LiveModel } from "../../../lib/models/published";
+import { FIDELITY_LABELS, licenceAnchor } from "../../../lib/models/records";
 
 /** Static with periodic regeneration; publishing also revalidates this path. */
 export const revalidate = 300;
@@ -99,6 +102,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const evidencedLong = p.deploymentEvidencedOn ? formatLongDate(p.deploymentEvidencedOn) : null;
   const categories = categoriesForProfile(p);
   const policy2d = categories.some((c) => c.policy2dOnly);
+  const liveModel = policy2d ? null : await liveModelFor(p.slug);
   const today = todayIso();
 
   return (
@@ -149,7 +153,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {policy2d ? (
               <p>Shown in 2D by policy: {brand.productName} does not present military or security systems as interactive models.</p>
             ) : (
-              <ProfileMedia name={p.name} bodyForm={p.bodyForm} />
+              <ProfileMedia name={p.name} bodyForm={p.bodyForm} model={liveModel} />
             )}
           </aside>
         </div>
@@ -299,7 +303,22 @@ function WithdrawnProfile({ entry }: { entry: CorrectionEntry }) {
  * The media panel when the profile has no licensed 3D model: an ORIGINAL illustrative model of
  * the same kind of body, clearly labelled, never presented as the product itself.
  */
-function ProfileMedia({ name, bodyForm }: { name: string; bodyForm: string | null }) {
+function ProfileMedia({ name, bodyForm, model }: { name: string; bodyForm: string | null; model: LiveModel | null }) {
+  if (model?.fallback) {
+    return (
+      <LicensedModel
+        name={name}
+        modelUrl={model.modelUrl}
+        fallbackUrl={model.fallbackUrl}
+        altText={model.fallback.altText}
+        fidelity={FIDELITY_LABELS[model.fidelity_label] ?? "Model"}
+        fidelityNote={model.fidelity_note}
+        attribution={model.attribution}
+        spdxId={model.spdx_id}
+        licenceHref={`/licences#${licenceAnchor(model.slug)}`}
+      />
+    );
+  }
   const form = bodyFormByCode(bodyForm);
   if (form?.explorerModel && form.modelPhrase) {
     return (

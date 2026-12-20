@@ -25,13 +25,30 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Gen3 (Kinova) | Studio import only | Ready to import |
 | Oz (Naïo Technologies) | Studio import only | Ready to import |
 | Starship robot (Starship Technologies) | Studio import only | Ready; check the autonomy claim against the rubric |
+| Moxi (Diligent Robotics) | Studio import only | Ready; check the status and the autonomy claim |
+| TIAGo (PAL Robotics) | Studio import only | Ready to import |
+| TALOS (PAL Robotics) | Studio import only | Ready to import |
+| NEO (1X Technologies) | Studio import only | Ready; status “Announced” (orders with a deposit); check the remote-supervision claim against the rubric |
+| Figure 03 (Figure AI) | Studio import only | Ready; status left as “Status unclear” (no sales or deployments on the page) |
+| R1 (Unitree Robotics) | Studio import only | Ready to import |
+| Walker S2 (UBTECH Robotics) | Studio import only | Ready; status left as “Status unclear” (no deliveries named) |
+| Elios 3 (Flyability) | Studio import only | Ready to import |
+| Saros Z70 (Roborock) | Studio import only | Ready to import |
+| LaserWeeder G2 (Carbon Robotics) | Studio import only | Ready to import |
+| Ameca (Engineered Arts) | Studio import only | Ready; from the maker's wiki and press release; check it can still be bought or rented |
+| GR-3 (Fourier) | Studio import only | Ready; from the maker's support documents and press release; status left as “Status unclear” |
+| Agras T50 (DJI) | Studio import only | Ready; from DJI's specifications page and launch announcement; check it is still sold |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Connections.** Every capability claim should have a capability class (Studio → Capability classes lists them; senior editors add or rename classes). The class puts the robot on the public Connections page once that version is published. The prepared profiles already name a class for each capability claim. Classes describe kinds of ability only, never how good a robot is.
 
 **Where a robot appears.** Under "Where this robot appears" on each profile, choose the Robotics Universe categories it belongs in and its body form (four-legged, humanoid, robot arm and so on). Humanoids are placed under Humanoid robots by their body form. The body form also links the profile to an illustrative 3D model of that kind of robot, which is labelled as not the robot itself; a model of the product needs a licence and content checks. Like any other detail, the placement is reviewed and approved before it is published, so for a published profile, reopen it first. The prepared profiles already set both.
 
+**3D models of the robot itself.** Studio → **3D models**. Record the licence first: the source address, the exact commit, the licence, its LICENSE file (the Studio stores the text and its hash), the attribution, the statement of changes and whether logos are gone. Then upload the `.glb` file; the Studio measures it itself and refuses files that need anything outside them. Add a still 2D image of the same model with a description. Someone with the **asset review** capability who did not write the licence record marks it complete, and someone with that capability who did not upload the model records the device budget and content checks and publishes it, on a published profile. A new 2D image resets the content check. The licences page then lists the attribution, the changes and the full licence text. The prepared models and their review notes are in `assets/3d-review/` in the private content repository.
+
 **Faster entry.** The guides marked ready are also in Studio → Profiles → **Import a profile**. Choose the robot and open the maker's page from the link. Find each quote in the table on the page, tick **I opened the page and found every quote in the table on it**, and import. You don't paste anything: the Studio saves its own copy of the page, checks every quote word for word against it, and records your confirmation with your name. If a quote isn't in the copy (the page may have changed), nothing is saved and the message names the quote. Some sites refuse automatic copies (ANYbotics does). For those, open "Only if the Studio can't copy…" and paste just the lines that contain the quotes. Then follow steps 4 onwards of [the Spot guide](first-profile-spot.md): another editor reviews every claim. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too. **Import all prepared profiles**, on the same page, imports every ticked profile in one go under the same rules, and names any that fail. A reviewer who has compared every quote with its source can use **Approve all claims in this profile** instead of approving claims one by one; each is still recorded as their review, and nobody can approve claims they wrote. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too.
+
+**When the maker's product page can't be copied.** Some product pages show nothing without a browser. Look for another page the Studio can copy, in this order: the maker's own manual, wiki or specifications page (T2); the maker's press release, on its site or a newswire (T3); then reputable trade press (T4, entered as “Publicly reported”). Ameca, GR-3 and Agras T50 were prepared this way. Don't use wikis, resellers or directories (T5) for figures.
 
 Not prepared, and why (checked 2026-12-20):
 
@@ -39,7 +56,9 @@ Not prepared, and why (checked 2026-12-20):
 - Agility Digit: the maker's page features Digit 5, which it says is in development with specifications subject to change.
 - KUKA LBR iisy, OTTO and Locus: their pages cover families of models with different figures, not one robot. A profile per model needs that model's own page.
 - Hello Robot Stretch 3: the product address returned "page not found".
-- DJI Agras T50: the page has almost no readable text without a browser, so it can't be copied or checked.
 - Zipline: the page has no robot specifications.
+- Serve Robotics: the home page has animated counters instead of figures, and the robot page returned "page not found". Kiwibot: the address now redirects to another site, which the Studio does not follow.
+- FANUC CRX-10iA (page not found), ABB GoFa and Monarch MK-V (no response in time): try again later.
+- TIAGo Pro: left for a later pass, to avoid two near-identical PAL profiles at once.
 
 The "Studio import only" entries were prepared directly as import data (`apps/web/lib/studio/prepared-profiles.ts`). Every quote was checked against the Studio's own copy of the live page on the date given, and the import page shows each claim, its quote and the notes for editors.
