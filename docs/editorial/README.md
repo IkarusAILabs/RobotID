@@ -27,6 +27,8 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Starship robot (Starship Technologies) | Studio import only | Ready; check the autonomy claim against the rubric |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
+**Connections.** Every capability claim should have a capability class (Studio → Capability classes lists them; senior editors add or rename classes). The class puts the robot on the public Connections page once that version is published. The prepared profiles already name a class for each capability claim. Classes describe kinds of ability only, never how good a robot is.
+
 **Faster entry.** The guides marked ready are also in Studio → Profiles → **Import a profile**. Choose the robot and open the maker's page from the link. Find each quote in the table on the page, tick **I opened the page and found every quote in the table on it**, and import. You don't paste anything: the Studio saves its own copy of the page, checks every quote word for word against it, and records your confirmation with your name. If a quote isn't in the copy (the page may have changed), nothing is saved and the message names the quote. Some sites refuse automatic copies (ANYbotics does). For those, open "Only if the Studio can't copy…" and paste just the lines that contain the quotes. Then follow steps 4 onwards of [the Spot guide](first-profile-spot.md): another editor reviews every claim. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too.
 
 Not prepared, and why (checked 2026-12-20):

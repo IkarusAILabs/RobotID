@@ -79,6 +79,9 @@ export default async function UniversePage() {
             <Link href="/universe/compare">Compare robots side by side</Link>
           </p>
         ) : null}
+        <p className="mb-4">
+          <Link href="/universe/connections">See how robots connect through their capabilities</Link>
+        </p>
 
         {result.kind === "not_configured" ? (
           <div className="featured-empty max-w-3xl" data-testid="universe-empty">

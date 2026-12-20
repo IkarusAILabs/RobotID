@@ -134,6 +134,8 @@ describe("toBrowserProfile", () => {
           lastVerified: null,
           reverifyDue: null,
           taskGroup: "logistics",
+          capabilityStatus: null,
+          capabilityClass: null,
           references: [{ quote: "a verbatim quote" } as never],
         },
       ],

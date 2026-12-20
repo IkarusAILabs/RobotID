@@ -30,6 +30,12 @@ const claimSchema = z.object({
   evidence_class: z.enum(["IV", "MD", "RD", "PR", "UC"]),
   confidence: z.enum(["high", "medium", "low"]),
   capability_status: z.enum(["demonstrated", "claimed", "target"]).optional(),
+  /** Capability class for Connections (a slug from Studio → Capability classes). */
+  capability_class: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .max(60)
+    .optional(),
   task_group: z.string().optional(),
   quotes: z.array(quoteSchema).min(1).max(5),
 });
@@ -86,6 +92,8 @@ function crossCheck(file: ProfileFile): string[] {
     const at = `Claim ${i + 1} (${c.property})`;
     if (c.property === "capability" && !c.capability_status)
       problems.push(`${at} needs a capability status.`);
+    if (c.capability_class && c.property !== "capability")
+      problems.push(`${at} has a capability class but is not a capability.`);
     if (c.task_group && !isWorkTaskGroup(c.task_group))
       problems.push(`${at} names an unknown kind of work.`);
     c.quotes.forEach((q, j) => {
@@ -226,6 +234,7 @@ export function buildImportDoc(
       show_unverified_label: c.confidence === "low" || c.evidence_class === "UC",
       capability_status: c.property === "capability" ? (c.capability_status ?? null) : null,
       task_group: c.task_group ?? null,
+      capability_node: c.property === "capability" ? (c.capability_class ?? null) : null,
       quotes: c.quotes.map((q) => ({
         source: q.source,
         quote: q.quote,

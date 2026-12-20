@@ -174,6 +174,13 @@ test("the complaint form validates and needs the account service", async ({ page
   await expect(page.getByText("Complaints cannot be sent from this copy of the site.")).toBeVisible();
 });
 
+test("connections links from the universe and shows its empty state without a data source", async ({ page }) => {
+  await page.goto("/universe");
+  await page.getByRole("link", { name: "See how robots connect through their capabilities" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Connections" })).toBeVisible();
+  await expect(page.getByTestId("connections-empty")).toContainText("No published relations yet");
+});
+
 test("universe shows the category guide and an empty state without a data source", async ({ page }) => {
   await page.goto("/universe");
   await expect(page.getByTestId("universe-empty")).toBeVisible();
