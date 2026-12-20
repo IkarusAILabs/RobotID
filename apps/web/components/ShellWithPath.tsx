@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { AppShell, type NavItem, type ShellLinkProps } from "@platform/ui";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { AppShell, brand, type NavItem, type ShellLinkProps } from "@platform/ui";
+import { accountActions, hasSessionCookie, parseAccountStatus, type AccountStatus } from "../lib/auth/account-nav";
 
 /**
  * Primary destinations (immersive_redesign.md §3). Only places that exist; account actions are
@@ -14,15 +15,61 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/universe", label: "Robotics Universe" },
   { href: "/explore", label: "Explore" },
   { href: "/ready", label: "Readiness Academy" },
-  { href: "/dreams-nightmares", label: "DREAMS & NIGHTMARES" },
+  { href: "/dreams-nightmares", label: brand.dnModuleName },
   { href: "/ready/cases", label: "Case Studies" },
   { href: "/journey", label: "My Journey" },
 ];
 
-const ACTION_ITEMS: readonly NavItem[] = [
-  { href: "/auth/sign-in", label: "Sign in" },
-  { href: "/auth/sign-up", label: "Create account" },
-];
+// The server's answer about this browser's session (see lib/auth/account-nav.ts). Kept outside
+// React so every page shares one request; null until it arrives.
+let status: AccountStatus | null = null;
+let requested = false;
+const listeners = new Set<() => void>();
+
+function subscribeStatus(onChange: () => void) {
+  listeners.add(onChange);
+  return () => {
+    listeners.delete(onChange);
+  };
+}
+
+function setStatus(next: AccountStatus | null) {
+  status = next;
+  for (const l of listeners) l();
+}
+
+function requestStatus() {
+  if (requested) return;
+  requested = true;
+  fetch("/auth/status", { cache: "no-store", credentials: "same-origin" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((body: unknown) => setStatus(parseAccountStatus(body)))
+    .catch(() => setStatus(null));
+}
+
+function forgetStatus() {
+  requested = false;
+  if (status !== null) setStatus(null);
+}
+
+const noSubscribe = () => () => {};
+
+/** Account links for this browser: signed-out links until a session cookie is seen. */
+function useAccountActions(pathname: string): readonly NavItem[] {
+  // Read on every render (each navigation re-renders the shell), so signing in or out shows
+  // on the next page without a reload.
+  const hasCookie = useSyncExternalStore(noSubscribe, () => hasSessionCookie(document.cookie), () => false);
+  const server = useSyncExternalStore(subscribeStatus, () => status, () => null);
+
+  useEffect(() => {
+    if (hasCookie) requestStatus();
+    else forgetStatus();
+  }, [hasCookie, pathname]);
+
+  // No session cookie means signed out, whatever an earlier answer said.
+  if (!hasCookie) return accountActions({ signedIn: false, staff: false });
+  return accountActions(server ?? { signedIn: true, staff: false });
+}
 
 function NextAnchor({ href, className, children, ...rest }: ShellLinkProps) {
   return (
@@ -44,8 +91,9 @@ export function ShellWithPath({ children }: { children: ReactNode }) {
   // Rendered collapsed from the server so the page does not jump when JavaScript arrives
   // (PERF-01 CLS). With JavaScript off, CSS (@media (scripting: none)) shows the full list.
   const navMenu = { open, onToggle: () => setOpenOn(open ? null : pathname) };
+  const actionItems = useAccountActions(pathname);
   return (
-    <AppShell navItems={NAV_ITEMS} actionItems={ACTION_ITEMS} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu}>
+    <AppShell navItems={NAV_ITEMS} actionItems={actionItems} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu}>
       {children}
     </AppShell>
   );

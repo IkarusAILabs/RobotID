@@ -63,6 +63,13 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await page.goto("/profile");
   await expect(page.getByTestId("profile-staff").getByRole("link", { name: "Staff guide" })).toBeVisible();
 
+  // Staff see the Studio in the site header, next to their profile.
+  await page.goto("/universe");
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.getByRole("link", { name: "Studio", exact: true })).toBeVisible();
+  await expect(primary.getByRole("link", { name: "Your profile" })).toBeVisible();
+  await expect(primary.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+
   // Editors are not admins: the roles page is not theirs.
   await page.goto("/studio/admin/roles");
   await expect(page).toHaveURL(/\/studio$/);

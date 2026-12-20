@@ -435,7 +435,7 @@ journey
 
 ---
 
-### J08 — DREAMS & NIGHTMARES: browsing concepts
+### J08 — Dreams & Nightmares: browsing concepts
 
 | Field | Value |
 |---|---|
@@ -447,7 +447,7 @@ journey
 
 ```mermaid
 journey
-  title J08 Browsing DREAMS and NIGHTMARES
+  title J08 Browsing Dreams and Nightmares
   section Hub
     Arrives via Future Robotics alias: 3: Aisha
     Reads central message and fiction banner: 4: Aisha
@@ -733,7 +733,7 @@ journey
 | Goal | Understand what was earned, why, and what is next, without points, streaks or comparisons |
 | Entry points | Result of J13 re-check; J11/J12 debrief after re-check; Profile |
 | Modules | `academy`, `profile` |
-| Success criteria | Award written only server-side after criteria + spaced re-check; display "Level n · Name" with "reflects learning on RobotID, not a professional qualification"; badge shown with stage ("Sensing & Perception · Apply"); special achievements shown separately with subtitle "DREAMS & NIGHTMARES achievement"; lenses described informationally |
+| Success criteria | Award written only server-side after criteria + spaced re-check; display "Level n · Name" with "reflects learning on RobotID, not a professional qualification"; badge shown with stage ("Sensing & Perception · Apply"); special achievements shown separately with subtitle "Dreams & Nightmares achievement"; lenses described informationally |
 
 ```mermaid
 flowchart TD
@@ -741,7 +741,7 @@ flowchart TD
   W --> N["In-app notice on next visit (no push, no email unless opted in)"]
   N --> R["Rank: 'Level 2 · Robotics Analyst' + qualification disclaimer + unmet criteria for next level"]
   N --> B["Core badge: 'Evidence & Claims · Apply' + evidence list + lens unlocked ('You are ready for the Evidence lens')"]
-  N --> S["Special achievement: 'Lantern' + 'DREAMS & NIGHTMARES achievement' + plain description; no lens, no rank effect"]
+  N --> S["Special achievement: 'Lantern' + 'Dreams & Nightmares achievement' + plain description; no lens, no rank effect"]
   R & B & S --> P["/profile and /academy/achievements"]
 ```
 

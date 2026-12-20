@@ -22,7 +22,7 @@ The same rules apply whether a claim comes from staff or from a contributor's su
 - **Say how strong it is.** "The maker says it lifts 20 kg" (manufacturer documented) is a different claim from "an independent lab measured 20 kg" (independently verified).
 - **Protective readiness only.** We explain how to understand, secure, document, report and plan. We never publish how to disable, jam, capture, hack or attack robots, drones or any other system, and conflict content stays at awareness level.
 - **No scores for people or jobs.** We show which kinds of task robots are deployed, piloted or only demonstrated for, with sources, never a risk score for a person or a job title.
-- **No hype, no dunking.** Neutral wording, no marketing language, and no speculation in the evidence record. Speculation belongs in DREAMS & NIGHTMARES, where it is labelled as such.
+- **No hype, no dunking.** Neutral wording, no marketing language, and no speculation in the evidence record. Speculation belongs in Dreams & Nightmares, where it is labelled as such.
 
 Publishing happens in the Studio, by staff, with four-eyes review. Suggestions from issues go through the same steps.
 

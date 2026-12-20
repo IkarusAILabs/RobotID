@@ -447,7 +447,7 @@ All D&N screens carry the module header, sub-nav and fiction notice. Every conce
 | Field | Specification |
 |---|---|
 | Purpose | Public criteria for ranks, core badges and special achievements (J14) |
-| Primary components | Ranks ("Level n · Name" + "reflects learning on RobotID, not a professional qualification"); eight core badges (Option B names, stage display, criteria, evidence, lens unlocked); separate "DREAMS & NIGHTMARES achievements" section (Daybreak, Lantern, Twin Paths, Signal Reader, Tomorrow's Steward, Foresight Architect) with plain descriptions, criteria and "no lens, no rank effect"; learner overlay shows own status (earned / pending re-check / not yet) |
+| Primary components | Ranks ("Level n · Name" + "reflects learning on RobotID, not a professional qualification"); eight core badges (Option B names, stage display, criteria, evidence, lens unlocked); separate "Dreams & Nightmares achievements" section (Daybreak, Lantern, Twin Paths, Signal Reader, Tomorrow's Steward, Foresight Architect) with plain descriptions, criteria and "no lens, no rank effect"; learner overlay shows own status (earned / pending re-check / not yet) |
 | Data | `progression_levels`, `badges`, `achievement_types`, `special_achievements`, `learning_lenses`; owner: `user_badges`, `user_special_achievements`, `user_progress` |
 | Rendering | Static + learner island |
 | Auth / role | `anon+` |
@@ -643,7 +643,7 @@ All are static, `anon+`, readable offline when cached, linked from the footer, w
 | | Verified 02 Dec| | Verified 28 Nov| | Verified 25 Nov| | Verified 20 Nov|  |
 | +----------------+ +----------------+ +----------------+ +----------------+  |
 |                                                                              |
-| DREAMS & NIGHTMARES                        | FEATURED CASE STUDY             |
+| Dreams & Nightmares                        | FEATURED CASE STUDY             |
 | [SPECULATIVE CONCEPT - FICTIONAL]          | Cobot near-miss on a line       |
 | PROJECT CHRYSALIS  (artist's concept img)  | Role: safety manager - 25 min   |
 | Capsule that becomes a walker. Interactive | Fictionalised - content note    |

@@ -397,7 +397,7 @@ export const SPECIAL_ACHIEVEMENT_VALUES = [
 export const SpecialAchievementSchema = z.enum(SPECIAL_ACHIEVEMENT_VALUES);
 export type SpecialAchievement = (typeof SPECIAL_ACHIEVEMENT_VALUES)[number];
 
-export const SPECIAL_ACHIEVEMENT_SUBTITLE = "DREAMS & NIGHTMARES achievement";
+export const SPECIAL_ACHIEVEMENT_SUBTITLE = "Dreams & Nightmares achievement";
 
 export const SPECIAL_ACHIEVEMENT_INFO: Readonly<
   Record<SpecialAchievement, { readonly name: string; readonly formerlyName: string }>

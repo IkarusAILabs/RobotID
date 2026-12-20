@@ -46,7 +46,7 @@ When in doubt, choose the higher level. It can be lowered later.
 
 ### B. Fiction labelled as fact, or a real robot labelled as fiction
 
-DREAMS & NIGHTMARES concept pages don't exist yet; the hub's labels are in the code. Fix the label by pull request and redeploy, or redeploy the previous commit. If a real robot's profile carries speculative claims, follow playbook A. Severity 2 at least: the separation of evidence and fiction is a core promise.
+Dreams & Nightmares concept pages don't exist yet; the hub's labels are in the code. Fix the label by pull request and redeploy, or redeploy the previous commit. If a real robot's profile carries speculative claims, follow playbook A. Severity 2 at least: the separation of evidence and fiction is a core promise.
 
 ### C. Personal-data breach
 

@@ -113,7 +113,7 @@ Military entries carry the `policy_level_only` notice component (§5.4) and neve
 - No points, streaks or achievement toasts on reading Nightmare content.
 - No "Are you safe?" or second-person threat address.
 
-### 2.6 DREAMS & NIGHTMARES: engaging without sensationalism [BINDING: DL64, DL68; concern C53]
+### 2.6 Dreams & Nightmares: engaging without sensationalism [BINDING: DL64, DL68; concern C53]
 
 The client wants the module visually engaging, "a speculative robotics universe". The design system meets that ambition through **craft, not menace**:
 
@@ -151,7 +151,7 @@ export const brand = {
   productDescriptor: 'an evidence-based robotics and physical-AI learning platform',
   endorsement: 'an Ikarus AI Labs initiative', // DL57
   endorserName: 'Ikarus AI Labs',
-  dnModuleName: 'DREAMS & NIGHTMARES',         // DL25: kept exactly
+  dnModuleName: 'Dreams & Nightmares',         // DL25: kept exactly; title case, not capitals (owner decision 2026-12-20)
   dnModuleAlias: 'Future Robotics',            // DL87: alias only, redirects
   dnTagline: 'A speculative robotics universe by Ikarus AI Labs', // DL64
   wordmark: { kind: 'typeset', family: 'display', weight: 650, tracking: '0.04em', case: 'as-set' }, // renders "RobotID", never "ROBOTID"
@@ -908,7 +908,7 @@ See §3.10 for encodings. **Anatomy:** canvas or SVG graph with legend (shapes, 
 **Special achievements** (Daybreak, Lantern, Twin Paths, Signal Reader, Tomorrow's Steward, Foresight Architect):
 - **Shape:** **rounded hexagon** medallion (distinct silhouette from core badges) with a thin double ring; pictograms drawn from the dawn/dusk vocabulary (Daybreak: sunrise; Lantern: lantern; Twin Paths: forked path with sun and crescent; Signal Reader: waveform with tier glyphs; Tomorrow's Steward: hand holding a seedling-and-gear; Foresight Architect: horizon compass over a plan grid).
 - **Colour:** neutral ink plus a thin amber-to-indigo two-tone ring (twilight). It is not plum, because achievements are real learning, not fiction.
-- **Subtitle (mandatory):** "DREAMS & NIGHTMARES achievement" + one-line plain description; descriptions that refer to concepts say "fictional concepts" (extension spec §5).
+- **Subtitle (mandatory):** "Dreams & Nightmares achievement" + one-line plain description; descriptions that refer to concepts say "fictional concepts" (extension spec §5).
 - Displayed in a **separate section** from core badges, never interleaved (DL82); no lens unlock line.
 
 **States (both).** `notEarned` (outline only, criteria visible: "What this recognises" and "How to earn it"), `inReCheck` ("First pass complete; re-check available from 2026-12-17"), `earned` (filled, date earned, "See your evidence").
@@ -1095,7 +1095,7 @@ The MVP ships in **English (UK)**. The system is built so that more locales can 
 | Area | Rule |
 |---|---|
 | Strings | All UI copy in ICU MessageFormat catalogues (`packages/ui/i18n/{locale}.json` for component strings; app strings in `apps/web/messages`) via `next-intl` [Proposal]. The product name, endorsement and D&N names are variables (§2A) |
-| Label vocabularies | Maturity, evidence class, tier, valence, futures class, status and competency labels are **keyed enums** (e.g. `maturity.existing`) with translations; codes (IV, MD, RD, PR, UC, TRL) stay untranslated and are explained in the legend. "DREAMS & NIGHTMARES" and the fiction banner wording are translated only with editorial approval, because they carry policy meaning |
+| Label vocabularies | Maturity, evidence class, tier, valence, futures class, status and competency labels are **keyed enums** (e.g. `maturity.existing`) with translations; codes (IV, MD, RD, PR, UC, TRL) stay untranslated and are explained in the legend. "Dreams & Nightmares" and the fiction banner wording are translated only with editorial approval, because they carry policy meaning |
 | Pluralisation and gender | ICU plural/select rules; no string concatenation ("12 claims: 2 independently verified…" is one message with plural arguments) |
 | Dates and numbers | `Intl.DateTimeFormat` / `Intl.NumberFormat`; stamps keep ISO dates in all locales for precision, prose uses localised long dates |
 | Layout direction | CSS logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start`, `end`) throughout; `dir` attribute support; icons that imply direction (arrows, timeline) mirror in RTL; the autonomy timeline flips axis direction in RTL |
@@ -1225,7 +1225,7 @@ Relative luminance L = 0.2126 R + 0.7152 G + 0.0722 B on linearised sRGB channel
 | # | Decision | Recommendation | Why it matters | Owner |
 |---|---|---|---|---|
 | D1 | **Core palette and semantic hue assignments**: calibration blue for interaction; teal = Existing/real foundation; amber "dawn" = Dream; indigo "dusk" = Nightmare; plum = fiction; red/green only for system states | Approve as specified (§3) | Locks the "no alarm, never colour-only" grammar across product and marketing | Client + design-system lead |
-| D2 | **Dawn/dusk metaphor and glyphs for Dream/Nightmare/Mixed** (sunrise, crescent, split disc) | Approve | Visual identity of DREAMS & NIGHTMARES without red/green or horror tropes (DNF B3; C53) | Client (module owner) |
+| D2 | **Dawn/dusk metaphor and glyphs for Dream/Nightmare/Mixed** (sunrise, crescent, split disc) | Approve | Visual identity of Dreams & Nightmares without red/green or horror tropes (DNF B3; C53) | Client (module owner) |
 | D3 | **Speculative-concept frame**: plum 45° hatch, square corners, sticky banner, in-canvas opaque plate + 6% diagonal watermark, burned into share cards | Approve; confirm the minimum plate size on OG images (≥ 6% area) | Implements DL76 persistently; must be screenshot-proof | Client; editorial lead |
 | D4 | **AI-imagery label wording.** DL79 adopted "AI-generated illustration — speculative concept" as the visible label; the extension spec I2 caption includes "(artist's concept)"; the coordinator brief for this document used "artist's concept — AI-generated illustration" | Keep the DL79 wording for the on-image badge (short form) and the I2 pattern for the caption (long form, includes "artist's concept"); use "Artist's concept — speculative" for human-made art. Do not introduce a third wording | One consistent, approved string across UI, share cards and C2PA assertions; counsel may refine for EU Art. 50 (C48) | Editorial lead; counsel |
 | D5 | **Typefaces**: Inter + IBM Plex Mono (+ Noto Sans fallback), self-hosted | Approve, subject to a licence check of the exact font files | Identity and i18n coverage; no third-party font requests | Design-system lead |
@@ -1238,4 +1238,4 @@ Relative luminance L = 0.2126 R + 0.7152 G + 0.0722 B on linearised sRGB channel
 | D12 | **Content-note behaviour**: no permanent "don't show again" for gate notes; session-only memory | Approve, or allow a per-user setting after safeguarding-adviser review | Balance between respect for adult choice and C57 guidance | Editorial lead; safeguarding adviser |
 | D13 | **Default theme and auto-rotate**: system theme default; 3D auto-rotate off everywhere (not only under reduced motion) | Approve | Calm defaults; battery; WCAG 2.2.2 | Product owner |
 | D14 | **Package scope name** (originally `@defender/ui`) | Use a neutral internal scope (e.g. `@platform/ui`) to avoid a rename later. Approved (DL147); kept after the RobotID name choice (no `@robotid/*`); the GitHub repository will be `IkarusAILabs/RobotID` | Rename cost (§2A.4) | Tech lead |
-| D15 | **Translation of policy-bearing labels** ("SPECULATIVE CONCEPT — FICTIONAL", "DREAMS & NIGHTMARES") in future locales | Require editorial and counsel approval per locale; DL59 (D&N as a trade mark) still open | Labels carry legal and policy meaning | Client; counsel |
+| D15 | **Translation of policy-bearing labels** ("SPECULATIVE CONCEPT — FICTIONAL", "Dreams & Nightmares") in future locales | Require editorial and counsel approval per locale; DL59 (D&N as a trade mark) still open | Labels carry legal and policy meaning | Client; counsel |

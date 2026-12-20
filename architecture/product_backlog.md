@@ -39,7 +39,7 @@
 | DoD-PRF | Profiles | DoD-X4 | D&N extension: challenges and achievements |
 | DoD-MIL | Military and security | DoD-CS | Case studies |
 | DoD-3D | 3D | DoD-AC | Academy |
-| DoD-DN | DREAMS & NIGHTMARES (strand) | DoD-PS | Privacy and safeguarding |
+| DoD-DN | Dreams & Nightmares (strand) | DoD-PS | Privacy and safeguarding |
 | DoD-X1 | D&N extension: first release | DoD-A11Y | Accessibility |
 | DoD-X2 | D&N extension: each concept | DoD-ACC | Accountability |
 | DoD-LM | Learning measurement | DoD-NM | Naming |
@@ -89,8 +89,8 @@ These are not repeated in each row. A story that breaks one fails review regardl
 | EP-24 | Case-study content (content production) | Stage 6 | 6 | 4 | 1 | 1 | 0 |
 | EP-25 | D&N challenge and Project Dragonfly (`futures`, `cases`) | Stage 6 | 9 | 7 | 1 | 1 | 0 |
 | EP-26 | Observatory (`observatory`) | Stage 7 | 6 | 1 | 4 | 1 | 0 |
-| EP-27 | DREAMS & NIGHTMARES module (`futures`) | Stage 7 | 14 | 13 | 0 | 1 | 0 |
-| EP-28 | DREAMS & NIGHTMARES content production | Stages 4–7 | 7 | 6 | 0 | 0 | 1 |
+| EP-27 | Dreams & Nightmares module (`futures`) | Stage 7 | 14 | 13 | 0 | 1 | 0 |
+| EP-28 | Dreams & Nightmares content production | Stages 4–7 | 7 | 6 | 0 | 0 | 1 |
 | EP-29 | Home (cross-cutting) | Stage 7 | 4 | 3 | 1 | 0 | 0 |
 | EP-30 | Commercial and learning measurement | Stages 7–8 | 5 | 1 | 2 | 0 | 2 |
 | EP-31 | Trust and accountability pages (`trust`) | skeleton Stage 2, content Stage 8 | 9 | 9 | 0 | 0 | 0 |
@@ -109,7 +109,7 @@ These are not repeated in each row. A story that breaks one fails review regardl
 | `evidence` | EP-16, EP-19 |
 | `connections` | EP-17 |
 | `assets` | EP-11, EP-12, EP-13, EP-19 |
-| `futures` (DREAMS & NIGHTMARES) | EP-12, EP-13, EP-25, EP-27, EP-28 |
+| `futures` (Dreams & Nightmares) | EP-12, EP-13, EP-25, EP-27, EP-28 |
 | `cases` | EP-23, EP-24, EP-25 |
 | `academy` | EP-20, EP-21 |
 | `observatory` | EP-26 |
@@ -593,7 +593,7 @@ Scenario: ACA-08 roll-up is server-side
 | ID | Story | Acceptance criteria | Pri | Stg | Size | Depends on | Trace |
 |---|---|---|---|---|---|---|---|
 | PRF-01 | As a **learner** I want a private `/profile` with my dimension profile, rank and progress so that I can see what to work on next | Visible only to me; no comparison with others | M | 5 | M | ACA-04 | B§6; FM-B Profile |
-| PRF-02 | As a **learner** I want core badges and special achievements shown in separate rows with the evidence behind each so that I understand what I earned and why | "DREAMS & NIGHTMARES achievement" subtitle; link to evidence | M | 5 | S | ACA-06, ACA-09 | DL82; DoD-X1 |
+| PRF-02 | As a **learner** I want core badges and special achievements shown in separate rows with the evidence behind each so that I understand what I earned and why | "Dreams & Nightmares achievement" subtitle; link to evidence | M | 5 | S | ACA-06, ACA-09 | DL82; DoD-X1 |
 | PRF-03 | As a **learner** I want settings (reduced motion, content-note preferences, email preferences, analytics opt-out) so that the product suits me | Settings persisted; defaults privacy-protective; analytics opt-out stops all events for the account (#DL163) | M | 5 | S | A11Y-03 | DoD-PS |
 | PRF-04 | As a **learner** I want to export my data so that I can exercise my data rights | Machine-readable export of profile, attempts, evidence, awards | M | 5 | S | — | DoD-PS; UK GDPR |
 | PRF-05 | As a **learner** I want to delete my account and data so that I can leave completely | Deletion cascades; confirmation; backups policy stated; self-service 14-day grace window always ends within one month; "Request erasure of my data" logs an explicit Art. 17 request completed within one month and not cancelled by signing in (#DL165) | M | 5 | S | — | DoD-PS |
@@ -669,7 +669,7 @@ Scenario: DNC-03 harm is averted, never executed
 
 ---
 
-## 9. Stage 7: Observatory and DREAMS & NIGHTMARES launch
+## 9. Stage 7: Observatory and Dreams & Nightmares launch
 
 ### EP-26 Observatory (`observatory`) — Stage 7
 
@@ -682,7 +682,7 @@ Scenario: DNC-03 harm is averted, never executed
 | OBV-05 | As the **tech lead** I want `observatory_snapshots` materialised on a schedule so that the dashboard is fast and reproducible | Snapshot per period; never recomputed retroactively | S | 7 | S | OBV-01 | IIA |
 | OBV-06 | As a **visitor** I want a governance tracker listing instruments cited in Human Safeguards so that I can follow regulation | Instruments only; no counts of concepts | C | L | M | DNM-08 | ES§12; IIA Stage 7 |
 
-### EP-27 DREAMS & NIGHTMARES module (`futures`) — Stage 7
+### EP-27 Dreams & Nightmares module (`futures`) — Stage 7
 
 | ID | Story | Acceptance criteria | Pri | Stg | Size | Depends on | Trace |
 |---|---|---|---|---|---|---|---|
@@ -715,7 +715,7 @@ Scenario: DNM-12 concepts never appear as robots
   And Compare and Connections offer no concept
 ```
 
-### EP-28 DREAMS & NIGHTMARES content production — Stages 4–7
+### EP-28 Dreams & Nightmares content production — Stages 4–7
 
 | ID | Story | Acceptance criteria | Pri | Stg | Size | Depends on | Trace |
 |---|---|---|---|---|---|---|---|
@@ -819,7 +819,7 @@ New supporting items: **POL-19** readiness content policy (protective-only rule,
 
 ### 11.0 Next build slices (Revision 2.8, #DL174)
 
-**Progress (2026-12-11; history only, current status is in §11.0a below):** built — RDY-01 Be ready hub, RDY-04 "Demo or deployment?", RDY-08 kind-of-work tag (Studio and published snapshot), RDY-02 Work and career page (first cut). Also built (2026-12-12): RDY-03 Work and career learning path (five lessons with retrieval questions, `/ready/work/path`) and POL-19 readiness content policy (draft, `docs/editorial/readiness-content-policy.md`; public summary on `/content-policy`). RDY-07 readiness cases started (2026-12-12): two Work and career cases at `/ready/cases`; Home and Conflict case outlines wait for their reviews (`docs/editorial/drafts/`). RDY-05 Home and personal safety and two Home/Conflict RDY-07 cases in signed-in early access at `/ready/members` (owner decision 2026-12-12, readiness content policy §9), not on the open site; reviews still due. Studio draft: staff preview at `/studio/drafts/home-safety` with a Markdown review copy for counsel (EXT-23). Slice 2 is complete in code; the lesson text still needs an editorial review by someone other than the author. Also built (2026-12-11): updating published profiles as new reviewed versions, retiring published claims, public corrections log (`/corrections`, DL38) and withdrawal by a senior editor; private report-an-error form with a Studio inbox. **Phase 4 increment 1 (2026-12-13, immersive_redesign.md §5):** first cut of RDY-09 and the ADR-010 scoring path: the Work and career lesson checks are practice quizzes published from the Studio, a signed-in reader may save answers, the `score-attempt` Edge Function scores them as `scoring_service`, and `/journey` shows the reader's private practice record. Practice creates no evidence (CPF rule 3); ACA held-out banks, evidence, progress and ranks remain open. **Data rights (2026-12-14):** PRF-04 export (`export_my_data`), PRF-05 self-service deletion on `/profile` (14-day grace window) and PRF-07 complaint form on `/privacy#complaint`. **Rights queue (2026-12-14):** explicit Art. 17 request on `/profile` (`request_erasure`), AUTH-08 admin queue at `/studio/admin/accounts` (complaints and requests, deadlines, overdue flags, forward-only status, extensions, email/post logging, erasure on request) and the AUTH-05 removal screen. Not yet: scheduled overdue alerts and email acknowledgements. **Assessed checks (2026-12-14):** engine for ACA-02/ACA-03 (held-out banks, attempt limits, 7-day re-check), ACA-04/ACA-05 (levels and ranks server-side, placeholder thresholds) and PRF-01 (levels and milestone on `/journey`). Content is the open item: the banks (EP-21) must be written, reviewed and imported, and thresholds calibrated. **Scheduled deletion jobs (2026-12-15):** `ops.purge_pending_deletions` and `ops.purge_auth_users` run daily under pg_cron (schedules created by `ops.schedule_maintenance()`); erasure now removes the `auth.users` row too, at once for underage removal and erasure on request (ADR-016). **Core badges and the Academy framework (2026-12-16):** ACA-06 (the eight core badges, awarded server-side from confirmed levels only, each recording the evidence it rests on, never revoked, with lenses unlocked by badges) and ACA-12 (`/academy`, the public competency-framework page with the five competencies, four levels, five ranks, the eight badges and the separate DREAMS & NIGHTMARES achievements). Criteria and thresholds are placeholders pending learning-design calibration; special achievements are catalogue-only until the D&N challenge engine exists.
+**Progress (2026-12-11; history only, current status is in §11.0a below):** built — RDY-01 Be ready hub, RDY-04 "Demo or deployment?", RDY-08 kind-of-work tag (Studio and published snapshot), RDY-02 Work and career page (first cut). Also built (2026-12-12): RDY-03 Work and career learning path (five lessons with retrieval questions, `/ready/work/path`) and POL-19 readiness content policy (draft, `docs/editorial/readiness-content-policy.md`; public summary on `/content-policy`). RDY-07 readiness cases started (2026-12-12): two Work and career cases at `/ready/cases`; Home and Conflict case outlines wait for their reviews (`docs/editorial/drafts/`). RDY-05 Home and personal safety and two Home/Conflict RDY-07 cases in signed-in early access at `/ready/members` (owner decision 2026-12-12, readiness content policy §9), not on the open site; reviews still due. Studio draft: staff preview at `/studio/drafts/home-safety` with a Markdown review copy for counsel (EXT-23). Slice 2 is complete in code; the lesson text still needs an editorial review by someone other than the author. Also built (2026-12-11): updating published profiles as new reviewed versions, retiring published claims, public corrections log (`/corrections`, DL38) and withdrawal by a senior editor; private report-an-error form with a Studio inbox. **Phase 4 increment 1 (2026-12-13, immersive_redesign.md §5):** first cut of RDY-09 and the ADR-010 scoring path: the Work and career lesson checks are practice quizzes published from the Studio, a signed-in reader may save answers, the `score-attempt` Edge Function scores them as `scoring_service`, and `/journey` shows the reader's private practice record. Practice creates no evidence (CPF rule 3); ACA held-out banks, evidence, progress and ranks remain open. **Data rights (2026-12-14):** PRF-04 export (`export_my_data`), PRF-05 self-service deletion on `/profile` (14-day grace window) and PRF-07 complaint form on `/privacy#complaint`. **Rights queue (2026-12-14):** explicit Art. 17 request on `/profile` (`request_erasure`), AUTH-08 admin queue at `/studio/admin/accounts` (complaints and requests, deadlines, overdue flags, forward-only status, extensions, email/post logging, erasure on request) and the AUTH-05 removal screen. Not yet: scheduled overdue alerts and email acknowledgements. **Assessed checks (2026-12-14):** engine for ACA-02/ACA-03 (held-out banks, attempt limits, 7-day re-check), ACA-04/ACA-05 (levels and ranks server-side, placeholder thresholds) and PRF-01 (levels and milestone on `/journey`). Content is the open item: the banks (EP-21) must be written, reviewed and imported, and thresholds calibrated. **Scheduled deletion jobs (2026-12-15):** `ops.purge_pending_deletions` and `ops.purge_auth_users` run daily under pg_cron (schedules created by `ops.schedule_maintenance()`); erasure now removes the `auth.users` row too, at once for underage removal and erasure on request (ADR-016). **Core badges and the Academy framework (2026-12-16):** ACA-06 (the eight core badges, awarded server-side from confirmed levels only, each recording the evidence it rests on, never revoked, with lenses unlocked by badges) and ACA-12 (`/academy`, the public competency-framework page with the five competencies, four levels, five ranks, the eight badges and the separate Dreams & Nightmares achievements). Criteria and thresholds are placeholders pending learning-design calibration; special achievements are catalogue-only until the D&N challenge engine exists.
 
 Slices 1-3 are built (2026-12-11 to 2026-12-16; see Progress above): **"Demo or deployment?"** and the **Be ready** hub (RDY-04, RDY-01), the **Work and career** path with the readiness content policy (RDY-02, RDY-03, RDY-08, POL-19), and published-profile versions, withdrawal and corrections (remaining STU stories). The Phase 4 learning increments are built as well: practice quizzes, assessed checks with levels and ranks, data rights, the rights queue, scheduled deletion jobs, core badges and `/academy`.
 
@@ -830,7 +830,7 @@ What remains, in order (revised 2026-12-16 after the architecture review):
 4. **Home and personal safety** (RDY-05), after counsel review (EXT-23); signed-in early access exists at `/ready/members`, the open launch waits for the reviews.
 5. **Conflict and security** (RDY-06), after policy review.
 
-Then the remaining learning paths, the case-study engine wiring (`packages/case-engine` exists; tables, UI and rubric evidence do not) and DREAMS & NIGHTMARES concept content continue as planned.
+Then the remaining learning paths, the case-study engine wiring (`packages/case-engine` exists; tables, UI and rubric evidence do not) and Dreams & Nightmares concept content continue as planned.
 
 ### 11.0a Status by epic against the roadmap (2026-12-16, last updated 2026-12-19)
 
@@ -888,7 +888,7 @@ Indicative only. Sprints are assumed to be two weeks; no calendar dates are impl
 - **Research Engine MVP** (staging-only, verbatim spans, content filter).
 - **Academy:** seven paths, quizzes, held-out banks, five dimensions, ranks, eight core badges, six special achievements, D&N roll-up, pre/post instruments; private Profile with export and delete.
 - **Case Studies:** one engine, 3–5 civil cases, "Demo or deployment?", rubric with exemplars, red-team.
-- **DREAMS & NIGHTMARES (client DoD):** hub with six subsections; six concepts at brief level; CHRYSALIS and DRAGONFLY fully developed with 3D; SWARM 3D; DRAGONFLY DREAM vs NIGHTMARE comparison; Project Dragonfly case (text/2D); CHRYSALIS and DRAGONFLY challenges; special achievements; 6–8 futures pieces; persistent labelling on every surface.
+- **Dreams & Nightmares (client DoD):** hub with six subsections; six concepts at brief level; CHRYSALIS and DRAGONFLY fully developed with 3D; SWARM 3D; DRAGONFLY DREAM vs NIGHTMARE comparison; Project Dragonfly case (text/2D); CHRYSALIS and DRAGONFLY challenges; special achievements; 6–8 futures pieces; persistent labelling on every surface.
 - **Trust:** About with named editor, funding, policies, corrections log, methods, licences, accessibility statement, privacy and terms.
 - **Readiness:** WCAG 2.2 AA audit, measured budgets, licence completeness, LTBA/DPIA signed with monitoring, naming gate, pen test.
 

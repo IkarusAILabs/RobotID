@@ -10,6 +10,15 @@ test("(c) learner signs in with an email code, sees the profile, is kept out of 
   await expect(page.getByTestId("profile-email")).toHaveText(ACCOUNTS.learner);
   await expectNoAxeViolations(page);
 
+  // The header offers the profile instead of sign-in, on static pages too, and no Studio.
+  await page.goto("/universe");
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  await expect(primary.getByRole("link", { name: "Your profile" })).toBeVisible();
+  await expect(primary.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(primary.getByRole("link", { name: "Create account" })).toHaveCount(0);
+  await expect(primary.getByRole("link", { name: "Studio", exact: true })).toHaveCount(0);
+  await page.goto("/profile");
+
   // Analytics opt-out round trip.
   const optOut = page.getByRole("checkbox", { name: "Opt out of statistics" });
   await optOut.check();
@@ -53,6 +62,7 @@ test("(c) learner signs in with an email code, sees the profile, is kept out of 
   // Sign out (POST), then /profile needs sign-in again.
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/(\?signed-out=1)?$/);
+  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Sign in" })).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.getItem("display-preferences"))).toBeNull();
   await page.goto("/profile");
   await expect(page).toHaveURL(/\/auth\/sign-in\?next=%2Fprofile$/);
