@@ -1994,6 +1994,429 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
     ],
   },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "The maker's product page shows nothing readable without a browser, so this uses the maker's own wiki (manual) and its press release.",
+      "The wiki covers Gen 1 and Gen 2 (61 movements in Gen 2). The press release is from December 2021; check with the maker's site that Ameca can still be bought or rented before keeping “Commercially available”.",
+      "Ameca stands on a weighted base and does not walk: keep the limitation claim.",
+    ],
+    entity: {
+      canonical_name: "Ameca",
+      slug: "engineered-arts-ameca",
+      deployment_status_code: "commercially_available",
+      summary: "Ameca is a humanoid robot made by Engineered Arts for human-robot interaction, known for its expressive face. It stands on a fixed base and is sold or rented, mainly for research, exhibitions and events.",
+      non_affiliation_name: "Engineered Arts",
+      categories: ["humanoid", "research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "ameca-wiki",
+        url: "https://wiki.engineeredarts.co.uk/Ameca",
+        publisher: "Engineered Arts",
+        title: "Ameca - Engineered Arts Wiki",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Overview, “Degrees of movement”, “Installation requirements”, “Mounting” and “Programming” sections.",
+      },
+      {
+        key: "ameca-release",
+        url: "https://www.roboticstomorrow.com/news/2021/12/06/engineered-arts-to-unveil-new-humanoid-robot-at-ces-2022/17923",
+        publisher: "Robotics Tomorrow (Engineered Arts press release)",
+        title: "Engineered Arts to Unveil New Humanoid Robot at CES 2022",
+        tier: "T3",
+        published_at: "2021-12-06",
+        fetch_mode: "full",
+        what_to_copy: "The paragraph starting “The Engineered Arts team can create any robot figure”.",
+      },
+    ],
+    claims: [
+      {
+        property: "degrees_of_freedom",
+        value: "61 articulated movements in the second generation (51 in the first)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ameca-wiki",
+            quote: "There are 61 articulated movements in generation 2 Ameca, and 51 in generation 1 Ameca",
+            locator: "Degrees of movement",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Does not walk: it is mounted on a weighted base",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ameca-wiki",
+            quote: "Ameca is mounted on supplied weighted base",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Indoor use only, at 10 to 30 °C; in public, needs a barrier between visitors and the robot or staff in attendance",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ameca-wiki",
+            quote: "Suitable for indoor use only.",
+          },
+          {
+            source: "ameca-wiki",
+            quote: "a barrier to prevent contact between visitors and Ameca",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Programmable in Python, through an API, and controllable remotely",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "ameca-wiki",
+            quote: "The simplest way to program is using the built in Python IDE",
+          },
+          {
+            source: "ameca-wiki",
+            quote: "Ameca can also be controlled remotely",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "A research platform for human-robot interaction",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ameca-wiki",
+            quote: "Ameca is a humanoid robot platform for human-robot interaction.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Sold, or rented for events and showcases (maker's press release, 2021)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ameca-release",
+            quote: "available for ownership or through an integrated end-to-end rental program for special limited engagements and showcases across the world",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "The maker's product page shows nothing readable without a browser, so this uses Fourier's own support documentation and its launch press release (6 August 2025).",
+      "Status: the press release unveils GR-3 and the documentation describes the product, but neither says it can be ordered or names where it works. “Status unclear” until a source shows sales or deployments.",
+      "Care work (mobility support, rehabilitation) is a future aim in the maker's words, so it is entered as a target, not a capability.",
+    ],
+    entity: {
+      canonical_name: "GR-3",
+      slug: "fourier-gr-3",
+      deployment_status_code: "status_unclear",
+      summary: "GR-3 is a full-size humanoid robot made by Fourier, designed as a social companion with a soft outer shell. The maker aims to extend it to assistive care.",
+      non_affiliation_name: "Fourier",
+      categories: ["humanoid"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "gr3-docs",
+        url: "https://support-old.fftai.com/en/docs/GR-X-Humanoid-Robot/GR3/GR-3_Introduction/",
+        publisher: "Fourier",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "“About GR-3”, “Product Composition” and the parameter tables (weight, walking speed, hand load, battery).",
+      },
+      {
+        key: "gr3-release",
+        url: "https://technode.global/prnasia/meet-gr-3-beyond-function-designed-to-care-fourier-to-unveil-its-first-care-centric-humanoid/",
+        publisher: "TechNode Global (Fourier press release via PR Newswire)",
+        title: "Meet GR-3: Beyond Function, Designed to Care. Fourier to Unveil Its First Care-Centric Humanoid",
+        tier: "T3",
+        published_at: "2025-08-06",
+        fetch_mode: "full",
+        what_to_copy: "The paragraphs on the two roles of the Care-bot, the battery system and the tactile sensors.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "1.65 m",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-docs",
+            quote: "GR-3 stands 165cm tall",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "About 71 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-docs",
+            quote: "weighs 71kg",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "Up to 55: 2 in the head, 3 in the waist, 7 per arm, 6 per leg, and 6 or 12 per hand",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-docs",
+            quote: "Its whole body is equipped with up to 55 degrees of freedom",
+          },
+          {
+            source: "gr3-docs",
+            quote: "Under standard configuration, equipped with 6-DOF dexterous hands; 12-DOF dexterous hands are optionally available",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "Walks at 6.1 km/h (about 1.7 m/s)",
+        unit: "km/h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-docs",
+            quote: "Walking Speed 6.1km/h",
+            locator: "Performance Parameters",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "Up to 3 kg per hand",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-docs",
+            quote: "single-hand load capacity of up to 3 kilograms",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Hot-swappable batteries for operation around the clock (maker's claim)",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "gr3-release",
+            quote: "Equipped with a hot-swappable battery system and intelligent power management, GR-3 supports uninterrupted, around-the-clock operation in real-world environments.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Senses touch with 31 pressure sensors, and sees and hears people to respond to them",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "gr3-release",
+            quote: "Thirty-one distributed pressure sensors enable real-time touch detection.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Designed as a social companion in public settings, for example as a service assistant or a companion for older adults",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "gr3-release",
+            quote: "As a social companion, GR-3 is designed to engage with people in public settings.",
+          },
+          {
+            source: "gr3-release",
+            quote: "a responsive companion for older adults",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Assistive care (mobility support, health monitoring, rehabilitation) is a future aim",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "target",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "gr3-release",
+            quote: "In the future, GR-3 is expected to expand into assistive care.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-20",
+    notes: [
+      "The maker's main product page shows almost no readable text without a browser, so this uses DJI's specifications page and its launch announcement (25 April 2024).",
+      "DJI has since announced newer Agras models. Check on ag.dji.com that the T50 is still sold before keeping “Commercially available”.",
+      "The specifications page title is in another language when copied automatically; type the title from your browser tab.",
+      "Spraying area per hour is the maker's test figure under stated conditions; keep the conditions in the value.",
+    ],
+    entity: {
+      canonical_name: "Agras T50",
+      slug: "dji-agras-t50",
+      deployment_status_code: "commercially_available",
+      summary: "Agras T50 is a large crop-spraying and spreading drone made by DJI for farms, carrying up to 40 kg of liquid or 50 kg of granules.",
+      non_affiliation_name: "DJI",
+      categories: ["agricultural", "drones"],
+      body_form: "multirotor",
+    },
+    sources: [
+      {
+        key: "t50-specs",
+        url: "https://ag.dji.com/t50/specs",
+        publisher: "DJI",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Aircraft, Spray Tank, Spreading System and Phased Array Radar sections.",
+      },
+      {
+        key: "t50-launch",
+        url: "https://www.dji.com/uk/media-center/announcements/dji-agras-t50-and-t25-en",
+        publisher: "DJI",
+        title: "DJI Agras T50 and T25 Expand Aerial Crop Protection Capabilities - DJI United Kingdom",
+        tier: "T3",
+        published_at: "2024-04-25",
+        fetch_mode: "full",
+        what_to_copy: "The paragraphs on the T50, its radars, and the sentence on reservations.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "39.9 kg without battery",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "t50-specs",
+            quote: "39.9 kg (excl. battery)",
+            locator: "Aircraft: Weight",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "40 kg for spraying (40 L tank); 50 kg for spreading (75 L tank)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "t50-specs",
+            quote: "Operating Payload [1] 40 kg",
+          },
+          {
+            source: "t50-specs",
+            quote: "Spread Tank Internal Load [10] 50 kg",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Senses obstacles and follows terrain with two phased-array radars and binocular vision",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "t50-launch",
+            quote: "T50 features dual Active Phased Array Radars and binocular vision sensors.",
+          },
+          {
+            source: "t50-launch",
+            quote: "for intelligent obstacle sensing and bypassing, and Terrain Following over slopes",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Sprays up to 21 hectares an hour in the maker's test (15 L/ha, 11 m width, 7 m/s, 3 m height)",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "farm-work",
+        quotes: [
+          {
+            source: "t50-launch",
+            quote: "which enables efficient spraying of up to 50 acres (21 hectares) per hour",
+          },
+          {
+            source: "t50-launch",
+            quote: "Flight parameters for this test: Dosage of 15 L/ha, spraying width of 11 m, flight speed of 7 m/s, and height of 3 m.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Larger-scale farms: spraying crops and spreading fertiliser or seed",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "t50-launch",
+            quote: "the T50 offers unmatched efficiency for larger-scale growing operations",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Sold through local authorised dealers; reservations opened on 25 April 2024",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "t50-launch",
+            quote: "The Agras T50 and T25 can now be reserved starting April 25. Interested buyers can get pricing from local authorized DJI Agriculture dealers.",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A prepared profile by its web address, or undefined. */

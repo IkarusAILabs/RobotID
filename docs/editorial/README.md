@@ -35,6 +35,9 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Elios 3 (Flyability) | Studio import only | Ready to import |
 | Saros Z70 (Roborock) | Studio import only | Ready to import |
 | LaserWeeder G2 (Carbon Robotics) | Studio import only | Ready to import |
+| Ameca (Engineered Arts) | Studio import only | Ready; from the maker's wiki and press release; check it can still be bought or rented |
+| GR-3 (Fourier) | Studio import only | Ready; from the maker's support documents and press release; status left as “Status unclear” |
+| Agras T50 (DJI) | Studio import only | Ready; from DJI's specifications page and launch announcement; check it is still sold |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Connections.** Every capability claim should have a capability class (Studio → Capability classes lists them; senior editors add or rename classes). The class puts the robot on the public Connections page once that version is published. The prepared profiles already name a class for each capability claim. Classes describe kinds of ability only, never how good a robot is.
@@ -45,15 +48,15 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 
 **Faster entry.** The guides marked ready are also in Studio → Profiles → **Import a profile**. Choose the robot and open the maker's page from the link. Find each quote in the table on the page, tick **I opened the page and found every quote in the table on it**, and import. You don't paste anything: the Studio saves its own copy of the page, checks every quote word for word against it, and records your confirmation with your name. If a quote isn't in the copy (the page may have changed), nothing is saved and the message names the quote. Some sites refuse automatic copies (ANYbotics does). For those, open "Only if the Studio can't copy…" and paste just the lines that contain the quotes. Then follow steps 4 onwards of [the Spot guide](first-profile-spot.md): another editor reviews every claim. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too. **Import all prepared profiles**, on the same page, imports every ticked profile in one go under the same rules, and names any that fail. A reviewer who has compared every quote with its source can use **Approve all claims in this profile** instead of approving claims one by one; each is still recorded as their review, and nobody can approve claims they wrote. When you change a guide, change its entry in `apps/web/lib/studio/prepared-profiles.ts` too.
 
+**When the maker's product page can't be copied.** Some product pages show nothing without a browser. Look for another page the Studio can copy, in this order: the maker's own manual, wiki or specifications page (T2); the maker's press release, on its site or a newswire (T3); then reputable trade press (T4, entered as “Publicly reported”). Ameca, GR-3 and Agras T50 were prepared this way. Don't use wikis, resellers or directories (T5) for figures.
+
 Not prepared, and why (checked 2026-12-20):
 
 - Universal Robots UR5e: its official page has no specifications, and it is not in Universal Robots' current product lists.
 - Agility Digit: the maker's page features Digit 5, which it says is in development with specifications subject to change.
 - KUKA LBR iisy, OTTO and Locus: their pages cover families of models with different figures, not one robot. A profile per model needs that model's own page.
 - Hello Robot Stretch 3: the product address returned "page not found".
-- DJI Agras T50: the page has almost no readable text without a browser, so it can't be copied or checked.
 - Zipline: the page has no robot specifications.
-- Ameca (Engineered Arts) and Fourier GR-3: the pages show no readable text without a browser.
 - Serve Robotics: the home page has animated counters instead of figures, and the robot page returned "page not found". Kiwibot: the address now redirects to another site, which the Studio does not follow.
 - FANUC CRX-10iA (page not found), ABB GoFa and Monarch MK-V (no response in time): try again later.
 - TIAGo Pro: left for a later pass, to avoid two near-identical PAL profiles at once.
