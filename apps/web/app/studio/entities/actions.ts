@@ -8,6 +8,7 @@ import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
 import { SLUG_PATTERN, UUID_PATTERN, slugify } from "../../../lib/studio/parse";
 import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
+import { APPROVE_ALL_CONFIRM_FIELD } from "../../../lib/studio/bulk";
 
 /*
  * ST-03 / ST-04 / ST-13 entity workspace actions. The database is the authority: every RPC
@@ -189,6 +190,50 @@ export async function reviewClaim(_previous: ActionResult, formData: FormData): 
   if (error) return { status: "error", message: studioErrorMessage(error) };
   revalidatePath(entityPage(id));
   redirect(entityPage(id, decision === "accept" ? "claim-approved" : "claim-rejected"));
+}
+
+/**
+ * Approves every claim the reviewer was shown, after they confirm comparing each quote with its
+ * source. One ordinary review per claim, recorded under the reviewer's name; the database
+ * still refuses a claim they wrote or last edited. Stops at the first refusal and says how
+ * many were approved before it.
+ */
+export async function approveAllClaims(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const claimIds = formData.getAll("claimId").filter((v): v is string => typeof v === "string");
+  if (!UUID_PATTERN.test(id) || claimIds.length === 0 || !claimIds.every((c) => UUID_PATTERN.test(c))) {
+    return { status: "error", message: "The claims could not be found. Reload the page." };
+  }
+  if (formData.get(APPROVE_ALL_CONFIRM_FIELD) !== "yes") {
+    return {
+      status: "invalid",
+      fieldErrors: { [APPROVE_ALL_CONFIRM_FIELD]: "Confirm that you compared every quote with its source." },
+    };
+  }
+
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  let approved = 0;
+  for (const claimId of claimIds) {
+    const { error } = await supabase.rpc("record_review", {
+      p_kind: "claim",
+      p_id: claimId,
+      p_stage: "claim",
+      p_decision: "accept",
+      p_checklist: { quote_matches_source: true },
+      p_notes: "Approved with “Approve all claims” after comparing every quote with its source.",
+    });
+    if (error) {
+      revalidatePath(entityPage(id));
+      return {
+        status: "error",
+        message: `Approved ${approved} of ${claimIds.length} claims, then stopped: ${studioErrorMessage(error)} Reload the page to see where it stopped.`,
+      };
+    }
+    approved += 1;
+  }
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, "claims-approved"));
 }
 
 /** Submit for review (runs the automated checks), approve, send onward, or return to draft. */
