@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(18);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -52,11 +52,12 @@ select pg_temp.mk_user('00000000-0000-4000-8000-000000002409');
 
 -- A valid file; tests below change one part of it.
 select set_config('t.doc', jsonb_build_object(
+  'editor_confirmed_read', true,
   'entity', jsonb_build_object('canonical_name', 'Import Bot', 'slug', 'import-bot-024',
     'deployment_status_code', 'commercially_available', 'deployment_status_evidenced_on', '2026-12-20',
     'summary', 'A test robot.', 'non_affiliation_name', 'Example Maker'),
   'sources', jsonb_build_array(jsonb_build_object('key', 'sheet', 'url', 'https://example.test/import-bot',
-    'publisher', 'Example Maker', 'title', 'Import Bot data sheet', 'tier', 'T2', 'fetch_mode', 'full',
+    'publisher', 'Example Maker', 'title', 'Import Bot data sheet', 'tier', 'T2', 'fetch_mode', 'full', 'capture', 'server_copy',
     'text', 'Import Bot data sheet. Payload: 12 kg. Weight: 30 kg with battery.')),
   'claims', jsonb_build_array(
     jsonb_build_object('property', 'payload_kg', 'value_raw_text', '12 kg', 'unit', 'kg', 'evidence_class', 'MD',
@@ -97,6 +98,10 @@ select throws_like($$select public.studio_import_entity_draft(jsonb_set(current_
     '{claims,0,quotes}', '[]'))$$,
   '%every claim needs 1 to 5 quotes%', 'a claim without a quote is refused');
 
+-- 7a: the editor must confirm reading the sources
+select throws_like($$select public.studio_import_entity_draft(current_setting('t.doc')::jsonb - 'editor_confirmed_read')$$,
+  'read_confirmation_required%', 'an import without the read confirmation is refused');
+
 -- 7-9: a valid file creates a draft with proposed claims and checked quotes
 select set_config('t.entity', public.studio_import_entity_draft(current_setting('t.doc')::jsonb)::text, true);
 reset role;
@@ -107,6 +112,12 @@ select is((select count(*) from content.claims where entity_id = current_setting
 select is((select count(*) from content.claim_references r join content.claims c on c.id = r.claim_id
             where c.entity_id = current_setting('t.entity')::uuid and r.quote_verified), 2::bigint,
   'every quote is verified against the stored source text');
+select is((select capture || ':' || (confirmed_by = '00000000-0000-4000-8000-000000002401')::text
+             from editorial.source_read_confirmations where entity_id = current_setting('t.entity')::uuid),
+  'server_copy:true', 'the read confirmation is recorded with the editor and how the text was captured');
+select throws_like($$update editorial.source_read_confirmations set capture = 'editor_paste'
+                     where entity_id = current_setting('t.entity')::uuid$$,
+  'append_only%', 'a read confirmation cannot be changed');
 select set_config('t.claim', (select id from content.claims where entity_id = current_setting('t.entity')::uuid
   and property = 'payload_kg')::text, true);
 set local role authenticated;
@@ -123,6 +134,10 @@ insert into content.entities (kind, canonical_name, slug, model) values ('robot'
 select throws_like($$insert into content.entities (kind, canonical_name, slug, model) values ('robot', 'Model Bot 2', 'model-bot-2-024', 'mb-1')$$,
   '%uq_entities__resolution_key%', 'two robots with the same maker, model and variant still clash');
 set local role authenticated;
+
+select ok((select c.relrowsecurity and c.relforcerowsecurity from pg_catalog.pg_class c
+           where c.oid = 'editorial.source_read_confirmations'::regclass),
+  'read confirmations have forced row-level security');
 
 -- 13-14: four eyes: the importer is the author; another editor reviews
 select throws_like($$select public.record_review('claim',
