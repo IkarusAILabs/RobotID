@@ -310,6 +310,10 @@ export async function publishEntity(_previous: ActionResult, formData: FormData)
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
   revalidatePath("/universe");
+  // Category, Connections and Compare pages list every published profile; refresh them now, not on a later visit.
+  revalidatePath("/universe/category/[code]", "page");
+  revalidatePath("/universe/connections");
+  revalidatePath("/universe/compare");
   revalidatePath("/ready");
   revalidatePath("/ready/demo-or-deployment");
   revalidatePath("/ready/work");

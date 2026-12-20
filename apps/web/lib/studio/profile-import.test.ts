@@ -59,10 +59,10 @@ describe("profile import files", () => {
     expect(preparedProfile("nope")).toBeUndefined();
   });
 
-  it("every prepared profile says what kind of body it has, and places it unless no category fits", () => {
+  it("every prepared profile says what kind of body it has, and is placed in at least one category", () => {
     for (const p of PREPARED_PROFILES) {
       expect(p.entity.body_form, p.entity.slug).toBeDefined();
-      if (p.entity.slug !== "unitree-go2") expect(p.entity.categories?.length, p.entity.slug).toBeGreaterThan(0);
+      expect(p.entity.categories?.length, p.entity.slug).toBeGreaterThan(0);
     }
   });
 

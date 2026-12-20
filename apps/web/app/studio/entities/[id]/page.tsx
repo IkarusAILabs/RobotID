@@ -232,6 +232,11 @@ export default async function EntityWorkspace({
           Readers find the published profile under these categories on the Robotics Universe page. Like every other detail,
           a change is reviewed and approved before it is published.
         </p>
+        {placement.categories.length === 0 && placement.bodyForm !== "humanoid" ? (
+          <p className={notice} data-testid="placement-missing">
+            This profile is in no category, so readers browsing a category won’t find it. Choose at least one category.
+          </p>
+        ) : null}
         {published ? (
           <p className={notice}>To change the placement of a published profile, reopen it with “Update this profile” under Workflow.</p>
         ) : null}

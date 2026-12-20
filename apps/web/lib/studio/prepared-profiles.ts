@@ -256,7 +256,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       deployment_status_code: "commercially_available",
       summary: "Go2 is a four-legged robot made by Unitree Robotics, sold in several versions.",
       non_affiliation_name: "Unitree Robotics",
-      categories: [],
+      categories: ["research"],
       body_form: "quadruped",
     },
     sources: [
