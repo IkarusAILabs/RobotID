@@ -25,9 +25,9 @@ const claim = (id: string, group?: string) => ({
   references: [ref],
 });
 
-function robot(slug: string, claims: unknown[]): ProfileSnapshot {
+function robot(slug: string, claims: unknown[], placement: object = {}): ProfileSnapshot {
   const p = parseProfileSnapshot({
-    entity: { slug, canonical_name: slug, maturity_label: "existing" },
+    entity: { slug, canonical_name: slug, maturity_label: "existing", ...placement },
     claims,
   });
   if (!p) throw new Error("fixture did not parse");
@@ -60,10 +60,26 @@ describe("robot categories", () => {
     ]);
   });
 
-  it("never places anything in form-factor categories without a category field", () => {
+  it("has no kind-of-work tag for form-factor categories", () => {
     for (const code of ["humanoid", "drones"] as const) {
       expect(CATEGORIES.find((c) => c.code === code)?.taskGroups).toEqual([]);
     }
+  });
+
+  it("places a profile in the categories its editors chose, and humanoids by their body form", () => {
+    const dog = robot("dog", [claim("6")], { categories: ["research", "industrial"], body_form: "quadruped" });
+    const walker = robot("walker", [claim("7", "manufacturing")], { body_form: "humanoid" });
+    const old = robot("old", [claim("8")]);
+    expect(categoriesForProfile(dog).map((c) => c.code)).toEqual(["industrial", "research"]);
+    expect(categoriesForProfile(walker).map((c) => c.code)).toEqual(["humanoid", "industrial"]);
+    expect(old.categories).toEqual([]);
+    expect(old.bodyForm).toBeNull();
+    expect(profilesInCategory([dog, walker, old], "humanoid").map((p) => p.slug)).toEqual(["walker"]);
+  });
+
+  it("ignores category codes it does not know", () => {
+    const odd = robot("odd", [claim("9")], { categories: ["weapons"] });
+    expect(categoriesForProfile(odd)).toEqual([]);
   });
 
   it("keeps security and military systems 2D-only and only there", () => {

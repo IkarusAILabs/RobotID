@@ -199,6 +199,8 @@ export function studioErrorMessage(error: unknown): string {
     [/^not_a_capability_claim/, "Only capability claims of robots can have a capability class."],
     [/^unknown_capability_class/, "That capability class does not exist. Choose one from the list."],
     [/^invalid_task_group/, "Choose a kind of work from the list, or none."],
+    [/^invalid_category/, "Choose categories from the list."],
+    [/^invalid_body_form/, "Choose a body form from the list, or none."],
     [/^change_summary_required/, "Say what changed in this version."],
     [/uq_entities__slug|duplicate key.*slug/, "Another profile already uses that web address (slug)."],
     [/uq_entities__resolution_key/, "Another robot already has the same maker, model and variant."],

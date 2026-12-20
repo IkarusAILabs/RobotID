@@ -7,7 +7,7 @@ import { pageMetadata } from "../../lib/seo/site";
 export const metadata: Metadata = pageMetadata({
   title: "Explore robots in 3D",
   description:
-    "Rotate, zoom and inspect an illustrative humanoid and an industrial robot arm. Open each part to learn what it does and how to judge the claims made about it.",
+    "Rotate, zoom and inspect illustrative robots: a humanoid, an industrial arm, a four-legged robot, a mobile robot with an arm and a delivery robot. Open each part to learn what it does and how to judge the claims made about it.",
   path: "/explore",
   siteName: brand.productName,
 });

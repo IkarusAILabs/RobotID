@@ -176,7 +176,7 @@ export default async function JourneyPage() {
               See inside a robot
             </Link>
           </h3>
-          <p className="ds-card__body">Open the parts of a humanoid and an industrial arm in 3D.</p>
+          <p className="ds-card__body">Open the parts of illustrative robots in 3D, from a humanoid to a delivery robot.</p>
         </article>
         <article className="ds-card ds-card--amber">
           <h3 className="ds-card__title">

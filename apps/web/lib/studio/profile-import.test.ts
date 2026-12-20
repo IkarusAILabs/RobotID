@@ -58,6 +58,22 @@ describe("profile import files", () => {
     expect(preparedProfile("nope")).toBeUndefined();
   });
 
+  it("every prepared profile says what kind of body it has, and places it unless no category fits", () => {
+    for (const p of PREPARED_PROFILES) {
+      expect(p.entity.body_form, p.entity.slug).toBeDefined();
+      if (p.entity.slug !== "unitree-go2") expect(p.entity.categories?.length, p.entity.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it("refuses unknown categories and body forms, and passes the placement to the import", () => {
+    const badCategory = { ...file, entity: { ...file.entity, categories: ["weapons"] } };
+    const badForm = { ...file, entity: { ...file.entity, body_form: "tank" } };
+    expect(parseProfileFile(badCategory).ok).toBe(false);
+    expect(parseProfileFile(badForm).ok).toBe(false);
+    const placed = parseProfileFile({ ...file, entity: { ...file.entity, categories: ["research"], body_form: "robot_arm" } });
+    expect(placed.ok).toBe(true);
+  });
+
   it("every prepared capability claim has a capability class for Connections", () => {
     const caps = PREPARED_PROFILES.flatMap((p) => p.claims.filter((c) => c.property === "capability"));
     expect(caps.length).toBeGreaterThan(0);

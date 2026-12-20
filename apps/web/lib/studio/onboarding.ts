@@ -117,6 +117,7 @@ const STEPS: Record<string, GuideStep> = {
       "Find each quote in the table on that page, then tick \"I opened the page and found every quote in the table on it\".",
       "Choose \"Import as a draft\". The Studio copies the page, checks every quote, and creates the profile, source, claims and quotes in one step.",
       "Check that each capability claim has a capability class, so the robot appears on the Connections page once published.",
+      "Under \"Where this robot appears\", check its categories and body form, so readers find it in the Robotics Universe.",
       "To bring in every prepared robot at once, use \"Import all prepared profiles\" on the same page.",
       "For a robot without a prepared guide, use \"New profile\" and add the source and claims yourself.",
     ],

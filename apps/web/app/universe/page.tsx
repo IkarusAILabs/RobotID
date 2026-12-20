@@ -123,7 +123,7 @@ export default async function UniversePage() {
             See how robots are built
           </h2>
           <p className="text-ink-secondary">
-            Rotate, zoom and open the parts of an illustrative humanoid and an industrial arm, then learn how to judge the claims
+            Rotate, zoom and open the parts of illustrative robots, from a humanoid to a delivery robot, then learn how to judge the claims
             made about each part.
           </p>
         </div>

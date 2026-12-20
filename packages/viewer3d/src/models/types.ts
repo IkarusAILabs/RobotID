@@ -1,7 +1,12 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import type { PartState } from "./materials";
 
-export type ModelId = "humanoid" | "industrial-arm";
+export type ModelId =
+  | "humanoid"
+  | "industrial-arm"
+  | "quadruped"
+  | "mobile-manipulator"
+  | "delivery-robot";
 
 export interface ModelProps {
   /** State per part id; parts not listed are at rest. */

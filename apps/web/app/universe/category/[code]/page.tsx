@@ -111,16 +111,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ code:
           <div className="featured-empty max-w-3xl" data-testid="category-empty">
             <p className="mb-2 font-semibold">No published profiles in this category yet.</p>
             <p className="text-ink-secondary">
-              {c.taskGroups.length > 0
-                ? "Profiles appear here once an editor has reviewed them and a second editor has approved them."
-                : "Robots are placed here by their form, which needs a category field in the editorial Studio. Until then, these robots appear under the kind of work they do."}
+              Profiles appear here once an editor has reviewed them and a second editor has approved them.
             </p>
           </div>
         )}
         <p className="mt-4 max-w-prose text-sm text-ink-secondary">
           {c.taskGroups.length > 0
-            ? `How robots are placed here: a published profile appears when one of its reviewed claims describes work in ${c.taskGroups.map((t) => workTaskGroupName(t).toLowerCase()).join(", ")}.`
-            : "How robots are placed here: by form factor, once the Studio records it."}
+            ? `How robots are placed here: editors place a profile here when they review it, and a published profile also appears when one of its reviewed claims describes work in ${c.taskGroups.map((t) => workTaskGroupName(t).toLowerCase()).join(", ")}.`
+            : "How robots are placed here: editors place a profile here by its form when they review it."}
         </p>
       </section>
 

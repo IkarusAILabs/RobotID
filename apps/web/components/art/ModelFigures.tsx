@@ -1,13 +1,16 @@
 import type { ModelId } from "@platform/viewer3d";
 
 /**
- * Flat drawings of the two illustrative models, matching packages/viewer3d. Used for the 2D
+ * Flat drawings of the illustrative models, matching packages/viewer3d. Used for the 2D
  * view of the explorer (design_system.md §5.13.5) and as the hero's poster and fallback.
  * Callout points are in each drawing's viewBox units and mirror the 3D anchors.
  */
 export const FIGURE_VIEWBOX: Record<ModelId, { w: number; h: number }> = {
   humanoid: { w: 400, h: 600 },
   "industrial-arm": { w: 520, h: 400 },
+  quadruped: { w: 520, h: 360 },
+  "mobile-manipulator": { w: 560, h: 460 },
+  "delivery-robot": { w: 460, h: 380 },
 };
 
 export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> = {
@@ -26,6 +29,27 @@ export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> 
     gripper: [426, 128],
     controller: [80, 232],
     safety: [488, 262],
+  },
+  quadruped: {
+    body: [260, 165],
+    legs: [372, 282],
+    sensors: [414, 160],
+    payload: [240, 98],
+    operator: [65, 188],
+  },
+  "mobile-manipulator": {
+    base: [170, 392],
+    mast: [155, 290],
+    arm: [290, 240],
+    gripper: [350, 330],
+    perception: [165, 106],
+  },
+  "delivery-robot": {
+    wheels: [210, 330],
+    cargo: [215, 262],
+    sensors: [330, 256],
+    visibility: [152, 52],
+    connectivity: [270, 194],
   },
 };
 
@@ -279,6 +303,155 @@ export function ArmFigure({
   );
 }
 
+const GLOW_FILTER = (
+  <filter id="fig-glow" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor={AMBER} floodOpacity="0.9" />
+  </filter>
+);
+
+export function QuadrupedFigure({
+  selected = null,
+  className,
+}: {
+  selected?: string | null;
+  className?: string;
+}) {
+  const hips = [170, 350];
+  return (
+    <svg viewBox="0 0 520 360" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="330" x2="510" y2="330" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "operator")}>
+        <line x1="65" y1="200" x2="65" y2="330" stroke={GRAPHITE} strokeWidth="5" />
+        <rect x="45" y="326" width="40" height="6" rx="3" fill={GRAPHITE} />
+        <rect x="28" y="168" width="74" height="44" rx="6" fill={SHELL} transform="rotate(-12 65 190)" />
+        <rect x="35" y="174" width="60" height="32" rx="3" fill={BLUE} transform="rotate(-12 65 190)" />
+      </g>
+      <g style={hl(selected, "legs")}>
+        {hips.map((x) => (
+          <g key={x}>
+            <line x1={x} y1="172" x2={x + 22} y2="250" stroke={SHELL_SHADE} strokeWidth="16" strokeLinecap="round" />
+            <line x1={x + 22} y1="250" x2={x - 4} y2="318" stroke={GRAPHITE} strokeWidth="11" strokeLinecap="round" />
+            <circle cx={x} cy="172" r="13" fill={GRAPHITE} />
+            <circle cx={x + 22} cy="250" r="9" fill={GRAPHITE} />
+            <circle cx={x - 4} cy="320" r="8" fill={JOINT} />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "body")}>
+        <rect x="130" y="138" width="262" height="52" rx="18" fill={SHELL} />
+        <rect x="160" y="168" width="200" height="12" rx="4" fill={GRAPHITE} />
+        <rect x="200" y="160" width="90" height="4" rx="2" fill={TEAL} />
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <rect x="386" y="138" width="40" height="46" rx="10" fill={GRAPHITE} />
+        <circle cx="418" cy="154" r="6" fill={JOINT} stroke={BLUE} strokeWidth="1.5" />
+        <rect x="408" y="172" width="16" height="3" rx="1.5" fill={BLUE} />
+      </g>
+      <g style={hl(selected, "payload")}>
+        <rect x="160" y="130" width="200" height="6" rx="2" fill={GRAPHITE} />
+        <rect x="200" y="106" width="84" height="26" rx="6" fill="#3d6fae" />
+        <rect x="226" y="92" width="32" height="16" rx="4" fill={GRAPHITE} />
+        <rect x="226" y="98" width="32" height="3" fill={TEAL} />
+      </g>
+    </svg>
+  );
+}
+
+export function MobileManipulatorFigure({
+  selected = null,
+  className,
+}: {
+  selected?: string | null;
+  className?: string;
+}) {
+  const boxes = [
+    [380, 360],
+    [380, 290],
+    [455, 360],
+  ] as const;
+  return (
+    <svg viewBox="0 0 560 460" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="432" x2="550" y2="432" stroke={TEAL} strokeOpacity="0.3" />
+      {boxes.map(([x, y]) => (
+        <rect key={`${x}:${y}`} x={x} y={y} width="70" height="70" rx="3" fill="#b98d5a" stroke="#8a6a44" />
+      ))}
+      <g style={hl(selected, "base")}>
+        <rect x="60" y="352" width="220" height="64" rx="12" fill={GRAPHITE} />
+        <rect x="66" y="346" width="208" height="8" rx="3" fill={SHELL} />
+        <rect x="80" y="392" width="180" height="4" rx="2" fill={AMBER} />
+        <circle cx="92" cy="418" r="14" fill={JOINT} />
+        <circle cx="248" cy="418" r="14" fill={JOINT} />
+      </g>
+      <g style={hl(selected, "mast")}>
+        <rect x="118" y="336" width="74" height="12" rx="4" fill={GRAPHITE} />
+        <rect x="140" y="124" width="30" height="214" rx="6" fill={SHELL} />
+      </g>
+      <g style={hl(selected, "perception")}>
+        <rect x="128" y="88" width="72" height="36" rx="8" fill={GRAPHITE} />
+        <rect x="180" y="96" width="16" height="18" rx="2" fill={JOINT} stroke={BLUE} strokeWidth="1.5" />
+      </g>
+      <g style={hl(selected, "arm")}>
+        <line x1="155" y1="210" x2="292" y2="242" stroke={SHELL_SHADE} strokeWidth="22" strokeLinecap="round" />
+        <line x1="292" y1="242" x2="338" y2="328" stroke={SHELL} strokeWidth="18" strokeLinecap="round" />
+        <circle cx="155" cy="210" r="17" fill={GRAPHITE} />
+        <circle cx="292" cy="242" r="13" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "gripper")}>
+        <rect x="336" y="300" width="14" height="60" rx="3" fill="#3d6fae" />
+        {[310, 326, 342].map((y) => (
+          <rect key={y} x="350" y={y} width="8" height="10" rx="2" fill={JOINT} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+export function DeliveryRobotFigure({
+  selected = null,
+  className,
+}: {
+  selected?: string | null;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="0 0 460 380" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="352" x2="450" y2="352" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "visibility")}>
+        <line x1="130" y1="204" x2="130" y2="40" stroke={GRAPHITE} strokeWidth="3" />
+        <path d="M130 40 L172 50 L130 62 Z" fill={AMBER} />
+        <rect x="94" y="282" width="6" height="10" rx="2" fill={AMBER} />
+        <rect x="336" y="282" width="6" height="10" rx="2" fill={BLUE} />
+      </g>
+      <g style={hl(selected, "wheels")}>
+        <rect x="120" y="308" width="180" height="6" rx="3" fill={GRAPHITE} />
+        {[130, 210, 290].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="330" r="21" fill={JOINT} />
+            <circle cx={x} cy="330" r="8" fill={GRAPHITE} />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "cargo")}>
+        <rect x="100" y="218" width="236" height="94" rx="18" fill={SHELL} />
+        <rect x="106" y="198" width="224" height="24" rx="10" fill={SHELL_SHADE} />
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <rect x="322" y="236" width="14" height="44" rx="4" fill={GRAPHITE} />
+        {[244, 258, 272].map((y) => (
+          <circle key={y} cx="329" cy={y} r="4" fill={JOINT} stroke={BLUE} strokeWidth="1" />
+        ))}
+      </g>
+      <g style={hl(selected, "connectivity")}>
+        <ellipse cx="270" cy="196" rx="20" ry="6" fill={GRAPHITE} />
+        <ellipse cx="270" cy="193" rx="12" ry="3" fill={TEAL} />
+      </g>
+    </svg>
+  );
+}
+
 export function ModelFigure({
   model,
   selected,
@@ -289,5 +462,16 @@ export function ModelFigure({
   className?: string;
 }) {
   const props = { selected: selected ?? null, ...(className ? { className } : {}) };
-  return model === "humanoid" ? <HumanoidFigure {...props} /> : <ArmFigure {...props} />;
+  switch (model) {
+    case "humanoid":
+      return <HumanoidFigure {...props} />;
+    case "industrial-arm":
+      return <ArmFigure {...props} />;
+    case "quadruped":
+      return <QuadrupedFigure {...props} />;
+    case "mobile-manipulator":
+      return <MobileManipulatorFigure {...props} />;
+    case "delivery-robot":
+      return <DeliveryRobotFigure {...props} />;
+  }
 }

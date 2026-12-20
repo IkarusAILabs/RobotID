@@ -57,6 +57,8 @@ const entitySchema = z.object({
   summary: z.string().nullish(),
   non_affiliation_name: z.string().nullish(),
   last_verified_at: z.string().nullish(),
+  categories: z.array(z.string()).nullish(),
+  body_form: z.string().nullish(),
 });
 
 const snapshotSchema = z.object({
@@ -114,6 +116,10 @@ export interface ProfileSnapshot {
   lastVerified: string | null;
   /** The earliest re-verification date among the claims, if any snapshot carries one. */
   nextCheckDue: string | null;
+  /** Universe category codes set on the profile in the Studio (lib/universe/categories.ts). */
+  categories: string[];
+  /** Body plan code set in the Studio (lib/universe/body-forms.ts), or null. */
+  bodyForm: string | null;
   claims: ProfileClaim[];
 }
 
@@ -190,6 +196,8 @@ export function parseProfileSnapshot(raw: unknown): ProfileSnapshot | null {
     nonAffiliationName: e.non_affiliation_name ?? null,
     lastVerified: isoDay(e.last_verified_at) ?? claimDates[0] ?? null,
     nextCheckDue: claims.map((c) => c.reverifyDue).filter((d): d is string => d !== null).sort()[0] ?? null,
+    categories: e.categories ?? [],
+    bodyForm: e.body_form ?? null,
     claims,
   };
 }

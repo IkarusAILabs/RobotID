@@ -19,6 +19,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Spot is a four-legged mobile robot made by Boston Dynamics. It is used mainly for industrial sensing and inspection, carrying sensors on its back.",
       non_affiliation_name: "Boston Dynamics",
+      categories: ["industrial"],
+      body_form: "quadruped",
     },
     sources: [
       {
@@ -126,6 +128,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "ANYmal is a four-legged robot made by ANYbotics for autonomous inspection in industrial plants.",
       non_affiliation_name: "ANYbotics",
+      categories: ["industrial"],
+      body_form: "quadruped",
     },
     sources: [
       {
@@ -193,6 +197,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       deployment_status_code: "commercially_available",
       summary: "Go2 is a four-legged robot made by Unitree Robotics, sold in several versions.",
       non_affiliation_name: "Unitree Robotics",
+      categories: [],
+      body_form: "quadruped",
     },
     sources: [
       {
@@ -245,6 +251,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "G1 is a humanoid robot made by Unitree Robotics, sold in a standard and an EDU version.",
       non_affiliation_name: "Unitree Robotics",
+      categories: ["humanoid"],
+      body_form: "humanoid",
     },
     sources: [
       {
@@ -300,6 +308,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Franka Research 3 is a robot arm with seven joints made by Franka Robotics in Germany, built for robotics research.",
       non_affiliation_name: "Franka Robotics",
+      categories: ["research"],
+      body_form: "robot_arm",
     },
     sources: [
       {
@@ -384,6 +394,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Booster T2 is a humanoid robot made by Booster Robotics as a platform for developers, sold in an Education and a Professional version.",
       non_affiliation_name: "Booster Robotics",
+      categories: ["humanoid", "research"],
+      body_form: "humanoid",
     },
     sources: [
       {
@@ -456,6 +468,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Stretch is a mobile robot made by Boston Dynamics for handling boxes in warehouses, such as unloading trailers and containers.",
       non_affiliation_name: "Boston Dynamics",
+      categories: ["industrial"],
+      body_form: "mobile_manipulator",
     },
     sources: [
       {
@@ -542,6 +556,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       deployment_status_code: "status_unclear",
       summary: "B2 is an industrial four-legged robot made by Unitree Robotics.",
       non_affiliation_name: "Unitree Robotics",
+      categories: ["industrial"],
+      body_form: "quadruped",
     },
     sources: [
       {
@@ -604,6 +620,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "H1 is a full-size humanoid robot made by Unitree Robotics. A later, heavier version, H1-2, is listed on the same page.",
       non_affiliation_name: "Unitree Robotics",
+      categories: ["humanoid"],
+      body_form: "humanoid",
     },
     sources: [
       {
@@ -669,6 +687,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Gen3 is a lightweight robot arm made by Kinova for research and professional use, with six or seven joints.",
       non_affiliation_name: "Kinova",
+      categories: ["research"],
+      body_form: "robot_arm",
     },
     sources: [
       {
@@ -756,6 +776,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "Oz is a small autonomous farm robot made by Naïo Technologies in France, for sowing and weeding in market gardens and specialty crops.",
       non_affiliation_name: "Naïo Technologies",
+      categories: ["agricultural"],
+      body_form: "wheeled_field",
     },
     sources: [
       {
@@ -839,6 +861,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "The Starship robot is a small six-wheeled robot made by Starship Technologies that delivers food, groceries and supplies on sidewalks and at industrial sites.",
       non_affiliation_name: "Starship Technologies",
+      categories: ["mobility"],
+      body_form: "wheeled_delivery",
     },
     sources: [
       {

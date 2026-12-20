@@ -9,7 +9,10 @@ import { ViewerErrorBoundary } from "./ErrorBoundary";
 import type { PartState } from "./models/materials";
 import { Humanoid } from "./models/Humanoid";
 import { IndustrialArm } from "./models/IndustrialArm";
-import type { ModelId } from "./models/types";
+import { DeliveryRobot } from "./models/DeliveryRobot";
+import { MobileManipulator } from "./models/MobileManipulator";
+import { Quadruped } from "./models/Quadruped";
+import type { ModelId, ModelProps } from "./models/types";
 import { configureRenderer, DPR_RANGE, rendererOptions } from "./renderer";
 import { MODEL_SCENES } from "./scenes";
 import { Stage } from "./Stage";
@@ -82,11 +85,26 @@ export default function ExplorerCanvas(props: ExplorerCanvasProps) {
         style={{ cursor: hovered ? "pointer" : "grab", touchAction: "none" }}
         aria-hidden="true"
       >
-        <Stage floorRadius={model === "industrial-arm" ? 2.6 : 2.2} />
-        {model === "humanoid" ? <Humanoid {...modelProps} /> : <IndustrialArm {...modelProps} />}
+        <Stage floorRadius={model === "industrial-arm" || model === "mobile-manipulator" ? 2.6 : 2.2} />
+        <ModelBody model={model} {...modelProps} />
         <CameraRig key={model} config={scene} reducedMotion={reducedMotion} apiRef={apiRef} />
         <HotspotProjector parts={scene.parts} markers={markers} center={scene.target} />
       </Canvas>
     </ViewerErrorBoundary>
   );
+}
+
+function ModelBody({ model, ...props }: { model: ModelId } & ModelProps) {
+  switch (model) {
+    case "humanoid":
+      return <Humanoid {...props} />;
+    case "industrial-arm":
+      return <IndustrialArm {...props} />;
+    case "quadruped":
+      return <Quadruped {...props} />;
+    case "mobile-manipulator":
+      return <MobileManipulator {...props} />;
+    case "delivery-robot":
+      return <DeliveryRobot {...props} />;
+  }
 }

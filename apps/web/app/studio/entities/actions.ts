@@ -10,6 +10,8 @@ import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "..
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
 import { APPROVE_ALL_CONFIRM_FIELD } from "../../../lib/studio/bulk";
 import { CAPABILITY_SLUG_PATTERN } from "../../../lib/studio/capabilities";
+import { isBodyFormCode } from "../../../lib/universe/body-forms";
+import { isCategoryCode } from "../../../lib/universe/categories";
 
 /*
  * ST-03 / ST-04 / ST-13 entity workspace actions. The database is the authority: every RPC
@@ -444,4 +446,27 @@ export async function linkCapability(_previous: ActionResult, formData: FormData
   if (error) return { status: "error", message: studioErrorMessage(error) };
   revalidatePath(entityPage(entityId));
   redirect(entityPage(entityId, "capability-linked"));
+}
+
+/** Where the profile appears in the Robotics Universe, and its body plan (reviewed with the profile). */
+export async function savePlacement(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
+  const categories = formData.getAll("category").filter((v): v is string => typeof v === "string");
+  const bodyForm = text(formData, "body_form");
+  const errors: FieldErrors = {};
+  if (!categories.every(isCategoryCode)) errors["placement-categories"] = "Choose categories from the list.";
+  if (bodyForm && !isBodyFormCode(bodyForm)) errors["placement-body-form"] = "Choose a body form from the list, or none.";
+  if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_set_entity_placement", {
+    p_id: id,
+    p_category_codes: categories,
+    p_body_form: bodyForm,
+  });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, "placement-saved"));
 }
