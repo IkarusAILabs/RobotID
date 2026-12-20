@@ -318,7 +318,7 @@ begin
   update content.asset_licences
      set status = p_decision::content.licence_status,
          reviewer_id = v_actor,
-         reviewed_on = pg_catalog.current_date
+         reviewed_on = current_date
    where id = p_id;
   perform pg_catalog.set_config('app.workflow_txn', 'off', true);
 end;
