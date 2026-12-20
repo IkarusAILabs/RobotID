@@ -191,3 +191,31 @@ export function CheckboxField({
     </div>
   );
 }
+
+/** A file picker. The server measures and checks what is chosen. */
+export function FileField({
+  id,
+  name,
+  label,
+  hint,
+  accept,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint?: string;
+  accept?: string;
+}) {
+  return (
+    <Wrap id={id} label={label} hint={hint}>
+      <input
+        id={id}
+        name={name}
+        type="file"
+        accept={accept}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className="max-w-md text-ink"
+      />
+    </Wrap>
+  );
+}

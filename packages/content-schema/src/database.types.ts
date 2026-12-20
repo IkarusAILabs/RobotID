@@ -139,6 +139,9 @@ isOneToOne: false
 "publish_entity":
 { Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
                            },
+"published_models":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "record_age_screen":
 { Args: { "p_client_hint"?: string,"p_date_of_birth": string,"p_screen_version": string,"p_terms_version": string }; Returns: {
               "age_screen_id": string,"outcome": string
@@ -184,11 +187,17 @@ isOneToOne: false
 "studio_add_claim":
 { Args: { "p_entity_id": string,"p_fields": Json }; Returns: string
                            },
+"studio_add_model":
+{ Args: { "p_fields": Json }; Returns: string
+                           },
 "studio_add_reference":
 { Args: { "p_claim_id": string,"p_locator"?: string,"p_quote": string,"p_snapshot_id": string }; Returns: string
                            },
 "studio_add_source_snapshot":
 { Args: { "p_archived_url"?: string,"p_fetch_mode": string,"p_published_at": string,"p_publisher": string,"p_text": string,"p_tier": string,"p_title": string,"p_url": string }; Returns: string
+                           },
+"studio_archive_model":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "studio_assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -240,8 +249,14 @@ isOneToOne: false
 "studio_member_documents":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_models":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "studio_practice_quizzes":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_publish_model":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "studio_reopen_entity":
 { Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
@@ -251,6 +266,12 @@ isOneToOne: false
                            },
 "studio_reverify_claim":
 { Args: { "p_claim_id": string,"p_note": string }; Returns: Json
+                           },
+"studio_review_asset_licence":
+{ Args: { "p_decision": string,"p_id": string }; Returns: undefined
+                           },
+"studio_save_asset_licence":
+{ Args: { "p_fields": Json,"p_id"?: string }; Returns: string
                            },
 "studio_save_capability_node":
 { Args: { "p_description": string,"p_name": string,"p_slug": string }; Returns: undefined
@@ -266,6 +287,12 @@ isOneToOne: false
                            },
 "studio_set_error_report_status":
 { Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"studio_set_model_checks":
+{ Args: { "p_content_policy": string,"p_device_budget": string,"p_id": string }; Returns: undefined
+                           },
+"studio_set_model_fallback":
+{ Args: { "p_alt_text": string,"p_id": string,"p_storage_path": string }; Returns: undefined
                            },
 "studio_sources":
 { Args: Record<PropertyKey, never>; Returns: Json

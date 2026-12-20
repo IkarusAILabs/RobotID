@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
   env: { BUILD_COMMIT: buildCommit(), BUILD_TIME: new Date().toISOString() },
   reactStrictMode: true,
   poweredByHeader: false,
+  // Studio uploads 3D models (at most 8 MB, lib/models/glb.ts) through a server action.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   transpilePackages: ["@platform/ui", "@platform/viewer3d", "@platform/content-schema"],
   outputFileTracingRoot: workspaceRoot,
   turbopack: {

@@ -396,7 +396,7 @@ export const GUIDE_PERMISSIONS: readonly { task: string; editor: Permission; sen
   { task: "Editorial review and approval", editor: "not_own", senior: "not_own", admin: "not_own" },
   { task: "Publish an approved profile", editor: "yes", senior: "yes", admin: "yes" },
   { task: "Publish a sensitive profile", editor: "no", senior: "yes", admin: "yes" },
-  { task: "Policy review and uplift test", editor: "capability", senior: "capability", admin: "capability" },
+  { task: "Policy review and uplift test (policy review)", editor: "capability", senior: "capability", admin: "capability" },
   { task: "Second approval on a sensitive profile", editor: "no", senior: "not_own", admin: "no" },
   { task: "Update a profile, log corrections, retire claims", editor: "yes", senior: "yes", admin: "yes" },
   { task: "Re-verify a claim that is due", editor: "not_own", senior: "not_own", admin: "not_own" },
@@ -404,6 +404,8 @@ export const GUIDE_PERMISSIONS: readonly { task: string; editor: Permission; sen
   { task: "Withdraw a profile", editor: "no", senior: "yes", admin: "yes" },
   { task: "Import or remove early-access content", editor: "no", senior: "yes", admin: "yes" },
   { task: "Publish lesson checks, import assessed checks", editor: "no", senior: "yes", admin: "yes" },
+  { task: "Record a 3D model licence, upload a model and its 2D image", editor: "yes", senior: "yes", admin: "yes" },
+  { task: "Review a model licence; check and publish a model (asset review)", editor: "capability", senior: "capability", admin: "capability" },
   { task: "Manage staff roles", editor: "no", senior: "no", admin: "yes" },
   { task: "Accounts, complaints and data-rights requests", editor: "no", senior: "no", admin: "yes" },
 ];
