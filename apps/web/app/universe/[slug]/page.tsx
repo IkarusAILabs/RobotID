@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
-import { propertyLabel } from "../../../lib/profile/properties";
+import { isSoftwareClaim, propertyLabel } from "../../../lib/profile/properties";
 import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
@@ -105,6 +105,71 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const liveModel = policy2d ? null : await liveModelFor(p.slug);
   const today = todayIso();
 
+  const softwareClaims = p.claims.filter(isSoftwareClaim);
+  const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c));
+  const claimCard = (c: ProfileSnapshot["claims"][number]) => (
+        <div key={c.id} className="rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
+          <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
+          <dd>
+            <p className="mb-2 text-xl">{claimValueText(c)}</p>
+            <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
+              <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
+              {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
+              {c.unverified && c.evidenceClass !== "UC" ? <span className="font-semibold">Unverified</span> : null}
+              {c.disputed ? <span className="font-semibold">Disputed</span> : null}
+              {c.inference ? <span>Editorial inference</span> : null}
+              {c.capabilityStatus ? <span>{STATUS_LABEL[c.capabilityStatus]}</span> : null}
+              {c.capabilityClass ? (
+                <Link href={`/universe/connections#capability-${c.capabilityClass.slug}`}>
+                  Connections: {c.capabilityClass.name}
+                </Link>
+              ) : null}
+              {c.taskGroup && isWorkTaskGroup(c.taskGroup) ? (
+                <Link href={`/ready/work#${c.taskGroup}`}>Kind of work: {workTaskGroupName(c.taskGroup)}</Link>
+              ) : null}
+              {c.lastVerified ? (
+                <LastVerified date={c.lastVerified} dueForReverification={isDueForReverification(c.reverifyDue, today)} />
+              ) : null}
+            </p>
+            <details>
+              <summary className="cursor-pointer">
+                {c.references.length === 1 ? "Source" : `Sources (${c.references.length})`}
+              </summary>
+              <ul className="mt-2 grid gap-3">
+                {c.references.map((r, i) => (
+                  <li key={i}>
+                    <blockquote className="mb-1 border-l-4 border-subtle pl-3">“{r.quote}”</blockquote>
+                    <p className="text-sm">
+                      {r.url ? (
+                        <a href={r.url} rel="noopener noreferrer">
+                          {r.title ?? r.url}
+                        </a>
+                      ) : (
+                        (r.title ?? "Untitled source")
+                      )}
+                      {r.publisher ? `, ${r.publisher}` : ""}
+                      {r.locator ? ` (${r.locator})` : ""}
+                    </p>
+                    <p className="text-sm text-ink-secondary">
+                      {r.publishedOn ? `Published ${r.publishedOn}. ` : ""}
+                      {r.retrievedOn ? `Read ${r.retrievedOn}, ${r.fetchModeLabel}.` : `Source ${r.fetchModeLabel}.`}
+                      {r.archivedUrl ? (
+                        <>
+                          {" "}
+                          <a href={r.archivedUrl} rel="noopener noreferrer">
+                            Archived copy
+                          </a>
+                        </>
+                      ) : null}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </dd>
+        </div>
+  );
+
   return (
     <article aria-labelledby="profile-title">
       <header className="ds-bleed ds-space page-head">
@@ -176,6 +241,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
         </p>
       </section>
 
+      <section aria-labelledby="software-title" className="mb-8" data-testid="profile-software">
+        <h2 id="software-title" className="mb-2 text-2xl font-semibold">
+          Software stack
+        </h2>
+        <p className="mb-4 max-w-prose text-ink-secondary">
+          The software the robot runs and is programmed with: operating system, frameworks, developer kits, AI models and
+          apps, as its sources describe them.
+        </p>
+        {softwareClaims.length > 0 ? (
+          <dl className="grid gap-6">{softwareClaims.map(claimCard)}</dl>
+        ) : (
+          <p className="max-w-prose">No software stack is documented for this profile yet.</p>
+        )}
+      </section>
+
       <section aria-labelledby="claims-title" className="mb-8">
         <h2 id="claims-title" className="mb-2 text-2xl font-semibold">
           What the evidence says
@@ -185,68 +265,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           <Link href="/methods">How we label evidence</Link>.
         </p>
         <dl className="grid gap-6">
-          {p.claims.map((c) => (
-            <div key={c.id} className="rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
-              <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
-              <dd>
-                <p className="mb-2 text-xl">{claimValueText(c)}</p>
-                <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
-                  <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
-                  {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
-                  {c.unverified && c.evidenceClass !== "UC" ? <span className="font-semibold">Unverified</span> : null}
-                  {c.disputed ? <span className="font-semibold">Disputed</span> : null}
-                  {c.inference ? <span>Editorial inference</span> : null}
-                  {c.capabilityStatus ? <span>{STATUS_LABEL[c.capabilityStatus]}</span> : null}
-                  {c.capabilityClass ? (
-                    <Link href={`/universe/connections#capability-${c.capabilityClass.slug}`}>
-                      Connections: {c.capabilityClass.name}
-                    </Link>
-                  ) : null}
-                  {c.taskGroup && isWorkTaskGroup(c.taskGroup) ? (
-                    <Link href={`/ready/work#${c.taskGroup}`}>Kind of work: {workTaskGroupName(c.taskGroup)}</Link>
-                  ) : null}
-                  {c.lastVerified ? (
-                    <LastVerified date={c.lastVerified} dueForReverification={isDueForReverification(c.reverifyDue, today)} />
-                  ) : null}
-                </p>
-                <details>
-                  <summary className="cursor-pointer">
-                    {c.references.length === 1 ? "Source" : `Sources (${c.references.length})`}
-                  </summary>
-                  <ul className="mt-2 grid gap-3">
-                    {c.references.map((r, i) => (
-                      <li key={i}>
-                        <blockquote className="mb-1 border-l-4 border-subtle pl-3">“{r.quote}”</blockquote>
-                        <p className="text-sm">
-                          {r.url ? (
-                            <a href={r.url} rel="noopener noreferrer">
-                              {r.title ?? r.url}
-                            </a>
-                          ) : (
-                            (r.title ?? "Untitled source")
-                          )}
-                          {r.publisher ? `, ${r.publisher}` : ""}
-                          {r.locator ? ` (${r.locator})` : ""}
-                        </p>
-                        <p className="text-sm text-ink-secondary">
-                          {r.publishedOn ? `Published ${r.publishedOn}. ` : ""}
-                          {r.retrievedOn ? `Read ${r.retrievedOn}, ${r.fetchModeLabel}.` : `Source ${r.fetchModeLabel}.`}
-                          {r.archivedUrl ? (
-                            <>
-                              {" "}
-                              <a href={r.archivedUrl} rel="noopener noreferrer">
-                                Archived copy
-                              </a>
-                            </>
-                          ) : null}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </dd>
-            </div>
-          ))}
+          {otherClaims.map(claimCard)}
         </dl>
       </section>
 
