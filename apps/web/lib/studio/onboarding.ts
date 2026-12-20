@@ -117,6 +117,7 @@ const STEPS: Record<string, GuideStep> = {
       "Find each quote in the table on that page, then tick \"I opened the page and found every quote in the table on it\".",
       "Choose \"Import as a draft\". The Studio copies the page, checks every quote, and creates the profile, source, claims and quotes in one step.",
       "Check that each capability claim has a capability class, so the robot appears on the Connections page once published.",
+      "To bring in every prepared robot at once, use \"Import all prepared profiles\" on the same page.",
       "For a robot without a prepared guide, use \"New profile\" and add the source and claims yourself.",
     ],
     done: "A draft profile with its claims appears.",
@@ -144,6 +145,7 @@ const STEPS: Record<string, GuideStep> = {
     whereHref: "/studio",
     actions: [
       "Under \"Claims waiting for review\", open the profile. For each claim, compare the quote with the source and choose \"Approve claim\", or reject it with a reason.",
+      "When you have checked every claim and all are right, \"Approve all claims in this profile\" approves them in one step.",
       "When the author submits, open it from \"Profiles in review\".",
       "Tick the checklist, choose \"Accept\" under Decision, then \"Record editorial review\".",
       "Choose \"Approve for publication\".",

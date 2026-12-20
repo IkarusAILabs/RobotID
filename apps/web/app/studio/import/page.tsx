@@ -18,7 +18,13 @@ import {
   EVIDENCE_CLASS_OPTIONS,
 } from "../../../lib/studio/vocab";
 import { PROPERTY_OPTIONS } from "../../../lib/profile/properties";
-import { importProfile } from "./actions";
+import {
+  BULK_CHECKED_ON_FIELD,
+  BULK_CONFIRM_FIELD,
+  BULK_PROFILES_FIELD,
+  notYetImported,
+} from "../../../lib/studio/bulk";
+import { importAllPrepared, importProfile } from "./actions";
 
 export const metadata: Metadata = {
   title: "Import a profile · Studio",
@@ -40,6 +46,11 @@ export default async function ImportProfilePage({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Import a profile" />;
   const { profile } = await searchParams;
   const chosen = profile ? preparedProfile(profile) : undefined;
+  const { data: existing } = await ctx.supabase.rpc("studio_entities");
+  const existingSlugs = Array.isArray(existing)
+    ? existing.map((r) => (r as { slug?: unknown }).slug).filter((x): x is string => typeof x === "string")
+    : [];
+  const remaining = notYetImported(PREPARED_PROFILES, existingSlugs);
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/entities">
@@ -198,6 +209,73 @@ export default async function ImportProfilePage({
         </section>
       ) : (
         <>
+          {remaining.length > 1 ? (
+            <section aria-labelledby="import-all-title" className="mb-10" data-testid="import-all">
+              <h2 id="import-all-title" className="mb-2 text-2xl font-semibold">
+                Import all prepared profiles
+              </h2>
+              <p className="mb-3 max-w-prose text-ink-secondary">
+                Creates each profile you tick as a draft, with its source and claims, in one go. The
+                rules are the same as one at a time: the Studio copies each maker’s page and checks
+                every quote word for word, you become the author, and another editor reviews every
+                claim. A profile that fails is named with the reason, and the others still import.
+              </p>
+              <StudioForm
+                action={importAllPrepared}
+                submitLabel={`Import ${remaining.length === PREPARED_PROFILES.length ? "all" : "the ticked"} as drafts`}
+                className="max-w-3xl"
+                testId="import-all-form"
+              >
+                <fieldset className="mb-4">
+                  <legend className="mb-2 font-semibold">Profiles to import</legend>
+                  <ul className="space-y-3">
+                    {remaining.map((p, i) => (
+                      <li key={p.entity.slug} className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          id={`${BULK_PROFILES_FIELD}-${i}`}
+                          name={BULK_PROFILES_FIELD}
+                          value={p.entity.slug}
+                          defaultChecked
+                          className="mt-1 h-5 w-5"
+                        />
+                        <span>
+                          <label htmlFor={`${BULK_PROFILES_FIELD}-${i}`} className="font-medium">
+                            {p.entity.canonical_name}
+                          </label>{" "}
+                          <span className="text-ink-secondary">· {p.claims.length} claims · check: </span>
+                          {p.sources.map((s, j) => (
+                            <span key={s.key}>
+                              {j > 0 ? ", " : null}
+                              <a href={s.url} className="underline" rel="noopener noreferrer" target="_blank">
+                                {s.publisher}’s page<span className="sr-only"> for {p.entity.canonical_name} (opens in a new tab)</span>
+                              </a>
+                            </span>
+                          ))}
+                          {" · "}
+                          <Link href={`/studio/import?profile=${p.entity.slug}`}>see its quotes</Link>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </fieldset>
+                <CheckboxField
+                  id={BULK_CONFIRM_FIELD}
+                  name={BULK_CONFIRM_FIELD}
+                  label="I opened every page above and found each profile’s quotes on it."
+                  hint="Recorded with your name, as for a single import. “See its quotes” lists the quotes for each profile."
+                />
+                <TextField
+                  id={BULK_CHECKED_ON_FIELD}
+                  name={BULK_CHECKED_ON_FIELD}
+                  type="date"
+                  label="Date you checked the pages"
+                  defaultValue={todayIso()}
+                  required
+                />
+              </StudioForm>
+            </section>
+          ) : null}
           <section aria-labelledby="import-prepared-list" className="mb-8">
             <h2 id="import-prepared-list" className="mb-2 text-2xl font-semibold">
               Prepared profiles
@@ -215,6 +293,7 @@ export default async function ImportProfilePage({
                   <span className="text-ink-secondary">
                     · {p.entity.non_affiliation_name} · {p.claims.length} claims · prepared{" "}
                     {p.prepared_on}
+                    {existingSlugs.includes(p.entity.slug) ? " · already in the Studio" : ""}
                   </span>
                 </li>
               ))}

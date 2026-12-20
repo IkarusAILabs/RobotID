@@ -10,13 +10,16 @@ import {
 
 /*
  * Studio profile import: a file whose quote is not in the source text saves nothing; the
- * corrected file creates a draft with proposed claims. Uses a made-up test robot, never a
+ * corrected file creates a draft with proposed claims, which another editor approves with
+ * "Approve all claims". Import all is checked only up to its confirmation, because it copies
+ * live maker pages. Uses a made-up test robot, never a
  * prepared profile of a real maker. Named to run after studio.spec.ts, which signs the
  * editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
   page,
+  browser,
 }) => {
   test.setTimeout(300_000);
   const stamp = Date.now().toString(36);
@@ -51,6 +54,14 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
           confidence: "medium",
           quotes: [{ source: "sheet", quote }],
         },
+        {
+          property: "mass_kg",
+          value: "30 kg, with battery",
+          unit: "kg",
+          evidence_class: "MD",
+          confidence: "medium",
+          quotes: [{ source: "sheet", quote: "Weight: 30 kg" }],
+        },
       ],
     });
 
@@ -60,6 +71,13 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page).toHaveURL(/\/studio\/import$/);
   await expect(page.getByRole("heading", { level: 1, name: "Import a profile" })).toBeVisible();
   await expect(page.getByTestId("import-prepared-list").getByRole("link")).not.toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  // Import all: the same confirmation is needed before anything is copied or saved.
+  const all = page.getByTestId("import-all-form");
+  await expect(all.getByRole("checkbox", { name: "Spot", exact: true })).toBeChecked();
+  await all.getByRole("button", { name: /^Import (all|the ticked) as drafts$/ }).click();
+  await expect(all.getByRole("alert")).toContainText("Confirm that you opened every page");
   await expectNoAxeViolations(page);
 
   const form = page.getByTestId("import-file-form");
@@ -77,4 +95,24 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page).toHaveURL(/\/studio\/entities\/[0-9a-f-]+\?done=imported$/);
   await expect(page.getByTestId("entity-status")).toContainText("Draft");
   await expect(page.getByText("Payload: 12 kg").first()).toBeVisible();
+  // The author cannot approve their own claims, one by one or all at once.
+  await expect(page.getByTestId("approve-all-claims")).toHaveCount(0);
+  const profileUrl = page.url().replace(/\?.*$/, "");
+
+  // Another editor approves both claims in one step, after confirming the comparison.
+  const context = await browser.newContext();
+  const reviewer = await context.newPage();
+  await waitForEmailCooldown(ACCOUNTS.seniorEditor);
+  await signInWithEmailCode(reviewer, ACCOUNTS.seniorEditor, new URL(profileUrl).pathname);
+  await verifyTotp(reviewer, SEED_TOTP_SECRET);
+  const approveAll = reviewer.getByTestId("approve-all-claims");
+  await approveAll.getByRole("button", { name: "Approve all 2 claims" }).click();
+  await expect(approveAll.getByRole("alert")).toContainText("Confirm that you compared every quote");
+  await approveAll.getByRole("checkbox", { name: /I compared every quote/ }).check();
+  await approveAll.getByRole("button", { name: "Approve all 2 claims" }).click();
+  await expect(reviewer).toHaveURL(/\?done=claims-approved$/);
+  await expect(reviewer.getByTestId("approve-all-claims")).toHaveCount(0);
+  await expect(reviewer.getByTestId("review-claim")).toHaveCount(0);
+  await expectNoAxeViolations(reviewer);
+  await context.close();
 });

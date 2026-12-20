@@ -6,7 +6,7 @@ import { EntityFields } from "../../../../components/studio/EntityFields";
 import { SourceFields } from "../../../../components/studio/SourceFields";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../components/studio/StudioForm";
-import { RadioGroup, SelectField, TextArea, TextField } from "../../../../components/studio/fields";
+import { CheckboxField, RadioGroup, SelectField, TextArea, TextField } from "../../../../components/studio/fields";
 import { card, dangerButton, notice, secondaryButton } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { parseCapabilityClasses, parseCapabilityLinks, type CapabilityClass } from "../../../../lib/studio/capabilities";
@@ -32,6 +32,7 @@ import {
   checkFailureMessage,
 } from "../../../../lib/studio/vocab";
 import { addSourceSnapshot } from "../../sources/actions";
+import { APPROVE_ALL_CONFIRM_FIELD, approvableClaimIds } from "../../../../lib/studio/bulk";
 import {
   addClaim,
   addReference,
@@ -41,6 +42,7 @@ import {
   moveEntity,
   publishEntity,
   reopenEntity,
+  approveAllClaims,
   reviewClaim,
   reviewEntity,
   saveEntity,
@@ -61,6 +63,7 @@ const DONE: Record<string, string> = {
   "capability-linked": "Capability class saved. The robot appears under it on the Connections page once this version is published.",
   "quote-added": "Quote added and checked against the source.",
   "claim-approved": "Claim approved.",
+  "claims-approved": "All the claims you could review are approved. When every claim is approved, the author submits the profile for review.",
   "claim-rejected": "Claim rejected.",
   "source-added": "Source saved. You can now quote it in a claim.",
   submitted: "Submitted. The automated checks passed; the profile now waits for another editor's review.",
@@ -119,6 +122,7 @@ export default async function EntityWorkspace({
   const live = !withdrawn && e.live_version_no != null;
   const canWithdraw = ctx.role === "senior_editor" || ctx.role === "admin";
   const doneMessage = done ? DONE[done] : undefined;
+  const approvable = locked ? [] : approvableClaimIds(data.claims);
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/entities">
@@ -151,6 +155,31 @@ export default async function EntityWorkspace({
           Each claim needs a word-for-word quote from a source, and another editor must approve it.
           Only approved claims are published.
         </p>
+        {approvable.length > 1 ? (
+          <StudioForm
+            action={approveAllClaims}
+            submitLabel={`Approve all ${approvable.length} claims`}
+            className={`${card} mb-6 max-w-3xl`}
+            testId="approve-all-claims"
+          >
+            <h3 className="mb-1 text-lg font-semibold">Approve all claims in this profile</h3>
+            <p className="mb-3 text-ink-secondary">
+              For when you have checked them all: open each source, compare every quote below with it,
+              and check each value and label. Then approve the {approvable.length} claims waiting for
+              your review in one step. Each is recorded as your review. To reject one, use its own
+              buttons below instead.
+            </p>
+            <input type="hidden" name="entityId" value={e.id} />
+            {approvable.map((cid) => (
+              <input key={cid} type="hidden" name="claimId" value={cid} />
+            ))}
+            <CheckboxField
+              id={APPROVE_ALL_CONFIRM_FIELD}
+              name={APPROVE_ALL_CONFIRM_FIELD}
+              label={`I compared every quote in these ${approvable.length} claims with its source, and the values and labels are right.`}
+            />
+          </StudioForm>
+        ) : null}
         <ul className="grid gap-4">
           {data.claims.map((c) => (
             <ClaimCard

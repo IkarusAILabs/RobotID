@@ -19,7 +19,13 @@ interface Row {
 }
 
 /** ST-03 entity list. Staff at aal2 only. */
-export default async function EntitiesPage() {
+export default async function EntitiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const imported = params.done === "imported-all" && typeof params.n === "string" ? Number(params.n) : NaN;
   const ctx = await requireStudio("/studio/entities");
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profiles" />;
 
@@ -39,6 +45,12 @@ export default async function EntitiesPage() {
           </Link>
         </div>
       </div>
+      {Number.isInteger(imported) && imported > 0 ? (
+        <p role="status" className={notice} data-testid="done-message">
+          Imported {imported} {imported === 1 ? "profile" : "profiles"} as drafts, each with its source and claims; every quote
+          was checked against a copy of the maker’s page. Another editor now reviews each profile’s claims.
+        </p>
+      ) : null}
       {error ? <p className={notice}>The profiles could not be loaded. Reload the page to try again.</p> : null}
       {!error && rows.length === 0 ? (
         <p className={notice}>No profiles yet. Start with “New profile”, then add the sources you read.</p>
