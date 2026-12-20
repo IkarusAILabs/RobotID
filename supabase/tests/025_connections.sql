@@ -103,7 +103,9 @@ select is((select c -> 'capability' ->> 'slug'
              from jsonb_array_elements(editorial.build_entity_snapshot(current_setting('t.entity')::uuid) -> 'claims') c
             where c ->> 'property' = 'capability'),
   null, 'claims not yet approved are not in the snapshot');
+set local app.workflow_txn = 'on';
 update content.claims set status = 'approved' where id = current_setting('t.cap')::uuid;
+set local app.workflow_txn = 'off';
 select is((select (c -> 'capability' ->> 'slug') || ':' || (c ->> 'capability_status')
              from jsonb_array_elements(editorial.build_entity_snapshot(current_setting('t.entity')::uuid) -> 'claims') c
             where c ->> 'property' = 'capability'),
