@@ -168,6 +168,7 @@ export function studioErrorMessage(error: unknown): string {
   const rules: [RegExp, string][] = [
     [/^invalid_quiz_import/, "The lesson checks could not be published: a question on the site is not valid. Tell the developers."],
     [/^invalid_profile_import/, "The profile file is missing parts: it needs a profile, 1 to 10 sources and 1 to 60 claims."],
+    [/^invalid_case_import/, "The case file was not accepted: a title, text, decision type or scoring key is not valid."],
     [/^invalid_import/, "The import file does not match the expected format. Use the file from the private content repository."],
     [/^not_authorised: only a senior editor can change capability classes/, "Only a senior editor can change capability classes."],
     [/^not_authorised: this needs the asset review capability/, "This needs the asset review capability. Ask an admin to grant it."],

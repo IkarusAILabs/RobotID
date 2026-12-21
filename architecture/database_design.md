@@ -935,6 +935,8 @@ HE rule: deferred constraint trigger requires ≥ 1 `concept_element_extrapolati
 
 ### 7.9 Schema `content`: case studies and rubrics (9 tables)
 
+> **As built (2026-12-21, first slice):** `content.case_studies` and immutable `content.case_study_versions` hold a case as one public definition and one server-only scoring key; attempts keep their responses. See `supabase/README.md`, "Scored case studies". The tables below remain the target if cases need editing in the Studio.
+
 #### `content.case_studies` [IIA #24; DNX §8.1; PDC]
 | Column | Type | Null | Notes |
 |---|---|---|---|

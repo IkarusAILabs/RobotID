@@ -2,9 +2,11 @@
 // learning.compute_progression). Input is learning.get_progression_bundle; output is the p_result
 // of learning.apply_progression, which re-checks that levels are backed by confirmed evidence.
 import {
+  CASE_DECISION_TYPE_VALUES,
   COMPETENCY_VALUES,
   EVIDENCE_SOURCE_KIND_VALUES,
   EVIDENCE_STATUS_VALUES,
+  type CaseDecisionType,
   type Competency,
   type CompetencyLevelNo,
   type ConfirmedLevelNo,
@@ -12,9 +14,10 @@ import {
   type EvidenceStatus,
   type Rank,
   type RankLevelNo,
+  type RubricLevelNo,
 } from "@platform/content-schema";
 import { confirmedLevelsFromEvidence, emptyLevelProfile, mergeLevelsMonotonic, type EvidenceRow, type LevelProfile } from "./levels.ts";
-import { PLACEHOLDER_RANK_THRESHOLDS, computeRank, type RankThresholdSet } from "./ranks.ts";
+import { PLACEHOLDER_RANK_THRESHOLDS, computeRank, type RankThresholdSet, type ScoredCaseFacts } from "./ranks.ts";
 import { ScoringInputError } from "./weights.ts";
 
 export const PROGRESSION_RULE = { family: "progression", version: PLACEHOLDER_RANK_THRESHOLDS.version } as const;
@@ -27,6 +30,7 @@ export interface ProgressionBundle {
   readonly previousRankLevelNo: 0 | RankLevelNo;
   readonly previousLevels: LevelProfile;
   readonly evidence: readonly EvidenceRow[];
+  readonly scoredCases: readonly ScoredCaseFacts[];
 }
 
 /** Matches learning.apply_progression's p_result. */
@@ -88,6 +92,22 @@ export function parseProgressionBundle(raw: unknown): ProgressionBundle {
     };
   });
 
+  // Absent until migration 20261231000001 is applied.
+  const rawCases = raw.scored_cases ?? [];
+  if (!Array.isArray(rawCases)) throw new ScoringInputError("scored_cases must be an array");
+  const scoredCases = rawCases.map((c, i): ScoredCaseFacts => {
+    if (!isRecord(c) || typeof c.case_id !== "string") throw new ScoringInputError(`scored_cases[${i}] needs case_id`);
+    if (typeof c.theme !== "string" || !(CASE_DECISION_TYPE_VALUES as readonly string[]).includes(c.theme)) {
+      throw new ScoringInputError(`scored_cases[${i}].theme is not valid`);
+    }
+    if (!Array.isArray(c.rubric_levels)) throw new ScoringInputError(`scored_cases[${i}].rubric_levels must be an array`);
+    return {
+      caseId: c.case_id,
+      theme: c.theme as CaseDecisionType,
+      rubricLevels: c.rubric_levels.map((l) => intIn<RubricLevelNo>(l, 1, 4, `scored_cases[${i}].rubric_levels`)),
+    };
+  });
+
   return {
     userId: raw.user_id,
     ruleId: raw.rule.id,
@@ -96,12 +116,13 @@ export function parseProgressionBundle(raw: unknown): ProgressionBundle {
     previousRankLevelNo,
     previousLevels,
     evidence,
+    scoredCases,
   };
 }
 
 /**
  * Confirmed levels (never below the previous ones) and ranks newly met, climbed in order and never
- * lost (CPF rule 7). Case-study rubric facts are not available yet, so ranks needing them stay unmet.
+ * lost (CPF rule 7). Scored cases count only towards ranks that ask for them, never towards a level.
  */
 export function computeProgression(
   bundle: ProgressionBundle,
@@ -112,7 +133,7 @@ export function computeProgression(
   }
   const levels = mergeLevelsMonotonic(bundle.previousLevels, confirmedLevelsFromEvidence(bundle.evidence));
   const rank = computeRank(
-    { orientationStarted: bundle.orientationStarted, levels, scoredCases: [] },
+    { orientationStarted: bundle.orientationStarted, levels, scoredCases: bundle.scoredCases },
     bundle.previousRankLevelNo,
     thresholds,
   );

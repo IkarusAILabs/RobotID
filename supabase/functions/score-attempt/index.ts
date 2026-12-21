@@ -1,24 +1,30 @@
 // score-attempt Edge Function (ADR-010; database_design.md §10.3).
 //
-// POST {"kind": "quiz", "attempt_id": "<uuid>"} with the reader's access token.
+// POST {"kind": "quiz" | "case", "attempt_id": "<uuid>"} with the reader's access token.
 // 1. Verifies the token with Supabase Auth; the user id comes from the token, never the body.
 // 2. In one transaction, as the database role scoring_service (SET LOCAL ROLE):
-//    learning.get_scoring_bundle → @platform/scoring → learning.apply_score_result.
+//    quiz: learning.get_scoring_bundle → @platform/scoring → learning.apply_score_result.
+//    case: learning.get_case_scoring_bundle → replay with @platform/case-engine → @platform/scoring
+//          → learning.apply_case_score. An impossible path is refused, never scored.
 //    Then learning.get_progression_bundle → computeProgression → learning.apply_progression,
 //    then learning.award_badges (confirmed levels only).
 // 3. Returns {attempt_id, correct, total} (plus passed, confirmed, recheck_due_at for an assessed
-//    check, newly_awarded ranks and newly_awarded_badges). Re-running for a scored attempt returns
-//    the same result.
+//    check) or, for a case, {attempt_id, scored_at, scores}; both with newly_awarded ranks and
+//    newly_awarded_badges. Re-running for a scored attempt returns the same result.
 //
 // The web runtime never holds scoring rights: its server action only forwards the reader's token.
 import postgres from "postgres";
 import { createClient } from "@supabase/supabase-js";
+import { CaseDefinitionSchema, CaseSubmissionSchema, verifySubmission } from "@platform/case-engine";
 import {
   ScoringInputError,
   computeProgression,
+  parseCaseScoringBundle,
   parseProgressionBundle,
   parseQuizScoringBundle,
+  scoreCaseAttempt,
   scoreQuizAttempt,
+  type CaseScoreResult,
 } from "@platform/scoring";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +45,19 @@ function reply(status: number, body: Record<string, unknown>): Response {
     status,
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
+}
+
+/** Replays the reader's path against the pinned case version, then scores the reasons selected. */
+function scoreCase(raw: unknown): { ruleId: string; result: CaseScoreResult } {
+  const bundle = parseCaseScoringBundle(raw);
+  const definition = CaseDefinitionSchema.safeParse(bundle.definition);
+  if (!definition.success) throw new ScoringInputError("stored case definition is not valid");
+  const def = definition.data;
+  const submission = CaseSubmissionSchema.safeParse({ caseId: def.caseId, version: def.version, responses: bundle.responses });
+  if (!submission.success) throw new ScoringInputError("stored responses are not valid");
+  const replayed = verifySubmission(def, submission.data);
+  if (!replayed.ok) throw new ScoringInputError(`path refused at ${replayed.index}: ${replayed.error.code}`);
+  return { ruleId: bundle.ruleId, result: scoreCaseAttempt(def.template, bundle.keys, submission.data.responses) };
 }
 
 /** Maps a database error ("code: text") to an HTTP status, without echoing internals. */
@@ -70,19 +89,30 @@ Deno.serve(async (req) => {
   }
   const kind = (body as { kind?: unknown } | null)?.kind;
   const attemptId = (body as { attempt_id?: unknown } | null)?.attempt_id;
-  if (kind !== "quiz" || typeof attemptId !== "string" || !UUID.test(attemptId)) {
+  if ((kind !== "quiz" && kind !== "case") || typeof attemptId !== "string" || !UUID.test(attemptId)) {
     return reply(400, { error: "invalid_request" });
   }
 
   try {
     const summary = await sql.begin(async (tx) => {
       await tx`set local role scoring_service`;
-      const [row] = await tx`select learning.get_scoring_bundle(${kind}, ${attemptId}::uuid, ${userId}::uuid) as bundle`;
-      const bundle = parseQuizScoringBundle(row?.bundle);
-      const result = scoreQuizAttempt(bundle);
-      const [applied] = await tx`
-        select learning.apply_score_result(${kind}, ${attemptId}::uuid, ${bundle.rule.id}::uuid,
+      let applied: unknown;
+      if (kind === "case") {
+        const [row] = await tx`select learning.get_case_scoring_bundle(${attemptId}::uuid, ${userId}::uuid) as bundle`;
+        const { ruleId, result } = scoreCase(row?.bundle);
+        const [done] = await tx`
+          select learning.apply_case_score(${attemptId}::uuid, ${ruleId}::uuid,
                                            ${tx.json(JSON.parse(JSON.stringify(result)))}) as summary`;
+        applied = done?.summary;
+      } else {
+        const [row] = await tx`select learning.get_scoring_bundle(${kind}, ${attemptId}::uuid, ${userId}::uuid) as bundle`;
+        const bundle = parseQuizScoringBundle(row?.bundle);
+        const result = scoreQuizAttempt(bundle);
+        const [done] = await tx`
+          select learning.apply_score_result(${kind}, ${attemptId}::uuid, ${bundle.rule.id}::uuid,
+                                             ${tx.json(JSON.parse(JSON.stringify(result)))}) as summary`;
+        applied = done?.summary;
+      }
 
       // Levels and ranks, recomputed from the reader's evidence in the same transaction.
       const [prog] = await tx`select learning.get_progression_bundle(${userId}::uuid) as bundle`;
@@ -96,7 +126,7 @@ Deno.serve(async (req) => {
       const [badges] = await tx`select learning.award_badges(${userId}::uuid) as awarded`;
 
       return {
-        ...(applied?.summary as Record<string, unknown>),
+        ...(applied as Record<string, unknown>),
         newly_awarded: progression.newly_awarded,
         newly_awarded_badges: badges?.awarded ?? [],
       };

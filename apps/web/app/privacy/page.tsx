@@ -67,6 +67,10 @@ export default function PrivacyPage() {
                 to show you your own progress.
               </p>
               <p>
+                When you ask for a case study to be scored, we store the choices and reasons you picked and the result for
+                each part of the rubric. We do not store anything if you only work through the case.
+              </p>
+              <p>
                 Other readers cannot see it, our editors have no screen that shows it, and it is never used to rank or
                 compare people. It is deleted with your account.
               </p>

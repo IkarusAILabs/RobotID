@@ -300,3 +300,50 @@ insert into content.question_options (question_id, option_key, option_text, is_c
 select i.id, o.k, o.t || ' (sample ' || i.display_order || ')', o.k = 'a', o.ord
   from items i,
        (values ('a', 'Sample answer', 1), ('b', 'Not the sample answer', 2), ('c', 'Also not it', 3)) as o(k, t, ord);
+
+-- ---------------------------------------------------------------------------
+-- Sample scored case study (development and CI only). Real cases are imported in the Studio from
+-- the private content repository. Reasons a, b and c are the acceptable ones on every stage.
+-- ---------------------------------------------------------------------------
+with stages as (
+  select n, 's' || n as id, case when n < 3 then 's' || (n + 1) end as next,
+         (array['R1', 'R3', 'R6'])[n] as criterion
+    from generate_series(1, 3) n
+), c as (
+  insert into content.case_studies (slug, title, summary, learner_role, decision_type, minutes, debrief_json, links_json)
+  values ('sample-case', 'Sample case: a placeholder', 'Placeholder case used in development and tests.',
+          'You are testing this page.', 'safety', 3, '["Sample point to take away."]'::jsonb,
+          '[{"href": "/ready/cases", "label": "Readiness cases"}]'::jsonb)
+  returning id
+)
+insert into content.case_study_versions (case_study_id, version, definition_json, scoring_key_json)
+select c.id, 1,
+       jsonb_build_object('template', 'standard', 'startStageId', 's1', 'stages', (
+         select jsonb_agg(jsonb_build_object(
+                  'id', s.id, 'stageNo', s.n, 'stageType', 'standard_decision', 'isDecisionPoint', true,
+                  'title', 'Sample decision ' || s.n,
+                  'situation', jsonb_build_array('Sample situation ' || s.n || '.'),
+                  'infoAvailable', jsonb_build_array('Something known.'),
+                  'infoUnknown', jsonb_build_array('Something not known.'),
+                  'itemPrompt', 'Which reasons matter here?',
+                  'options', (
+                    select jsonb_agg(jsonb_build_object(
+                             'id', s.id || '-' || o.k, 'text', o.t, 'consequenceText', 'Sample consequence.',
+                             'tradeOffRevealed', 'Sample trade-off.', 'nextStageId', s.next,
+                             'isGatherOrEscalate', o.k = 'ask', 'criteria', '[]'::jsonb) order by o.ord)
+                      from (values ('go', 'Carry on', 1), ('stop', 'Stop', 2), ('ask', 'Ask for more information', 3)) as o(k, t, ord)),
+                  'items', (
+                    select jsonb_agg(jsonb_build_object('id', s.id || '-' || i.k, 'kind', 'reason', 'label', i.t) order by i.k)
+                      from (values ('a', 'Good reason one'), ('b', 'Good reason two'), ('c', 'Good reason three'),
+                                   ('x', 'Weak reason one'), ('y', 'Weak reason two')) as i(k, t)),
+                  'criteria', jsonb_build_array(s.criterion), 'nextStageId', null) order by s.n)
+           from stages s)),
+       (select jsonb_agg(jsonb_build_object(
+                 'criterion', s.criterion, 'stageId', s.id,
+                 'candidateItemIds', jsonb_build_array(s.id || '-a', s.id || '-b', s.id || '-c', s.id || '-x', s.id || '-y'),
+                 'acceptableItemIds', jsonb_build_array(s.id || '-a', s.id || '-b', s.id || '-c'),
+                 'levelRules', '[{"level": 2, "minAcceptableSelected": 1},
+                                 {"level": 3, "minAcceptableSelected": 2, "maxUnacceptableSelected": 1},
+                                 {"level": 4, "minAcceptableSelected": 3, "maxUnacceptableSelected": 0}]'::jsonb) order by s.n)
+          from stages s)
+  from c;
