@@ -82,7 +82,7 @@ export default async function StudioChecksPage({ searchParams }: { searchParams:
             Import from the private content repository
           </h2>
           <p className="mb-4 text-ink-secondary">
-            Choose <code>content/assessed-checks.json</code>. Checks with the same slug are updated; a changed question gets
+            Choose a <code>content/assessed-checks</code> file: there is one for each level. Checks with the same slug are updated; a changed question gets
             a new version, and questions left out are retired. Each check must name who reviewed its questions and when;
             the reviewer cannot be the author. Readers can take the checks as soon as they are imported.
           </p>
