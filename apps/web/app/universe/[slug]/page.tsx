@@ -108,7 +108,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const softwareClaims = p.claims.filter(isSoftwareClaim);
   const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c));
   const claimCard = (c: ProfileSnapshot["claims"][number]) => (
-        <div key={c.id} className="rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
+        <div key={c.id} id={`claim-${c.id}`} className="scroll-mt-24 rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
           <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
           <dd>
             <p className="mb-2 text-xl">{claimValueText(c)}</p>

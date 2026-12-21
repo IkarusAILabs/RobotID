@@ -177,8 +177,9 @@ Migration `20261231000001_scored_case_studies.sql` (four new tables, 55 in total
 - **Submitting:** `submit_case_attempt` pins the current version and stores only stage, option and selected reasons (never free text), at most 10 in 24 hours. Working through a case without asking for a score stores nothing.
 - **Scoring:** the Edge Function (`kind: "case"`) replays the path with `@platform/case-engine`, scores with `scoreCaseAttempt`, and writes `learning.rubric_scores` through `apply_case_score`, which needs exactly one score for each criterion on the reader's path. The chosen option is never an input.
 - **Progress:** `get_progression_bundle` now lists scored cases, so ranks that ask for one can be reached. No competency evidence is written: how rubric levels map to competency levels is not calibrated. Any scored case counts for the third rank, whatever its levels.
-- Deviations from `database_design.md` §7.9 and §7.11: definition and key are documents on the version row instead of nine tables; responses are on the attempt; the R6 balance cap, R7, `dn_seven_stage`, free text and content-note skip routes come later.
-- Tests: `tests/028_scored_case_studies.sql` (33 assertions); `e2e-integration/cases.spec.ts`.
+- Deviations from `database_design.md` §7.9 and §7.11: definition and key are documents on the version row instead of nine tables; responses are on the attempt; the R6 balance cap, R7, `dn_seven_stage`, and free text come later.
+- **Evidence and content notes** (CSE-06, CSE-08; migration `20261231000002_case_evidence_and_notes.sql`): a case may link a stage to a published claim (`{stageId, profile, property, note}`). Import refuses a link unless exactly one preferred claim of a published profile has that property; `case_study` resolves it again on every read, so evidence we stop publishing drops out of the debrief. A content note has a topic, what the case does not contain and a summary; a note on one stage is `contentNote` in the definition. Skipping happens in the browser and stores nothing.
+- Tests: `tests/028_scored_case_studies.sql` (33 assertions), `tests/029_case_evidence_and_notes.sql` (10); `e2e-integration/cases.spec.ts`.
 
 ## Data-rights queue and explicit erasure (AUTH-08, AUTH-05 UI, PRF-05)
 

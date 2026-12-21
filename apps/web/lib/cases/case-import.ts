@@ -2,6 +2,7 @@ import { CaseDefinitionSchema, validateCaseDefinition, type CaseDefinition } fro
 import { CASE_DECISION_TYPE_VALUES, RubricCriterionSchema } from "@platform/content-schema";
 import { z } from "zod";
 import { ReviewSchema, repeated, reviewProblems } from "../learning/check-import";
+import { PROPERTY_PATTERN } from "../profile/properties";
 import { CASE_SLUG } from "./studies";
 
 /**
@@ -39,6 +40,20 @@ const CaseSchema = z.strictObject({
   decision_type: z.enum(CASE_DECISION_TYPE_VALUES),
   minutes: z.number().int().min(1).max(120),
   content_note: text(3, 1000).optional(),
+  content_note_excludes: text(3, 1000).optional(),
+  content_note_summary: text(3, 2000).optional(),
+  // Which published claims stand behind a decision. The database checks that each one resolves.
+  evidence: z
+    .array(
+      z.strictObject({
+        stageId: z.string().min(1),
+        profile: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+        property: z.string().regex(PROPERTY_PATTERN),
+        note: text(3, 500),
+      }),
+    )
+    .max(20)
+    .optional(),
   debrief: z.array(text(3, 1000)).min(1).max(12),
   // Pages on this site only, so a debrief cannot send a reader somewhere nobody checked.
   links: z.array(z.strictObject({ href: z.string().regex(/^\/[a-z0-9][a-z0-9/-]*$/), label: text(3, 200) })).max(10),
@@ -80,6 +95,12 @@ function caseProblems(c: ImportedCase, today: string): string[] {
     }
     const scored = new Set(keys.flatMap((k) => k.candidateItemIds));
     for (const item of stage.items) if (!scored.has(item.id)) out.push(`${at}: ${item.id} is offered but no scoring key uses it.`);
+  }
+  if (c.content_note && !(c.content_note_excludes && c.content_note_summary)) {
+    out.push(`${c.slug}: a content note also needs what the case does not contain and a summary to read first.`);
+  }
+  for (const link of c.evidence ?? []) {
+    if (!def.stages.some((s) => s.id === link.stageId)) out.push(`${c.slug}: evidence names a stage that does not exist (${link.stageId}).`);
   }
   for (const key of c.scoring) out.push(...keyProblems(c.slug, def, key));
   return out;

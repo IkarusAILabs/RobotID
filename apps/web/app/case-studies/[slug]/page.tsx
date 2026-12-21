@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { brand } from "@platform/ui";
 import { CaseFeedback, CaseStudyRunner } from "../../../components/cases/CaseStudyRunner";
-import { notice } from "../../../components/ui-classes";
 import { getSessionContext } from "../../../lib/auth/session";
 import { CASE_SLUG, DECISION_TYPE_TEXT, parseCaseStudy } from "../../../lib/cases/studies";
 import { pageMetadata } from "../../../lib/seo/site";
@@ -63,11 +62,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <p className="mb-4">
         <strong>Your role:</strong> {study.learner_role}
       </p>
-      {study.content_note ? (
-        <p className={notice}>
-          <strong>Before you start:</strong> {study.content_note}
-        </p>
-      ) : null}
       <p className="mb-6 text-sm text-ink-secondary">
         There is no time limit. Your choices stay in this page until you ask for them to be scored, and are lost if you
         close it.{" "}

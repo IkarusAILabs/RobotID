@@ -43,6 +43,23 @@ describe("scored case studies", () => {
     expect(parseCaseSummaries("nonsense")).toEqual([]);
   });
 
+  it("links a decision to a published claim, and drops one without a source", () => {
+    expect(parseCaseStudy(raw)?.evidence).toEqual([]);
+    const claim = {
+      id: "c1",
+      property: "payload_kg",
+      value_raw_text: "10",
+      unit: "kg",
+      evidence_class: "MD",
+      references: [{ quote_verbatim: "10 kg" }],
+    };
+    const link = { stage_id: "s1", note: "What an arm can lift.", profile_slug: "sample-arm", profile_name: "Sample arm", claim };
+    expect(parseCaseStudy({ ...raw, evidence: [link] })?.evidence).toEqual([
+      expect.objectContaining({ href: "/universe/sample-arm#claim-c1", property: "Payload", value: "10 kg", evidenceClass: "MD" }),
+    ]);
+    expect(parseCaseStudy({ ...raw, evidence: [{ ...link, claim: { ...claim, references: [] } }] })?.evidence).toEqual([]);
+  });
+
   it("puts scores into words", () => {
     expect(parseCaseStudy({ ...raw, last_result: scores })?.lastResult).toEqual([
       expect.objectContaining({ name: "Issue recognition", level: "Proficient", decision: "First decision" }),

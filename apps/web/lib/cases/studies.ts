@@ -8,7 +8,11 @@ import {
   type CaseDecisionType,
   type RubricLevelNo,
 } from "@platform/content-schema";
+import type { EvidenceClass } from "@platform/ui";
 import { z } from "zod";
+import { claimValueText } from "../profile/format";
+import { propertyLabel } from "../profile/properties";
+import { parseClaim } from "../profile/snapshot";
 
 /**
  * Scored case studies (EP-23; CSE-01, CSE-03, CSE-05, CSE-06). The database sends the public part of
@@ -62,6 +66,49 @@ export interface CriterionFeedback {
   meaning: string;
 }
 
+/** A published claim behind a decision (CSE-06), resolved by the database when the case is read. */
+export interface CaseEvidence {
+  key: string;
+  stageId: string;
+  note: string;
+  href: string;
+  profile: string;
+  property: string;
+  value: string;
+  evidenceClass: EvidenceClass;
+}
+
+const EvidenceSchema = z.object({
+  stage_id: z.string(),
+  note: z.string(),
+  profile_slug: z.string(),
+  profile_name: z.string(),
+  claim: z.unknown(),
+});
+
+function parseEvidence(raw: unknown): CaseEvidence[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry: unknown, i): CaseEvidence[] => {
+    const parsed = EvidenceSchema.safeParse(entry);
+    // parseClaim drops a claim that has no source, so none is shown here either.
+    const claim = parsed.success ? parseClaim(parsed.data.claim) : null;
+    if (!parsed.success || !claim) return [];
+    const { stage_id, note, profile_slug, profile_name } = parsed.data;
+    return [
+      {
+        key: `${i}-${claim.id}`,
+        stageId: stage_id,
+        note,
+        href: `/universe/${encodeURIComponent(profile_slug)}#claim-${claim.id}`,
+        profile: profile_name,
+        property: propertyLabel(claim.property),
+        value: claimValueText(claim),
+        evidenceClass: claim.evidenceClass,
+      },
+    ];
+  });
+}
+
 const StudySchema = z.object({
   slug: z.string(),
   title: z.string(),
@@ -70,12 +117,19 @@ const StudySchema = z.object({
   decision_type: z.enum(CASE_DECISION_TYPE_VALUES),
   minutes: z.number().int(),
   content_note: z.string().nullable(),
+  // Absent until migration 20261231000002 is applied: the site and the database deploy separately.
+  content_note_excludes: z.string().nullish(),
+  content_note_summary: z.string().nullish(),
+  evidence: z.unknown().optional(),
   debrief: z.array(z.string()),
   links: z.array(z.object({ href: z.string(), label: z.string() })),
   definition: CaseDefinitionSchema,
   last_result: z.unknown(),
 });
-export type CaseStudy = Omit<z.infer<typeof StudySchema>, "last_result"> & { lastResult: CriterionFeedback[] | null };
+export type CaseStudy = Omit<z.infer<typeof StudySchema>, "last_result" | "evidence"> & {
+  evidence: CaseEvidence[];
+  lastResult: CriterionFeedback[] | null;
+};
 
 /** Turns a score summary into words, in rubric order. Null when it is not a score summary. */
 export function parseCaseFeedback(raw: unknown, definition: CaseStudy["definition"] | null): CriterionFeedback[] | null {
@@ -93,8 +147,8 @@ export function parseCaseFeedback(raw: unknown, definition: CaseStudy["definitio
 export function parseCaseStudy(raw: unknown): CaseStudy | null {
   const parsed = StudySchema.safeParse(raw);
   if (!parsed.success) return null;
-  const { last_result, ...study } = parsed.data;
-  return { ...study, lastResult: parseCaseFeedback(last_result, study.definition) };
+  const { last_result, evidence, ...study } = parsed.data;
+  return { ...study, evidence: parseEvidence(evidence), lastResult: parseCaseFeedback(last_result, study.definition) };
 }
 
 /** What the player sends: the path, as choices. The same limits as the case engine. */
