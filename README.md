@@ -120,7 +120,7 @@ The detailed plan is in [architecture/product_backlog.md](architecture/product_b
 
 ## Contributing
 
-We welcome help with code, accessibility, design, and above all **evidence and readiness**: robots to cover, better sources, corrections, and expertise on work, digital safety and civil protection. Read [CONTRIBUTING.md](CONTRIBUTING.md) to start.
+We welcome help with code, accessibility, design, and above all **evidence and readiness**: robots to cover, better sources, corrections, and expertise on work, digital safety and civil protection. Read [CONTRIBUTING.md](CONTRIBUTING.md) to start. The people who have helped are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Licence
 

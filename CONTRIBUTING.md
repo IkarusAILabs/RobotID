@@ -57,6 +57,10 @@ git commit -s -m "Explain what changed"
 
 Do not submit material you copied from elsewhere unless its licence allows it, and say where it came from.
 
+## Credit
+
+Contributors are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md). Add yourself in your first pull request, or ask a maintainer to.
+
 ## Conduct
 
 Read the [code of conduct](CODE_OF_CONDUCT.md). In short: be kind, be precise, assume good faith, and critique claims and code, not people.
