@@ -221,16 +221,18 @@ test("a shared explorer link opens that model and hotspot, and keeps the address
   await expect(page).toHaveURL(/model=humanoid$/);
 });
 
-test("the illustrative models linked from profiles open from a shared link, in 3D and 2D", async ({ page }) => {
-  for (const [id, radio, part, title] of [
-    ["quadruped", "Four-legged", "legs", "Legs: walking on rough ground"],
-    ["mobile-manipulator", "Mobile arm", "gripper", "Gripper: holding boxes"],
-    ["delivery-robot", "Delivery robot", "visibility", "Visibility: being seen"],
-    ["drone", "Drone", "link", "Link: the pilot behind the drone"],
-    ["field-robot", "Field robot", "guidance", "Guidance: finding the row"],
-    ["floor-cleaner", "Floor cleaner", "sensors", "Sensors: mapping your home"],
-    ["field-implement", "Towed implement", "cameras", "Cameras: telling crop from weed"],
-  ] as const) {
+// One test per model: each opens a full 3D page, which takes about six seconds on a CI machine, so
+// looping over all of them inside one test runs past its time limit.
+for (const [id, radio, part, title] of [
+  ["quadruped", "Four-legged", "legs", "Legs: walking on rough ground"],
+  ["mobile-manipulator", "Mobile arm", "gripper", "Gripper: holding boxes"],
+  ["delivery-robot", "Delivery robot", "visibility", "Visibility: being seen"],
+  ["drone", "Drone", "link", "Link: the pilot behind the drone"],
+  ["field-robot", "Field robot", "guidance", "Guidance: finding the row"],
+  ["floor-cleaner", "Floor cleaner", "sensors", "Sensors: mapping your home"],
+  ["field-implement", "Towed implement", "cameras", "Cameras: telling crop from weed"],
+] as const) {
+  test(`the ${id} model opens from a shared link, in 3D and 2D`, async ({ page }) => {
     await page.goto(`/explore?model=${id}&part=${part}`);
     await expect(page.getByRole("radio", { name: radio })).toBeChecked();
     const panel = page.getByRole("region", { name: "Hotspot information" });
@@ -238,8 +240,8 @@ test("the illustrative models linked from profiles open from a shared link, in 3
     await page.getByRole("button", { name: "2D", exact: true }).click();
     await expect(page.getByRole("button", { name: new RegExp(`\\d\\. ${title}`) })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Illustrative model: not a real product")).toBeVisible();
-  }
-});
+  });
+}
 
 test("Dreams & Nightmares carries the fiction label and publishes no unreviewed scenario", async ({ page }) => {
   await page.goto("/dreams-nightmares");
