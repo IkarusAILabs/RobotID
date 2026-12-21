@@ -1,6 +1,7 @@
 {
   "imports": {
     "@platform/scoring": "../../../packages/scoring/src/index.ts",
+    "@platform/case-engine": "../../../packages/case-engine/src/index.ts",
     "@platform/content-schema": "../../../packages/content-schema/src/index.ts",
     "zod": "npm:zod@4.6.7",
     "postgres": "npm:postgres@^3.4.5",

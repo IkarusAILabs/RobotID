@@ -26,6 +26,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@platform/case-engine':
+        specifier: workspace:*
+        version: link:../../packages/case-engine
       '@platform/content-schema':
         specifier: workspace:*
         version: link:../../packages/content-schema

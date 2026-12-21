@@ -13,6 +13,7 @@
     "e2e:integration": "playwright test -c playwright.integration.config.ts"
   },
   "dependencies": {
+    "@platform/case-engine": "workspace:*",
     "@platform/ui": "workspace:*",
     "@platform/viewer3d": "workspace:*",
     "@platform/content-schema": "workspace:*",

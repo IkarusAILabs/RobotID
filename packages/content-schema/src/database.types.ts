@@ -104,6 +104,12 @@ isOneToOne: false
 "cancel_pending_deletion":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"case_studies":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"case_study":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "delete_my_account":
 { Args: { "p_confirmation": string }; Returns: undefined
                            },
@@ -205,6 +211,9 @@ isOneToOne: false
 "studio_capability_nodes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_case_studies":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "studio_claim_capabilities":
 { Args: { "p_entity_id": string }; Returns: Json
                            },
@@ -229,6 +238,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_import_assessed_checks":
+{ Args: { "p_import": Json }; Returns: number
+                           },
+"studio_import_case_studies":
 { Args: { "p_import": Json }; Returns: number
                            },
 "studio_import_entity_draft":
@@ -297,8 +309,14 @@ isOneToOne: false
 "studio_sources":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_withdraw_case_study":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
 "studio_withdraw_entity":
 { Args: { "p_id": string,"p_reason": string }; Returns: string
+                           },
+"submit_case_attempt":
+{ Args: { "p_responses": Json,"p_slug": string,"p_version": number }; Returns: Json
                            },
 "submit_dp_complaint":
 { Args: { "p_contact_email"?: string,"p_details": string }; Returns: string

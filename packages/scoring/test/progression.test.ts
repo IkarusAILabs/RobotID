@@ -65,6 +65,24 @@ describe("computeProgression", () => {
     expect(r.rank_level_no).toBe(2);
   });
 
+  it("awards Safety Specialist only with Apply in all five and a scored case", () => {
+    const evidence = COMPETENCIES.flatMap((c) => [confirmed(c), confirmed(c, 2)]);
+    const base = { previous_rank_level_no: 2, evidence };
+    expect(computeProgression(parseProgressionBundle(raw(base))).newly_awarded).toEqual([]);
+    const scored_cases = [{ case_id: "c1", theme: "safety", rubric_levels: [2, 3] }];
+    expect(computeProgression(parseProgressionBundle(raw({ ...base, scored_cases }))).newly_awarded).toEqual([
+      "safety_specialist",
+    ]);
+  });
+
+  it("does not raise a level because of a scored case, and rejects a malformed one", () => {
+    const scored_cases = [{ case_id: "c1", theme: "safety", rubric_levels: [4, 4] }];
+    expect(Object.values(computeProgression(parseProgressionBundle(raw({ scored_cases }))).levels)).toEqual([0, 0, 0, 0, 0]);
+    expect(() => parseProgressionBundle(raw({ scored_cases: [{ case_id: "c1", theme: "magic", rubric_levels: [] }] }))).toThrow(
+      ScoringInputError,
+    );
+  });
+
   it("never lowers a level or a rank", () => {
     const r = computeProgression(
       parseProgressionBundle(raw({ previous_rank_level_no: 2, previous_levels: { safety_awareness: 2 } })),

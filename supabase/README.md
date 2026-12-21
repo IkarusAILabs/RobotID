@@ -169,6 +169,17 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - Deviations: no `retrieval_schedule` table (the re-check date is on the evidence row); partial points are always 0; special achievements come later (badges are in increment 5); the entry rank needs one scored check or saved lesson check.
 - Tests: `tests/018_assessed_checks.sql` (30 assertions); integration test (c).
 
+## Scored case studies (EP-23; CSE-01, CSE-03, CSE-05, CSE-06)
+
+Migration `20261231000001_scored_case_studies.sql` (four new tables, 55 in total):
+- **Cases** are `content.case_studies` (title, role, debrief) and immutable `content.case_study_versions`: the public definition and, in a separate column, the scoring key. Neither table has grants or policies. `case_study(slug)` returns the latest version without the key; only `scoring_service` reads the key.
+- **Importing:** `studio_import_case_studies` (senior editor) publishes cases from the private content repository. An unchanged case keeps its version; a changed one gets the next. The Studio checks the file first (`apps/web/lib/cases/case-import.ts`): a recorded review by someone other than the author, the engine's rules on every path, one key per scored criterion, and no key that rewards choosing everything. `studio_withdraw_case_study` takes a case off the site and keeps readers' results.
+- **Submitting:** `submit_case_attempt` pins the current version and stores only stage, option and selected reasons (never free text), at most 10 in 24 hours. Working through a case without asking for a score stores nothing.
+- **Scoring:** the Edge Function (`kind: "case"`) replays the path with `@platform/case-engine`, scores with `scoreCaseAttempt`, and writes `learning.rubric_scores` through `apply_case_score`, which needs exactly one score for each criterion on the reader's path. The chosen option is never an input.
+- **Progress:** `get_progression_bundle` now lists scored cases, so ranks that ask for one can be reached. No competency evidence is written: how rubric levels map to competency levels is not calibrated. Any scored case counts for the third rank, whatever its levels.
+- Deviations from `database_design.md` §7.9 and §7.11: definition and key are documents on the version row instead of nine tables; responses are on the attempt; the R6 balance cap, R7, `dn_seven_stage`, free text and content-note skip routes come later.
+- Tests: `tests/028_scored_case_studies.sql` (33 assertions); `e2e-integration/cases.spec.ts`.
+
 ## Data-rights queue and explicit erasure (AUTH-08, AUTH-05 UI, PRF-05)
 
 Migration `20261220000001_rights_queue.sql`:

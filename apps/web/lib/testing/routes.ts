@@ -18,6 +18,7 @@ const STATIC = new Set([
   "/ready/members",
   "/ready/demo-or-deployment",
   "/ready/checks",
+  "/case-studies",
   "/methods",
   "/about",
   "/corrections",

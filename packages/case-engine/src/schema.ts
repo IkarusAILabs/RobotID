@@ -43,6 +43,12 @@ export const CaseStageSchema = z.strictObject({
   stageType: StageTypeSchema,
   isDecisionPoint: z.boolean(),
   title: z.string().min(1),
+  /** What has happened, in paragraphs. */
+  situation: z.array(z.string().min(1)).optional(),
+  infoAvailable: z.array(z.string().min(1)).optional(),
+  infoUnknown: z.array(z.string().min(1)).optional(),
+  /** The question that introduces `items`. */
+  itemPrompt: z.string().min(1).optional(),
   /** Decision stages branch through options; other stages have none. */
   options: z.array(CaseOptionSchema),
   /** Structured items the learner can select, sort or rank. */

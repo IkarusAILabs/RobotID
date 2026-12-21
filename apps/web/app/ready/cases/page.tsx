@@ -23,6 +23,10 @@ export default function CasesPage() {
         Short, realistic scenarios. You make three decisions, see feedback on each and get a debrief. The people and
         places are made up; the questions are real. Nothing is stored or scored.
       </p>
+      <p className="mb-6">
+        For longer decisions with feedback on your reasons, try the{" "}
+        <Link href="/case-studies">scored case studies</Link>.
+      </p>
       <ul className="space-y-3" data-testid="case-list">
         {READINESS_CASES.map((c) => (
           <li key={c.slug} className="rounded-lg border border-subtle bg-surface p-4">

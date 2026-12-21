@@ -21,7 +21,7 @@ const QuestionSchema = z.object({
   options: z.array(OptionSchema).min(3).max(10),
 });
 
-const ReviewSchema = z.object({
+export const ReviewSchema = z.object({
   written_by: z.string().trim().min(1),
   reviewed_by: z.string().trim(),
   reviewed_on: z.string().trim(),
@@ -64,15 +64,7 @@ export function parseCheckImport(raw: unknown, today: string = new Date().toISOS
 
 function checkProblems(check: ImportedCheck, today: string): string[] {
   const { slug, questions, draw_count, review } = check;
-  const out: string[] = [];
-  if (!review.reviewed_by || !isDate(review.reviewed_on)) {
-    out.push(`${slug}: not reviewed yet. Record who reviewed the questions (reviewed_by) and the date (reviewed_on).`);
-  } else {
-    if (review.reviewed_by.toLowerCase() === review.written_by.toLowerCase()) {
-      out.push(`${slug}: the reviewer must be someone other than the author.`);
-    }
-    if (review.reviewed_on > today) out.push(`${slug}: the review date is in the future.`);
-  }
+  const out = reviewProblems(slug, review, today);
   if (questions.length < 2 * draw_count) {
     out.push(`${slug}: has ${questions.length} questions and needs at least ${2 * draw_count}, twice the number drawn.`);
   }
@@ -100,7 +92,20 @@ function checkProblems(check: ImportedCheck, today: string): string[] {
   return out;
 }
 
-function repeated(values: readonly string[]): string[] {
+/** A held-out bank or a scored case needs a recorded review by someone other than its author. */
+export function reviewProblems(slug: string, review: z.infer<typeof ReviewSchema>, today: string): string[] {
+  if (!review.reviewed_by || !isDate(review.reviewed_on)) {
+    return [`${slug}: not reviewed yet. Record who reviewed the questions (reviewed_by) and the date (reviewed_on).`];
+  }
+  const out: string[] = [];
+  if (review.reviewed_by.toLowerCase() === review.written_by.toLowerCase()) {
+    out.push(`${slug}: the reviewer must be someone other than the author.`);
+  }
+  if (review.reviewed_on > today) out.push(`${slug}: the review date is in the future.`);
+  return out;
+}
+
+export function repeated(values: readonly string[]): string[] {
   return [...new Set(values.filter((v, i) => values.indexOf(v) !== i))];
 }
 

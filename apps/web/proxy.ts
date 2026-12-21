@@ -4,7 +4,7 @@ import { updateSession } from "./lib/supabase/proxy-session";
 /**
  * Next 16 proxy (formerly middleware.ts; runs on the Node.js runtime).
  * Refreshes the Supabase session cookies and gates /profile/**, /ready/members/** and /studio/** (see
- * lib/auth/gate.ts). /journey and /academy are matched for the session refresh only: both are open
+ * lib/auth/gate.ts). /journey, /academy, /ready/checks and /case-studies are matched for the session refresh only: they are open
  * to everyone but show a signed-in reader their private record. A no-op when Supabase is not
  * configured.
  *
@@ -16,5 +16,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/auth/:path*", "/profile/:path*", "/ready/members", "/ready/members/:path*", "/studio/:path*", "/journey", "/academy", "/ready/checks", "/ready/checks/:path*"],
+  matcher: ["/auth/:path*", "/profile/:path*", "/ready/members", "/ready/members/:path*", "/studio/:path*", "/journey", "/academy", "/ready/checks", "/ready/checks/:path*", "/case-studies", "/case-studies/:path*"],
 };
