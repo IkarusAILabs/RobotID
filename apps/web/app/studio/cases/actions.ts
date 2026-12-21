@@ -43,7 +43,16 @@ export async function importCaseStudies(_previous: ActionResult, formData: FormD
     // The review record stays in the private repository; the database takes the case itself.
     p_import: JSON.parse(JSON.stringify({ cases: parsed.cases }, (key, value) => (key === "review" ? undefined : value))),
   });
-  if (error) return { status: "error", message: studioErrorMessage(error) };
+  if (error) {
+    const missing = /^case_evidence_missing: ([a-z0-9-]+) ([a-z0-9_]+)$/.exec(error.message);
+    if (missing) {
+      return {
+        status: "error",
+        message: `Nothing was imported. The profile “${missing[1]}” has no single published claim for “${missing[2]}”. Publish it first, or change the evidence link.`,
+      };
+    }
+    return { status: "error", message: studioErrorMessage(error) };
+  }
   revalidatePath("/studio/cases");
   redirect(`/studio/cases?done=imported&n=${parsed.cases.length}`);
 }

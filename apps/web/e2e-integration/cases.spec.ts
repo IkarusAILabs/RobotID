@@ -20,6 +20,12 @@ test("a case study is playable by anyone and scored for a signed-in reader", asy
 
   await page.goto("/case-studies");
   await page.getByTestId("case-studies-list").getByRole("link", { name: "Sample case: a placeholder" }).click();
+  // The content note is a choice first: read a summary, start, or skip.
+  await expect(page.getByTestId("study-note")).toContainText("Sample content note.");
+  await page.getByRole("button", { name: "Read a summary first" }).click();
+  await expect(page.getByTestId("study-note")).toContainText("Sample summary to read first.");
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByTestId("study-step")).toContainText("Sample decision 1");
   // Deciding too early asks for a reason and an option.
   await page.getByRole("button", { name: "Decide" }).click();
@@ -27,6 +33,16 @@ test("a case study is playable by anyone and scored for a signed-in reader", asy
   await expect(page.getByTestId("study-step")).toContainText("Choose an option.");
   await expectNoAxeViolations(page);
   await decide(page, ["Good reason one"], "Carry on");
+  // A note on one stage: skipping goes to the debrief, with nothing to score.
+  await expect(page.getByTestId("study-stage-note")).toContainText("Sample note on one stage.");
+  await page.getByRole("button", { name: "Skip to the debrief" }).click();
+  await expect(page.getByTestId("study-skipped")).toBeVisible();
+  await expect(page.getByTestId("study-scoring")).toHaveCount(0);
+  await expect(page.getByTestId("study-evidence")).toContainText("Boston Dynamics Spot");
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: "Work through it again" }).click();
+  await decide(page, ["Good reason one"], "Carry on");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await decide(page, ["Good reason one"], "Stop");
   await decide(page, ["Good reason one"], "Ask for more information");
   await expect(page.getByTestId("study-debrief")).toContainText("Sample point to take away.");
@@ -45,7 +61,9 @@ test("a case study is playable by anyone and scored for a signed-in reader", asy
   await expect(page).toHaveURL(/\/profile$/);
 
   await page.goto("/case-studies/sample-case");
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await decide(page, ["Good reason one", "Good reason two", "Good reason three"], "Carry on");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await decide(page, ["Good reason one", "Weak reason one"], "Stop");
   await decide(page, ["Weak reason one"], "Ask for more information");
   await page.getByRole("button", { name: "Score my reasons" }).click();

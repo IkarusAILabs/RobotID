@@ -150,7 +150,7 @@ function parseReference(raw: unknown): ProfileReference | null {
   };
 }
 
-function parseClaim(raw: unknown): ProfileClaim | null {
+export function parseClaim(raw: unknown): ProfileClaim | null {
   const c = claimSchema.safeParse(raw);
   if (!c.success) return null;
   const references = (c.data.references ?? []).map(parseReference).filter((r): r is ProfileReference => r !== null);

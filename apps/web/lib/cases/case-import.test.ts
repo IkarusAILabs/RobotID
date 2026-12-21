@@ -105,6 +105,13 @@ describe("case-study import", () => {
     expect(problems(study({ scoring: [impossible, key("s2"), key("s3")] }))).toMatch(/more reasons than there are/);
   });
 
+  it("needs a whole content note, and evidence for a stage that exists", () => {
+    expect(problems(study({ content_note: "Mentions an injury." }))).toMatch(/what the case does not contain/);
+    const link = { stageId: "s1", profile: "sample-arm", property: "payload_kg", note: "What an arm can lift." };
+    expect(problems(study({ evidence: [link] }))).toBe("");
+    expect(problems(study({ evidence: [{ ...link, stageId: "s9" }] }))).toMatch(/stage that does not exist \(s9\)/);
+  });
+
   it("refuses links that leave the site and repeated slugs", () => {
     expect(problems(study({ links: [{ href: "//example.com", label: "Elsewhere" }] }))).toMatch(/links/);
     expect(problems(study(), study())).toMatch(/more than one case/);

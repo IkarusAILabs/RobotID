@@ -43,6 +43,8 @@ export const CaseStageSchema = z.strictObject({
   stageType: StageTypeSchema,
   isDecisionPoint: z.boolean(),
   title: z.string().min(1),
+  /** Said before this stage is shown, so a reader can skip it (CSE-08). */
+  contentNote: z.string().min(1).optional(),
   /** What has happened, in paragraphs. */
   situation: z.array(z.string().min(1)).optional(),
   infoAvailable: z.array(z.string().min(1)).optional(),

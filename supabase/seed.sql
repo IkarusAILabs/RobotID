@@ -310,9 +310,12 @@ with stages as (
          (array['R1', 'R3', 'R6'])[n] as criterion
     from generate_series(1, 3) n
 ), c as (
-  insert into content.case_studies (slug, title, summary, learner_role, decision_type, minutes, debrief_json, links_json)
+  insert into content.case_studies (slug, title, summary, learner_role, decision_type, minutes, content_note,
+                                    content_note_excludes, content_note_summary, evidence_json, debrief_json, links_json)
   values ('sample-case', 'Sample case: a placeholder', 'Placeholder case used in development and tests.',
-          'You are testing this page.', 'safety', 3, '["Sample point to take away."]'::jsonb,
+          'You are testing this page.', 'safety', 3, 'Sample content note.', 'Sample: nothing distressing.', 'Sample summary to read first.',
+          '[{"stageId": "s1", "profile": "boston-dynamics-spot", "property": "top_speed_mps", "note": "Sample evidence note."}]'::jsonb,
+          '["Sample point to take away."]'::jsonb,
           '[{"href": "/ready/cases", "label": "Readiness cases"}]'::jsonb)
   returning id
 )
@@ -322,6 +325,7 @@ select c.id, 1,
          select jsonb_agg(jsonb_build_object(
                   'id', s.id, 'stageNo', s.n, 'stageType', 'standard_decision', 'isDecisionPoint', true,
                   'title', 'Sample decision ' || s.n,
+                  'contentNote', case when s.n = 2 then 'Sample note on one stage.' end,
                   'situation', jsonb_build_array('Sample situation ' || s.n || '.'),
                   'infoAvailable', jsonb_build_array('Something known.'),
                   'infoUnknown', jsonb_build_array('Something not known.'),
@@ -336,7 +340,9 @@ select c.id, 1,
                     select jsonb_agg(jsonb_build_object('id', s.id || '-' || i.k, 'kind', 'reason', 'label', i.t) order by i.k)
                       from (values ('a', 'Good reason one'), ('b', 'Good reason two'), ('c', 'Good reason three'),
                                    ('x', 'Weak reason one'), ('y', 'Weak reason two')) as i(k, t)),
-                  'criteria', jsonb_build_array(s.criterion), 'nextStageId', null) order by s.n)
+                  'criteria', jsonb_build_array(s.criterion), 'nextStageId', null)
+                  -- Optional fields are left out, not null (the engine's schema is strict).
+                  - case when s.n = 2 then '' else 'contentNote' end order by s.n)
            from stages s)),
        (select jsonb_agg(jsonb_build_object(
                  'criterion', s.criterion, 'stageId', s.id,

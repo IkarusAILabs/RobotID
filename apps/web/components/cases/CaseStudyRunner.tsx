@@ -1,9 +1,11 @@
 "use client";
 
+import { ContentNote, EvidenceClassChip } from "@platform/ui";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { scoreCaseStudy } from "../../app/case-studies/actions";
-import type { CaseChoice, CaseStudy, CriterionFeedback, ScoreCaseResult } from "../../lib/cases/studies";
+import type { CaseChoice, CaseEvidence, CaseStudy, CriterionFeedback, ScoreCaseResult } from "../../lib/cases/studies";
+import { SupportNote } from "../SupportNote";
 import { primaryButton, secondaryButton } from "../ui-classes";
 
 const MESSAGES: Record<Exclude<ScoreCaseResult["status"], "scored" | "signed_out">, string> = {
@@ -21,6 +23,9 @@ type Stage = CaseStudy["definition"]["stages"][number];
  * CSE-01, CSE-05 case player: one decision at a time, its consequence, then a debrief. The path is
  * decided by the case definition alone. Choices stay here until the reader asks for a score; the
  * server then replays the path, so nothing this component says is trusted.
+ *
+ * CSE-08: a content note is a real choice before the case or one stage of it. Skipping goes to the
+ * takeaways, sends nothing and so costs nothing.
  */
 export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; signedIn: boolean; here: string }) {
   const { definition } = study;
@@ -29,6 +34,10 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
   const [optionId, setOptionId] = useState<string | null>(null);
   const [itemIds, setItemIds] = useState<string[]>([]);
   const [decided, setDecided] = useState(false);
+  const [started, setStarted] = useState(!study.content_note);
+  const [showSummary, setShowSummary] = useState(false);
+  const [noted, setNoted] = useState<string[]>([]);
+  const [skipped, setSkipped] = useState(false);
   const [missing, setMissing] = useState<{ items: boolean; option: boolean }>({ items: false, option: false });
   const stepRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
@@ -40,10 +49,11 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
   }, [decided]);
   useEffect(() => {
     if (moved.current) stepRef.current?.focus();
-  }, [stageId]);
+  }, [stageId, started, noted]);
 
   const byId = (wanted: string | null) => definition.stages.find((s) => s.id === wanted);
   const stage = byId(stageId);
+  const hasNotes = Boolean(study.content_note) || definition.stages.some((s) => s.contentNote);
 
   function decide(e: FormEvent) {
     e.preventDefault();
@@ -66,14 +76,100 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
     setDecided(false);
   }
 
+  if (!started && study.content_note) {
+    return (
+      <div data-testid="study-note">
+        <ContentNote
+          title="About this case"
+          topic={study.content_note}
+          doesNotContain={study.content_note_excludes}
+          duration={`About ${study.minutes} minutes. You can stop at any time.`}
+        >
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              moved.current = true;
+              setStarted(true);
+            }}
+          >
+            Start
+          </button>
+          {study.content_note_summary ? (
+            <button
+              type="button"
+              className={secondaryButton}
+              aria-expanded={showSummary}
+              aria-controls={`${id}-summary`}
+              onClick={() => setShowSummary((v) => !v)}
+            >
+              {showSummary ? "Hide the summary" : "Read a summary first"}
+            </button>
+          ) : null}
+          <Link href="/case-studies" className={secondaryButton}>
+            Skip: choose another case
+          </Link>
+        </ContentNote>
+        {study.content_note_summary ? (
+          <div id={`${id}-summary`} hidden={!showSummary} className="mt-4">
+            <h2 className="mb-1 text-lg font-semibold">What happens</h2>
+            <p>{study.content_note_summary}</p>
+          </div>
+        ) : null}
+        <p className="mt-4 text-sm text-ink-secondary">Skipping is not recorded and does not affect your rank.</p>
+        <SupportNote />
+      </div>
+    );
+  }
+
+  if (stage?.contentNote && !noted.includes(stage.id)) {
+    return (
+      <div data-testid="study-stage-note">
+        <h2 ref={stepRef} tabIndex={-1} className="mb-3 text-2xl font-semibold">
+          {stage.title}
+        </h2>
+        <ContentNote title="About this part" headingLevel={3} topic={stage.contentNote}>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              moved.current = true;
+              setNoted((ids) => [...ids, stage.id]);
+            }}
+          >
+            Continue
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              setSkipped(true);
+              goTo(null);
+            }}
+          >
+            Skip to the debrief
+          </button>
+        </ContentNote>
+        <p className="mt-4 text-sm text-ink-secondary">
+          Skipping is not recorded and does not affect your rank. A case is scored only when you finish it.
+        </p>
+        <SupportNote />
+      </div>
+    );
+  }
+
   if (!stage) {
     return (
       <section aria-labelledby={`${id}-debrief`} className="rounded-lg border border-subtle bg-surface p-5" data-testid="study-debrief">
         <h2 id={`${id}-debrief`} ref={stepRef} tabIndex={-1} className="mb-3 text-2xl font-semibold">
           Debrief
         </h2>
-        <h3 className="mb-2 text-lg font-semibold">Your path</h3>
-        <StepLog log={log} stageOf={byId} />
+        {log.length > 0 ? (
+          <>
+            <h3 className="mb-2 text-lg font-semibold">Your path</h3>
+            <StepLog log={log} stageOf={byId} evidence={study.evidence} />
+          </>
+        ) : null}
         <h3 className="mb-2 text-lg font-semibold">What to take away</h3>
         <ul className="mb-4 list-disc space-y-1 pl-6">
           {study.debrief.map((d) => (
@@ -92,17 +188,23 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
             </ul>
           </>
         ) : null}
-        <Scoring study={study} log={log} signedIn={signedIn} here={here} />
+        {skipped ? (
+          <p data-testid="study-skipped">You skipped the rest of this case. Nothing was recorded, and it does not affect your rank.</p>
+        ) : (
+          <Scoring study={study} log={log} signedIn={signedIn} here={here} />
+        )}
         <button
           type="button"
           className={`${secondaryButton} mt-6`}
           onClick={() => {
             setLog([]);
+            setSkipped(false);
             goTo(definition.startStageId);
           }}
         >
           Work through it again
         </button>
+        {hasNotes ? <SupportNote /> : null}
       </section>
     );
   }
@@ -216,6 +318,7 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
           </div>
         </details>
       ) : null}
+      {hasNotes ? <SupportNote /> : null}
     </section>
   );
 }
@@ -234,12 +337,22 @@ function Facts({ title, facts }: { title: string; facts: string[] | undefined })
   );
 }
 
-function StepLog({ log, stageOf }: { log: CaseChoice[]; stageOf: (id: string) => Stage | undefined }) {
+/** The path taken; in the debrief, with the published evidence behind each decision (CSE-06). */
+function StepLog({
+  log,
+  stageOf,
+  evidence = [],
+}: {
+  log: CaseChoice[];
+  stageOf: (id: string) => Stage | undefined;
+  evidence?: CaseEvidence[];
+}) {
   return (
     <ol className="mb-4 list-decimal space-y-3 pl-6">
       {log.map((entry) => {
         const stage = stageOf(entry.stageId);
         const option = stage?.options.find((o) => o.id === entry.optionId);
+        const behind = evidence.filter((e) => e.stageId === entry.stageId);
         const reasons = stage?.items.filter((i) => entry.selectedItemIds.includes(i.id)) ?? [];
         return (
           <li key={entry.stageId}>
@@ -247,6 +360,20 @@ function StepLog({ log, stageOf }: { log: CaseChoice[]; stageOf: (id: string) =>
             {option ? <span className="block">You chose: {option.text}</span> : null}
             {reasons.length > 0 ? (
               <span className="block text-sm text-ink-secondary">Because: {reasons.map((r) => r.label).join("; ")}</span>
+            ) : null}
+            {behind.length > 0 ? (
+              <ul className="mt-2 space-y-2 border-l-4 border-subtle pl-3" data-testid="study-evidence">
+                {behind.map((e) => (
+                  <li key={e.key}>
+                    <span className="block text-sm font-semibold">From a real robot&apos;s profile</span>
+                    {e.note}{" "}
+                    <Link href={e.href}>
+                      {e.profile}, {e.property.toLowerCase()}: {e.value}
+                    </Link>{" "}
+                    <EvidenceClassChip evidenceClass={e.evidenceClass} showName />
+                  </li>
+                ))}
+              </ul>
             ) : null}
           </li>
         );
