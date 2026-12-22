@@ -122,7 +122,7 @@ export interface Coverage {
   categories: { code: string; name: string; count: number }[];
   emptyCategories: number;
   /** Profiles in no category: a gap in our own filing. */
-  unplaced: number;
+  unplaced: { slug: string; name: string }[];
   evidence: { evidenceClass: EvidenceClass; count: number }[];
   /** Claims whose re-check date has passed, out of the claims that have one (OBV-04). */
   overdue: number;
@@ -143,7 +143,7 @@ export function coverage(profiles: readonly ProfileSnapshot[], today: string): C
     claims: claims.length,
     categories,
     emptyCategories: categories.filter((c) => c.count === 0).length,
-    unplaced: placed.filter((codes) => codes.length === 0).length,
+    unplaced: profiles.filter((_, i) => placed[i]?.length === 0).map(({ slug, name }) => ({ slug, name })),
     evidence: evidenceMix(claims),
     overdue: due.filter((d) => d < today).length,
     dated: due.length,

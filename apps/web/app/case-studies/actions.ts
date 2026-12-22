@@ -6,8 +6,10 @@ import {
   CaseChoicesSchema,
   parseCaseFeedback,
   parseCaseStudy,
+  saveReflectionFailure,
   submitCaseFailure,
   type CaseChoice,
+  type SaveReflectionResult,
   type ScoreCaseResult,
 } from "../../lib/cases/studies";
 
@@ -34,4 +36,17 @@ export async function scoreCaseStudy(slug: string, version: number, choices: Cas
   const { data } = await supabase.rpc("case_study", { p_slug: slug });
   const feedback = parseCaseFeedback(scored.data, parseCaseStudy(data)?.definition ?? null);
   return feedback ? { status: "scored", feedback } : { status: "error" };
+}
+
+/** CSE-04: saves the reader's private note on a case; an empty note deletes it. Never scored or logged. */
+export async function saveCaseReflection(slug: string, body: string): Promise<SaveReflectionResult> {
+  if (typeof slug !== "string" || !CASE_SLUG.test(slug) || typeof body !== "string" || body.length > 4000) {
+    return { status: "invalid" };
+  }
+  const session = await getSessionContext();
+  if (session.kind === "not_configured") return { status: "error" };
+  if (session.kind === "signed_out") return { status: "signed_out" };
+  const { data, error } = await session.supabase.rpc("save_case_reflection", { p_slug: slug, p_body: body });
+  if (error) return saveReflectionFailure(error);
+  return { status: data ? "saved" : "deleted" };
 }

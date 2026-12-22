@@ -73,8 +73,21 @@ test("a case study is playable by anyone and scored for a signed-in reader", asy
   await expect(feedback).toContainText("Proportionate, actionable decision: Beginning");
   await expectNoAxeViolations(page);
 
+  // A private reflection is kept, and can be deleted (CSE-04).
+  const reflection = page.getByTestId("study-reflection");
+  await reflection.getByRole("textbox").fill("Ask who can stop the robot.");
+  await reflection.getByRole("button", { name: "Save my note" }).click();
+  await expect(reflection).toContainText("Saved. Only you can see it.");
+
   await page.reload();
   await expect(page.getByTestId("case-last-result")).toBeVisible();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await decide(page, ["Good reason one"], "Carry on");
+  await page.getByRole("button", { name: "Skip to the debrief" }).click();
+  await expect(reflection.getByRole("textbox")).toHaveValue("Ask who can stop the robot.");
+  await reflection.getByRole("button", { name: "Delete my note" }).click();
+  await expect(reflection).toContainText("Deleted.");
+  await expect(reflection.getByRole("button", { name: "Delete my note" })).toHaveCount(0);
   await page.goto("/journey");
   await expect(page.getByTestId("rank-reached-robotics_explorer")).toContainText("your current level");
 });

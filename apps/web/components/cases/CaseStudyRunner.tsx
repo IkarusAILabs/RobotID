@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition, type FormEvent } fro
 import { scoreCaseStudy } from "../../app/case-studies/actions";
 import type { CaseChoice, CaseEvidence, CaseStudy, CriterionFeedback, ScoreCaseResult } from "../../lib/cases/studies";
 import { SupportNote } from "../SupportNote";
+import { CaseReflection } from "./CaseReflection";
 import { primaryButton, secondaryButton } from "../ui-classes";
 
 const MESSAGES: Record<Exclude<ScoreCaseResult["status"], "scored" | "signed_out">, string> = {
@@ -27,7 +28,18 @@ type Stage = CaseStudy["definition"]["stages"][number];
  * CSE-08: a content note is a real choice before the case or one stage of it. Skipping goes to the
  * takeaways, sends nothing and so costs nothing.
  */
-export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; signedIn: boolean; here: string }) {
+export function CaseStudyRunner({
+  study,
+  signedIn,
+  here,
+  savedReflection,
+}: {
+  study: CaseStudy;
+  signedIn: boolean;
+  here: string;
+  /** The reader's saved note (CSE-04): null for none, undefined when notes are not available. */
+  savedReflection?: string | null | undefined;
+}) {
   const { definition } = study;
   const [stageId, setStageId] = useState<string | null>(definition.startStageId);
   const [log, setLog] = useState<CaseChoice[]>([]);
@@ -38,6 +50,7 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
   const [showSummary, setShowSummary] = useState(false);
   const [noted, setNoted] = useState<string[]>([]);
   const [skipped, setSkipped] = useState(false);
+  const [reflection, setReflection] = useState(savedReflection);
   const [missing, setMissing] = useState<{ items: boolean; option: boolean }>({ items: false, option: false });
   const stepRef = useRef<HTMLHeadingElement>(null);
   const consequenceRef = useRef<HTMLHeadingElement>(null);
@@ -193,6 +206,7 @@ export function CaseStudyRunner({ study, signedIn, here }: { study: CaseStudy; s
         ) : (
           <Scoring study={study} log={log} signedIn={signedIn} here={here} />
         )}
+        {reflection !== undefined ? <CaseReflection slug={study.slug} saved={reflection} onSaved={setReflection} /> : null}
         <button
           type="button"
           className={`${secondaryButton} mt-6`}

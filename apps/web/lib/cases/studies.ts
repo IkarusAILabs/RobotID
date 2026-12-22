@@ -162,6 +162,25 @@ export type ScoreCaseResult =
   | { status: "scored"; feedback: CriterionFeedback[] }
   | { status: "signed_out" | "not_configured" | "unavailable" | "changed" | "attempt_limit" | "invalid" | "error" };
 
+export interface SaveReflectionResult {
+  status: "saved" | "deleted" | "signed_out" | "unavailable" | "invalid" | "error";
+}
+
+/** Maps a database error from save_case_reflection to the reader-facing outcome. */
+export function saveReflectionFailure(error: { message?: string } | null): SaveReflectionResult {
+  const code = /^([a-z_]+):/.exec(error?.message ?? "")?.[1];
+  switch (code) {
+    case "not_signed_in":
+      return { status: "signed_out" };
+    case "case_not_found":
+      return { status: "unavailable" };
+    case "invalid_reflection":
+      return { status: "invalid" };
+    default:
+      return { status: "error" };
+  }
+}
+
 /** Maps a database error from submit_case_attempt to the reader-facing outcome. */
 export function submitCaseFailure(error: { message?: string } | null): ScoreCaseResult {
   const code = /^([a-z_]+):/.exec(error?.message ?? "")?.[1];

@@ -71,6 +71,10 @@ export default function PrivacyPage() {
                 each part of the rubric. We do not store anything if you only work through the case.
               </p>
               <p>
+                If you save a reflection on a case study, we store your text with your account. It is never scored. You
+                can change or delete it on the case&apos;s page, and it is included when you export your data.
+              </p>
+              <p>
                 Other readers cannot see it, our editors have no screen that shows it, and it is never used to rank or
                 compare people. It is deleted with your account.
               </p>
