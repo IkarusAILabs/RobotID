@@ -82,6 +82,9 @@ export default async function UniversePage() {
         <p className="mb-4">
           <Link href="/universe/connections">See how robots connect through their capabilities</Link>
         </p>
+        <p className="mb-4">
+          <Link href="/observatory">See what changed, and what we have not covered</Link>
+        </p>
 
         {result.kind === "not_configured" ? (
           <div className="featured-empty max-w-3xl" data-testid="universe-empty">

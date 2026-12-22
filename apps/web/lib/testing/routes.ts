@@ -7,6 +7,7 @@ const STATIC = new Set([
   "/",
   "/universe",
   "/universe/compare",
+  "/observatory",
   "/explore",
   "/journey",
   "/dreams-nightmares",
