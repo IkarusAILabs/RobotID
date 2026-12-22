@@ -21,6 +21,8 @@ concurrency:
 
 env:
   SITE: https://robotid.ikaruslabs.net
+  # One slow or dropped answer is not an outage: try each request up to three times.
+  RETRY: "--retry 2 --retry-delay 5 --retry-all-errors"
   # Hours a merge to main may wait for its manual redeploy before the check fails.
   GRACE_HOURS: 24
 
@@ -38,7 +40,7 @@ jobs:
         run: |
           fail=0
           for route in / /universe /explore /ready /academy /dreams-nightmares /methods /privacy /robots.txt /sitemap.xml; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE$route")
+            code=$(curl -s -o /dev/null -w '%{http_code}' $RETRY --max-time 20 "$SITE$route" || true)
             echo "$code $route"
             [ "$code" = "200" ] || fail=1
           done
@@ -47,7 +49,7 @@ jobs:
         run: |
           fail=0
           # Health: the web server answers and can read the database.
-          body=$(curl -s --max-time 20 -w '\n%{http_code}' "$SITE/health")
+          body=$(curl -s $RETRY --max-time 20 -w '\n%{http_code}' "$SITE/health")
           code=$(echo "$body" | tail -1); json=$(echo "$body" | head -n -1)
           db=$(echo "$json" | jq -r '.database // "missing"' 2>/dev/null || echo "missing")
           echo "health: HTTP $code, database $db"
@@ -56,11 +58,11 @@ jobs:
           elif [ "$code" != "200" ] && [ "$code" != "404" ]; then echo "::error::/health returned $code."; fail=1;
           elif [ "$code" = "404" ]; then echo "::warning::/health not deployed yet."; fi
           # Sign-in: the page renders its email form.
-          if curl -s --max-time 20 "$SITE/auth/sign-in" | grep -q 'name="email"'; then echo "sign-in form: ok";
+          if curl -s $RETRY --max-time 20 "$SITE/auth/sign-in" | grep -q 'name="email"'; then echo "sign-in form: ok";
           else echo "::error::The sign-in page has no email field."; fail=1; fi
           # Profile and Studio: signed-out readers are sent to sign-in, with the page to return to.
           for route in /profile /studio; do
-            out=$(curl -s -o /dev/null --max-time 20 -w '%{http_code} %{redirect_url}' "$SITE$route")
+            out=$(curl -s -o /dev/null $RETRY --max-time 20 -w '%{http_code} %{redirect_url}' "$SITE$route")
             echo "$route: $out"
             case "$out" in
               30[1237]\ *"/auth/sign-in?next="*) ;;
@@ -70,7 +72,7 @@ jobs:
           exit $fail
       - name: Compare the live build with main
         run: |
-          live=$(curl -sf --max-time 20 "$SITE/version.json" | jq -r '.commit // "unknown"' || echo "missing")
+          live=$(curl -sf $RETRY --max-time 20 "$SITE/version.json" | jq -r '.commit // "unknown"' || echo "missing")
           head=$(git rev-parse HEAD)
           echo "live: $live"
           echo "main: $head"

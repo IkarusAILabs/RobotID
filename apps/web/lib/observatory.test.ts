@@ -74,8 +74,9 @@ describe("status board and coverage", () => {
   it("counts empty categories and overdue claims with their denominators", () => {
     const claims = ["2026-01-01", "2027-06-01", null].map((reverifyDue) => ({ evidenceClass: "MD", reverifyDue }));
     const c = coverage([profile({ categories: ["humanoid"], claims: claims as unknown as ProfileSnapshot["claims"] })], "2026-12-22");
-    expect(c).toMatchObject({ profiles: 1, claims: 3, unplaced: 0, overdue: 1, dated: 2 });
+    expect(c).toMatchObject({ profiles: 1, claims: 3, unplaced: [], overdue: 1, dated: 2 });
     expect(c.categories.find((k) => k.code === "humanoid")?.count).toBe(1);
     expect(c.emptyCategories).toBe(c.categories.length - 1);
+    expect(coverage([profile({})], "2026-12-22").unplaced).toEqual([{ slug: "arm", name: "Arm" }]);
   });
 });

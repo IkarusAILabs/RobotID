@@ -185,9 +185,15 @@ export default async function ObservatoryPage() {
               <li>
                 {c.emptyCategories} of {c.categories.length} categories have no published profile.
               </li>
-              {c.unplaced > 0 ? (
+              {c.unplaced.length > 0 ? (
                 <li>
-                  {c.unplaced} of {c.profiles} profiles are not in a category yet.
+                  {c.unplaced.length} of {c.profiles} profiles are not in a category yet:{" "}
+                  {c.unplaced.map((p, i) => (
+                    <span key={p.slug}>
+                      {i > 0 ? ", " : ""}
+                      <Link href={`/universe/${p.slug}`}>{p.name}</Link>
+                    </span>
+                  ))}
                 </li>
               ) : null}
               <li>
