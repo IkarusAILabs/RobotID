@@ -145,6 +145,9 @@ isOneToOne: false
 "publish_entity":
 { Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
                            },
+"published_changes":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "published_models":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

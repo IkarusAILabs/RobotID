@@ -135,7 +135,7 @@ jobs:
           fi
           changed=$(git diff --name-only "$BASE"...HEAD)
           echo "$changed"
-          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|studio|profile|privacy)/|app/(auth|case-studies|profile|studio|academy|journey|corrections)/|playwright\.integration)|\.github/workflows/ci\.yml)'
+          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|studio|profile|privacy)/|app/(auth|case-studies|profile|studio|academy|journey|corrections|observatory)/|playwright\.integration)|\.github/workflows/ci\.yml)'
           if echo "$changed" | grep -Eq "$pattern"; then echo "backend=true"; else echo "backend=false"; fi >> "$GITHUB_OUTPUT"
 
   integration:

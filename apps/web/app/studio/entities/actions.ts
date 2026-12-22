@@ -318,6 +318,7 @@ export async function publishEntity(_previous: ActionResult, formData: FormData)
   revalidatePath("/ready/demo-or-deployment");
   revalidatePath("/ready/work");
   revalidatePath("/corrections");
+  revalidatePath("/observatory");
   if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "published"));
@@ -379,7 +380,7 @@ export async function withdrawEntity(_previous: ActionResult, formData: FormData
   const { error } = await supabase.rpc("studio_withdraw_entity", { p_id: id, p_reason: reason });
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
-  for (const path of ["/universe", "/ready", "/ready/demo-or-deployment", "/ready/work", "/corrections", "/sitemap.xml"]) {
+  for (const path of ["/universe", "/ready", "/ready/demo-or-deployment", "/ready/work", "/corrections", "/observatory", "/sitemap.xml"]) {
     revalidatePath(path);
   }
   if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);

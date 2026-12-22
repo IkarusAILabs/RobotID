@@ -32,7 +32,8 @@ export default async function CorrectionsPage() {
               <p>
                 Published versions are never edited in place. When a published profile was wrong, editors
                 publish a corrected version and the correction is listed here. When a profile should not have
-                been published at all, it is withdrawn and the reason is listed here.
+                been published at all, it is withdrawn and the reason is listed here. The{" "}
+                <Link href="/observatory">Observatory</Link> shows what changed each month.
               </p>
               {log.kind === "error" ? (
                 <p data-testid="corrections-error">The log could not be loaded just now. Please try again later.</p>
