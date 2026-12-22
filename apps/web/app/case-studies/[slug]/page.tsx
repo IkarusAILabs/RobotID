@@ -16,7 +16,12 @@ const loadCase = cache(async (slug: string) => {
   // A failure is not "no such case": the error page offers a retry and is not cached as a 404.
   if (error) throw new Error("case_study could not be loaded");
   const study = parseCaseStudy(data);
-  return study ? { kind: "ok" as const, study, signedIn: session.kind === "signed_in" } : { kind: "missing" as const };
+  if (!study) return { kind: "missing" as const };
+  if (session.kind !== "signed_in") return { kind: "ok" as const, study, signedIn: false, reflection: undefined };
+  // Undefined when it cannot be read: the note box is then left out, so it cannot overwrite a saved note.
+  const note = await session.supabase.rpc("my_case_reflection", { p_slug: slug });
+  const reflection = note.error ? undefined : ((note.data as string | null) ?? null);
+  return { kind: "ok" as const, study, signedIn: true, reflection };
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -44,7 +49,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       </div>
     );
   }
-  const { study, signedIn } = loaded;
+  const { study, signedIn, reflection } = loaded;
   const here = `/case-studies/${study.slug}`;
 
   return (
@@ -80,7 +85,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </div>
         </details>
       ) : null}
-      <CaseStudyRunner study={study} signedIn={signedIn} here={here} />
+      <CaseStudyRunner study={study} signedIn={signedIn} here={here} savedReflection={reflection} />
     </article>
   );
 }

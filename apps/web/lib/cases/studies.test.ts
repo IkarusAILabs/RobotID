@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CaseChoicesSchema, parseCaseFeedback, parseCaseStudy, parseCaseSummaries, submitCaseFailure } from "./studies";
+import { CaseChoicesSchema, parseCaseFeedback, parseCaseStudy, parseCaseSummaries, saveReflectionFailure, submitCaseFailure } from "./studies";
 
 const definition = {
   caseId: "sample-case",
@@ -79,5 +79,12 @@ describe("scored case studies", () => {
     expect(submitCaseFailure({ message: "attempt_limit: ten" }).status).toBe("attempt_limit");
     expect(submitCaseFailure({ message: "something else" }).status).toBe("error");
     expect(submitCaseFailure(null).status).toBe("error");
+  });
+
+  it("explains why a reflection was not saved", () => {
+    expect(saveReflectionFailure({ message: "not_signed_in: saving" }).status).toBe("signed_out");
+    expect(saveReflectionFailure({ message: "case_not_found: gone" }).status).toBe("unavailable");
+    expect(saveReflectionFailure({ message: "invalid_reflection: at most" }).status).toBe("invalid");
+    expect(saveReflectionFailure(null).status).toBe("error");
   });
 });

@@ -131,6 +131,9 @@ isOneToOne: false
 "my_achievements":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_case_reflection":
+{ Args: { "p_slug": string }; Returns: string
+                           },
 "my_practice_record":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -173,6 +176,9 @@ isOneToOne: false
                            },
 "revoke_staff_role":
 { Args: { "p_user_id": string }; Returns: boolean
+                           },
+"save_case_reflection":
+{ Args: { "p_body": string,"p_slug": string }; Returns: boolean
                            },
 "set_analytics_opt_out":
 { Args: { "p_opt_out": boolean }; Returns: boolean
