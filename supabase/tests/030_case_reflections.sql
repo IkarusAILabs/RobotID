@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(14);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -71,13 +71,14 @@ select is((select c.confdeltype::text from pg_catalog.pg_constraint c
             where c.conrelid = 'learning.case_reflections'::regclass and c.confrelid = 'account.users'::regclass),
   'c', 'notes are deleted with the account');
 
--- 12-13: a withdrawn case takes no new notes, but the old one can be deleted
+-- 12-14: a withdrawn case takes no new notes, but the old one can be deleted
 update content.case_studies set status = 'withdrawn' where slug = 'test-case-030';
 select pg_temp.act_as('00000000-0000-4000-8000-000000003002');
 set local role authenticated;
 select throws_ok($$select public.save_case_reflection('test-case-030', 'Third')$$, 'P0002', null, 'no new note on a withdrawn case');
-select ok(not public.save_case_reflection('test-case-030', '') and public.my_case_reflection('test-case-030') is null,
-  'an empty note deletes it');
+select ok(not public.save_case_reflection('test-case-030', ''), 'an empty note is a deletion');
+-- A separate statement: a stable function does not see changes made by its own statement.
+select ok(public.my_case_reflection('test-case-030') is null, 'and the note is gone');
 reset role;
 
 select * from finish();
