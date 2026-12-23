@@ -210,6 +210,8 @@ export function studioErrorMessage(error: unknown): string {
     [/^claim_not_deletable/, "Published claims cannot be deleted."],
     [/^illegal_transition/, "That step is not available for the profile's current status. Reload the page."],
     [/^wrong_stage/, "The profile has moved on since you opened it. Reload the page."],
+    [/^invalid_source_kind/, "Choose the kind of source from the list."],
+    [/^source_not_found/, "That source could not be found. Reload the page."],
     [/^invalid_url/, "Give the source's full address, starting with https://."],
     [/^text_too_short/, "Paste the passage you read from the source (at least 20 characters)."],
     [/^text_too_long/, "Paste at most 200,000 characters of source text."],

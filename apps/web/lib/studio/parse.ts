@@ -123,6 +123,7 @@ const sourceSchema = z.object({
   publisher: z.string().nullish(),
   title: z.string().nullish(),
   tier: z.string(),
+  state_linked: z.boolean().default(false),
   published_at: z.string().nullish(),
   snapshots: z.array(snapshotSchema).default([]),
 });

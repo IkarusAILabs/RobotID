@@ -11,6 +11,7 @@ import {
 } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
 import { propertyLabel } from "../../lib/profile/properties";
+import { SOURCE_TYPES, STATE_LINKED_ABOUT } from "../../lib/profile/source-types";
 import { REVERIFY_DEFAULT_MONTHS, scheduleGroups } from "../../lib/profile/reverification";
 
 export const metadata: Metadata = { title: "Methods and evidence standards" };
@@ -60,6 +61,30 @@ export default function MethodsPage() {
                     <dd className="m-0">{`${evidenceClassText[c].name}: ${evidenceClassText[c].description}.`}</dd>
                   </div>
                 ))}
+              </dl>
+            </>
+          ),
+        },
+        {
+          id: "source-types",
+          heading: "Kinds of source",
+          body: (
+            <>
+              <p>
+                Each claim also says what kind of source it quotes, so you can weigh it. The kind describes the source; it
+                does not say whether the claim is true.
+              </p>
+              <dl className="space-y-2">
+                {SOURCE_TYPES.map((t) => (
+                  <div key={t.code}>
+                    <dt className="font-semibold">{t.name}</dt>
+                    <dd className="m-0">{t.about}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt className="font-semibold">State-linked media</dt>
+                  <dd className="m-0">An extra mark on any of these. {STATE_LINKED_ABOUT}</dd>
+                </div>
               </dl>
             </>
           ),

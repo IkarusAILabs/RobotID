@@ -53,3 +53,28 @@ export async function addSourceSnapshot(_previous: ActionResult, formData: FormD
   if (UUID_PATTERN.test(back)) redirect(`/studio/entities/${back}?done=source-added`);
   redirect("/studio/sources?done=added");
 }
+
+/** A senior editor corrects the kind of a source. Published profiles show it at once (EVD-08). */
+export async function setSourceKind(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "sourceId");
+  if (!UUID_PATTERN.test(id)) return { status: "error", message: "That source could not be found. Reload the page." };
+  const errors: FieldErrors = {};
+  const tier = text(formData, "tier");
+  if (!SOURCE_TIERS.some((t) => t.code === tier)) errors[`source-kind-${id}`] = "Choose the kind of source.";
+  const stateLinked = text(formData, "state_linked");
+  if (stateLinked !== "yes" && stateLinked !== "no") errors[`source-state-${id}`] = "Choose yes or no.";
+  if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
+  const { error } = await session.supabase.rpc("studio_set_source_kind", {
+    p_source_id: id,
+    p_tier: tier,
+    p_state_linked: stateLinked === "yes",
+  });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+
+  revalidatePath("/studio/sources");
+  revalidatePath("/universe/[slug]", "page");
+  redirect("/studio/sources?done=kind");
+}

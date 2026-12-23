@@ -148,6 +148,9 @@ isOneToOne: false
 "profile_history":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"profile_source_types":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "publish_entity":
 { Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
                            },
@@ -317,6 +320,9 @@ isOneToOne: false
                            },
 "studio_set_model_fallback":
 { Args: { "p_alt_text": string,"p_id": string,"p_storage_path": string }; Returns: undefined
+                           },
+"studio_set_source_kind":
+{ Args: { "p_source_id": string,"p_state_linked": boolean,"p_tier": string }; Returns: undefined
                            },
 "studio_sources":
 { Args: Record<PropertyKey, never>; Returns: Json
