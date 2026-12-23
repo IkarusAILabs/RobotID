@@ -18,7 +18,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 
 - **The lowest mode the claims support.** Words such as “autonomous” or “Level 4” alone do not decide it.
 - **Task-level autonomy** needed a specific statement of what the robot does by itself during a named task. Most of these statements are the maker's own.
-- **“No human supervision is documented”** means the published claims do not mention it. It does not mean nobody supervises the robot.
+- **“Human supervision: not documented”** means the published claims do not mention it. It does not mean nobody supervises the robot.
 - **No draft uses Conditional or High autonomy.** No published claim states both the conditions and when a person takes over.
 - **Seen only in demonstrations** is unticked throughout, because no published claim says so.
 
@@ -34,7 +34,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | unloading trailers and containers |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says Stretch makes its decisions in real time while unloading and needs no pre-programming. Our claims do not cover who starts or watches it. |
@@ -52,7 +52,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | hospital deliveries |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says Moxi completes tasks end to end, opens doors and lifts on its own and uses its arm without help. Our claims do not cover who steps in if a task fails. |
@@ -70,7 +70,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | market gardens and specialty crops |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | fields the user has mapped |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | Oz guides itself by satellite positioning along a crop map that the user makes, and sows, marks rows and weeds. Our claims do not cover whether someone must stay nearby. |
@@ -88,7 +88,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | cleaning and tidying at home |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | home floors; items up to 300 g, once set up in the app |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says it recognises household items and moves them to set places as programmed in its app, while it cleans. The user sets it up first. |
@@ -104,7 +104,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | factory floors and construction sites |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says Spot can operate without interventions: it charges itself, replans around obstacles and rights itself after a fall. Our claims do not cover who sets its tasks or watches it. |
@@ -122,7 +122,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | grocery and food deliveries |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says its robots are 99% autonomous and have completed more than 10 million deliveries. Our claims do not cover what people do in the remaining 1%, or the limits the robots work within, so we go no higher. |
@@ -140,7 +140,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | following a set path |
 | How much it does by itself | **Task-level autonomy** |
 | Limits it works within | an area mapped with the app and the L2 LiDAR |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says a user can map an area with the app and set a path for Go2 to walk by itself. This covers path following only, not everything the robot does. |
@@ -214,7 +214,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | inspecting industrial plants |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker calls it an autonomous inspection robot, but the claims do not say what it does by itself or who sets and watches its routes. |
@@ -232,7 +232,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | development platform |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | Our claims describe a platform that developers program. They do not say what the robot does by itself. |
@@ -248,7 +248,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | weeding crops |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | It weeds with lasers and an AI trained on labelled plants, but the claims do not say how the machine moves through the field or who supervises it. |
@@ -266,7 +266,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | spraying and spreading on farms |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The claims describe planning in an app, obstacle sensing and terrain following. They do not say whether a pilot flies it or it follows a plan by itself. |
@@ -284,7 +284,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | events and human-robot interaction research |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | Ameca can be programmed and can also be controlled remotely. Our claims do not say which applies when people meet it. |
@@ -302,7 +302,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | household tasks |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says it does laundry, cleaning and dishes autonomously. Our claims do not cover under what conditions, or how people supervise it. |
@@ -320,7 +320,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | robotics research |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | This arm runs the programs and control methods that researchers give it. How much it does by itself depends on their work. |
@@ -336,7 +336,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | research and development |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | This arm runs the programs its users write. How much it does by itself depends on their work. |
@@ -352,7 +352,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | robotics research |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | TALOS is a configurable research robot. Navigation and teleoperation are optional software, so how it is controlled depends on the lab. |
@@ -368,7 +368,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | research labs and competitions |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | TIAGo is a research platform with perception, navigation and manipulation. How much it does by itself depends on the lab's software. |
@@ -384,7 +384,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | handling loads |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says it swaps its own battery. The claims do not say how much of its work it does by itself or who supervises it. |
@@ -400,7 +400,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | (leave empty) |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The claims cover its size, speed, load and computers. They do not say how it is controlled. |
@@ -418,7 +418,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | (leave empty) |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The maker says its movement comes from machine learning. That does not say who decides what the robot does. |
@@ -436,7 +436,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | (leave empty) |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The claims cover its size, speed and computers. They do not say how it is controlled. |
@@ -454,7 +454,7 @@ Drafts in the second group say only that the evidence is missing. Rather than re
 | Which use | (leave empty) |
 | How much it does by itself | **Not established** |
 | Limits it works within | (leave empty) |
-| Human supervision | No human supervision is documented |
+| Human supervision | Human supervision: not documented |
 | People operate it remotely | Leave unticked |
 | Seen only in demonstrations | Leave unticked |
 | Why the evidence supports this | The claims describe an AI model for voice and images and open control interfaces. They do not say how much the robot does by itself. |
