@@ -51,6 +51,31 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Ameca (Engineered Arts) | Studio import only | Ready; from the maker's wiki and press release; check it can still be bought or rented |
 | GR-3 (Fourier) | Studio import only | Ready; from the maker's support documents and press release; status left as “Status unclear” |
 | Agras T50 (DJI) | Studio import only | Ready; from DJI's specifications page and launch announcement; check it is still sold |
+| Booster K1 (Booster Robotics) | Studio import only | Ready to import |
+| TIAGo Pro (PAL Robotics) | Studio import only | Ready to import |
+| Kangaroo (PAL Robotics) | Studio import only | Ready to import |
+| UR20 (Universal Robots) | Studio import only | Ready to import |
+| UR3e (Universal Robots) | Studio import only | Ready to import |
+| UFACTORY Lite 6 (UFACTORY) | Studio import only | Ready to import |
+| Link 6 (Kinova) | Studio import only | Ready; reach left out (the page gives two figures) |
+| Gen3 lite (Kinova) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| Servi Plus (Bear Robotics) | Studio import only | Ready to import |
+| Husky A300 (Clearpath Robotics) | Studio import only | Ready to import |
+| Jackal (Clearpath Robotics) | Studio import only | Ready to import |
+| FarmDroid FD20 (FarmDroid) | Studio import only | Ready to import |
+| BellaBot (Pudu Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| Furhat (Furhat Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| Stretch 4 (Hello Robot) | Studio import only | Ready to import |
+| MiR250 (Mobile Industrial Robots) | Studio import only | Ready to import |
+| MiR1200 Pallet Jack (Mobile Industrial Robots) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| Reachy 2 (Pollen Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| Reachy Mini (Pollen Robotics) | Studio import only | Ready to import |
+| PUDU CC1 Pro (Pudu Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| BlueROV2 (Blue Robotics) | Studio import only | Ready; remotely operated, so never describe it as autonomous |
+| WingtraRAY (Wingtra) | Studio import only | Ready to import |
+| Tally (Simbe Robotics) | Studio import only | Ready; status “Operational” (the page names retailers using it) |
+| Autopicker (Brightpick) | Studio import only | Ready to import |
+| Atlas (Boston Dynamics) | Studio import only | Ready; status “Pilot” (field testing with a first customer) |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Connections.** Every capability claim should have a capability class (Studio → Capability classes lists them; senior editors add or rename classes). The class puts the robot on the public Connections page once that version is published. The prepared profiles already name a class for each capability claim. Classes describe kinds of ability only, never how good a robot is.
@@ -68,10 +93,17 @@ Not prepared, and why (checked 2026-12-20):
 - Universal Robots UR5e: its official page has no specifications, and it is not in Universal Robots' current product lists.
 - Agility Digit: the maker's page features Digit 5, which it says is in development with specifications subject to change.
 - KUKA LBR iisy, OTTO and Locus: their pages cover families of models with different figures, not one robot. A profile per model needs that model's own page.
-- Hello Robot Stretch 3: the product address returned "page not found".
+- Hello Robot Stretch 3: the product address returned "page not found". Its successor, Stretch 4, is prepared.
 - Zipline: the page has no robot specifications.
 - Serve Robotics: the home page has animated counters instead of figures, and the robot page returned "page not found". Kiwibot: the address now redirects to another site, which the Studio does not follow.
 - FANUC CRX-10iA (page not found), ABB GoFa and Monarch MK-V (no response in time): try again later.
-- TIAGo Pro: left for a later pass, to avoid two near-identical PAL profiles at once.
+
+Checked 2026-12-23, and not prepared:
+
+- Naïo Orio and Jo: the maker's pages say they are no longer made, sold or supported by Naïo SAS.
+- Blueye X3: the page says a newer model has replaced it. Unitree Go1 and B1 are left out because newer Unitree robots are already in the catalogue.
+- AgileX, Burro and ElliQ: the sites refuse automatic copies.
+- Skydio X10 and Ghost Robotics: sold for defence and security use; they need a policy review before any profile.
+- Good next candidates, with specifications on the page: UR30, UFACTORY xArm 7, Clearpath Warthog and Dingo, MiR600 and MiR1350, PAL StockBot and ARI, Trossen ViperX 300 S, EngineAI PM01, Avidbots Neo.
 
 The "Studio import only" entries were prepared directly as import data (`apps/web/lib/studio/prepared-profiles.ts`). Every quote was checked against the Studio's own copy of the live page on the date given, and the import page shows each claim, its quote and the notes for editors.

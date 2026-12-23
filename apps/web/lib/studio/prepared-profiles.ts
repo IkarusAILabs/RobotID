@@ -2903,6 +2903,3409 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
     ],
   },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Battery life depends on the edition: the page gives up to 70 minutes for Education and Professional, and lists 20 minutes with the smaller 2 Ah battery. Keep both.",
+    ],
+    entity: {
+      canonical_name: "Booster K1",
+      slug: "booster-k1",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Booster K1 is a small humanoid robot made by Booster Robotics for teaching, robot football and research. It is about 95 cm tall.",
+      non_affiliation_name: "Booster Robotics",
+      categories: ["research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "booster-k1-page",
+        url: "https://www.booster.tech/booster-k1",
+        publisher: "Booster Robotics",
+        title: "Booster K1 | Introductory Embodied Development Platform",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications list, and the passages on battery, movement and software.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "About 95 cm, standing",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "Height (standing): ~95 cm",
+            locator: "Specifications",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "About 19.5 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "Weight: ~19.5 kg",
+            locator: "Specifications",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "22",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "Total DoFs: 22",
+            locator: "Specifications",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "Up to 2 m/s, walking",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "with walking speeds of up to 2 m/s",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value:
+          "Up to 70 minutes of walking with the 5 Ah battery (Education and Professional); 20 minutes at 1.1 m/s with the 2 Ah battery",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "equipped with a 5Ah battery, delivering up to 70 minutes of walking runtime",
+          },
+          {
+            source: "booster-k1-page",
+            quote: "Battery capacity: 2 Ah Battery life: 20 min (walking at 1.1 m/s)",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Recovers its balance when pushed, and gets back up by itself after a fall",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "legged-locomotion",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote:
+              "K1 actively adjusts its posture to recover balance. If knocked down, it can get back up autonomously and keep moving.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Classrooms, competitions and laboratories",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote: "Whether in the classroom, on the competition field, or in the lab",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Python and C++ SDK, an agent development framework, open-source simulation resources, and the Booster Studio development tool",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "booster-k1-page",
+            quote:
+              "SDK support for Python and C++, an Agent development framework, and open-source resources for simulation-based training",
+          },
+          {
+            source: "booster-k1-page",
+            quote:
+              "From Agent development, simulation validation, and robot-state debugging to deployment on physical robots, Booster Studio brings the entire workflow together in one place.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "This is a separate product from TIAGo. The page also lists an optional second arm type; the figures here are for the standard arms.",
+    ],
+    entity: {
+      canonical_name: "TIAGo Pro",
+      slug: "pal-tiago-pro",
+      deployment_status_code: "commercially_available",
+      summary:
+        "TIAGo Pro is a two-armed mobile manipulator made by PAL Robotics for research. It has a wheeled base that moves in any direction and a torso that lifts.",
+      non_affiliation_name: "PAL Robotics",
+      categories: ["research"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "pal-tiago-pro-page",
+        url: "https://pal-robotics.com/robot/tiago-pro/",
+        publisher: "PAL Robotics",
+        title: "TIAGo Pro - Empowering Mobile Manipulation",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The specification tables for Arms, Software & Development, and Mobile Base.",
+      },
+    ],
+    claims: [
+      {
+        property: "degrees_of_freedom",
+        value: "7 in each of its two arms; 23 in total",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Degrees of Freedom 2×7 DoF",
+            locator: "Arms",
+          },
+          {
+            source: "pal-tiago-pro-page",
+            quote: "provides a total workspace of around 7m³ and 23 DoF",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "3 kg per arm, without the end-effector",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Payload (per arm) 3 kg (excluding end-effector)",
+            locator: "Arms",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Reaches from floor level to raised surfaces, with a 92 cm vertical arm reach and a 35 cm torso lift",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote:
+              "With a vertical arm reach of 92 cm and 35 cm torso lift, it can access both floor-level and elevated surfaces.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Open software that researchers can extend and experiment with",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote:
+              "Open source software architecture supports custom development, integration, and experimentation",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Research, including studies of how AI systems learn and act around people",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote:
+              "TIAGo Pro enables researchers to explore how AI systems learn, act, and collaborate within human environments.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Ubuntu LTS with a real-time kernel, ROS 2, MoveIt 2 and Nav2, and a Docker image with the PAL SDK",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Ubuntu LTS 64-bits | PREEMPT-RT",
+            locator: "Software & Development",
+          },
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Middleware ROS 2",
+            locator: "Software & Development",
+          },
+          {
+            source: "pal-tiago-pro-page",
+            quote: "MoveIt2",
+          },
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Nav2",
+          },
+          {
+            source: "pal-tiago-pro-page",
+            quote: "Docker Image with PAL SDK",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Weight, joints and arm payload depend on the configuration. Keep them as ranges, as the page gives them.",
+    ],
+    entity: {
+      canonical_name: "Kangaroo",
+      slug: "pal-kangaroo",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Kangaroo is a two-legged humanoid research robot made by PAL Robotics for studying dynamic walking and robot learning.",
+      non_affiliation_name: "PAL Robotics",
+      categories: ["research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "pal-kangaroo-page",
+        url: "https://pal-robotics.com/robot/kangaroo/",
+        publisher: "PAL Robotics",
+        title: "Kangaroo | Biped Humanoid Robot for Locomotion Research",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The technical specifications (Hardware, Software & Development Tools, Arm Configurations).",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "1.60 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "Height 1,60 m",
+            locator: "Hardware",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "50 to 65 kg, depending on configuration",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "Weight 50-65 kg",
+            locator: "Hardware",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "14 to 40, depending on configuration",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "Total DoF 14-40 (Platform configuration)",
+            locator: "Hardware",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Light legs with low moving inertia, suited to highly dynamic movement",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "legged-locomotion",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "Low moving inertia in the legs and suitable for highly dynamic motions.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Joint-level force and torque control that researchers can experiment with",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "provides flexibility for experimenting with different control algorithms",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Research on dynamic walking, reinforcement learning and embodied AI",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote:
+              "KANGAROO is a must for your research on dynamic locomotion, reinforcement learning and embodied AI",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Ubuntu LTS, ROS 2 LTS and PAL OS, with ros2_control and a ROS 2 interface for C++ and Python",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pal-kangaroo-page",
+            quote: "Ubuntu LTS + ROS 2 LTS + PAL OS",
+            locator: "OS and Middleware",
+          },
+          {
+            source: "pal-kangaroo-page",
+            quote: "Control Framework ros2_control",
+            locator: "Software & Development Tools",
+          },
+          {
+            source: "pal-kangaroo-page",
+            quote: "ROS 2 API C++/Python",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page now names this model UR20-1750 (1750 mm reach) and gives two payloads: 20 kg, and 25 kg extended. Keep both.",
+    ],
+    entity: {
+      canonical_name: "UR20",
+      slug: "universal-robots-ur20",
+      deployment_status_code: "commercially_available",
+      summary:
+        "UR20 is a collaborative robot arm made by Universal Robots for factory tasks such as welding, machine tending and stacking pallets.",
+      non_affiliation_name: "Universal Robots",
+      categories: ["industrial"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "universal-robots-ur20-page",
+        url: "https://www.universal-robots.com/products/ur20-1750/",
+        publisher: "Universal Robots",
+        title: "UR20-1750",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The quick facts at the top (Payload, Reach, Maximum TCP speed, Weight) and the industries section.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "20 kg; 25 kg extended payload",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Payload 20 kg (44.1 lbs)",
+          },
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Extended payload 25 kg (55.1 lbs)",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "64 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Weight 64 kg (141.1 lbs)",
+          },
+        ],
+      },
+      {
+        property: "reach_mm",
+        value: "1750 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Reach 1750 mm (68.9 in)",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "5 m/s at the tool",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Maximum TCP speed 5 m/s",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Moves heavier parts over long distances for welding, machine tending and palletising",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote:
+              "Long-reach welding, machine tending, and palletizing; UR20 moves heavier parts faster across multi-station cells.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Stacking pallets and handling materials over a long reach",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "Fast palletizing and material handling over extended reach",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "PolyScope X, Universal Robots' control software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur20-page",
+            quote: "UR20 PolyScope X user manual",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page describes the current version, UR3e-540, with the CB7 controller. Older UR3e arms use a different controller.",
+    ],
+    entity: {
+      canonical_name: "UR3e",
+      slug: "universal-robots-ur3e",
+      deployment_status_code: "commercially_available",
+      summary:
+        "UR3e is a small collaborative robot arm made by Universal Robots for light, precise work such as screwdriving, finishing and assembly.",
+      non_affiliation_name: "Universal Robots",
+      categories: ["industrial"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "universal-robots-ur3e-page",
+        url: "https://www.universal-robots.com/products/ur3e-540/",
+        publisher: "Universal Robots",
+        title: "UR3e Collaborative Robot Arm | Universal Robots",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The quick facts at the top (Payload, Reach, Maximum TCP speed, Weight) and the paragraph under the name.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "3 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote: "Payload 3 kg (6.6 lbs)",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "11.2 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote: "Weight 11.2 kg (24.7 lbs)",
+          },
+        ],
+      },
+      {
+        property: "reach_mm",
+        value: "540 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote: "3 kg payload with 540 mm reach, powered by CB7 controllers.",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "3 m/s at the tool",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote: "Maximum TCP speed 3 m/s",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Turns its last wrist joint without limit, for screwdriving, dispensing and polishing",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote:
+              "uninterrupted rotation for screwdriving, dispensing, polishing, and other spindle-based processes without forced stops or reversals",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Screwdriving, finishing and close-tolerance assembly",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote:
+              "wrist rotation still suits screw driving, finishing, and tight-tolerance assembly work.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "PolyScope X, Universal Robots' control software, on the CB7 controller",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "universal-robots-ur3e-page",
+            quote: "Pairs with the CB7 controller and TP7 Core teach pendant to unlock PolyScope X",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    entity: {
+      canonical_name: "UFACTORY Lite 6",
+      slug: "ufactory-lite-6",
+      deployment_status_code: "commercially_available",
+      summary:
+        "UFACTORY Lite 6 is a small desktop robot arm with six joints, made by UFACTORY for light automation, teaching and research.",
+      non_affiliation_name: "UFACTORY",
+      categories: ["research", "industrial"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "ufactory-lite-6-page",
+        url: "https://www.ufactory.cc/products/ufactory-lite-6",
+        publisher: "UFACTORY",
+        title: "UFACTORY Lite 6 Educational Cobot | Lightweight | Desktop Robotic Arm",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The technical data table (Payload, Reach, Degrees of freedom, Weight, Maximum TCP Speed) and the software passages.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "600 g",
+        unit: "g",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "Payload600 g",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "8 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "Weight8 kg",
+          },
+        ],
+      },
+      {
+        property: "reach_mm",
+        value: "440 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "Reach440 mm",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "6",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "Degrees of freedom6",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "0.5 m/s at the tool",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "Maximum TCP Speed0.5 m/s",
+          },
+        ],
+      },
+      {
+        property: "safety",
+        value: "Stops when it touches something unexpected",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote:
+              "Built-in collision detection monitors for unexpected contact and triggers an automatic protective stop",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Programmed by dragging blocks, by hand-guiding, or in code",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote:
+              "A drag-and-drop graphical interface, hand-guiding teaching and guided tutorials support fast deployment of automation tasks",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Desktop automation, robotics research and teaching; one customer uses two for assembling electrical parts",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "designed for desktop automation and robotics research",
+          },
+          {
+            source: "ufactory-lite-6-page",
+            quote:
+              "Vulcan Electric Inc. deploys dual UFACTORY Lite 6 cobots on a collaborative assembly line",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "UFACTORY Studio in a web browser; open-source Python and C++ SDKs; ROS and ROS 2 packages",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "ufactory-lite-6-page",
+            quote: "UFACTORY Studio is accessible through any modern web browser on Mac or Windows",
+          },
+          {
+            source: "ufactory-lite-6-page",
+            quote:
+              "Supports open-source Python and C++ SDKs, with ROS and ROS 2 packages included.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page gives two reach figures: 1149 mm in the specifications and 1000 mm in a picture caption. Reach is left out for that reason.",
+    ],
+    entity: {
+      canonical_name: "Link 6",
+      slug: "kinova-link-6",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Link 6 is a collaborative robot arm with six joints, made by Kinova for industrial automation such as machine tending.",
+      non_affiliation_name: "Kinova",
+      categories: ["industrial"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "kinova-link-6-page",
+        url: "https://www.kinovarobotics.com/product/link-6",
+        publisher: "Kinova",
+        title: "Link 6 Six-Axis Industrial Robot, Made in Quebec | Kinova",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications (Degrees of freedom, Payload, Arm weight, speed) and the software passages.",
+      },
+    ],
+    claims: [
+      {
+        property: "degrees_of_freedom",
+        value: "6",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "Degrees of freedom 6",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "6 kg over the full range, 200 mm from the wrist",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "Payload (full-range, at 200 mm from wrist) 6.0 kg / 13.2 lb",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "23.45 kg, with a 5 m cable; the controller is separate",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "Arm weight (with 5 m cable) 23.45 kg / 51.7 lb",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "Maximum cartesian translation speed 2.0 m/s / 6.56 ft/s",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Taught without programming experience",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote:
+              "Teaching is quick and easy, no previous programming knowledge or experience is required",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Tending CNC machines in factories",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "cobot is ideal for CNC machine tending applications.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "KINOVA KORTEX programming interface and API; works with ROS 2",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-link-6-page",
+            quote: "KORTEX™ API v3.3.0 for Link 6",
+          },
+          {
+            source: "kinova-link-6-page",
+            quote:
+              "With ROS 2 compatibility, Link 6 integrates seamlessly into modern robotics environments",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+      "This is a smaller, separate product from the Gen3.",
+    ],
+    entity: {
+      canonical_name: "Gen3 lite",
+      slug: "kinova-gen3-lite",
+      deployment_status_code: "status_unclear",
+      summary:
+        "Gen3 lite is a small, light robot arm with six joints, made by Kinova for teaching, research and light handling tasks.",
+      non_affiliation_name: "Kinova",
+      categories: ["research"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "kinova-gen3-lite-page",
+        url: "https://www.kinovarobotics.com/product/gen3-lite-robots",
+        publisher: "Kinova",
+        title: "Gen3 lite Robotic Arm for Teaching and Research | Kinova",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications (Degrees of freedom, Payload, Total weight, Maximum reach, Maximum speed) and the software passages.",
+      },
+    ],
+    claims: [
+      {
+        property: "degrees_of_freedom",
+        value: "6",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "Degrees of freedom 6 DOF",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "0.5 kg, mid-range and continuous",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "Payload (mid-range continuous) 0.5 kg / 1.1 lbs",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "5.4 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "Total weight 5.4 kg / 12 lbs",
+          },
+        ],
+      },
+      {
+        property: "reach_mm",
+        value: "760 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "Maximum reach 760 mm",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "25 cm/s",
+        unit: "cm/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "Maximum speed 25 cm/s",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Programmed for anything from simple grasping to complex handling",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote:
+              "control your robot to perform everything from simple grasping tasks to programming more complex manipulation applications",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value:
+          "It has no mechanical brakes: if the power is cut, the arm falls, slowed only by friction",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote:
+              "There are no mechanical brakes in the actuators, so the robot falls on itself, only slowed down by internal friction.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Light handling tasks, and academic teaching",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "suited for professional academic-level education",
+          },
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "professional-grade robotic arms to perform light manipulation tasks",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "KINOVA KORTEX API; programmed in MATLAB, ROS, C++ and Python",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "the Gen3 lite runs on the powerful and robust KINOVA KORTEX",
+          },
+          {
+            source: "kinova-gen3-lite-page",
+            quote: "applications in MATLAB, ROS, C++, and Python.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    entity: {
+      canonical_name: "Servi Plus",
+      slug: "bear-robotics-servi-plus",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Servi Plus is a wheeled serving robot made by Bear Robotics. It carries food and dishes on trays in restaurants, working alongside staff.",
+      non_affiliation_name: "Bear Robotics",
+      categories: ["domestic"],
+      body_form: "wheeled_delivery",
+    },
+    sources: [
+      {
+        key: "bear-robotics-servi-plus-page",
+        url: "https://www.bearrobotics.ai/servi-plus",
+        publisher: "Bear Robotics",
+        title:
+          "Servi Plus: Bear Robotics' Flagship AI Service Robot for Hospitality and Beyond — Bear Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The product specifications (Dimensions, Drive speed, Payload, Battery Life) and the passages on driving and fleets.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "40 kg in total, 10 kg per tray",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote: "22 lb (10 kg) per tray, total 88 lb (40 kg)",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "123 cm",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote: "Dimensions (W × D × H) 21 × 23 × 48 in (53.5 × 59 × 123 cm)",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "1.2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote: "Drive speed 0.1~1.2 m/s",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "10 to 12 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote: "Battery Life 10-12 hrs",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Drives itself, detects obstacles all round and changes route when something is in the way",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote:
+              "this restaurant robot drives itself while detecting obstacles in all directions. If anything stands in its way, it reroutes in real time",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Carries more than 16 main dishes, or up to 4 extra-large trays",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote:
+              "Servi Plus carries over 16 entrees up to 88 lbs at once, and up to 4 extra-large trays or 4 standard bus tubs.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Restaurants, by subscription or purchase",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote: "comprehensive set of subscription and purchase types",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "A central control system that coordinates several robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "bear-robotics-servi-plus-page",
+            quote:
+              "Our centralized control system allows multi-robot orchestration with no deadlocks or congestion.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Autonomous missions need the separate Husky AMP package with OutdoorNav. The base robot is a platform to build on.",
+    ],
+    entity: {
+      canonical_name: "Husky A300",
+      slug: "clearpath-husky-a300",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Husky A300 is a four-wheeled outdoor robot base made by Clearpath Robotics. Researchers and companies add their own sensors and arms to it.",
+      non_affiliation_name: "Clearpath Robotics",
+      categories: ["research"],
+      body_form: "wheeled_field",
+    },
+    sources: [
+      {
+        key: "clearpath-husky-a300-page",
+        url: "https://clearpathrobotics.com/husky-a300-unmanned-ground-vehicle-robot/",
+        publisher: "Clearpath Robotics",
+        title: "Husky A300 - Clearpath Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The tech specs (Size and Weight, Speed and Performance, ROS) and the opening paragraphs.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "80 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "Weight 80 kg (176 lbs)",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "100 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "Max Payload 100 kg (220 lb)",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "Max Speed 2.0 m/s (4.4 mph)",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "8 hours as standard; 16 or 24 hours with larger batteries",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "Standard: 8 Hours Upgraded: 16 Hours Extended: 24 Hours",
+          },
+        ],
+      },
+      {
+        property: "terrain",
+        value: "Rocky ground, hills, mud and sand, in bad weather",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote:
+              "rocky terrain, hills, mud, sand or inclement weather, Husky is up for the challenge.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Runs autonomous missions when fitted with the maker's Husky AMP package",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "software, Husky AMP makes it easy to set up and deploy autonomous missions",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Robotics research and developing robots for industry",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote:
+              "designed to accelerate robotics research and streamline the development of robotic solutions in industry",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "ROS 2 Jazzy, installed and set up; OutdoorNav autonomy software with the Husky AMP package",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "ROS 2 Jazzy",
+          },
+          {
+            source: "clearpath-husky-a300-page",
+            quote: "Husky comes with ROS 2 installed and configured",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    entity: {
+      canonical_name: "Jackal",
+      slug: "clearpath-jackal",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Jackal is a small four-wheeled research robot made by Clearpath Robotics for field work.",
+      non_affiliation_name: "Clearpath Robotics",
+      categories: ["research"],
+      body_form: "wheeled_field",
+    },
+    sources: [
+      {
+        key: "clearpath-jackal-page",
+        url: "https://clearpathrobotics.com/jackal-small-unmanned-ground-vehicle/",
+        publisher: "Clearpath Robotics",
+        title: "Jackal UGV - Small Weatherproof Robot - Clearpath",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The tech specs (Size and Weight, Speed and Performance, Drivers and API) and the opening paragraph.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "17 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Weight 17 kg (37 lbs)",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "20 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Maximum Payload 20 kg (44 lbs)",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Max Speed 2.0 m/s (6.6 ft/s)",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "4 hours in basic use",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Run Time (Basic Usage) 4 hours",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Has a computer, GPS and motion sensor built in, for driving itself",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote:
+              "It has an onboard computer, GPS and IMU fully integrated with ROS for out-of-the-box autonomous capability.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Field robotics research",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Jackal is a small, fast, entry-level field robotics research platform.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "ROS 2 Jazzy, with an RViz interface and a Gazebo simulation model",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "clearpath-jackal-page",
+            quote: "Drivers and API ROS 2 Jazzy",
+          },
+          {
+            source: "clearpath-jackal-page",
+            quote: "sync ROS with an RVIZ GUI and Gazebo model",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: ["The working time depends on weather and workload: keep that in the wording."],
+    entity: {
+      canonical_name: "FarmDroid FD20",
+      slug: "farmdroid-fd20",
+      deployment_status_code: "commercially_available",
+      summary:
+        "FarmDroid FD20 is a solar-powered field robot made by FarmDroid. It sows seeds, remembers where each one is, and weeds around them.",
+      non_affiliation_name: "FarmDroid",
+      categories: ["agricultural"],
+      body_form: "wheeled_field",
+    },
+    sources: [
+      {
+        key: "farmdroid-fd20-page",
+        url: "https://farmdroid.com/products/farmdroid-fd20/",
+        publisher: "FarmDroid",
+        title: "FarmDroid FD20 | Autonomous Farming Robot for Precision Agriculture",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The quick facts (Weight, Daily capacity) and the passages on seeding, weeding, solar power and the app.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "1250 kg with standard features",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote: "Our lightweight farm robot, weighing only 1250 kg with standard features",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value:
+          "18 to 24 hours of field work a day on solar power and batteries, depending on weather and workload",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote:
+              "Depending on weather conditions and operational demands, this energy storage enables 18–24 hours of continuous field work.",
+          },
+        ],
+      },
+      {
+        property: "working_speed",
+        value: "950 metres an hour",
+        unit: "m/h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote:
+              "Running at a steady pace of 950 metres per hour, the FD20 covers up to 6 hectares in a day.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Sows, then weeds between rows and between plants",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "farm-work",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote:
+              "marks the position of each plant at seeding and subsequently performs both inter-row weeding between rows and intra-row weeding between plants.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Works without constant monitoring; stops and tells the farmer if something is wrong",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote:
+              "operates completely on its own without the need for constant monitoring. In case of any deviations, the robot stops by itself and notifies the farmer",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "More than 100 crops, including spinach, chicory, onion and cabbage",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote: "more than 100 crops including spinach, chicory, onion, cabbage, and more.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "FarmDroid app for setting up fields, following progress and getting notifications",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "farmdroid-fd20-page",
+            quote:
+              "Download the FarmDroid app where you can monitor the progress and get notifications.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+    ],
+    entity: {
+      canonical_name: "BellaBot",
+      slug: "pudu-bellabot",
+      deployment_status_code: "status_unclear",
+      summary:
+        "BellaBot is a wheeled delivery robot with a cat-like face, made by Pudu Robotics. It carries dishes on trays in restaurants.",
+      non_affiliation_name: "Pudu Robotics",
+      categories: ["domestic"],
+      body_form: "wheeled_delivery",
+    },
+    sources: [
+      {
+        key: "pudu-bellabot-page",
+        url: "https://www.pudurobotics.com/en/products/bellabot",
+        publisher: "Pudu Robotics",
+        title:
+          "BellaBot | Pudu Robotics' Original Cat Delivery & Engagement Robot for Restaurants and Retail",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications (Machine Size, Battery Life, Load Capacity, Robot Weight, Safety) and the navigation passages.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "40 kg in total, 10 kg per tray",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "Load Capacity Max 40 kg",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "55 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "Robot Weight 55 kg(121.25 pounds)",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "129 cm",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "Machine Size 56.5*53.7*129 cm",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "0.5 to 1.2 m/s, adjustable",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "Speed: 0.5-1.2 m/s (Adjustable)",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "13 hours without a load",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "Battery Life 13h (None load)",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds its way with a laser scanner or with cameras",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote:
+              "BellaBot supports both LiDAR and visual SLAM positioning and navigation to adapt to more scenarios.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Stops for obstacles at any angle, then moves away",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote: "It can stop when it encounters obstacles at any angle and then move away.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Stores, where staff call it from an app, a button or a watch",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote:
+              "Stores can use the PUDU Link APP, button call devices, 4G watches, and other flexible calling methods",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "PUDU Link app for calling, monitoring and setting up the robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-bellabot-page",
+            quote:
+              "With the app, you can efficiently and conveniently call, monitor, configure, and view operational data of the robots.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page's shop link is about hardware accessories, so it does not show that the robot itself is on sale; the status is left as unclear.",
+    ],
+    entity: {
+      canonical_name: "Furhat",
+      slug: "furhat-robot",
+      deployment_status_code: "status_unclear",
+      summary:
+        "Furhat is a tabletop social robot made by Furhat Robotics: a head that turns, with a face projected onto a mask from inside. It is used to study and design conversations between people and robots.",
+      non_affiliation_name: "Furhat Robotics",
+      categories: ["research"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "furhat-robot-page",
+        url: "https://www.furhatrobotics.com/furhat-robot",
+        publisher: "Furhat Robotics",
+        title: "The Furhat Robot | Furhat Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "Physical Dimensions, Motion Platform, and the passages on the face, the camera and the software tools.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "3.5 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "Robot Weight: 3.5 kg",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "410 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "410mm x 270mm x 240mm (HxWxD)",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "3, in the neck",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "3 Degrees Of Freedom (DOF) Pan/Tilt/Roll",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Detects faces with a camera that has a 120-degree view",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote:
+              "a 120 degree diagonal field-of-view camera that includes a highly accurate face detection engine",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Changes its projected face to different ages, ethnicities and genders",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "to create a life-like and dynamic face of any age, ethnicity and gender.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Academic research on how people and robots talk to each other",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "Publications featuring Furhat from academic journals including ACM/IEEE HRI",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "FurhatOS, a software development kit with a virtual robot, a realtime interface, and a conversation designer that uses large language models",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "furhat-robot-page",
+            quote: "controllable from FurhatOS/Skills",
+          },
+          {
+            source: "furhat-robot-page",
+            quote:
+              "Live-stream data between Furhat and your application, integrate custom AI models",
+          },
+          {
+            source: "furhat-robot-page",
+            quote: "A zero-code LLM-driven conversation designer",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Not the Stretch made by Boston Dynamics, which unloads boxes in warehouses. Keep the maker's name in the profile.",
+    ],
+    entity: {
+      canonical_name: "Stretch 4",
+      slug: "hello-robot-stretch-4",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Stretch 4 is a slim mobile robot with one extending arm, made by Hello Robot for homes, workplaces and research.",
+      non_affiliation_name: "Hello Robot",
+      categories: ["research", "domestic"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "hello-robot-stretch-4-page",
+        url: "https://hello-robot.com/stretch-4/",
+        publisher: "Hello Robot",
+        title: "Stretch 4 - Hello Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specification list (Reach, Payload, Total Weight, Runtime, Height / Footprint) and Product Highlights.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "160 cm",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "160 cm Height / 45 cm Diameter",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "46 kg; 33 kg with the ballast removed for transport",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Total Weight 46 kg / 33 kg ballast off for transport",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "2.5 kg with the arm extended; 4 kg with it retracted",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Payload (Arm extended) 2.5 kg",
+          },
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Payload (Arm retracted) 4 kg",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "8 hours with a light computing load",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Runtime 8 hours (Light CPU load)",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Reaches out 55 cm with its arm, plus 6 cm at the wrist",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Reach 55 cm + 6 cm wrist",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Maps its surroundings in 3D to find its way",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Mapping & Navigation 02 3D SLAM",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Homes and workplaces",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Open, friendly, and ready to work – in the home or the workplace.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "Open-source ROS 2 and Python development kit",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "hello-robot-stretch-4-page",
+            quote: "Open source ROS 2 and Python SDK",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    entity: {
+      canonical_name: "MiR250",
+      slug: "mir-250",
+      deployment_status_code: "commercially_available",
+      summary:
+        "MiR250 is a low, flat mobile robot made by Mobile Industrial Robots. It carries goods and moves carts and shelves inside factories and warehouses.",
+      non_affiliation_name: "Mobile Industrial Robots",
+      categories: ["industrial"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "mir-250-page",
+        url: "https://mobile-industrial-robots.com/products/robots/mir250",
+        publisher: "Mobile Industrial Robots",
+        title: "MiR250 - A more Flexible AMR",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The Small and powerful section, the efficiency section and the MiR Fleet section.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "250 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote: "it can effortlessly handle up to 250 kg, moving along at 2 meters per second.",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "2 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote: "moving along at 2 meters per second.",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "30 cm",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote:
+              "has a small footprint of just 580 x 800 mm and stands at a mere 30 centimeters tall.",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "Up to 20 hours a day",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote:
+              "With the ability to run up to 20 hours a day without requiring constant supervision",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Moves around busy workplaces and avoids obstacles",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote: "navigating dynamic environments while avoiding obstacles",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds, collects, moves and delivers carts, with the MiR Hook 250 add-on",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote: "MiR Hook 250 Detect, pick-up, transport and deliver carts autonomously",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Moving materials in factories and warehouses; the maker names Denso as a user",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote:
+              "Whether you need to automate material handling in a factory or optimize internal logistics in a warehouse",
+          },
+          {
+            source: "mir-250-page",
+            quote: "Learn how Denso uses MiR250",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "MiR Fleet, for controlling and monitoring several robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-250-page",
+            quote:
+              "The MiR250 is fully compatible with MiR Fleet software, allowing you to control and monitor a fleet of MiR robots from a single interface.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+    ],
+    entity: {
+      canonical_name: "MiR1200 Pallet Jack",
+      slug: "mir-1200-pallet-jack",
+      deployment_status_code: "status_unclear",
+      summary:
+        "MiR1200 Pallet Jack is a self-driving pallet truck made by Mobile Industrial Robots. It finds, lifts and delivers pallets in warehouses and factories.",
+      non_affiliation_name: "Mobile Industrial Robots",
+      categories: ["industrial"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "mir-1200-pallet-jack-page",
+        url: "https://mobile-industrial-robots.com/products/robots/mir1200-pallet-jack",
+        publisher: "Mobile Industrial Robots",
+        title: "MiR1200 Pallet Jack - Smarter Moves, Faster Results",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "Quick facts (Max speed, Run time, Payload) and the paragraphs under them.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "1200 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote: "1200 kg Payload",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "1.5 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote: "1.5 m/s Max speed",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "8 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote: "8 h Run time",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds, picks up and delivers EU pallets by itself",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote:
+              "autonomously detecting, picking up, and delivering EU pallets weighing up to 1200 kg at speeds of up to 1.5 m/s.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Uses AI to recognise pallets, including shrink-wrapped ones",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote:
+              "AI-based technology ensures rapid, accurate detection of pallets, including shrink-wrapped ones.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Meant for busy logistics and production sites, in place of manual pallet trucks and forklifts",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote:
+              "dependable alternative to manual pallet jacks and forklifts, especially for companies seeking hands-free pallet handling in high-mix, high-volume facilities.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "MiR Fleet, for coordinating several robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "mir-1200-pallet-jack-page",
+            quote:
+              "Integrate multiple autonomous pallet jacks managed through MiR Fleet, enhancing scalability and coordination.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+      "The maker calls it a humanoid. It has two arms and a head on a wheeled base, so its body form is set to a mobile robot with an arm. Change it if you judge otherwise.",
+    ],
+    entity: {
+      canonical_name: "Reachy 2",
+      slug: "pollen-reachy-2",
+      deployment_status_code: "status_unclear",
+      summary:
+        "Reachy 2 is an open-source robot with two arms and a head, made by Pollen Robotics for AI and robotics laboratories. It can stand on a wheeled base.",
+      non_affiliation_name: "Pollen Robotics",
+      categories: ["research"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "pollen-reachy-2-page",
+        url: "https://pollen-robotics.com/reachy-2/",
+        publisher: "Pollen Robotics",
+        title: "Reachy 2: open-source humanoid robot for embodied AI",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specification tiles (arms, payload, height, weight, ROS 2) and the passages on teleoperation and mobility.",
+      },
+    ],
+    claims: [
+      {
+        property: "degrees_of_freedom",
+        value: "7 per arm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote:
+              "With 7 degrees of freedom, Reachy 2's arms mirror the dimensions, proportions and movements of an adult human arm.",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "About 3 kg per arm",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "~3 kg Payload per arm",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "136 to 166 cm, adjustable",
+        unit: "cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "136-166 cm Adjustable height",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "Up to 50 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "Up to 50 kg Full robot weight",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Controlled from a distance with a virtual-reality headset, moving its arms, hands and head",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "Take control of Reachy 2 remotely using VR and our teleoperation application.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Controlled in Python, with open-source software",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "Fully open source. Teleoperated or controlled with Python.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Made for AI and robotics laboratories",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "The ideal bimanual mobile manipulator for AI & robotics labs.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "ROS 2 Humble, a Python development kit and a virtual-reality teleoperation app",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-2-page",
+            quote: "Runs on ROS 2 Humble.",
+          },
+          {
+            source: "pollen-reachy-2-page",
+            quote: "Jump straight into our Python SDK or VR teleoperation app",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page sells two versions: Wireless, with its own computer and battery, and Lite, which needs yours. It gives no size or weight. Prices are left out because they change.",
+    ],
+    entity: {
+      canonical_name: "Reachy Mini",
+      slug: "pollen-reachy-mini",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Reachy Mini is a small desktop robot with a moving head and antennas, made by Pollen Robotics. It comes as a kit to build, and people use it to talk to and to program.",
+      non_affiliation_name: "Pollen Robotics",
+      categories: ["research", "domestic"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "pollen-reachy-mini-page",
+        url: "https://pollen-robotics.com/reachy-mini/",
+        publisher: "Pollen Robotics",
+        title: "Reachy Mini: open-source AI desktop robot by Hugging Face",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The opening lines, the comparison of the Wireless and Lite versions, and the passages on apps and moves.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Holds a spoken conversation and looks at the person as it speaks",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote:
+              "Conversation is built in. Ask it anything, and it answers out loud, looking at you as it speaks.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Lets people make apps by describing them in a chat",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote:
+              "Describe it in a chat. An AI agent writes the code, a preview runs it on your real robot",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value:
+          "The Lite version has no computer of its own: a connected computer does the processing",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "plugs into your Mac, PC or Linux machine, which does the thinking.",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "It arrives as a kit that takes about two and a half hours to build",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "Ships as a DIY kit, tools included, about 2.5 hours to assemble.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "People who build and program robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "Expressive, open-source robots for AI builders and makers.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "A catalogue of more than 600 apps; a JavaScript development kit; a Raspberry Pi CM4 computer in the Wireless version",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "600 + apps, one click install",
+          },
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "JS SDK on npm",
+          },
+          {
+            source: "pollen-reachy-mini-page",
+            quote: "Raspberry Pi CM4, built in",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+    ],
+    entity: {
+      canonical_name: "PUDU CC1 Pro",
+      slug: "pudu-cc1-pro",
+      deployment_status_code: "status_unclear",
+      summary:
+        "PUDU CC1 Pro is a floor-cleaning robot made by Pudu Robotics for large buildings. It sweeps, scrubs, vacuums and mops.",
+      non_affiliation_name: "Pudu Robotics",
+      categories: ["domestic"],
+      body_form: "floor_cleaner",
+    },
+    sources: [
+      {
+        key: "pudu-cc1-pro-page",
+        url: "https://www.pudurobotics.com/en/products/cc1-pro",
+        publisher: "Pudu Robotics",
+        title: "PUDU CC1 Pro | AI-powered 'Always-on' 4-in-1 Commercial Cleaning Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications (Run-time, Cleaning Capabilities, Weight, Dimensions, Cruising Speed) and the passages on navigation and docking.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "75 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "Weight 75 kg (165.35 lbs)",
+          },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "695 mm",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "Dimensions 629 x 552 x 695 mm",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "0.2 to 1.2 m/s, adjustable",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "Cruising Speed 0.2 m/s ~ 1.2 m/s",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value:
+          "5 hours scrubbing or sweeping and vacuuming; 4 hours vacuuming carpet; 9 hours silent mopping",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "Scrubbing: 5hSweeping & Vacuuming: 5hCarpet Vacuuming: 4hSilent Mopping: 9h",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds its way with cameras and a laser scanner, without QR codes on the floor",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote:
+              "Powered by a fusion of VSLAM and LiDAR, the robot navigates complex environments with high accuracy",
+          },
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "no QR codes required",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Goes back to its dock to charge",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote:
+              "Automatically returns to the docking station for charging, ensuring extended run-time.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Made for large indoor spaces of 5,000 to 8,000 square metres",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote: "it covers 5,000–8,000 m², enabling smart upgrades in large-scale spaces.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "AI vision that checks the cleaning and makes a heatmap after each task",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "pudu-cc1-pro-page",
+            quote:
+              "It detects leftover stains, triggers spot re-cleaning, and generates heatmaps after each task",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "This is a remotely operated vehicle: a pilot steers it through a cable. Don't describe it as autonomous.",
+      "Depth and weight depend on the tubes and ballast chosen. Keep the conditions in the wording.",
+    ],
+    entity: {
+      canonical_name: "BlueROV2",
+      slug: "blue-robotics-bluerov2",
+      deployment_status_code: "commercially_available",
+      summary:
+        "BlueROV2 is an underwater vehicle made by Blue Robotics for inspection, research and exploration. A pilot controls it from the surface through a cable.",
+      non_affiliation_name: "Blue Robotics",
+      categories: ["industrial", "research"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "blue-robotics-bluerov2-page",
+        url: "https://bluerobotics.com/store/rov/bluerov2/",
+        publisher: "Blue Robotics",
+        title: "BlueROV2 - Affordable and Capable Underwater ROV",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The technical details table (Weight in Air, Performance, Battery) and the BlueOS passage.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "11 to 12 kg in air, with the standard ballast and battery",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote:
+              "Weight in Air (with default Ballast and Blue Robotics Lithium-ion Battery) 11–12 kg",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "1.2 to 1.4 kg, depending on the lights fitted",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "1.2 kg (4x Lumens) to 1.4 kg (no Lumens)",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "1.5 m/s forward",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "Maximum Forward Speed 1.5 m/s",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "About 2 hours in normal use; about 4 hours in light use",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "~2 hours (normal use) ~4 hours (light use)",
+          },
+        ],
+      },
+      {
+        property: "maximum_depth_m",
+        value: "100 m with acrylic tubes; 300 m with aluminium tubes",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "100 m (w/ acrylic tubes) 300 m (w/ aluminum tubes)",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Films underwater with a high-definition camera that the pilot can tilt",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "allowing the pilot to aim it up or down independently of the ROV.",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "It arrives partly assembled and takes 6 to 8 hours to finish",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "The BlueROV2 comes partially assembled and requires 6–8 hours of assembly.",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Underwater inspection, research and exploration",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote:
+              "highly customizable underwater ROV designed for inspections, research, and exploration.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "BlueOS, open-source software on a Raspberry Pi 4, running the ArduSub vehicle control software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "The Navigator is coupled with a Raspberry Pi 4 computer",
+          },
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "It runs our open-source BlueOS software",
+          },
+          {
+            source: "blue-robotics-bluerov2-page",
+            quote: "BlueOS runs the ArduSub vehicle control software",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "It is a fixed-wing drone, not a multirotor, so the body form is Other.",
+      "Obstacle avoidance is marked on the page as available in beta, so it is left out.",
+      "Flight permissions vary by country. The page's statements about approvals are left out.",
+    ],
+    entity: {
+      canonical_name: "WingtraRAY",
+      slug: "wingtra-ray",
+      deployment_status_code: "commercially_available",
+      summary:
+        "WingtraRAY is a fixed-wing drone made by Wingtra for surveying and mapping. It takes off and lands vertically.",
+      non_affiliation_name: "Wingtra",
+      categories: ["drones"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "wingtra-ray-page",
+        url: "https://wingtra.com/ray/",
+        publisher: "Wingtra",
+        title:
+          "WingtraRAY | Survey and mapping drone for faster results and confidence in the field | Wingtra",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The Performance table (Maximum flight time), the technical description (Tailsitter...) and the software passage.",
+      },
+    ],
+    claims: [
+      {
+        property: "battery_life_h",
+        value: "Up to 59 minutes of flight with a camera; 45 minutes with a laser scanner",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote: "RGB and multispectral sensors 59 min",
+          },
+          {
+            source: "wingtra-ray-page",
+            quote: "LIDAR sensor 45 min",
+          },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "22 m/s",
+        unit: "m/s",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote: "WingtraRAY flies at up to 22 m/s",
+          },
+        ],
+      },
+      {
+        property: "flight_type",
+        value: "Fixed wings, with vertical take-off and landing",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote:
+              "Tailsitter vertical take-off and landing (VTOL) fixed-wing drone for mapping and surveying",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value:
+          "Changes its own speed, between 16 and 22 m/s, to cover more ground while keeping the data clean",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote:
+              "WingtraRAY adjusts its speed automatically (between 16–22 m/s) to maximize coverage while keeping your data clean",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Surveying construction sites, mines, roads and corridors",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote:
+              "It works best for surveyors, engineers and GIS teams mapping construction sites, mines, roads, corridors",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value: "Wingtra software for planning, flying, geotagging and handing over the data",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "wingtra-ray-page",
+            quote:
+              "Wingtra software connects office work with field capture, helping teams plan, fly, geotag and hand off processing-ready aerial data",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Status is Operational because the page names retailers that use it across their stores. The large totals on the page (tags scanned, items found) are marketing counters and are left out.",
+    ],
+    entity: {
+      canonical_name: "Tally",
+      slug: "simbe-tally",
+      deployment_status_code: "operational",
+      summary:
+        "Tally is a mobile robot made by Simbe that moves through shop aisles, scanning shelves for missing items, wrong prices and misplaced products.",
+      non_affiliation_name: "Simbe Robotics",
+      categories: ["domestic"],
+      body_form: "other",
+    },
+    sources: [
+      {
+        key: "simbe-tally-page",
+        url: "https://www.simberobotics.com/store-intelligence/tally",
+        publisher: "Simbe Robotics",
+        title: "Meet Tally: The Autonomous, Shelf-Scanning Inventory Robot",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The opening passages, the timeline, and the list of features (autonomy, operating hours).",
+      },
+    ],
+    claims: [
+      {
+        property: "battery_life_h",
+        value: "Up to 12 hours per charge",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "simbe-tally-page",
+            quote: "Up to 12 hours of continuous operation per charge",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Scans the shelves in every aisle by itself",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          {
+            source: "simbe-tally-page",
+            quote:
+              "Tally autonomously scans every aisle, capturing the data your team needs to keep shelves full and priced right.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Goes round the whole shop in one go",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "simbe-tally-page",
+            quote: "Full traversal autonomy, allowing Tally to scan the store in one go",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Shops: Schnuck Markets uses it chain-wide, and BJ's Wholesale Club and ShopRite stores use it",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "simbe-tally-page",
+            quote: "Schnuck Markets becomes the world",
+          },
+          {
+            source: "simbe-tally-page",
+            quote: "first grocer to deploy shelf intelligence robots chain-wide",
+          },
+          {
+            source: "simbe-tally-page",
+            quote:
+              "Wholesale Club partners with Simbe to become the first wholesale club to use in-store intelligence, eventually scaling chain-wide.",
+          },
+          {
+            source: "simbe-tally-page",
+            quote: "expands Tally to more ShopRite stores after a successful pilot.",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Simbe's computer vision on NVIDIA hardware; staff get task lists in the Simbe Mobile App",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "simbe-tally-page",
+            quote: "Powered by NVIDIA edge technology, Tally processes shelf data in real time",
+          },
+          {
+            source: "simbe-tally-page",
+            quote: "Associates receive prioritized task lists in the Simbe Mobile App",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "The page also describes Giraffe and Retriever, two other robots. Don't mix their figures in.",
+    ],
+    entity: {
+      canonical_name: "Autopicker",
+      slug: "brightpick-autopicker",
+      deployment_status_code: "commercially_available",
+      summary:
+        "Autopicker is a mobile robot with an arm, made by Brightpick. It drives through warehouse aisles and picks items into customer orders.",
+      non_affiliation_name: "Brightpick",
+      categories: ["industrial"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "brightpick-autopicker-page",
+        url: "https://brightpick.ai/autopicker/",
+        publisher: "Brightpick",
+        title: "Autopicker - Brightpick",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The opening passages, the charging passage, and the sections on navigation and the Intuition software.",
+      },
+    ],
+    claims: [
+      {
+        property: "battery_life_h",
+        value: "Up to 12 hours; an hour of charging gives 6 hours of work",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote:
+              "Each robot has up to 12 hours of battery life and requires 1 hour of charge for 6 hours of work.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Picks items and puts orders together in the aisles",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote:
+              "Brightpick Autopickers robotically pick and consolidate orders directly in the warehouse aisles.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Finds its way without QR codes or markers on the floor",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote:
+              "The robots use SLAM and AI-based navigation, without the need for QR codes, markers, or fixed guidance infrastructure on the floor.",
+          },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "People still pick heavy or complex items, at a station the robot brings them to",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote:
+              "Robots bring products to a picking station, where an operator completes the pick Used for complex / heavy items, batch picks, and as a fallback to robotic picking",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Warehouses, by monthly subscription or purchase",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote: "Monthly subscription payment for robots and software",
+          },
+          {
+            source: "brightpick-autopicker-page",
+            quote: "You own all hardware and software",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Intuition, which links the robots to the warehouse management system through standard interfaces",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "brightpick-autopicker-page",
+            quote:
+              "Our Intuition software acts as a smart control layer between your WMS and the fulfillment process.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-23",
+    notes: [
+      "Status is Pilot: the page describes a first customer pilot with Hyundai and a small number of early adopters. This is the electric Atlas, not the earlier hydraulic research robot.",
+    ],
+    entity: {
+      canonical_name: "Atlas",
+      slug: "boston-dynamics-atlas",
+      deployment_status_code: "pilot",
+      summary:
+        "Atlas is an electric humanoid robot made by Boston Dynamics for moving materials in factories. It is being tried with a small number of early customers.",
+      non_affiliation_name: "Boston Dynamics",
+      categories: ["humanoid", "industrial"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "boston-dynamics-atlas-page",
+        url: "https://bostondynamics.com/products/atlas/",
+        publisher: "Boston Dynamics",
+        title: "Atlas Humanoid Robot | Boston Dynamics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy:
+          "The specifications (Battery Life, Weight Capacity, DoF, Reach, Height, Weight) and the Commercial Vision section.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "1.9 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "Height 1.9 m (6.2 ft)",
+          },
+        ],
+      },
+      {
+        property: "mass_kg",
+        value: "90 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "Weight 90 kg (198 lbs)",
+          },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "50 kg briefly; 30 kg sustained",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "Weight Capacity (Instant) 50 kg (110 lbs)",
+          },
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "Weight Capacity (Sustained) 30 kg (66 lbs)",
+          },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "56",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "DoF 56",
+          },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "4 hours; it swaps its own battery",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "Battery Life 4 hours",
+          },
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "self-swappable batteries for continuous operation.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Goes to a charging station and changes its own battery",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote:
+              "Atlas autonomously navigates to a charging station and swaps out its own battery before getting right back on task.",
+          },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Moves materials with little supervision",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote:
+              "Atlas requires minimal supervision for a range of material handling applications",
+          },
+        ],
+      },
+      {
+        property: "deployment",
+        value:
+          "Field testing with Hyundai on sequencing tasks; a small number of early adopters to follow",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote:
+              "Atlas is already taking its first steps into a customer facility with Hyundai for field testing on real-world sequencing tasks.",
+          },
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "We will be starting with a select number of early adopters",
+          },
+        ],
+      },
+      {
+        property: "software",
+        value:
+          "Orbit, which connects Atlas to factory and warehouse systems and shows how the fleet is doing",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          {
+            source: "boston-dynamics-atlas-page",
+            quote: "your tool to connect Atlas to MES, WMS, and other systems of record",
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** A prepared profile by its web address, or undefined. */
