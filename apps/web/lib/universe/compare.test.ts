@@ -35,6 +35,7 @@ const robot = (slug: string, over: Partial<ProfileSnapshot> = {}): ProfileSnapsh
     deploymentStatusDiscontinued: false,
     categories: [],
     bodyForm: null,
+    autonomy: [],
     deploymentEvidencedOn: null,
     maturity: "existing",
     summary: null,
@@ -72,6 +73,23 @@ describe("compare", () => {
     expect(differs(byKey["claim:limitation"]!)).toBe(true);
     expect(byKey["claim:limitation"]!.alwaysShow).toBe(true);
     expect(byKey["maker"]!.cells.map((c) => c?.text)).toEqual(["Maker", "Maker"]);
+  });
+  it("shows autonomy per use, and only when a robot has been assessed", () => {
+    const assessed = robot("arm-c", {
+      autonomy: [
+        {
+          id: "x", mode: "teleoperated", context: "civil", contextLabel: null, domain: null, supervision: "teleoperation",
+          teleoperationDisclosed: true, demonstrationOnly: true, rationale: "", claimIds: [],
+        },
+      ],
+    });
+    const row = buildRows(resolveColumns([A, assessed], ["arm-a", "arm-c"])).find((r) => r.key === "autonomy");
+    expect(row?.alwaysShow).toBe(true);
+    expect(row?.cells.map((c) => c?.text)).toEqual([
+      "",
+      "Civil use: Teleoperated; A person controls it from elsewhere; Teleoperation reported; Demonstration only",
+    ]);
+    expect(buildRows(resolveColumns([A, B], ["arm-a", "arm-b"])).some((r) => r.key === "autonomy")).toBe(false);
   });
   it("has no total, score or ranking row", () => {
     const keys = buildRows(resolveColumns([A, B], ["arm-a", "arm-b"]))

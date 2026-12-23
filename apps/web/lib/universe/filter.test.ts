@@ -38,6 +38,7 @@ const robot = (over: Partial<ProfileSnapshot>): ProfileSnapshot =>
     deploymentStatusDiscontinued: false,
     categories: [],
     bodyForm: null,
+    autonomy: [],
     deploymentEvidencedOn: null,
     maturity: "existing",
     summary: null,

@@ -9,6 +9,7 @@ import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
+import { AutonomySection } from "../../../components/universe/AutonomySection";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
@@ -280,6 +281,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           .
         </p>
       </section>
+
+      <AutonomySection assessments={p.autonomy} claims={p.claims} />
 
       <section aria-labelledby="software-title" className="mb-8" data-testid="profile-software">
         <h2 id="software-title" className="mb-2 text-2xl font-semibold">

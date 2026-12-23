@@ -11,6 +11,7 @@ import {
 } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
 import { propertyLabel } from "../../lib/profile/properties";
+import { AUTONOMY_MODES } from "../../lib/profile/autonomy";
 import { SOURCE_TYPES, STATE_LINKED_ABOUT } from "../../lib/profile/source-types";
 import { REVERIFY_DEFAULT_MONTHS, scheduleGroups } from "../../lib/profile/reverification";
 
@@ -86,6 +87,28 @@ export default function MethodsPage() {
                   <dd className="m-0">An extra mark on any of these. {STATE_LINKED_ABOUT}</dd>
                 </div>
               </dl>
+            </>
+          ),
+        },
+        {
+          id: "autonomy",
+          heading: "Autonomy and human role",
+          body: (
+            <>
+              <p>
+                We never give a robot one autonomy label. Editors assess each use separately, record who supervises the
+                robot, and say when people operate it remotely or when it was only seen in a demonstration. They choose
+                the lowest step the evidence fully supports, and a maker’s marketing words do not decide it.
+              </p>
+              <dl className="space-y-2">
+                {AUTONOMY_MODES.map((m) => (
+                  <div key={m.code}>
+                    <dt className="font-semibold">{m.name}</dt>
+                    <dd className="m-0">{m.about}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>These definitions are a draft and may change before the public release.</p>
             </>
           ),
         },

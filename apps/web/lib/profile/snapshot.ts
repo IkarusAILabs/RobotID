@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { EvidenceClass, Maturity } from "@platform/ui";
+import type { AutonomyAssessment } from "./autonomy";
+import { parseAutonomy } from "./autonomy-parse";
 
 /**
  * Parser for `public.evidence_profiles.snapshot_json`: the immutable published version built
@@ -64,6 +66,7 @@ const entitySchema = z.object({
 const snapshotSchema = z.object({
   entity: entitySchema,
   claims: z.array(z.unknown()).nullish(),
+  autonomy: z.unknown().optional(),
 });
 
 export interface ProfileReference {
@@ -120,6 +123,8 @@ export interface ProfileSnapshot {
   categories: string[];
   /** Body plan code set in the Studio (lib/universe/body-forms.ts), or null. */
   bodyForm: string | null;
+  /** Per mode and context (EVD-05); empty for versions published before it was assessed. */
+  autonomy: AutonomyAssessment[];
   claims: ProfileClaim[];
 }
 
@@ -198,6 +203,7 @@ export function parseProfileSnapshot(raw: unknown): ProfileSnapshot | null {
     nextCheckDue: claims.map((c) => c.reverifyDue).filter((d): d is string => d !== null).sort()[0] ?? null,
     categories: e.categories ?? [],
     bodyForm: e.body_form ?? null,
+    autonomy: parseAutonomy(parsed.data.autonomy),
     claims,
   };
 }
@@ -217,7 +223,7 @@ export function evidenceMix(claims: readonly ProfileClaim[]): { evidenceClass: E
  * growing with the size of the evidence base.
  */
 export function toBrowserProfile(p: ProfileSnapshot): ProfileSnapshot {
-  return { ...p, summary: null, claims: p.claims.map((c) => ({ ...c, references: [] })) };
+  return { ...p, summary: null, autonomy: p.autonomy.map((a) => ({ ...a, rationale: "" })), claims: p.claims.map((c) => ({ ...c, references: [] })) };
 }
 
 export { claimValueText } from "./format";

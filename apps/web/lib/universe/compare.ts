@@ -1,3 +1,4 @@
+import { autonomyText } from "../profile/autonomy";
 import { claimValueText } from "../profile/format";
 import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
@@ -92,6 +93,12 @@ export function buildRows(columns: readonly Column[]): Row[] {
     fact("model", "Model line", (p) => p.modelLine),
     fact("status", "Deployment status", (p) => p.deploymentStatus),
   ];
+  if (profiles.some((p) => p && p.autonomy.length > 0)) {
+    rows.push({
+      ...fact("autonomy", "Autonomy by use", (p) => p.autonomy.map(autonomyText).join(". ") || null),
+      alwaysShow: true,
+    });
+  }
   const props = new Set<string>();
   for (const p of profiles) for (const c of p?.claims ?? []) props.add(c.property);
   const sorted = [...props].sort(
