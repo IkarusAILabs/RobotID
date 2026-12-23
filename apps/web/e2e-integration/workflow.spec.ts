@@ -135,7 +135,8 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(reader.getByTestId("public-claim")).toContainText("14 kg");
   await expect(reader.getByTestId("evidence-mix")).toContainText("1 claim");
   await expect(reader.getByTestId("non-affiliation")).toContainText("Test Maker");
-  await reader.getByText("Source", { exact: true }).click();
+  await reader.getByText(/^Source: /).click();
+  await expect(reader.getByText(/^Kind of source: /)).toBeVisible();
   await expect(reader.getByText("“carries a payload of 14 kg”")).toBeVisible();
   await expect(reader.getByText(/read in full/)).toBeVisible();
   await expectNoAxeViolations(reader);

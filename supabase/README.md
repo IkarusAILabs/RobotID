@@ -173,6 +173,11 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 
 - `profile_history(slug)` (migration `20270103000001_profile_history.sql`, anon) compares each published version of a live profile with the one before: claims added, claims retired with the day they were first published, and the deployment status before and after. A retired disputed allegation is listed without its value, the editors' reason for retiring a claim is not returned, and a withdrawn profile has no history. Three assertions in `tests/013_profile_updates.sql`.
 
+## Kinds of source (EVD-08)
+
+- `profile_source_types(slug)` (migration `20270104000001_source_types.sql`, anon) gives the tier and state-linked mark of each source the live version quotes. The kind belongs to the source, so it is not copied into published versions: older profiles show it without republishing, and a correction applies everywhere.
+- `studio_set_source_kind(id, tier, state_linked)` is for senior editors, because the change is public at once. `staging.sources` keeps who changed it last, not a history. Six assertions in `tests/013_profile_updates.sql`.
+
 ## Observatory (EP-26; OBV-01, OBV-02)
 
 - `published_changes()` (migration `20270101000001_published_changes.sql`, anon) lists every published version of each live profile with counts of claims added, checked again and retired since the version before it, and the deployment status before and after. It is computed on read from the immutable `editorial.profile_versions`; there is no `ops.observatory_snapshots` table yet (OBV-05). A withdrawn profile leaves this list, so a past month can lose an entry; the withdrawal itself stays in `corrections_log`.

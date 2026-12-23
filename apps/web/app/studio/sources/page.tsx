@@ -6,7 +6,9 @@ import { card, notice } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { parseStudioSources } from "../../../lib/studio/parse";
 import { SOURCE_TIERS } from "../../../lib/studio/vocab";
-import { addSourceSnapshot } from "./actions";
+import { SelectField } from "../../../components/studio/fields";
+import { STATE_LINKED_ABOUT } from "../../../lib/profile/source-types";
+import { addSourceSnapshot, setSourceKind } from "./actions";
 
 export const metadata: Metadata = { title: "Sources · Studio", robots: { index: false, follow: false } };
 
@@ -18,6 +20,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
 
   const { data, error } = await ctx.supabase.rpc("studio_sources");
   const sources = parseStudioSources(data);
+  const canSetKind = ctx.role === "senior_editor" || ctx.admin;
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/sources">
@@ -29,6 +32,11 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
       {done === "added" ? (
         <p role="status" className={notice}>
           Source saved.
+        </p>
+      ) : null}
+      {done === "kind" ? (
+        <p role="status" className={notice}>
+          Kind of source saved. Published profiles that quote it show the new kind.
         </p>
       ) : null}
       {error ? <p className={notice}>The sources could not be loaded. Reload the page to try again.</p> : null}
@@ -45,6 +53,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
               <p className="text-sm text-ink-secondary">
                 {s.publisher ? `${s.publisher} · ` : ""}
                 {SOURCE_TIERS.find((t) => t.code === s.tier)?.name ?? s.tier}
+                {s.state_linked ? " · State-linked media" : ""}
               </p>
               <p className="break-all text-sm">
                 <a href={s.url} rel="noopener noreferrer" target="_blank">
@@ -60,6 +69,20 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
                   </li>
                 ))}
               </ul>
+              {canSetKind ? (
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-medium">Change the kind of source</summary>
+                  <StudioForm action={setSourceKind} submitLabel="Save kind" className="mt-2 max-w-2xl" testId="source-kind">
+                    <input type="hidden" name="sourceId" value={s.id} />
+                    <SelectField id={`source-kind-${s.id}`} name="tier" label="Kind of source" defaultValue={s.tier}
+                      hint="Readers see this at once on every published profile that quotes the source."
+                      options={SOURCE_TIERS.map((t) => ({ value: t.code, label: t.name }))} />
+                    <SelectField id={`source-state-${s.id}`} name="state_linked" label="State-linked media?"
+                      defaultValue={s.state_linked ? "yes" : "no"} hint={STATE_LINKED_ABOUT}
+                      options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+                  </StudioForm>
+                </details>
+              ) : null}
             </li>
           ))}
         </ul>

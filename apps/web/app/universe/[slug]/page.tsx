@@ -11,6 +11,7 @@ import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
+import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
 import { categoriesForProfile } from "../../../lib/universe/categories";
 import { bodyFormByCode } from "../../../lib/universe/body-forms";
 import { formatDay, loadCorrections, withdrawalFor, type CorrectionEntry } from "../../../lib/corrections";
@@ -36,7 +37,7 @@ interface PublicViewClient {
 }
 
 interface PublicRpcClient {
-  rpc(fn: "profile_history", args: { p_slug: string }): PromiseLike<{ data: unknown; error: unknown }>;
+  rpc(fn: "profile_history" | "profile_source_types", args: { p_slug: string }): PromiseLike<{ data: unknown; error: unknown }>;
 }
 
 interface Loaded {
@@ -74,6 +75,14 @@ async function loadHistory(slug: string): Promise<ProfileVersion[]> {
   return error ? [] : parseHistory(data);
 }
 
+/** The kind of each quoted source, by address; empty when it cannot be read. */
+async function loadSourceTypes(slug: string): Promise<Map<string, SourceType>> {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return new Map();
+  const { data, error } = await (supabase as unknown as PublicRpcClient).rpc("profile_source_types", { p_slug: slug });
+  return parseSourceTypes(error ? null : data);
+}
+
 /** A profile that was withdrawn keeps a notice at its address (STU-12), instead of "not found". */
 const findWithdrawal = cache(async (slug: string): Promise<CorrectionEntry | null> => {
   if (!SLUG_PATTERN.test(slug)) return null;
@@ -109,7 +118,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
     notFound();
   }
   const { profile: p, versionNo, publishedOn } = loaded;
-  const [corrections, history] = await Promise.all([loadCorrections(slug), loadHistory(slug)]);
+  const [corrections, history, sourceTypes] = await Promise.all([
+    loadCorrections(slug),
+    loadHistory(slug),
+    loadSourceTypes(slug),
+  ]);
   const earlierValues = new Set(history.flatMap((v) => v.retired.map((c) => c.property)));
   const corrected = corrections.kind === "ok" ? corrections.entries.filter((c) => c.kind === "correction") : [];
   const mix = evidenceMix(p.claims);
@@ -152,11 +165,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
               </p>
             ) : null}
             <details>
-              <summary className="cursor-pointer">
-                {c.references.length === 1 ? "Source" : `Sources (${c.references.length})`}
-              </summary>
+              <summary className="cursor-pointer">{sourcesSummary(c.references, sourceTypes)}</summary>
               <ul className="mt-2 grid gap-3">
-                {c.references.map((r, i) => (
+                {c.references.map((r, i) => {
+                  const type = r.url ? sourceTypes.get(r.url) : undefined;
+                  return (
                   <li key={i}>
                     <blockquote className="mb-1 border-l-4 border-subtle pl-3">“{r.quote}”</blockquote>
                     <p className="text-sm">
@@ -170,6 +183,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
                       {r.publisher ? `, ${r.publisher}` : ""}
                       {r.locator ? ` (${r.locator})` : ""}
                     </p>
+                    {type ? (
+                      <p className="text-sm">
+                        <Link href="/methods#source-types">Kind of source</Link>: {type.name}
+                        {type.stateLinked ? <strong>, state-linked media</strong> : null}
+                      </p>
+                    ) : null}
                     <p className="text-sm text-ink-secondary">
                       {r.publishedOn ? `Published ${r.publishedOn}. ` : ""}
                       {r.retrievedOn ? `Read ${r.retrievedOn}, ${r.fetchModeLabel}.` : `Source ${r.fetchModeLabel}.`}
@@ -183,7 +202,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
                       ) : null}
                     </p>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </details>
           </dd>

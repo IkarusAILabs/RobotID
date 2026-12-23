@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(38);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -168,6 +168,29 @@ select is((select concat_ws('|', h -> 0 ->> 'version_no', h -> 0 -> 'retired' ->
   '2|12 kg|15 kg|0', 'the history keeps the replaced value next to the new one');
 select is((select h -> 0 -> 'retired' -> 0 -> 'published_from' from public.profile_history('update-bot-013') h),
   (select h -> 1 -> 'published_at' from public.profile_history('update-bot-013') h), 'with the date it was first published');
+select is((select string_agg(concat_ws('|', t ->> 'tier', t ->> 'state_linked'), ',') from jsonb_array_elements(public.profile_source_types('update-bot-013')) t),
+  'T2|false', 'only the kinds of sources the live version quotes are public');
+reset role;
+
+-- EVD-08: only a senior editor changes the kind of a source, and readers see it without a new version
+select set_config('t.source', (select ss.source_id::text from content.claim_references r
+  join staging.source_snapshots ss on ss.id = r.snapshot_id join content.claims c on c.id = r.claim_id
+  where c.entity_id = current_setting('t.entity')::uuid and c.id <> current_setting('t.claimA')::uuid limit 1), true);
+select pg_temp.act_as('00000000-0000-4000-8000-000000001304');
+set local role authenticated;
+select throws_ok($$select public.studio_set_source_kind(current_setting('t.source')::uuid, 'T4', true)$$,
+  '42501', null, 'an editor cannot change the kind of a source');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000001303');
+set local role authenticated;
+select throws_like($$select public.studio_set_source_kind(current_setting('t.source')::uuid, 'T9', true)$$,
+  '%invalid_source_kind%', 'the kind comes from the list');
+select lives_ok($$select public.studio_set_source_kind(current_setting('t.source')::uuid, 'T4', true)$$,
+  'a senior editor changes the kind of a source');
+reset role;
+select pg_temp.act_as(null);
+set local role anon;
+select is(public.profile_source_types('update-bot-013') -> 0 ->> 'tier', 'T4', 'readers see the new kind');
 reset role;
 select is((select status::text from content.claims where id = current_setting('t.claimA')::uuid), 'superseded',
   'the retired claim is superseded on publication');
@@ -199,6 +222,7 @@ select is((select summary from public.corrections_log where slug = 'update-bot-0
 select is((select count(*) from jsonb_array_elements(public.published_changes()) c where c ->> 'slug' = 'update-bot-013'),
   0::bigint, 'a withdrawn profile leaves the list of changes');
 select is(public.profile_history('update-bot-013'), '[]'::jsonb, 'and its history is not shown');
+select is(public.profile_source_types('update-bot-013'), '[]'::jsonb, 'nor are its source kinds');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000001301');
 set local role authenticated;
