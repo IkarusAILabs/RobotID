@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EvidenceClassChip } from "@platform/ui";
 import { EntityFields } from "../../../../components/studio/EntityFields";
+import { AutonomyFields } from "../../../../components/studio/AutonomyFields";
 import { PlacementFields } from "../../../../components/studio/PlacementFields";
 import { SourceFields } from "../../../../components/studio/SourceFields";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
@@ -11,6 +12,8 @@ import { CheckboxField, RadioGroup, SelectField, TextArea, TextField } from "../
 import { card, dangerButton, notice, secondaryButton } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { parseCapabilityClasses, parseCapabilityLinks, type CapabilityClass } from "../../../../lib/studio/capabilities";
+import { autonomyText, contextName, type AutonomyAssessment } from "../../../../lib/profile/autonomy";
+import { parseAutonomy } from "../../../../lib/profile/autonomy-parse";
 import { PROPERTY_OPTIONS, propertyLabel } from "../../../../lib/profile/properties";
 import { WORK_TASK_GROUPS, workTaskGroupName } from "../../../../lib/readiness/work";
 import {
@@ -47,6 +50,8 @@ import {
   reviewClaim,
   reviewEntity,
   saveEntity,
+  deleteAutonomy,
+  saveAutonomy,
   savePlacement,
   setClaimRetired,
   reverifyClaim,
@@ -61,6 +66,8 @@ const DONE: Record<string, string> = {
     "Draft profile imported, with its source and claims; every quote was checked against the text you pasted. Another editor now reviews each claim.",
   saved: "Profile details saved.",
   "placement-saved": "Placement saved. Readers see it once this version is reviewed, approved and published.",
+  "autonomy-saved": "Autonomy assessment saved. Readers see it once this version is reviewed, approved and published.",
+  "autonomy-deleted": "Autonomy assessment deleted.",
   "claim-added": "Claim added. Add a quote from a source, then ask another editor to review it.",
   "claim-deleted": "Claim deleted.",
   "capability-linked": "Capability class saved. The robot appears under it on the Connections page once this version is published.",
@@ -105,14 +112,16 @@ export default async function EntityWorkspace({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profile" />;
   const { done } = await searchParams;
 
-  const [entityResult, sourcesResult, classesResult, linksResult, placementResult] = await Promise.all([
+  const [entityResult, sourcesResult, classesResult, linksResult, placementResult, autonomyResult] = await Promise.all([
     ctx.supabase.rpc("studio_entity", { p_id: id }),
     ctx.supabase.rpc("studio_sources"),
     ctx.supabase.rpc("studio_capability_nodes"),
     ctx.supabase.rpc("studio_claim_capabilities", { p_entity_id: id }),
     ctx.supabase.rpc("studio_entity_placement", { p_id: id }),
+    ctx.supabase.rpc("studio_autonomy", { p_entity_id: id }),
   ]);
   const placement = parseStudioPlacement(placementResult.data);
+  const autonomy = parseAutonomy(autonomyResult.data);
   const capabilityClasses = parseCapabilityClasses(classesResult.data);
   const capabilityLinks = parseCapabilityLinks(linksResult.data);
   if (!entityResult.error && entityResult.data === null) notFound();
@@ -223,6 +232,8 @@ export default async function EntityWorkspace({
           </details>
         </section>
       ) : null}
+
+      <Autonomy data={data} assessments={autonomy} locked={locked} />
 
       <section aria-labelledby="placement-title" className="mb-10" data-testid="placement">
         <h2 id="placement-title" className="mb-2 text-2xl font-semibold">
@@ -733,6 +744,75 @@ function AddClaim({ entityId }: { entityId: string }) {
           options={WORK_TASK_GROUPS.map((g) => ({ value: g.code, label: g.name }))} />
       </StudioForm>
     </details>
+  );
+}
+
+/** EVD-05: one assessment per use, reviewed and published with the profile. */
+function Autonomy({
+  data,
+  assessments,
+  locked,
+}: {
+  data: StudioEntity;
+  assessments: readonly AutonomyAssessment[];
+  locked: boolean;
+}) {
+  const entityId = data.entity.id;
+  const claims = data.claims
+    .filter((c) => c.rank !== "deprecated" && c.status !== "rejected")
+    .map((c) => ({ id: c.id, label: `${propertyLabel(c.property)}: ${c.value_raw_text}` }));
+  return (
+    <section aria-labelledby="autonomy-title" className="mb-10" data-testid="autonomy">
+      <h2 id="autonomy-title" className="mb-2 text-2xl font-semibold">
+        Autonomy and human role
+      </h2>
+      <p className="mb-4 max-w-prose text-ink-secondary">
+        Assess each use separately: how much the robot does by itself there, who supervises it, and which claims show it.{" "}
+        <Link href="/methods#autonomy">What each mode means</Link>.
+      </p>
+      {assessments.length === 0 ? (
+        <p className={notice} data-testid="autonomy-missing">
+          No assessment yet. Readers see that autonomy has not been assessed.
+        </p>
+      ) : null}
+      <ul className="grid gap-4">
+        {assessments.map((a) => (
+          <li key={a.id} className={card} data-testid="autonomy-assessment">
+            <h3 className="text-lg font-semibold">{contextName(a)}</h3>
+            <p>{autonomyText(a)}</p>
+            <p className="mt-1">Why: {a.rationale}</p>
+            <p className="mt-1 text-sm">
+              Evidence: {claims.filter((c) => a.claimIds.includes(c.id)).map((c) => c.label).join("; ") || "no claim chosen"}
+            </p>
+            {locked ? null : (
+              <>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-medium">Change this assessment</summary>
+                  <StudioForm action={saveAutonomy} submitLabel="Save assessment" className="mt-2 max-w-2xl">
+                    <input type="hidden" name="entityId" value={entityId} />
+                    <input type="hidden" name="assessmentId" value={a.id} />
+                    <AutonomyFields value={a} claims={claims} />
+                  </StudioForm>
+                </details>
+                <StudioForm action={deleteAutonomy} submitLabel="Delete assessment" submitClassName={dangerButton} className="mt-2">
+                  <input type="hidden" name="entityId" value={entityId} />
+                  <input type="hidden" name="assessmentId" value={a.id} />
+                </StudioForm>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {locked ? null : (
+        <details className={`${card} mt-4`}>
+          <summary className="cursor-pointer font-medium">Add an assessment</summary>
+          <StudioForm action={saveAutonomy} submitLabel="Add assessment" className="mt-4 max-w-2xl" testId="add-autonomy">
+            <input type="hidden" name="entityId" value={entityId} />
+            <AutonomyFields claims={claims} />
+          </StudioForm>
+        </details>
+      )}
+    </section>
   );
 }
 

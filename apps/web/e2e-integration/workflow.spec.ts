@@ -87,6 +87,16 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(editor.getByTestId("claim")).toContainText("quote checked against the source");
   await expect(editor.getByTestId("claim")).toContainText("another editor must review it");
 
+  // EVD-05: autonomy is assessed per use, and may honestly be "not established".
+  await editor.getByText("Add an assessment").click();
+  const autonomy = editor.getByTestId("add-autonomy");
+  await autonomy.getByLabel("Where it is used").selectOption("commercial");
+  await autonomy.getByLabel("Which use (optional)").fill("carrying loads");
+  await autonomy.getByLabel("Why the evidence supports this").fill("The data sheet does not say who controls the robot.");
+  await autonomy.getByRole("button", { name: "Add assessment" }).click();
+  await done(editor, "autonomy-saved");
+  await expect(editor.getByTestId("autonomy-assessment")).toContainText("Not established");
+
   // Submitting now fails the automated checks: the claim is not approved yet.
   await editor.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
   await done(editor, "checks-failed");
@@ -135,6 +145,8 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(reader.getByTestId("public-claim")).toContainText("14 kg");
   await expect(reader.getByTestId("evidence-mix")).toContainText("1 claim");
   await expect(reader.getByTestId("non-affiliation")).toContainText("Test Maker");
+  await expect(reader.getByTestId("profile-autonomy")).toContainText("Commercial use: carrying loads");
+  await expect(reader.getByTestId("profile-autonomy")).toContainText("Not established");
   await reader.getByText(/^Source: /).click();
   await expect(reader.getByText(/^Kind of source: /)).toBeVisible();
   await expect(reader.getByText("“carries a payload of 14 kg”")).toBeVisible();

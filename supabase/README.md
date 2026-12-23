@@ -178,6 +178,13 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - `profile_source_types(slug)` (migration `20270104000001_source_types.sql`, anon) gives the tier and state-linked mark of each source the live version quotes. The kind belongs to the source, so it is not copied into published versions: older profiles show it without republishing, and a correction applies everywhere.
 - `studio_set_source_kind(id, tier, state_linked)` is for senior editors, because the change is public at once. `staging.sources` keeps who changed it last, not a history. Six assertions in `tests/013_profile_updates.sql`.
 
+## Autonomy assessments (EVD-05)
+
+- `content.autonomy_assessments` and `autonomy_assessment_claims` (migration `20270105000001_autonomy_assessments.sql`) record, per mode and use, how much a robot does by itself, its supervision, whether teleoperation is reported, the editor's reasoning and the supporting claims. `studio_autonomy`, `studio_save_autonomy` and `studio_delete_autonomy` are for editors, on unpublished drafts only.
+- An assessment is part of the version hash and the published snapshot, so it needs the usual review. Any mode except `not_established` needs an approved, non-marketing claim of at least medium confidence, checked at submission. High autonomy must state its limits; a defence context takes no mode.
+- `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
+- A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
+
 ## Observatory (EP-26; OBV-01, OBV-02)
 
 - `published_changes()` (migration `20270101000001_published_changes.sql`, anon) lists every published version of each live profile with counts of claims added, checked again and retired since the version before it, and the deployment status before and after. It is computed on read from the immutable `editorial.profile_versions`; there is no `ops.observatory_snapshots` table yet (OBV-05). A withdrawn profile leaves this list, so a past month can lose an entry; the withdrawal itself stays in `corrections_log`.
@@ -336,13 +343,13 @@ Each test file is self-contained:
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
 - **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.
 
-## Deferred to later slices (62 tables)
+## Deferred to later slices (60 tables)
 
-- **content (44)**
+- **content (42)**
   - Lookups: classification_tiers, robot_categories, competency_levels, challenge_dimensions
   - Catalogue: entity_aliases, entity_relations, entity_categories
   - Evidence: conflict_sets, conflict_set_members
-  - Profile attributes: autonomy_assessments, autonomy_assessment_claims, profile_editorial_sections, editorial_section_claims
+  - Profile attributes: profile_editorial_sections, editorial_section_claims
   - Connections: capability_nodes, capability_edges, robot_capabilities, robot_capability_claims
   - Assets: assets_2d, concept_assets, signposting_resources
   - D&N: futures_articles, futures_labels, futures_signals, futures_mitigations, speculative_concepts, concept_perspectives, concept_elements, concept_element_extrapolations, concept_panels
@@ -352,7 +359,7 @@ Each test file is self-contained:
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 62 tables plus the 45 design tables already built are the design's 107; `editorial.member_documents` and `ops.auth_user_deletions` are two additions beyond the Stage 1 count (47 tables in total).
+`account` and `editorial` are complete. These 60 tables plus the 47 design tables already built are the design's 107; `editorial.member_documents` and `ops.auth_user_deletions` are two additions beyond the Stage 1 count (47 tables in total).
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 

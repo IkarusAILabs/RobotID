@@ -223,6 +223,9 @@ isOneToOne: false
 "studio_assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_autonomy":
+{ Args: { "p_entity_id": string }; Returns: Json
+                           },
 "studio_capability_nodes":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -231,6 +234,9 @@ isOneToOne: false
                            },
 "studio_claim_capabilities":
 { Args: { "p_entity_id": string }; Returns: Json
+                           },
+"studio_delete_autonomy":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "studio_delete_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
@@ -299,6 +305,9 @@ isOneToOne: false
                            },
 "studio_save_asset_licence":
 { Args: { "p_fields": Json,"p_id"?: string }; Returns: string
+                           },
+"studio_save_autonomy":
+{ Args: { "p_entity_id": string,"p_fields": Json,"p_id"?: string }; Returns: string
                            },
 "studio_save_capability_node":
 { Args: { "p_description": string,"p_name": string,"p_slug": string }; Returns: undefined

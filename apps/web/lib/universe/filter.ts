@@ -5,7 +5,7 @@ import { categoriesForProfile, isCategoryCode, type CategoryCode } from "./categ
 /**
  * CAT-01 search and CAT-02 filters for /universe. Pure, so the page can stay static and filter
  * in the browser. Results are always sorted by name: there is no danger, risk or "best" sort
- * (CAT-02 acceptance). Autonomy mode is not in the published snapshot yet, so it has no filter.
+ * (CAT-02 acceptance). Autonomy has no filter until most profiles are assessed: it would hide the rest.
  */
 export interface UniverseFilter {
   q: string;

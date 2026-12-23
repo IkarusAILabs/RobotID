@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult, FieldErrors } from "../../../lib/auth/form-state";
 import { getSessionContext } from "../../../lib/auth/session";
+import { AUTONOMY_MODES, SUPERVISION_STRUCTURES, USE_CONTEXTS } from "../../../lib/profile/autonomy";
 import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
 import { SLUG_PATTERN, UUID_PATTERN, slugify } from "../../../lib/studio/parse";
 import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
@@ -474,4 +475,71 @@ export async function savePlacement(_previous: ActionResult, formData: FormData)
   if (error) return { status: "error", message: studioErrorMessage(error) };
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "placement-saved"));
+}
+
+/** Adds or replaces one autonomy assessment of a draft (EVD-05; reviewed with the profile). */
+export async function saveAutonomy(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const assessmentId = text(formData, "assessmentId");
+  if (!UUID_PATTERN.test(id) || (assessmentId && !UUID_PATTERN.test(assessmentId))) {
+    return { status: "error", message: "The assessment could not be found. Reload the page." };
+  }
+  const key = assessmentId || "new";
+  const has = (list: readonly { code: string }[], code: string) => list.some((x) => x.code === code);
+  const mode = text(formData, "mode");
+  const context = text(formData, "deployment_context");
+  const label = text(formData, "context_label");
+  const domain = text(formData, "odd_qualifier");
+  const supervision = text(formData, "supervision_structure");
+  const rationale = text(formData, "rationale");
+  const claimIds = formData.getAll("claimIds").filter((v): v is string => typeof v === "string");
+  const errors: FieldErrors = {};
+  if (!has(USE_CONTEXTS, context)) errors[`autonomy-context-${key}`] = "Choose where it is used.";
+  if (label && (label.length < 2 || label.length > 80)) errors[`autonomy-label-${key}`] = "Use 2 to 80 characters.";
+  if (!has(AUTONOMY_MODES, mode)) errors[`autonomy-mode-${key}`] = "Choose a mode from the list.";
+  else if (context === "defence_policy_level" && mode !== "not_established") {
+    errors[`autonomy-mode-${key}`] = "For defence, leave the mode as Not established.";
+  }
+  if (domain ? domain.length < 2 || domain.length > 200 : mode === "high_autonomy_defined_domain") {
+    errors[`autonomy-domain-${key}`] = "Say which limits it works within, in 2 to 200 characters.";
+  }
+  if (!has(SUPERVISION_STRUCTURES, supervision)) errors[`autonomy-supervision-${key}`] = "Choose from the list.";
+  if (rationale.length < 10 || rationale.length > 500) errors[`autonomy-rationale-${key}`] = "Explain it in 10 to 500 characters.";
+  if (!claimIds.every((c) => UUID_PATTERN.test(c))) errors[`autonomy-claims-${key}`] = "Choose claims from the list.";
+  if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_save_autonomy", {
+    p_entity_id: id,
+    p_fields: {
+      mode,
+      deployment_context: context,
+      context_label: label,
+      odd_qualifier: domain,
+      supervision_structure: supervision,
+      teleoperation_disclosed: text(formData, "teleoperation_disclosed") === "yes",
+      is_demonstration_only: text(formData, "is_demonstration_only") === "yes",
+      rationale,
+      claim_ids: claimIds,
+    },
+    ...(assessmentId ? { p_id: assessmentId } : {}),
+  });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, "autonomy-saved"));
+}
+
+export async function deleteAutonomy(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const assessmentId = text(formData, "assessmentId");
+  if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(assessmentId)) {
+    return { status: "error", message: "The assessment could not be found. Reload the page." };
+  }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_delete_autonomy", { p_id: assessmentId });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, "autonomy-deleted"));
 }

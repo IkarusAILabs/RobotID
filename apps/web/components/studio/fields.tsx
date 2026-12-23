@@ -161,12 +161,14 @@ export function CheckboxField({
   label,
   hint,
   value = "yes",
+  defaultChecked,
 }: {
   id: string;
   name: string;
   label: string;
   hint?: string;
   value?: string;
+  defaultChecked?: boolean | undefined;
 }) {
   return (
     <div className="mb-4">
@@ -176,6 +178,7 @@ export function CheckboxField({
           id={id}
           name={name}
           value={value}
+          defaultChecked={defaultChecked}
           className="mt-1 h-5 w-5 shrink-0"
           aria-describedby={hint ? `${id}-hint` : undefined}
         />
