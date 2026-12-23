@@ -18,7 +18,7 @@ export const SUPERVISION_STRUCTURES = [
   { code: "human_on_loop", name: "A person watches and can step in" },
   { code: "remote_assistance_on_request", name: "A person helps remotely when asked" },
   { code: "safety_driver_or_observer", name: "A safety driver or observer is present" },
-  { code: "none_documented", name: "No human supervision is documented" },
+  { code: "none_documented", name: "Human supervision: not documented" },
 ] as const;
 
 export const USE_CONTEXTS = [
