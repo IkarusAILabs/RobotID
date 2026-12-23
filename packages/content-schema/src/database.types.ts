@@ -145,6 +145,9 @@ isOneToOne: false
               "capabilities": (string)[],"granted_at": string,"mfa_verified": boolean,"role": string
             }[]
                            },
+"profile_history":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
 "publish_entity":
 { Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
                            },

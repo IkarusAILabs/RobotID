@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(32);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -162,6 +162,12 @@ select is((select array_agg(concat_ws('/', c ->> 'version_no', c ->> 'claims_tot
                                       c ->> 'claims_rechecked', c ->> 'claims_retired') order by c ->> 'version_no')
              from jsonb_array_elements(public.published_changes()) c where c ->> 'slug' = 'update-bot-013'),
   array['1/1/1/0/0', '2/1/1/0/1'], 'the Observatory sees one new profile, then one claim replaced');
+select is((select concat_ws('|', h -> 0 ->> 'version_no', h -> 0 -> 'retired' -> 0 ->> 'value',
+                            h -> 0 -> 'added' -> 0 ->> 'value', jsonb_array_length(h -> 1 -> 'added'))
+             from public.profile_history('update-bot-013') h),
+  '2|12 kg|15 kg|0', 'the history keeps the replaced value next to the new one');
+select is((select h -> 0 -> 'retired' -> 0 -> 'published_from' from public.profile_history('update-bot-013') h),
+  (select h -> 1 -> 'published_at' from public.profile_history('update-bot-013') h), 'with the date it was first published');
 reset role;
 select is((select status::text from content.claims where id = current_setting('t.claimA')::uuid), 'superseded',
   'the retired claim is superseded on publication');
@@ -192,6 +198,7 @@ select is((select summary from public.corrections_log where slug = 'update-bot-0
   'Duplicate of another profile.', 'the withdrawal and its reason are logged publicly');
 select is((select count(*) from jsonb_array_elements(public.published_changes()) c where c ->> 'slug' = 'update-bot-013'),
   0::bigint, 'a withdrawn profile leaves the list of changes');
+select is(public.profile_history('update-bot-013'), '[]'::jsonb, 'and its history is not shown');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000001301');
 set local role authenticated;

@@ -9,6 +9,8 @@ import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
+import { VersionHistory } from "../../../components/universe/VersionHistory";
+import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { categoriesForProfile } from "../../../lib/universe/categories";
 import { bodyFormByCode } from "../../../lib/universe/body-forms";
 import { formatDay, loadCorrections, withdrawalFor, type CorrectionEntry } from "../../../lib/corrections";
@@ -31,6 +33,10 @@ interface PublicViewClient {
       };
     };
   };
+}
+
+interface PublicRpcClient {
+  rpc(fn: "profile_history", args: { p_slug: string }): PromiseLike<{ data: unknown; error: unknown }>;
 }
 
 interface Loaded {
@@ -59,6 +65,14 @@ const loadProfile = cache(async (slug: string): Promise<Loaded | null> => {
     publishedOn: typeof row.published_at === "string" ? row.published_at.slice(0, 10) : null,
   };
 });
+
+/** The published versions, newest first; empty when they cannot be read, so the page still renders. */
+async function loadHistory(slug: string): Promise<ProfileVersion[]> {
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return [];
+  const { data, error } = await (supabase as unknown as PublicRpcClient).rpc("profile_history", { p_slug: slug });
+  return error ? [] : parseHistory(data);
+}
 
 /** A profile that was withdrawn keeps a notice at its address (STU-12), instead of "not found". */
 const findWithdrawal = cache(async (slug: string): Promise<CorrectionEntry | null> => {
@@ -95,7 +109,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
     notFound();
   }
   const { profile: p, versionNo, publishedOn } = loaded;
-  const corrections = await loadCorrections(slug);
+  const [corrections, history] = await Promise.all([loadCorrections(slug), loadHistory(slug)]);
+  const earlierValues = new Set(history.flatMap((v) => v.retired.map((c) => c.property)));
   const corrected = corrections.kind === "ok" ? corrections.entries.filter((c) => c.kind === "correction") : [];
   const mix = evidenceMix(p.claims);
   const publishedLong = publishedOn ? formatLongDate(publishedOn) : null;
@@ -131,6 +146,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
                 <LastVerified date={c.lastVerified} dueForReverification={isDueForReverification(c.reverifyDue, today)} />
               ) : null}
             </p>
+            {earlierValues.has(c.property) ? (
+              <p className="mb-2 text-sm">
+                <a href="#history">Earlier values for {propertyLabel(c.property).toLowerCase()}</a>
+              </p>
+            ) : null}
             <details>
               <summary className="cursor-pointer">
                 {c.references.length === 1 ? "Source" : `Sources (${c.references.length})`}
@@ -277,6 +297,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           <CorrectionsList entries={corrected} showName={false} />
         </section>
       ) : null}
+
+      {history.length > 1 ? <VersionHistory versions={history} /> : null}
 
       {p.maturity !== "speculative" ? (
         <p className="mb-6">
