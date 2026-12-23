@@ -6,6 +6,7 @@
 |---|---|
 | [readiness-content-policy.md](readiness-content-policy.md) | The rules for readiness content (draft) |
 | [first-profile-spot.md](first-profile-spot.md) | The first profile, step by step, including the review and publishing steps every profile follows |
+| [autonomy-drafts.md](autonomy-drafts.md) | Draft autonomy assessments for the 24 published profiles, for editors to check and enter (unreviewed) |
 
 ## Software stack (standard for every profile)
 
