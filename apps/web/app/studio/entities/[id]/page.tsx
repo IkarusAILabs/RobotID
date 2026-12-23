@@ -693,7 +693,7 @@ function ClaimCard({
               <input type="hidden" name="entityId" value={entityId} />
               <input type="hidden" name="claimId" value={claim.id} />
               <TextField id={`retire-reason-${claim.id}`} name="reason" label="Why it leaves the next version"
-                hint="e.g. “Misread: the data sheet says 15 kg” or “Out of date”." />
+                hint="e.g. “Misread: the data sheet says 15 kg” or “Out of date”. This note stays in the Studio; readers still see the old value in the profile's version history." />
             </StudioForm>
           </details>
           </>

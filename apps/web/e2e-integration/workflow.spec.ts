@@ -307,6 +307,9 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(reader.getByTestId("public-claim")).toHaveCount(1);
   await expect(reader.getByTestId("public-claim")).toContainText("16 kg");
   await expect(reader.getByTestId("profile-corrections")).toContainText(correction);
+  // The replaced value stays in the history with its dates (EVD-03); the editors' note does not.
+  await expect(reader.getByTestId("retired-claim")).toContainText("Payload: 14 kg (published");
+  await expect(reader.getByTestId("profile-history")).not.toContainText("Misread");
   await expect(reader.getByText(/^Version 2, published/)).toBeVisible();
   await expectNoAxeViolations(reader);
 
