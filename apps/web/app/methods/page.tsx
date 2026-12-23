@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   ClassificationTierChip,
   CLASSIFICATION_TIERS,
@@ -8,10 +9,12 @@ import {
   FictionBanner,
   MATURITY_LEVELS,
   MaturityLabel,
+  maturityText,
 } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
 import { propertyLabel } from "../../lib/profile/properties";
 import { AUTONOMY_MODES } from "../../lib/profile/autonomy";
+import { CLAIM_LABELS, CONFIDENCE_BANDS, GLOSSARY, statusesFor } from "../../lib/profile/method-rules";
 import { SOURCE_TYPES, STATE_LINKED_ABOUT } from "../../lib/profile/source-types";
 import { REVERIFY_DEFAULT_MONTHS, scheduleGroups } from "../../lib/profile/reverification";
 
@@ -23,17 +26,37 @@ export default function MethodsPage() {
       title="Methods and evidence standards"
       intro={
         <p>
-          How we will label maturity, evidence and speculative concepts. The labels below are the
-          adopted vocabulary; the detailed standards are still being written.
+          How we check what we publish about robots, and what the labels on each profile mean.
         </p>
       }
       sections={[
+        {
+          id: "how-we-check",
+          heading: "How a profile is checked",
+          body: (
+            <ol className="list-decimal space-y-2 pl-6">
+              <li>An editor reads a source, and the site keeps a copy of the text as it was that day.</li>
+              <li>
+                Every claim quotes its source. The site refuses a quote that is not in the saved text word for word.
+              </li>
+              <li>A second editor checks each claim. Nobody can approve a claim they wrote.</li>
+              <li>The whole profile is reviewed again before it is published.</li>
+              <li>
+                A published version is never edited. A change makes a new version, and the profile lists what changed.
+                Mistakes go in the <Link href="/corrections">corrections log</Link>.
+              </li>
+            </ol>
+          ),
+        },
         {
           id: "maturity",
           heading: "Maturity labels",
           body: (
             <>
-              <p>Every robot and claim will carry one of three maturity labels.</p>
+              <p>
+                A maturity label says how far a robot has come, not how good or safe it is. It follows from the
+                deployment status our editors record.
+              </p>
               <ul className="flex flex-wrap gap-2" aria-label="Maturity labels">
                 {MATURITY_LEVELS.map((m) => (
                   <li key={m}>
@@ -41,6 +64,32 @@ export default function MethodsPage() {
                   </li>
                 ))}
               </ul>
+              <table className="my-4">
+                <caption className="text-left font-semibold mb-2">Which status gives which label</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" className="text-left pr-6">Label</th>
+                    <th scope="col" className="text-left">Deployment status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MATURITY_LEVELS.map((m) => (
+                    <tr key={m}>
+                      <th scope="row" className="pr-6 text-left align-top font-normal">{maturityText[m]}</th>
+                      <td>{statusesFor(m)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <th scope="row" className="pr-6 text-left align-top font-normal">Set by an editor</th>
+                    <td>{statusesFor(null)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                A discontinued robot keeps the label Existing, because it was on sale or in use, and the profile says it is
+                discontinued. An editor can choose a different label only by recording a reason, which is reviewed with the
+                profile.
+              </p>
             </>
           ),
         },
@@ -60,6 +109,35 @@ export default function MethodsPage() {
                       <EvidenceClassChip evidenceClass={c} />
                     </dt>
                     <dd className="m-0">{`${evidenceClassText[c].name}: ${evidenceClassText[c].description}.`}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          ),
+        },
+        {
+          id: "confidence",
+          heading: "Confidence and other labels",
+          body: (
+            <>
+              <p>
+                Confidence says how well the source supports the claim. It is our editors’ judgement, not a measurement,
+                and a second editor checks it.
+              </p>
+              <dl className="space-y-2">
+                {CONFIDENCE_BANDS.map((b) => (
+                  <div key={b.name}>
+                    <dt className="font-semibold">{b.name}</dt>
+                    <dd className="m-0">{b.about}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>A claim can also carry one of these labels. The last three are for what a robot can do.</p>
+              <dl className="space-y-2">
+                {CLAIM_LABELS.map((l) => (
+                  <div key={l.name}>
+                    <dt className="font-semibold">{l.name}</dt>
+                    <dd className="m-0">{l.about}</dd>
                   </div>
                 ))}
               </dl>
@@ -173,7 +251,16 @@ export default function MethodsPage() {
         {
           id: "glossary",
           heading: "Glossary",
-          body: <p>The glossary has not been written yet.</p>,
+          body: (
+            <dl className="space-y-2">
+              {GLOSSARY.map((g) => (
+                <div key={g.term}>
+                  <dt className="font-semibold">{g.term}</dt>
+                  <dd className="m-0">{g.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          ),
         },
       ]}
     />
