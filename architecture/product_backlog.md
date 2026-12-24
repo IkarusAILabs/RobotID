@@ -4,9 +4,9 @@
 **Status:** Stage 1 — approved 2026-12-10 (revision 2.5); backlog decisions approved (#DL149–#DL156); **revision 2.6 (2026-12-10): under-18 re-verification changes applied (#DL162–#DL167): four new Must stories (POL-18, AUTH-08, PRF-07, TRU-09), POL-07, POL-08, AUTH-01, AUTH-05, PRF-03, PRF-05, COM-01, TRU-07, OBS-06 and EXT-07 updated, EXT-18 closed**; EXT items remain open client/external actions
 **Brief:** v2.8 (revised_product_brief.md (internal))
 **Owner role:** Delivery lead
-**Companion Stage 1 documents:** [architecture_overview.md](architecture_overview.md) · [adr/](adr/) · [database_design.md](database_design.md) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · risk_register.md (internal) · conventions in [_conventions.md](_conventions.md)
+**Companion Stage 1 documents:** [architecture_overview.md](architecture_overview.md) · [adr/](adr/) · [database_design.md](database_design.md) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · risk_register.md (internal) · conventions in _conventions.md (internal)
 
-> Stage 1 produced documents only; everything built since then is logged as progress in §11.0. Table, schema and DB-role names follow [database_design.md](database_design.md) (authoritative after Stage 1 reconciliation; it extends the list in implementation_impact_assessment.md (internal)); rules set during reconciliation are tagged [Stage 1 reconciliation — proposed] and indexed in [README.md](README.md); routes, roles and module IDs follow [_conventions.md](_conventions.md). Where this backlog refines a MoSCoW priority from the feature matrix (internal) (adopted, #DL45), the refinement is flagged and listed under "Decisions requiring approval".
+> Stage 1 produced documents only; everything built since then is logged as progress in §11.0. Table, schema and DB-role names follow [database_design.md](database_design.md) (authoritative after Stage 1 reconciliation; it extends the list in implementation_impact_assessment.md (internal)); rules set during reconciliation are tagged [Stage 1 reconciliation — proposed] and indexed in [README.md](README.md); routes, roles and module IDs follow _conventions.md (internal). Where this backlog refines a MoSCoW priority from the feature matrix (internal) (adopted, #DL45), the refinement is flagged and listed under "Decisions requiring approval".
 
 ## Summary
 
@@ -189,7 +189,7 @@ tracked internally as `EXT-nn` items; a story marked **BLOCKED: EXT-nn** waits f
 
 | ID | Story | Acceptance criteria | Pri | Stg | Size | Depends on | Trace |
 |---|---|---|---|---|---|---|---|
-| PLT-01 | As a **developer** I want the pnpm monorepo with `apps/web` and the six packages so that modules share types and logic without duplication | Layout per [_conventions.md](_conventions.md) incl. `tools/` (asset pipeline, schema lint; Stage 1 addition); TypeScript strict; package boundaries linted (e.g. `scoring` has no I/O) | M | 2 | S | — | B§14; DL44 |
+| PLT-01 | As a **developer** I want the pnpm monorepo with `apps/web` and the six packages so that modules share types and logic without duplication | Layout per _conventions.md (internal) incl. `tools/` (asset pipeline, schema lint; Stage 1 addition); TypeScript strict; package boundaries linted (e.g. `scoring` has no I/O) | M | 2 | S | — | B§14; DL44 |
 | PLT-02 | As a **developer** I want CI on GitHub Actions (typecheck, lint, unit, integration, e2e, build checks) so that no change merges without passing gates | Required checks on main; build-check slots for SEC-02, SEC-08, SEC-12, POC-07, C3D-07, A11Y-01, PERF-01 | M | 2 | M | PLT-01 | DL44 |
 | PLT-03 | As a **developer** I want dev, staging and production Supabase projects (production on Pro) with a migration workflow so that schema changes are reviewed and repeatable | Migrations in `supabase/`; staging mirrors prod config; Free tier never used for public traffic | M | 2 | S | — | B§14; technical_feasibility.md |
 | PLT-04 | As a **developer** I want DB types generated into `packages/content-schema` with zod schemas so that server actions validate inputs against the schema | Typegen in CI; drift fails build | M | 2 | S | PLT-03 | [database_design.md](database_design.md) |
@@ -823,31 +823,45 @@ New supporting items: **POL-19** readiness content policy (protective-only rule,
 
 Slices 1-3 are built (2026-12-11 to 2026-12-16; see Progress above): **"Demo or deployment?"** and the **Be ready** hub (RDY-04, RDY-01), the **Work and career** path with the readiness content policy (RDY-02, RDY-03, RDY-08, POL-19), and published-profile versions, withdrawal and corrections (remaining STU stories). The Phase 4 learning increments are built as well: practice quizzes, assessed checks with levels and ranks, data rights, the rights queue, scheduled deletion jobs, core badges and `/academy`.
 
-What remains, in order (revised 2026-12-16 after the architecture review):
-1. **Release gates that the live site has already outrun** (no new feature work needed, but each blocks the closed beta): ~~a recorded decision on the site's status and indexing~~ (recorded 2026-12-18: stays public and indexed, owner accepts the risk; architecture_overview.md §0.1, risk 1); the CSP nonce spike (SEC-06); the tracker allow-list build check (SEC-08; first cut added, see §11.0a); the production deploy path and restore drill (PLT-03, OBS-05); ~~the hosting ADR (D1)~~ (ADR-017, 2026-12-18).
+What remains, in order (revised 2026-12-24):
+1. **Release gates that the live site has already outrun** (no new feature work needed, but each blocks the closed beta): ~~a recorded decision on the site's status and indexing~~ (recorded 2026-12-18: stays public and indexed, owner accepts the risk; architecture_overview.md §0.1, risk 1); the CSP nonce spike (SEC-06); the tracker allow-list build check (SEC-08; first cut added, see §11.0a); the production project and restore drill (PLT-03, OBS-05; the workflow exists); making the web deploy wait for CI and the migration (ADR-017 update); ~~the hosting ADR (D1)~~ (ADR-017, 2026-12-18).
 2. **Learning content, because the engine is built and the content is not:** write the Decide-level assessed-check banks (EP-21; the Recognise and Apply banks are live), then calibrate pass marks, rank thresholds and badge criteria (ACA-04 to ACA-06). Until then label awards as provisional.
-3. **Real-robot evidence and 3D:** `tools/asset-pipeline` (ADR-008, POC-01 to POC-04) and the public 3D asset view; the Research Engine (EP-18) only if hand-curation cannot reach the 20-profile target (CNT-01).
+3. **Editorial review, which is now the bottleneck for the catalogue:** import and review the 26 prepared profiles that are not published; approve the autonomy definitions (POL-11) and enter the assessments (CNT-10); add independent sources, since every published claim is the maker's own; record the licence reviews for the prepared 3D models. The Research Engine (EP-18) only if hand-curation cannot keep up.
 4. **Home and personal safety** (RDY-05), after counsel review (EXT-23); signed-in early access exists at `/ready/members`, the open launch waits for the reviews.
 5. **Conflict and security** (RDY-06), after policy review.
 
-Then the remaining learning paths, the case-study engine wiring (`packages/case-engine` exists; tables, UI and rubric evidence do not) and Dreams & Nightmares concept content continue as planned.
+Then the remaining learning paths, more scored case studies (the engine and the first case are live), and Dreams & Nightmares concept content continue as planned.
 
-### 11.0a Status by epic against the roadmap (2026-12-16, last updated 2026-12-21)
+### 11.0a Status by epic against the roadmap (2026-12-16, last updated 2026-12-24)
 
 Epic-level only; story-level status is in the prose above (§11.0 is not updated after 2026-12-16; this table is the current status). "Built" means in `main` with tests; it does not mean content is complete or reviewed.
 
-**Sequence note.** The plan ran Stage 2 → 3 (3D PoC) → 4 (Universe and Research Engine) → 5 (Academy). Delivery instead went learner-first after the first profiles: Academy scoring, badges and data rights were built before the 3D asset pipeline and the Research Engine. This is acceptable because those stages do not block the learning path, and it matches the readiness re-ordering of #DL174. It leaves Stage 3 and Stage 4 as the largest unbuilt engineering areas, and it means the first-release critical path (§12) is now content, review and external gates rather than engineering.
+**Snapshot (2026-12-24, `main` at `5b5cb2e`, live and in step with `main`).**
+
+| Measure | Now |
+|---|---|
+| Published robot profiles | 24, of 50 prepared; all nine categories have at least one. Healthcare, and autonomous vehicles and delivery, have only one each |
+| Published claims | 139, **all manufacturer documented**. No independently verified, research or press claim is published yet; none is past its re-check date |
+| Autonomy assessments | 25 drafts written (`docs/editorial/autonomy-drafts.md`), none published yet: all 24 live profiles say they have not been assessed |
+| Assessed checks | Recognise and Apply banks live for all five competencies; Decide not written |
+| Scored case studies | 1 live |
+| Real-robot 3D models | 0 published; prepared models are waiting for licence review |
+| Database | 58 tables, 46 migrations, 31 pgTAP files (693 assertions); staging project only, no production project |
+
+**What holds the release back** is mostly review and outside decisions rather than code: counsel, the naming check, the accessibility audit, and editors' review time.
+
+**Sequence note.** The plan ran Stage 2 → 3 (3D PoC) → 4 (Universe and Research Engine) → 5 (Academy). Delivery instead went learner-first after the first profiles: Academy scoring, badges and data rights were built before the 3D asset pipeline and the Research Engine. This is acceptable because those stages do not block the learning path, and it matches the readiness re-ordering of #DL174. It leaves the Research Engine (Stage 4), Dreams & Nightmares (Stage 7) and device testing for 3D (Stage 3) as the largest unbuilt engineering areas, and it means the first-release critical path (§12) is now content, review and external gates rather than engineering.
 
 | Epic | Status | Notes |
 |---|---|---|
 | EP-01 Policies | Partial | POL-19 drafted (`docs/editorial/readiness-content-policy.md`). The other policies are held outside this repository; sign-off status cannot be verified here |
 | EP-03 Delivery set-up | Not verifiable here | Internal |
-| EP-04 Platform | Built, gaps | Monorepo, CI, migrations, typegen with drift check, seed. Gaps: PLT-06 preview deployments; PLT-03 production: the manual, reviewed `deploy-db-production` workflow exists (2026-12-18), but the production project, its environment protection and the first restore drill are owner actions not yet done. Web deploys are manual on Hostinger (ADR-017); `live-site.yml` flags drift from `main` |
+| EP-04 Platform | Built, gaps | Monorepo, CI, migrations, typegen with drift check, seed. Gaps: PLT-06 preview deployments; PLT-03 production: the manual, reviewed `deploy-db-production` workflow exists (2026-12-18), but the production project, its environment protection and the first restore drill are owner actions not yet done. Web deploys run on Hostinger as soon as `main` changes, without waiting for CI or the migration (ADR-017 update, 2026-12-24); making them wait is open. `live-site.yml` flags drift from `main` |
 | EP-05 Auth and age screen | Built | OTP sign-in, neutral age screen, staff MFA, underage removal, rights queue. AUTH-03 (anonymous progress, S) not built |
 | EP-06 Security and RLS | Mostly built | SEC-01 to SEC-05, SEC-07, SEC-09, SEC-12 built. SEC-06 partial (CSP uses `unsafe-inline`; spike 2026-12-16: Next's experimental SRI with `script-src 'self'` blocked the inline bootstrap scripts and broke hydration on every route, so the only remaining route is nonces with dynamic rendering of all pages, which gives up static caching), SEC-08 first cut in CI (`tools/origin-check.mjs`: tracker-package deny-list and third-party resources in pre-rendered pages; dynamic pages and bundled JS are not scanned, the CSP is the runtime backstop), SEC-10 pen test and SEC-11 rate-limit coverage not verified |
 | EP-07 Design system | Built | `packages/ui`; labels and notices in use |
 | EP-08 Studio core | Partial | Entities, sources, claims, review and publish, corrections, withdrawal, roles, accounts, lessons, checks, reports, drafts. 3D model and licence registers built (2026-12-20). Not built: concept editor and the remaining asset registers (from STU-07 to STU-10), external-review record (STU-14) |
-| EP-09 Observability | Started | OBS-01 first slice (2026-12-19): structured, scrubbed JSON server logs with request IDs, failed Supabase calls and render errors; no third-party provider. OBS-02 mostly built (2026-12-19): `/health` (database reachability, cached 30 s, no details) and `live-site.yml` every 6 hours: 10 public routes, health, sign-in form, signed-out redirects for `/profile` and `/studio`. Quiz submit is covered in CI only (needs a test account; not run against production). Not built: log retention/DPIA entry, alerting beyond failed GitHub runs, cost alerts (OBS-03), RUM (OBS-04), runbook (OBS-06) |
+| EP-09 Observability | Started | OBS-01 first slice (2026-12-19): structured, scrubbed JSON server logs with request IDs, failed Supabase calls and render errors; no third-party provider. OBS-02 mostly built (2026-12-19): `/health` (database reachability, cached 30 s, no details) and `live-site.yml` every 6 hours: 10 public routes, health, sign-in form, signed-out redirects for `/profile` and `/studio`. Quiz submit is covered in CI only (needs a test account; not run against production). OBS-06 incident runbook written (2026-12-19, see EP-32). Not built: log retention/DPIA entry, alerting beyond failed GitHub runs, cost alerts (OBS-03), RUM (OBS-04) |
 | EP-10 Accessibility and performance | Partial | A11Y-01 (axe in CI) built; PERF-01 JS budget and 3D-at-start check in CI (170 KB limit met: about 137–149 KB; corrected 2026-12-19); LCP/CLS lab check in the Playwright suite (2026-12-18); INP real-user only (OBS-04) |
 | EP-11 to EP-13 3D and assets | Partial | `packages/viewer3d` with original procedural models on `/explore`. `tools/asset-pipeline` first slice (licence, policy and budget gates; 2026-12-18). Added 2026-12-20: `/studio/models` with licence records and budget checks, the public model view on profiles, `/licences`, and nine illustrative models so every body form has one. No licensed model is published yet: the licence reviews are waiting. No device-budget measurements or concept assets |
 | EP-14 PWA | Manifest only | No service worker |

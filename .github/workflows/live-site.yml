@@ -1,5 +1,5 @@
-# Live-site check (ADR-017). Deploys to Hostinger are manual, so the live site can fall
-# behind `main` without anyone noticing. This job compares the commit the site reports at
+# Live-site check (ADR-017). Hostinger deploys outside this repository, so the live site can
+# fall behind `main` without anyone noticing. This job compares the commit the site reports at
 # /version.json with `main`, and smoke-tests key public routes.
 name: Live site check
 
@@ -23,7 +23,7 @@ env:
   SITE: https://robotid.ikaruslabs.net
   # One slow or dropped answer is not an outage: try each request up to three times.
   RETRY: "--retry 2 --retry-delay 5 --retry-all-errors"
-  # Hours a merge to main may wait for its manual redeploy before the check fails.
+  # Hours a merge to main may wait to be deployed before the check fails.
   GRACE_HOURS: 24
 
 jobs:

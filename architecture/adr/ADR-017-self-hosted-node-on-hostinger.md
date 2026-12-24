@@ -21,6 +21,12 @@
 - **Live-site check (2026-12-18):** every build publishes its commit at `/version.json`; `.github/workflows/live-site.yml` runs after CI on `main`, every six hours and on demand, smoke-tests key public routes, and fails once `main` has been ahead of the live site for more than 24 hours.
 - **Follow-ups:** automate the deploy itself (Hostinger Git webhook or API) so the check becomes a post-deploy gate (PLT-03); production database workflow with reviewers and a restore drill (OBS-05); CDN and egress decision before real GLBs ship (PERF-03, OBS-03); uptime and error monitoring (EP-09).
 
+## Update (2026-12-24)
+- **Observed:** the web app no longer waits for a manual redeploy. On 2026-12-23 the live site rebuilt within about 20 seconds of the merges of pull requests 61 and 63 (`/version.json` build times). The repository still has no web deploy workflow, so this is set up on the host; the exact setting is not recorded here and the owner should confirm it.
+- **Consequence:** the rebuild does not wait for CI. A merge that breaks the build or a test can reach readers, and new web code runs for some minutes before `deploy-db.yml` applies its migration. On 2026-12-23 a second merge cancelled the CI run of the first, so that migration waited longer.
+- **Until this is changed:** merge only when the pull request's checks have passed; after a merge with a migration, wait for "Deploy database" to succeed before merging again; keep new pages working when a database function is missing.
+- **Follow-up (PLT-03):** make the web deploy wait for CI and the migration.
+
 ## Alternatives considered
 - **Vercel or a similar edge platform:** matches the original design (previews, CDN, tag revalidation). Not chosen for now; revisit if previews or CDN egress become blockers.
 - **Container on a VPS:** more control, more operations work for a small team. Not chosen.
