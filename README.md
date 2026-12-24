@@ -43,11 +43,13 @@ We do not rate threats, rank robots or score jobs, and we never teach how to dis
 
 | | |
 |---|---|
-| **Public robot profiles** | `/universe` and `/universe/<robot>`: maturity label, deployment status, last-verified date, evidence mix, and every claim with its quote and source. The first profiles are still in editorial review, so the live catalogue is empty for now |
+| **Public robot profiles** | 24 robots are published at `/universe` (as of 24 December 2026), from humanoids and robot arms to delivery robots, drones and farm machines. Each profile shows its maturity label, deployment status, last-verified date and software stack, and every claim with its quote, its source and the kind of source. An updated profile keeps its earlier values, with dates. So far every published claim rests on the maker's own documents; independent evidence is the main gap |
 | **Search, filters and Compare** | Search the Universe by name or maker and filter by category, maturity, deployment status and evidence class; the filters live in the address, so a search can be shared. `/universe/compare` puts two or three robots side by side, fact by fact with each value's evidence class, with no total, score or winner |
-| **Robotics Universe and Explore** | Category guide (`/universe/category/<code>`) placing robots by reviewed kind-of-work tags, and an interactive 3D explorer (`/explore`) of two illustrative models with hotspots, viewpoints, keyboard control and a full 2D view. Security and military systems are text and 2D only |
-| **Readiness Academy** | `/ready`: three pathways with missions, *My Journey* (`/journey`) with confirmed levels, ranks and earned badges, `/ready/checks` for assessed checks, and `/academy` for the public competency framework; practice and assessed checks are scored on the server, never in the browser |
-| **Editorial Studio** | Staff-only, with MFA required. Editors record sources, write claims and attach quotes; quotes are checked word for word against the stored source |
+| **Robotics Universe and Explore** | Nine categories (`/universe/category/<code>`), a map of which robots share a capability (`/universe/connections`), and an interactive 3D explorer (`/explore`) of nine illustrative models with hotspots, viewpoints, keyboard control and a full 2D view. No real-robot model is published yet. Security and military systems are text and 2D only |
+| **Observatory** | `/observatory`: what changed each month, where each robot stands, and what is not covered yet, always with the totals behind each count |
+| **Trust pages** | `/methods` explains how a profile is checked and what every label means; `/corrections` lists every correction and withdrawal, and readers can report an error. The trust pages are still marked as drafts |
+| **Readiness Academy** | `/ready`: three pathways with missions; `/ready/checks`: assessed checks in five skills at two levels (Recognise and Apply); `/case-studies`: scored case studies, starting with "The cobot near miss"; `/journey`: your own levels, ranks and badges; `/academy`: the public competency framework. Results that count are scored on the server, never in the browser. Pass marks, ranks and badges are provisional until they are calibrated |
+| **Editorial Studio** | Staff-only, with MFA required. Editors record sources, write claims and attach quotes, which are checked word for word against the stored source. They can import a prepared profile, assess how autonomous a robot is in each use, and record licences for 3D models. A step-by-step staff guide is built in |
 | **Four-eyes review** | Automated checks, then claim review and editorial review by someone other than the author; sensitive topics add policy review and a senior sign-off. Each review is bound to the exact version it approved |
 | **Accounts and settings** | Adults only (age screen), sign-in with email codes (no passwords), privacy controls, data export and deletion with a 14-day grace window. Display settings on `/profile`: reduce motion, prefer 2D views over 3D, and larger text, applied before the page first paints |
 | **Data rights** | Download your data, delete your account, request erasure or complain from `/profile` and `/privacy`; admins work the queue with statutory deadlines at `/studio/admin/accounts` |
@@ -82,15 +84,16 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 | [`packages/ui`](packages/ui) | Design system: tokens, labels, notices, forms |
 | [`packages/viewer3d`](packages/viewer3d) | WebGL viewer (three.js, React Three Fiber): capability checks, illustrative models, hero and explorer scenes |
 | [`packages/content-schema`](packages/content-schema) | Content vocabularies and generated database types |
-| [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning engines: server-side quiz and progression scoring (`scoring`, live), case-study engine (early) |
+| [`packages/case-engine`](packages/case-engine), [`packages/scoring`](packages/scoring) | Learning engines: server-side quiz and progression scoring (`scoring`, live), case-study engine that plays and scores the published cases (`case-engine`, live) |
 | [`supabase`](supabase) | Migrations, row-level security, workflow functions, pgTAP tests, seed data |
 | [`tools/schema-lint`](tools/schema-lint) | Checks the schema against the design rules |
 | [`tools/asset-pipeline`](tools/asset-pipeline), [`assets`](assets) | Licence, policy and size gates for future 3D model files (no real-robot models yet) |
 | [`tools`](tools) | Also: the JavaScript size budget, the third-party origin check and the licence check run in CI |
 | [`architecture`](architecture) | Architecture, decision records, database design, user journeys, design system, backlog |
 | [`docs/editorial`](docs/editorial) | Worked guides for editors and the readiness content policy |
+| [`docs/release`](docs/release), [`release`](release) | Release and incident runbooks, and the release gates |
 
-The site is deployed by Ikarus AI Labs from `main` to a Node.js host ([ADR-017](architecture/adr/ADR-017-self-hosted-node-on-hostinger.md)); deploys are started by hand, and the `live-site` workflow flags when the live site falls behind `main`. Database migrations are applied to the hosted **staging** project by the `deploy-db` workflow after CI passes. A manual, reviewed production workflow (`deploy-db-production`) exists, but the production project is not set up yet ([supabase/README.md](supabase/README.md)).
+The site is deployed by Ikarus AI Labs from `main` to a Node.js host ([ADR-017](architecture/adr/ADR-017-self-hosted-node-on-hostinger.md)); a merge to `main` reaches the live site within a few minutes, and the `live-site` workflow flags when the site falls behind. Database migrations are applied to the hosted **staging** project, which the live site uses today, by the `deploy-db` workflow after CI passes. The web code can therefore be live a few minutes before its migration. A manual, reviewed production workflow (`deploy-db-production`) exists, but the production project is not set up yet ([supabase/README.md](supabase/README.md)).
 
 ## Run it locally
 
@@ -112,9 +115,13 @@ pnpm lint && pnpm typecheck && pnpm test
 
 ## Roadmap
 
-- **Built:** the evidence record and Studio with four-eyes review; the Robotics Universe with search, filters and Compare; the 3D explorer with a full 2D view; the Readiness Academy with practice and assessed checks scored on the server, levels, ranks and (provisional) badges; accounts, display settings and the data-rights tools; and the engineering base: CI gates, performance budgets, structured logs and live-site checks.
-- **Next:** publishing the first reviewed robot profiles; writing and reviewing the real assessed-check banks and calibrating pass marks, rank thresholds and badge criteria; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review); and the groundwork for a public release: the production database, counsel-reviewed privacy notice and terms, the naming check, an accessibility review, and the first real-robot 3D models through the licence-gated pipeline.
-- **Then:** the case-study engine and the remaining Academy paths; and *Dreams & Nightmares*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
+*Status on 24 December 2026.*
+
+- **Built:** the evidence record and Studio with four-eyes review; 24 published robot profiles with version history; the Robotics Universe with search, Compare and connections; the Observatory; the 3D explorer; the Readiness Academy with assessed checks and scored case studies; accounts and data rights; and the engineering base (CI gates, performance budgets, logs, live-site checks and release gates).
+- **Now, mostly review work:** 26 more prepared profiles to import and review; the first autonomy assessments, once their definitions are approved; licence reviews for the first real-robot 3D models; and independent sources to set beside the makers' own claims.
+- **Next:** Decide-level checks and calibration of pass marks, ranks and badges; more case studies; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review).
+- **Before a formal public release:** the production database, a counsel-reviewed privacy notice and terms, the naming check and an independent accessibility audit.
+- **Then:** the remaining Academy paths, and *Dreams & Nightmares*: the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 
 The detailed plan is in [architecture/product_backlog.md](architecture/product_backlog.md). What must be true before the closed beta and the public release is tracked in [release/gates.json](release/gates.json); see the [release runbook](docs/release/runbook.md).
 

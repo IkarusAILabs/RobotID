@@ -3,6 +3,11 @@
 **Date:** 2026-12-16 · **Status:** Proposal; visual, Universe and 3D increments done, learning Phase 4 increments 1, 3 and 5 built (tracked in section 5)
 **Related:** [design_system.md](design_system.md) · [screen_map.md](screen_map.md) · ADR-007, ADR-008, ADR-010, ADR-011, ADR-012
 
+> **Status note (2026-12-24).** Section 1 describes the starting point, not today. Since then: 24 profiles are
+> published; robots are placed in categories and body forms by editors; the licence-gated model pipeline, Studio
+> licence records and profile viewer exist, with no licensed model published yet; and assessed checks, scored case
+> studies and the Observatory are live. Current status is in [product_backlog.md](product_backlog.md) §11.0a.
+
 This document records the brief to turn the product into an immersive, exploratory and
 progression-based learning experience. It covers what exists today, the proposed visual
 direction, the revised information architecture, which routes and components change, and the

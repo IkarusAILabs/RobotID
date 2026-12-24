@@ -4,7 +4,7 @@
 
 **Implementation review (2026-12-16):** §0.1 compares this design with the code at `main` (`bfe1e39`) and lists the deviations and open architecture decisions. Where §0.1 and a later section disagree, §0.1 describes what is built.
 
-**Companion Stage 1 documents:** [database_design.md](database_design.md) (tables, RLS policies, draft DDL) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · [product_backlog.md](product_backlog.md) · risk_register.md (internal) · ADRs in [adr/](adr/) (ADR-001 to ADR-016) · conventions in [_conventions.md](_conventions.md).
+**Companion Stage 1 documents:** [database_design.md](database_design.md) (tables, RLS policies, draft DDL) · [user_journeys.md](user_journeys.md) · [screen_map.md](screen_map.md) · [design_system.md](design_system.md) · [product_backlog.md](product_backlog.md) · risk_register.md (internal) · ADRs in [adr/](adr/) (ADR-001 to ADR-016) · conventions in _conventions.md (internal).
 
 **Authoritative inputs:** revised_product_brief.md (internal) (v2.4), decision_log.md (internal) (DL IDs cited as #DLnn), implementation_impact_assessment.md (internal) (authoritative table names, #DL17), information_architecture.md (internal), dreams_and_nightmares_extension_spec.md (internal), competency_and_progression_framework.md (internal), concerns_register.md (internal), technical_feasibility.md (internal), research_engine_design.md (internal), under18_requirements.md (internal).
 
@@ -49,18 +49,18 @@ Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, 
 | [ADR-016](adr/ADR-016-auth-user-deletion-in-the-database.md) | Auth-user deletion in a database job, not an Edge Function |
 | [ADR-017](adr/ADR-017-self-hosted-node-on-hostinger.md) | Self-hosted Node.js entry on Hostinger; manual deploys, no previews or CDN yet |
 
-### 0.1 Implementation status and deviations (reviewed 2026-12-16; quality gates updated 2026-12-19)
+### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
-Review of `main` at `bfe1e39` against this document, the ADRs and the backlog.
+Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. On 2026-12-24 the counts, D1, D4 and risk 2 were brought up to date with `5b5cb2e`; the rest of the review was not repeated.
 
 **Conforms to the design (verified in code):**
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 47 tables across 30 migrations; 21 pgTAP files with 500 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 58 tables across 46 migrations; 31 pgTAP files with 693 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
-| Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy` and `/ready/checks`; other public pages stay static |
+| Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |
 | Four-eyes publication, staff MFA | Migrations `editorial_core`, `editorial_publish`, `staff_mfa_guard`, `editorial_workflow` |
 | Quality gates | CI jobs: lint, typecheck, unit, schema lint, Deno type-check of the Edge Function, build, third-party origin check, JavaScript budget (170 KB gzip per page; no three.js or zod at start), Playwright + axe, LCP/CLS lab check, pgTAP, `db lint`, type-drift check, integration tests on a real Supabase (on `main`, on demand, and on pull requests touching data, sign-in, learning or Studio code), TruffleHog, `pnpm audit`, licence check. `live-site.yml` checks the deployed site every 6 hours (routes, `/health`, sign-in, signed-out redirects, build commit) |
 
@@ -68,20 +68,21 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog.
 
 | # | Design says | Built | Action |
 |---|---|---|---|
-| D1 | Vercel-style host with CDN, `revalidateTag` webhook, `revalidate-dispatch` cron and preview deployments (§3, §13, §15; PLT-06) | A self-hosted Node entry file (`apps/web/server.js`) behind the host's reverse proxy; Studio actions call `revalidatePath`; no webhook, no tag cache, no CDN for GLBs, no per-PR previews | **Recorded in [ADR-017](adr/ADR-017-self-hosted-node-on-hostinger.md) (2026-12-18).** Originally: record the hosting choice in a new ADR (suggested ADR-017) covering revalidation, CDN and egress (PERF-03, OBS-03) and previews. Until then §3 and §13 are aspirational |
+| D1 | Vercel-style host with CDN, `revalidateTag` webhook, `revalidate-dispatch` cron and preview deployments (§3, §13, §15; PLT-06) | A self-hosted Node entry file (`apps/web/server.js`) behind the host's reverse proxy; Studio actions call `revalidatePath`; no webhook, no tag cache, no CDN for GLBs, no per-PR previews | **Recorded in [ADR-017](adr/ADR-017-self-hosted-node-on-hostinger.md) (2026-12-18).** Originally: record the hosting choice in a new ADR (suggested ADR-017) covering revalidation, CDN and egress (PERF-03, OBS-03) and previews. Until then §3 and §13 are aspirational. **2026-12-24:** merges now reach the live site within minutes, before CI has finished (ADR-017 update) |
 | D2 | `export-account` Edge Function (§3, §7.7) | The Profile server action calls `account.export_my_data()` directly with the user's JWT | Accepted: same security property, one less runtime. Treat the Edge Function as dropped unless export size forces it |
 | D3 | CSP with a per-request nonce (§9.1) | `script-src 'self' 'unsafe-inline'`, no third-party origin (comment in `next.config.ts` calls it interim) | Technical debt, tracked as SEC-06. Needs the nonce spike before the closed beta |
-| D4 | `packages/research-engine`, `tools/asset-pipeline`, `e2e/` at the root (§4) | `packages/research-engine` does not exist; `tools/asset-pipeline` has its first slice (licence, policy and budget gates, 2026-12-18); e2e lives in `apps/web/e2e*`. `packages/case-engine` is a tested pure engine (engine, schema, validator) with no UI, tables or Edge Function wiring yet | Layout table is a proposal; see backlog §11.0a for what this blocks (real-robot 3D, evidence at scale, case studies) |
+| D4 | `packages/research-engine`, `tools/asset-pipeline`, `e2e/` at the root (§4) | `packages/research-engine` does not exist; `tools/asset-pipeline` has its first slice (licence, policy and budget gates, 2026-12-18); e2e lives in `apps/web/e2e*`. `packages/case-engine` is wired up since 2026-12-21: the player at `/case-studies`, the case tables and the `score-attempt` replay use it | Layout table is a proposal; see backlog §11.0a for what this blocks (real-robot 3D, evidence at scale) |
 | D5 | `deploy-db` pushes migrations to the hosted project (§15, §16) | `deploy-db.yml` targets the **staging** environment only; production has no workflow or reviewers yet | **2026-12-18:** `deploy-db-production.yml` (manual, checks CI and staging for the commit, refuses without environment protection rules) and the restore-drill runbook in `supabase/README.md`. Open: creating the production project and running the first drill |
 | D6 | Stages 2 to 8 in sequence | Delivery has been slice-based and learner-first (Academy, scoring, badges, data rights) ahead of Stage 3 (3D PoC) and Stage 4 (Research Engine) | Sequence note and status by epic in backlog §11.0a |
 
 **Architecture risks to watch** (none is a defect today):
 
 1. **Public exposure ahead of the release gates.** The site is live. The release plan gates a public release on the DPIA and LTBA sign-off (EXT-07), counsel-reviewed privacy notice and terms (EXT-02, EXT-03), the naming gate (PRD-06) and a closed beta (Increment C). `robots.ts` currently allows indexing of the public pages and the name "RobotID" is in public use (POL-16 forbids that before clearance). Decide and record whether the live site is an editorial preview; if so, disallow indexing and label it until those gates are met, or record the owner's acceptance of the risk. **Owner decision (2026-12-18): the site stays public and indexed; it is not labelled a preview. The owner accepts the risk until EXT-07, EXT-02, EXT-03 and PRD-06 are met.**
-2. **Placeholder learning parameters in a live scoring path.** Pass marks, rank thresholds and badge criteria are placeholders and the real item banks (EP-21) do not exist. The engine is sound; awards a reader sees today do not yet mean anything. Label the surfaces, or hold awards behind a flag, until calibration. **Done 2026-12-18:** `/academy`, `/journey` and `/ready` show a provisional notice (`AWARDS_PROVISIONAL`); `/ready/checks` already did.
+2. **Placeholder learning parameters in a live scoring path.** Pass marks, rank thresholds and badge criteria are placeholders and the real item banks (EP-21) do not exist. The engine is sound; awards a reader sees today do not yet mean anything. Label the surfaces, or hold awards behind a flag, until calibration. **Done 2026-12-18:** `/academy`, `/journey` and `/ready` show a provisional notice (`AWARDS_PROVISIONAL`); `/ready/checks` already did. **2026-12-22:** reviewed Recognise and Apply item banks are live for all five competencies; the parameters are still not calibrated.
 3. **Early-access readiness content.** Home and Conflict material is served to any signed-in account at `/ready/members` before counsel (EXT-23) and policy review. It is an owner decision (readiness content policy §9) but it relaxes the RDY-05 and RDY-06 acceptance criteria. Give it an expiry date and a review owner.
 4. **Hosted function dependencies.** `score-attempt` runs only on Supabase Edge (Deno) and opens its own Postgres connection with `SUPABASE_DB_URL`. Confirm the hosted project grants it the `scoring_service` role and pooling limits (`max: 2`), as the integration job proves locally only.
 5. **Backlog has no per-story status.** Progress lives in one prose paragraph (§11.0). §11.0a now gives epic-level status; move to a status column or an issue tracker before the closed beta.
+6. **Web code can go live before its database migration, and before CI passes** (added 2026-12-24). See the ADR-017 update. Until the deploy waits for CI and the migration, new pages must cope with a missing function, and two merges close together can cancel the first CI run and delay its migration.
 
 ---
 
@@ -210,7 +211,7 @@ flowchart TB
 
 ## 4. Monorepo layout
 
-pnpm workspaces, per [_conventions.md](_conventions.md) (ADR-001). `tools/` holds build-time tooling that must never ship to the browser; it was proposed here and is now in [_conventions.md](_conventions.md) (Stage 1 addition).
+pnpm workspaces, per _conventions.md (internal) (ADR-001). `tools/` holds build-time tooling that must never ship to the browser; it was proposed here and is now in _conventions.md (internal) (Stage 1 addition).
 
 ```text
 RobotID/                           # GitHub: IkarusAILabs/RobotID (package scopes stay neutral, DL147)

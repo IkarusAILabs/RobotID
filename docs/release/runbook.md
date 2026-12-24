@@ -50,6 +50,8 @@ One-time set-up: Settings → Environments → **New environment** `release`, wi
 
 Migrations only ever add to the schema in a way the previous web version still works with. So the database goes first, and a failed web deploy leaves the old site running.
 
+**Today the live site does not follow this order.** Since at least 2026-12-23 a merge to `main` rebuilds the web app at once, before CI and the staging migration finish ([ADR-017](../../architecture/adr/ADR-017-self-hosted-node-on-hostinger.md), update of 2026-12-24). Turn that off, or make it wait, before using this runbook for a release.
+
 ## 5. Roll back
 
 - **Web app:** redeploy the previous commit on Hostinger (its `/version.json` value is in the last good live-site run). This is the usual rollback and takes a few minutes.
