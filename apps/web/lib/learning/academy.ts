@@ -72,10 +72,24 @@ const AchievementCompetencySchema = BadgeCompetencySchema.extend({
   met: z.boolean(),
 });
 
-const AchievementBadgeSchema = BadgeSchema.extend({
+/** One confirmed result an award rests on. The questions and answers are never included. */
+const BadgeEvidenceSchema = z.object({
+  competency_name: z.string(),
+  level_no: z.number().int().min(1).max(4),
+  source_kind: z.string(),
+  check_title: z.string().nullable(),
+  check_slug: z.string().nullable(),
+  passed_at: z.string(),
+  confirmed_at: z.string().nullable(),
+});
+
+/** my_achievements() does not repeat the criteria text: that comes from the catalogue. */
+const AchievementBadgeSchema = BadgeSchema.omit({ criteria_narrative: true }).extend({
   met: z.boolean(),
   earned_at: z.string().nullable(),
   evidence_count: z.number().int().min(0),
+  // Missing until migration 20270106000001 is applied.
+  evidence: z.array(BadgeEvidenceSchema).default([]),
   competencies: z.array(AchievementCompetencySchema),
 });
 
@@ -84,6 +98,7 @@ const AchievementsSchema = z.object({
   lenses: z.array(LensSchema.extend({ unlocked_at: z.string() })),
 });
 
+export type BadgeEvidence = z.infer<typeof BadgeEvidenceSchema>;
 export type AchievementBadge = z.infer<typeof AchievementBadgeSchema>;
 export type Achievements = z.infer<typeof AchievementsSchema>;
 
@@ -99,6 +114,30 @@ export function achievementByCode(achievements: Achievements | null): Map<string
 /** "Apply" for 2; "" for a number outside 1-4. */
 export function badgeStage(levelNo: number): string {
   return levelNo >= 1 && levelNo <= 4 ? competencyLevelName(levelNo as CompetencyLevelNo) : "";
+}
+
+const DAY = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/London",
+});
+
+/** "9 December 2026", or "" when there is no valid date. */
+export function formatDay(iso: string | null): string {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? DAY.format(d) : "";
+}
+
+/** "Evidence assessment, Apply: passed 1 December 2026, confirmed by a re-check on 9 December 2026." */
+export function evidenceSentence(e: BadgeEvidence): string {
+  const passed = formatDay(e.passed_at);
+  const confirmed = formatDay(e.confirmed_at);
+  const when = [
+    passed ? `passed ${passed}` : "",
+    confirmed ? `${e.source_kind === "quiz_answer" ? "confirmed by a re-check on" : "confirmed on"} ${confirmed}` : "",
+  ].filter(Boolean);
+  return `${e.competency_name}, ${badgeStage(e.level_no)}${when.length > 0 ? `: ${when.join(", ")}` : ""}.`;
 }
 
 /** The competencies a badge still needs, with where the reader stands now. */

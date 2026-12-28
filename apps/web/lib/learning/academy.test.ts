@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { achievementByCode, badgeStage, badgeStateSentence, parseAchievements, parseCatalogue } from "./academy";
+import { achievementByCode, badgeStage, badgeStateSentence, evidenceSentence, parseAchievements, parseCatalogue } from "./academy";
 
 /** Shapes as `academy_catalogue()` and `my_achievements()` return them (jsonb). */
 const catalogue = {
@@ -30,11 +30,11 @@ const badgeRow = {
   code: "evidence_claims",
   name: "Evidence & Claims",
   level_no: 2,
-  criteria_narrative: "Apply level in evidence assessment, confirmed by a re-check.",
   lens: { code: "evidence", name: "Evidence lens" },
   met: false,
   earned_at: null,
-  evidence_count: 1,
+  evidence_count: 0,
+  evidence: [],
   competencies: [
     { code: "evidence_assessment", name: "Evidence assessment", min_level_no: 2, confirmed_level_no: 0, met: false },
   ],
@@ -88,6 +88,34 @@ describe("a reader's own badges", () => {
     const badge = achievementByCode(parsed).get("evidence_claims");
     expect(badge && badgeStateSentence(badge)).toMatch(/Earned/);
     expect(achievementByCode(parsed).get("safety_resilience")).toBeUndefined();
+  });
+
+  it("lists the evidence behind an earned badge", () => {
+    const evidence = {
+      competency_name: "Evidence assessment",
+      level_no: 2,
+      source_kind: "quiz_answer",
+      check_title: "Evidence assessment: Apply",
+      check_slug: "evidence-assessment-apply",
+      passed_at: "2026-12-01T10:00:00+00:00",
+      confirmed_at: "2026-12-09T10:00:00+00:00",
+    };
+    const parsed = parseAchievements({
+      badges: [{ ...badgeRow, met: true, evidence_count: 1, evidence: [evidence] }],
+      lenses: [],
+    });
+    const first = parsed?.badges[0]?.evidence[0];
+    expect(first && evidenceSentence(first)).toBe(
+      "Evidence assessment, Apply: passed 1 December 2026, confirmed by a re-check on 9 December 2026.",
+    );
+    expect(evidenceSentence({ ...evidence, source_kind: "rubric_score", confirmed_at: null })).toBe(
+      "Evidence assessment, Apply: passed 1 December 2026.",
+    );
+  });
+
+  it("still parses a reply from before the evidence was added", () => {
+    const older = { ...badgeRow, evidence: undefined };
+    expect(parseAchievements({ badges: [older], lenses: [] })?.badges[0]?.evidence).toEqual([]);
   });
 
   it("returns nothing for a reply that does not match the contract", () => {

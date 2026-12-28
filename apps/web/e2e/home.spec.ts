@@ -249,6 +249,13 @@ test("Dreams & Nightmares carries the fiction label and publishes no unreviewed 
   await expect(page.getByText("In editorial review")).toHaveCount(4);
 });
 
+test("Future Robotics leads to Dreams & Nightmares", async ({ page, request }) => {
+  const response = await request.get("/future-robotics", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  await page.goto("/future-robotics");
+  await expect(page).toHaveURL(/\/dreams-nightmares$/);
+});
+
 test("My Journey shows the map and records nothing personal", async ({ page }) => {
   await page.goto("/journey");
   await expect(page.getByRole("heading", { level: 1, name: "My Journey" })).toBeVisible();

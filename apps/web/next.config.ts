@@ -85,6 +85,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: workspaceRoot,
   },
+  // "Future Robotics" is the module's other name (DNM-02): one page, one address.
+  async redirects() {
+    return [{ source: "/future-robotics", destination: "/dreams-nightmares", permanent: true }];
+  },
   async headers() {
     return [
       // Auth routes are dynamic (they read cookies), so Next already sends no-store for them.

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SPECIAL_ACHIEVEMENT_SUBTITLE } from "@platform/content-schema";
 import { brand } from "@platform/ui";
 import { getSessionContext } from "../../lib/auth/session";
 import { AWARDS_PROVISIONAL, COMPETENCIES, RANK_DISCLAIMER, RANKS } from "../../lib/journey/ranks";
-import { badgeStage, parseAchievements, type Achievements } from "../../lib/learning/academy";
+import { badgeStage, evidenceSentence, formatDay, parseAchievements, type Achievements } from "../../lib/learning/academy";
 import { formatWhen, levelLabel, parseProgress, type Progress } from "../../lib/learning/checks";
 import { lessonPath, parsePracticeRecord, practiceQuizSlug, type PracticeRecordEntry } from "../../lib/learning/practice";
 import { PATHWAYS } from "../../lib/readiness/pathways";
@@ -32,6 +33,7 @@ export default async function JourneyPage() {
   let recordFailed = false;
   let progress: Progress | null = null;
   let achievements: Achievements | null = null;
+  let awardsFailed = false;
   if (session.kind === "signed_in") {
     const [practice, mine, awards] = await Promise.all([
       session.supabase.rpc("my_practice_record"),
@@ -42,6 +44,7 @@ export default async function JourneyPage() {
     record = practice.error ? [] : parsePracticeRecord(practice.data);
     progress = mine.error ? null : parseProgress(mine.data);
     achievements = awards.error ? null : parseAchievements(awards.data);
+    awardsFailed = achievements === null;
   }
   const currentRank = progress?.ranks.at(-1) ?? null;
   return (
@@ -80,6 +83,11 @@ export default async function JourneyPage() {
           <>
             {progress ? <LevelsRecord progress={progress} /> : null}
             {achievements ? <EarnedBadges achievements={achievements} /> : null}
+            {awardsFailed ? (
+              <p className="mb-6 max-w-prose font-semibold">
+                Your badges could not be loaded just now. Please try again later.
+              </p>
+            ) : null}
             <PracticeRecord record={record} failed={recordFailed} />
           </>
         )}
@@ -220,7 +228,10 @@ function LevelsRecord({ progress }: { progress: Progress }) {
   );
 }
 
-/** The reader's badges: earned only from confirmed levels, never revoked (ACA-06). Private. */
+/**
+ * The reader's badges, each with the evidence behind it, and Dreams & Nightmares achievements in a
+ * row of their own (PRF-02, DL82). Earned only from confirmed levels, never revoked. Private.
+ */
 function EarnedBadges({ achievements }: { achievements: Achievements }) {
   const earned = achievements.badges.filter((b) => b.met);
   return (
@@ -235,22 +246,53 @@ function EarnedBadges({ achievements }: { achievements: Achievements }) {
           No badges yet. Badges recognise demonstrated reasoning; start with the Reading the evidence path.
         </p>
       ) : (
-        <ul className="flex flex-wrap gap-3">
+        <ul className="grid gap-3 md:grid-cols-2">
           {earned.map((b) => (
-            <li key={b.code} className="ds-card flex items-center gap-3" data-testid={`journey-badge-${b.code}`}>
+            <li key={b.code} className="ds-card flex items-start gap-3" data-testid={`journey-badge-${b.code}`}>
               <BadgeMedallion code={b.code} name={b.name} levelNo={b.level_no} earned />
-              <span>
-                <span className="block font-semibold">
+              <div>
+                <p className="font-semibold">
                   {b.name} · {badgeStage(b.level_no)}
-                </span>
-                <span className="block text-sm text-ink-secondary">
+                </p>
+                <p className="text-sm text-ink-secondary">
+                  {b.earned_at ? `Earned ${formatDay(b.earned_at)}. ` : ""}
                   {b.lens ? `Unlocks: ${b.lens.name}` : "No lens unlock."}
-                </span>
-              </span>
+                </p>
+                {b.evidence.length > 0 ? (
+                  <>
+                    <p className="mt-2 text-sm font-semibold">Why you have it</p>
+                    <ul className="list-disc space-y-1 pl-5 text-sm">
+                      {b.evidence.map((e, i) => (
+                        <li key={i}>
+                          {evidenceSentence(e)}
+                          {e.check_title ? (
+                            <>
+                              {" "}
+                              Check:{" "}
+                              {e.check_slug ? (
+                                <Link href={`/ready/checks/${e.check_slug}`}>{e.check_title}</Link>
+                              ) : (
+                                `${e.check_title} (withdrawn)`
+                              )}
+                            </>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>
       )}
+      <div className="mt-6" data-testid="journey-special-achievements">
+        <h3 className="mb-1 font-semibold">{SPECIAL_ACHIEVEMENT_SUBTITLE}s</h3>
+        <p className="max-w-prose text-ink-secondary">
+          None can be earned yet, because the challenges they come from are not built. They are kept apart from badges
+          and never count towards a milestone. <Link href="/academy#achievements-title">See what is planned</Link>.
+        </p>
+      </div>
     </div>
   );
 }
