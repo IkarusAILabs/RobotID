@@ -95,7 +95,7 @@ jobs:
           fi
           age_h=$(( ( $(date +%s) - oldest ) / 3600 ))
           if [ "$age_h" -ge "$GRACE_HOURS" ]; then
-            echo "::error::main has been ahead of the live site for ${age_h}h. Redeploy from the Hostinger panel (ADR-017)."
+            echo "::error::main has been ahead of the live site for ${age_h}h. Check the CI and Deploy database runs on main, then the build in the Hostinger panel (ADR-017)."
             exit 1
           fi
-          echo "::notice::Undeployed for ${age_h}h (grace ${GRACE_HOURS}h). Redeploy from the Hostinger panel when ready."
+          echo "::notice::Undeployed for ${age_h}h (grace ${GRACE_HOURS}h). It should follow once CI and Deploy database have passed."

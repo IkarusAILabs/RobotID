@@ -82,7 +82,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 3. **Early-access readiness content.** Home and Conflict material is served to any signed-in account at `/ready/members` before counsel (EXT-23) and policy review. It is an owner decision (readiness content policy §9) but it relaxes the RDY-05 and RDY-06 acceptance criteria. Give it an expiry date and a review owner.
 4. **Hosted function dependencies.** `score-attempt` runs only on Supabase Edge (Deno) and opens its own Postgres connection with `SUPABASE_DB_URL`. Confirm the hosted project grants it the `scoring_service` role and pooling limits (`max: 2`), as the integration job proves locally only.
 5. **Backlog has no per-story status.** Progress lives in one prose paragraph (§11.0). §11.0a now gives epic-level status; move to a status column or an issue tracker before the closed beta.
-6. **Web code can go live before its database migration, and before CI passes** (added 2026-12-24). See the ADR-017 update. Until the deploy waits for CI and the migration, new pages must cope with a missing function, and two merges close together can cancel the first CI run and delay its migration.
+6. **Web code can go live before its database migration, and before CI passes** (added 2026-12-24). The fix, a `live` branch, is built (2026-12-28) and waits for the owner to point the host at it (ADR-017). Until then, new pages must cope with a missing function.
 
 ---
 

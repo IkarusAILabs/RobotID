@@ -367,7 +367,7 @@ The remaining public views (§7.15) and the functions in §10.2–10.6 arrive wi
 
 | Environment | Project ref | How migrations are applied |
 |---|---|---|
-| staging | set as the `SUPABASE_PROJECT_REF` variable of the `staging` environment | `.github/workflows/deploy-db.yml` runs `supabase db push` after CI passes on `main`, or by hand from the Actions tab |
+| staging | set as the `SUPABASE_PROJECT_REF` variable of the `staging` environment | `.github/workflows/deploy-db.yml` runs `supabase db push` after CI passes on `main`, or by hand from the Actions tab. It then moves the `live` branch to the same commit (ADR-017) |
 | production | set as the `SUPABASE_PROJECT_REF` variable of the `production` environment (project not created yet) | `.github/workflows/deploy-db-production.yml`, by hand only, after review |
 
 The workflow needs two secrets in the GitHub `staging` environment, set by the project owner (never committed or pasted into chat): `SUPABASE_ACCESS_TOKEN` (Supabase dashboard → Account → Access Tokens) and `SUPABASE_DB_PASSWORD` (the project's database password). Without them the deploy job is skipped with a warning. `seed.sql` is never pushed to a hosted project.

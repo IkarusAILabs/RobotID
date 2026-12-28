@@ -25,7 +25,13 @@
 - **Observed:** the web app no longer waits for a manual redeploy. On 2026-12-23 the live site rebuilt within about 20 seconds of the merges of pull requests 61 and 63 (`/version.json` build times). The repository still has no web deploy workflow, so this is set up on the host; the exact setting is not recorded here and the owner should confirm it.
 - **Consequence:** the rebuild does not wait for CI. A merge that breaks the build or a test can reach readers, and new web code runs for some minutes before `deploy-db.yml` applies its migration. On 2026-12-23 a second merge cancelled the CI run of the first, so that migration waited longer.
 - **Until this is changed:** merge only when the pull request's checks have passed; after a merge with a migration, wait for "Deploy database" to succeed before merging again; keep new pages working when a database function is missing.
-- **Follow-up (PLT-03):** make the web deploy wait for CI and the migration.
+- **Follow-up (PLT-03):** make the web deploy wait for CI and the migration. Built on 2026-12-28, see below.
+
+## Update (2026-12-28): the `live` branch
+- **Decision:** the host should build from a branch called `live`, not from `main`. After CI passes on `main` and the migrations and Edge Function are applied, `deploy-db.yml` moves `live` forward to that commit (`tools/promote-live.sh`, tested in `tools/test`). It never force-pushes, and it stops if `live` has commits that are not on `main`.
+- **Also changed:** a new merge no longer cancels the CI run already going on `main`, so the first merge's migration is not held up.
+- **Not in effect until the owner points Hostinger at `live`** (steps in the [release runbook](../../docs/release/runbook.md), "Switch the host to the live branch"). Until then the update of 2026-12-24 still describes what happens.
+- **Trade-off:** a merge reaches readers after about 7 minutes instead of one. If CI or the database deploy fails, the site stays on the last good commit.
 
 ## Alternatives considered
 - **Vercel or a similar edge platform:** matches the original design (previews, CDN, tag revalidation). Not chosen for now; revisit if previews or CDN egress become blockers.

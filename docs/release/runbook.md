@@ -50,7 +50,19 @@ One-time set-up: Settings → Environments → **New environment** `release`, wi
 
 Migrations only ever add to the schema in a way the previous web version still works with. So the database goes first, and a failed web deploy leaves the old site running.
 
-**Today the live site does not follow this order.** Since at least 2026-12-23 a merge to `main` rebuilds the web app at once, before CI and the staging migration finish ([ADR-017](../../architecture/adr/ADR-017-self-hosted-node-on-hostinger.md), update of 2026-12-24). Turn that off, or make it wait, before using this runbook for a release.
+**Until the switch below is made, the live site does not follow this order:** a merge to `main` rebuilds the web app at once, before CI and the staging migration finish ([ADR-017](../../architecture/adr/ADR-017-self-hosted-node-on-hostinger.md)).
+
+### Switch the host to the live branch (one-time, owner)
+
+1. After the pull request that adds this is merged, check that **Deploy database** succeeded on `main` and that a branch called `live` exists, at the same commit as `main`.
+2. GitHub → Settings → Rules → Rulesets → **New branch ruleset** for `live`: restrict deletions, block force pushes, and require the same CI checks to pass. Do not require a pull request, or the workflow cannot move the branch.
+3. Hostinger → the RobotID Node.js app → deployment settings: change the branch from `main` to `live`, and leave automatic deployment on. Then redeploy once.
+4. Check `/version.json` and run **Live site check**.
+5. At the next merge, check that the site changes only after **Deploy database** succeeds.
+
+To go back, choose `main` again in Hostinger.
+
+**If `live` does not move:** open the latest **Deploy database** run on `main`. If CI failed, fix it with a new pull request. If the "Move the live branch forward" job says `live` has commits that are not on `main`, someone pushed to it directly: find out what the commits are before resetting the branch by hand.
 
 ## 5. Roll back
 
