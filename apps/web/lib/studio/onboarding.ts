@@ -135,7 +135,7 @@ const STEPS: Record<string, GuideStep> = {
     actions: [
       "Tell a colleague your draft is ready.",
       "They approve or reject each claim. Fix any rejected claim and ask again.",
-      "When every claim is approved, choose \"Submit for review\".",
+      "When the list under \"Before it can be submitted\" is all done, choose \"Submit for review\".",
     ],
     done: "The profile moves to editorial review.",
     tip: "If submitting lists problems, fix each one: usually a claim still waiting for review, a missing maturity label or a missing name for the non-affiliation notice.",
@@ -150,11 +150,11 @@ const STEPS: Record<string, GuideStep> = {
       "Under \"Claims waiting for review\", open the profile. For each claim, compare the quote with the source and choose \"Approve claim\", or reject it with a reason.",
       "When you have checked every claim and all are right, \"Approve all claims in this profile\" approves them in one step.",
       "When the author submits, open it from \"Profiles in review\".",
-      "Tick the checklist, choose \"Accept\" under Decision, then \"Record editorial review\".",
-      "Choose \"Approve for publication\".",
+      "Tick the checklist, choose \"Accept\" under Decision, then \"Record editorial review\". That also moves the profile to its next step.",
+      "Follow \"Next\" under the panel to the next profile that needs a review.",
     ],
     done: "The profile shows as approved.",
-    tip: "Any change after your approval cancels it, and the profile must be approved again.",
+    tip: "Any change after your approval cancels it. The page then says so: return the profile to draft and submit it again.",
   },
   publish: {
     id: "publish",
@@ -192,7 +192,7 @@ const STEPS: Record<string, GuideStep> = {
     actions: [
       "Import or write a draft profile.",
       "Ask a colleague to approve your claims, then choose \"Submit for review\".",
-      "Review a colleague's claims and profile from the dashboard, then choose \"Approve for publication\".",
+      "Review a colleague's claims and profile from the dashboard. Accepting the editorial review approves a profile that is not sensitive.",
       "Publish an approved profile with a note on what the version contains.",
     ],
     done: "One profile has gone from draft to published, reviewed by someone else.",

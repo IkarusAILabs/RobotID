@@ -6,8 +6,9 @@ import type { ActionResult, FieldErrors } from "../../../lib/auth/form-state";
 import { getSessionContext } from "../../../lib/auth/session";
 import { AUTONOMY_MODES, SUPERVISION_STRUCTURES, USE_CONTEXTS } from "../../../lib/profile/autonomy";
 import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
-import { SLUG_PATTERN, UUID_PATTERN, slugify } from "../../../lib/studio/parse";
+import { SLUG_PATTERN, UUID_PATTERN, parseStudioEntity, slugify } from "../../../lib/studio/parse";
 import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
+import { CLAIM_RESULTS, nextTransition } from "../../../lib/studio/workflow";
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
 import { APPROVE_ALL_CONFIRM_FIELD } from "../../../lib/studio/bulk";
 import { CAPABILITY_SLUG_PATTERN } from "../../../lib/studio/capabilities";
@@ -28,7 +29,7 @@ function text(formData: FormData, key: string): string {
 }
 
 function entityPage(id: string, done?: string): string {
-  return `/studio/entities/${id}${done ? `?done=${done}` : ""}`;
+  return `/studio/entities/${id}${done ? `?done=${done}${CLAIM_RESULTS.has(done) ? "#claims" : ""}` : ""}`;
 }
 
 async function supabaseOrNull() {
@@ -261,7 +262,11 @@ export async function moveEntity(_previous: ActionResult, formData: FormData): P
   redirect(entityPage(id, to === "draft" ? "returned" : "moved"));
 }
 
-/** Editorial, policy, uplift-test or second-approval review of the current version. */
+/**
+ * Editorial, policy, uplift-test or second-approval review of the current version. An accepted
+ * review that completes its stage also moves the profile on. The database checks both calls; if
+ * the move is refused the review still stands, and the page offers the move on its own.
+ */
 export async function reviewEntity(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "entityId");
   const stage = text(formData, "stage");
@@ -294,8 +299,20 @@ export async function reviewEntity(_previous: ActionResult, formData: FormData):
     p_notes: notes,
   });
   if (error) return { status: "error", message: studioErrorMessage(error) };
+
+  let result = "review-returned";
+  if (["accept", "pass"].includes(decision)) {
+    result = "reviewed";
+    const { data } = await supabase.rpc("studio_entity", { p_id: id });
+    const current = parseStudioEntity(data);
+    const to = current ? nextTransition(current) : null;
+    if (to) {
+      const moved = await supabase.rpc("transition_status", { p_kind: "entity", p_id: id, p_to: to });
+      if (!moved.error) result = to === "approved" ? "review-approved" : "review-moved";
+    }
+  }
   revalidatePath(entityPage(id));
-  redirect(entityPage(id, "reviewed"));
+  redirect(entityPage(id, result));
 }
 
 /** Refreshes every public page that lists published profiles, so a change shows now, not on a later visit. */

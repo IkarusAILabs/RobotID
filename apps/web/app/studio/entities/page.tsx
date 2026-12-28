@@ -4,6 +4,7 @@ import { StudioChrome, StudioNotConfigured } from "../../../components/studio/St
 import { notice, primaryButton, secondaryButton } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { WORKFLOW_STATUS_LABELS } from "../../../lib/studio/vocab";
+import { PROFILE_FILTERS, rowNextStep } from "../../../lib/studio/workflow";
 
 export const metadata: Metadata = { title: "Profiles · Studio", robots: { index: false, follow: false } };
 
@@ -30,7 +31,9 @@ export default async function EntitiesPage({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profiles" />;
 
   const { data, error } = await ctx.supabase.rpc("studio_entities");
-  const rows: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  const all: Row[] = Array.isArray(data) ? (data as Row[]) : [];
+  const filter = PROFILE_FILTERS.find((f) => f.code === params.show) ?? PROFILE_FILTERS[0];
+  const rows = filter ? all.filter(filter.test) : all;
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/entities">
@@ -52,9 +55,27 @@ export default async function EntitiesPage({
         </p>
       ) : null}
       {error ? <p className={notice}>The profiles could not be loaded. Reload the page to try again.</p> : null}
-      {!error && rows.length === 0 ? (
+      {!error && all.length === 0 ? (
         <p className={notice}>No profiles yet. Start with “New profile”, then add the sources you read.</p>
       ) : null}
+      {all.length > 0 ? (
+        <nav aria-label="Filter profiles" className="mb-6" data-testid="profile-filters">
+          <ul className="flex flex-wrap gap-4">
+            {PROFILE_FILTERS.map((f) => (
+              <li key={f.code}>
+                <Link
+                  href={f.code === "all" ? "/studio/entities" : `/studio/entities?show=${f.code}`}
+                  aria-current={f === filter ? "page" : undefined}
+                  className={f === filter ? "font-semibold" : undefined}
+                >
+                  {f.label} ({all.filter(f.test).length})
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+      {all.length > 0 && rows.length === 0 ? <p className={notice}>No profile is in this state now.</p> : null}
       {rows.length > 0 ? (
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">Evidence profiles, most recently changed first</caption>
@@ -63,6 +84,7 @@ export default async function EntitiesPage({
               <th scope="col" className="py-2 pr-4">Name</th>
               <th scope="col" className="py-2 pr-4">Kind</th>
               <th scope="col" className="py-2 pr-4">Status</th>
+              <th scope="col" className="py-2 pr-4">Next step</th>
               <th scope="col" className="py-2 pr-4">Claims</th>
               <th scope="col" className="py-2">Last changed</th>
             </tr>
@@ -75,6 +97,7 @@ export default async function EntitiesPage({
                 </td>
                 <td className="py-2 pr-4">{r.kind === "organisation" ? "Organisation" : "Robot"}</td>
                 <td className="py-2 pr-4">{WORKFLOW_STATUS_LABELS[r.status] ?? r.status}</td>
+                <td className="py-2 pr-4">{rowNextStep(r)}</td>
                 <td className="py-2 pr-4">
                   {r.claim_count}
                   {r.pending_claims > 0 ? ` (${r.pending_claims} waiting for review)` : ""}
