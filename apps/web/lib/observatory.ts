@@ -149,3 +149,61 @@ export function coverage(profiles: readonly ProfileSnapshot[], today: string): C
     dated: due.length,
   };
 }
+
+export interface UpkeepEntry {
+  key: string;
+  /** "2026-12-20" */
+  day: string;
+  /** Null when there is no public page to link to, as after a withdrawal. */
+  slug: string | null;
+  name: string;
+  text: string;
+}
+
+const claimCount = (n: number) => `${n} ${n === 1 ? "claim" : "claims"}`;
+
+function updateText(c: PublishedChange): string {
+  const parts = [
+    c.claims_rechecked > 0 ? `${claimCount(c.claims_rechecked)} checked again` : "",
+    c.claims_added > 0 ? `${claimCount(c.claims_added)} added` : "",
+    c.claims_retired > 0 ? `${claimCount(c.claims_retired)} retired` : "",
+    c.status_from && c.status_to && c.status_from !== c.status_to ? `status moved from ${c.status_from} to ${c.status_to}` : "",
+  ].filter(Boolean);
+  return `Updated to version ${c.version_no}${parts.length > 0 ? `: ${parts.join(", ")}` : ""}.`;
+}
+
+/**
+ * The latest updates, corrections and withdrawals, newest first (HOME-03). New profiles are left
+ * out: this shows upkeep, not growth. An update that corrected something is listed once, as the
+ * correction.
+ */
+export function recentUpkeep(
+  changes: readonly PublishedChange[],
+  log: readonly CorrectionEntry[],
+  limit: number,
+): UpkeepEntry[] {
+  const corrected = new Set(log.flatMap((c) => (c.kind === "correction" ? [`${c.slug}@${c.newVersionNo}`] : [])));
+  const updates = changes
+    .filter((c) => c.version_no > 1 && !corrected.has(`${c.slug}@${c.version_no}`))
+    .map((c) => ({
+      key: `${c.slug}@${c.version_no}`,
+      day: c.published_at.slice(0, 10),
+      slug: c.slug,
+      name: c.name,
+      text: updateText(c),
+    }));
+  const logged = log.flatMap((c) =>
+    c.loggedOn
+      ? [
+          {
+            key: c.id,
+            day: c.loggedOn,
+            slug: c.kind === "correction" ? c.slug : null,
+            name: c.name,
+            text: `${c.kind === "correction" ? "Corrected" : "Withdrawn"}: ${c.summary}`,
+          },
+        ]
+      : [],
+  );
+  return [...updates, ...logged].sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name)).slice(0, limit);
+}

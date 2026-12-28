@@ -116,3 +116,15 @@ export function bandCounts(profiles: readonly ProfileSnapshot[]): Record<Deploym
   }
   return counts;
 }
+
+/**
+ * One robot a day for the home page (HOME-01): the same for every reader, changing at midnight UTC.
+ * Robots with a quoted claim about their use come first; without any, every robot with a band counts.
+ */
+export function itemOfTheDay(items: readonly ExerciseItem[], today: string): ExerciseItem | null {
+  const quoted = items.filter((i) => i.evidence.some((e) => e.quote !== ""));
+  const usable = quoted.length > 0 ? quoted : items;
+  const day = Math.floor(Date.parse(`${today}T00:00:00Z`) / 86_400_000);
+  if (usable.length === 0 || Number.isNaN(day)) return null;
+  return usable[day % usable.length] ?? null;
+}

@@ -298,6 +298,25 @@ export async function reviewEntity(_previous: ActionResult, formData: FormData):
   redirect(entityPage(id, "reviewed"));
 }
 
+/** Refreshes every public page that lists published profiles, so a change shows now, not on a later visit. */
+function refreshPublicPages() {
+  for (const path of [
+    "/",
+    "/universe",
+    "/universe/connections",
+    "/universe/compare",
+    "/ready",
+    "/ready/demo-or-deployment",
+    "/ready/work",
+    "/corrections",
+    "/observatory",
+    "/sitemap.xml",
+  ]) {
+    revalidatePath(path);
+  }
+  revalidatePath("/universe/category/[code]", "page");
+}
+
 export async function publishEntity(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "entityId");
   if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
@@ -310,16 +329,7 @@ export async function publishEntity(_previous: ActionResult, formData: FormData)
   const { error } = await supabase.rpc("publish_entity", { p_kind: "entity", p_id: id, p_change_summary: summary });
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
-  revalidatePath("/universe");
-  // Category, Connections and Compare pages list every published profile; refresh them now, not on a later visit.
-  revalidatePath("/universe/category/[code]", "page");
-  revalidatePath("/universe/connections");
-  revalidatePath("/universe/compare");
-  revalidatePath("/ready");
-  revalidatePath("/ready/demo-or-deployment");
-  revalidatePath("/ready/work");
-  revalidatePath("/corrections");
-  revalidatePath("/observatory");
+  refreshPublicPages();
   if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "published"));
@@ -381,9 +391,7 @@ export async function withdrawEntity(_previous: ActionResult, formData: FormData
   const { error } = await supabase.rpc("studio_withdraw_entity", { p_id: id, p_reason: reason });
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
-  for (const path of ["/universe", "/ready", "/ready/demo-or-deployment", "/ready/work", "/corrections", "/observatory", "/sitemap.xml"]) {
-    revalidatePath(path);
-  }
+  refreshPublicPages();
   if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "withdrawn"));

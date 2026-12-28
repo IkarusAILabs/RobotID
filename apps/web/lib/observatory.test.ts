@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CorrectionEntry } from "./corrections";
-import { changesByMonth, coverage, monthName, parseChanges, statusBoard, type PublishedChange } from "./observatory";
+import { changesByMonth, coverage, monthName, parseChanges, recentUpkeep, statusBoard, type PublishedChange } from "./observatory";
 import type { ProfileSnapshot } from "./profile/snapshot";
 
 const change = (over: Partial<PublishedChange>): PublishedChange => ({
@@ -50,6 +50,40 @@ describe("changes by month", () => {
     expect(parseChanges([change({})])).toHaveLength(1);
     expect(parseChanges([{ slug: "arm" }])).toBeNull();
     expect(parseChanges(null)).toBeNull();
+  });
+});
+
+describe("recent upkeep on the home page", () => {
+  const entry = (over: Partial<CorrectionEntry>): CorrectionEntry => ({
+    id: "c1",
+    kind: "correction",
+    slug: "arm",
+    name: "Arm",
+    summary: "The payload was wrong.",
+    correctedVersionNo: 2,
+    newVersionNo: 3,
+    loggedOn: "2026-12-21",
+    ...over,
+  });
+  const changes = [
+    change({}),
+    change({ version_no: 2, published_at: "2026-12-20T10:00:00+00:00", claims_added: 1, claims_rechecked: 2 }),
+    change({ version_no: 3, published_at: "2026-12-21T10:00:00+00:00", claims_added: 0 }),
+  ];
+
+  it("lists updates and corrections newest first, a correcting update once, and no new profiles", () => {
+    expect(recentUpkeep(changes, [entry({})], 5)).toEqual([
+      { key: "c1", day: "2026-12-21", slug: "arm", name: "Arm", text: "Corrected: The payload was wrong." },
+      { key: "arm@2", day: "2026-12-20", slug: "arm", name: "Arm", text: "Updated to version 2: 2 claims checked again, 1 claim added." },
+    ]);
+  });
+
+  it("does not link a withdrawn profile, keeps to the limit, and says nothing when nothing happened", () => {
+    const withdrawn = entry({ id: "w1", kind: "withdrawal", name: "Old", summary: "Wrong robot.", newVersionNo: null, loggedOn: "2026-12-22" });
+    expect(recentUpkeep(changes, [withdrawn], 1)).toEqual([
+      { key: "w1", day: "2026-12-22", slug: null, name: "Old", text: "Withdrawn: Wrong robot." },
+    ]);
+    expect(recentUpkeep([change({})], [], 5)).toEqual([]);
   });
 });
 
