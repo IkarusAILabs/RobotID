@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(26);
+select plan(31);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -111,6 +111,25 @@ select is((select b ->> 'met' from jsonb_array_elements(public.my_achievements()
 select is((select b -> 'competencies' -> 0 ->> 'confirmed_level_no'
              from jsonb_array_elements(public.my_achievements() -> 'badges') b
             where b ->> 'code' = 'futures_thinking'), '2', 'the reader sees the level behind a badge');
+-- PRF-02: the evidence behind a badge, without questions or answers
+select is((select b -> 'evidence' -> 0 ->> 'competency_name'
+             from jsonb_array_elements(public.my_achievements() -> 'badges') b
+            where b ->> 'code' = 'evidence_claims'), 'Evidence assessment', 'an earned badge names the evidence behind it');
+select is((select jsonb_array_length(b -> 'evidence')::text || '/' || (b ->> 'evidence_count')
+             from jsonb_array_elements(public.my_achievements() -> 'badges') b
+            where b ->> 'code' = 'evidence_claims'), '1/1', 'every piece of recorded evidence is listed');
+select is((select jsonb_array_length(b -> 'evidence') from jsonb_array_elements(public.my_achievements() -> 'badges') b
+            where b ->> 'code' = 'safety_resilience'), 0, 'a badge not earned lists no evidence');
+select is((select jsonb_agg(k order by k)
+             from jsonb_array_elements(public.my_achievements() -> 'badges') b,
+                  jsonb_object_keys(b -> 'evidence' -> 0) k
+            where b ->> 'code' = 'evidence_claims'),
+  '["check_slug", "check_title", "competency_name", "confirmed_at", "level_no", "passed_at", "source_kind"]'::jsonb,
+  'evidence carries no question, answer or score');
+select is((select jsonb_agg(k order by k)
+             from jsonb_object_keys(public.my_achievements() -> 'badges' -> 0) k),
+  '["code", "competencies", "earned_at", "evidence", "evidence_count", "lens", "level_no", "met", "name"]'::jsonb,
+  'a badge has exactly the fields the web app reads (lib/learning/academy.ts)');
 select throws_ok($$insert into learning.user_badges
     (user_id, badge_id, competency_level_no, evidence_ids, rule_version_id)
   values (auth.uid(), (select id from content.badges where code = 'evidence_claims'), 2,

@@ -52,8 +52,8 @@ export default async function AcademyPage() {
     catalogueFailed = Boolean(cat.error);
     catalogue = cat.error ? null : parseCatalogue(cat.data);
     if (session.kind === "signed_in") {
-      awardsFailed = Boolean(mine.error);
       achievements = mine.error ? null : parseAchievements(mine.data);
+      awardsFailed = achievements === null;
     }
   }
 

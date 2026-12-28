@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (31 files, 693 assertions) |
+| `tests/*.sql` | pgTAP suites (31 files, 698 assertions) |
 
 ## What is implemented
 
@@ -234,7 +234,8 @@ Migration `20261222000001_badges.sql` (six new tables, 47 in total):
 - **Reading.** `academy_catalogue()` (anyone: five competencies, four levels, five ranks, seven lenses, eight badges) and `my_achievements()` (own badges, unlocked lenses and progress towards each badge). The export now includes badges and unlocked lenses.
 - **`/academy`** (ACA-12) explains the framework, ranks and badges, with the separate "Dreams & Nightmares achievement" category, and overlays the reader's own state. `/journey` lists earned badges; an assessed-check result names a badge earned by the confirmation.
 - **Not in this increment.** Special achievements are catalogue-only: the Dreams & Nightmares challenge engine does not exist yet, so none is awarded and there is no `user_special_achievements` table. No Open Badges 3.0 columns (nothing is issued, DL36) and no Studio badge editing. Criteria and thresholds are placeholders pending calibration.
-- Tests: `tests/021_badges.sql` (26 assertions); `/academy` is in the accessibility sweep and an integration test checks the catalogue.
+- **Evidence behind each badge** (PRF-02, `20270106000001_badge_evidence.sql`): `my_achievements()` lists the confirmed results an award rests on: competency, level, check and dates, never questions or answers.
+- Tests: `tests/021_badges.sql` (31 assertions); `/academy` is in the accessibility sweep and an integration test checks the catalogue.
 
 ## Data rights (PRF-04, PRF-05, PRF-07)
 
