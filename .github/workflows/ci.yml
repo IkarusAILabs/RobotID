@@ -91,6 +91,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # These ports are in the range Linux gives to outgoing connections, so one can be taken
+      # by chance before Supabase starts ("address already in use").
+      - name: Keep the Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
@@ -148,6 +152,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      # These ports are in the range Linux gives to outgoing connections, so one can be taken
+      # by chance before Supabase starts ("address already in use").
+      - name: Keep the Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
         with:
