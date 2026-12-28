@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseProfileSnapshot, type ProfileSnapshot } from "../profile/snapshot";
-import { bandCounts, buildExerciseItems, deploymentBand } from "./bands";
+import { bandCounts, buildExerciseItems, deploymentBand, itemOfTheDay, type ExerciseItem } from "./bands";
 
 const ref = (quote: string) => ({
   publisher: "Maker",
@@ -76,5 +76,23 @@ describe("buildExerciseItems", () => {
         profile("d", "D", "status_unclear"),
       ]),
     ).toEqual({ deployed: 1, piloted: 1, demonstrated: 1 });
+  });
+});
+
+describe("the robot of the day", () => {
+  const item = (slug: string, quote: string) => ({ slug, evidence: [{ quote }] }) as unknown as ExerciseItem;
+  const items = [item("a", "at work"), item("b", ""), item("c", "in use")];
+
+  it("changes daily, comes round again, and skips robots with nothing quoted", () => {
+    const days = ["2026-12-28", "2026-12-29", "2026-12-30"].map((d) => itemOfTheDay(items, d)?.slug);
+    expect(new Set(days)).toEqual(new Set(["a", "c"]));
+    expect(days[0]).toBe(days[2]);
+    expect(days[0]).not.toBe(days[1]);
+  });
+
+  it("falls back to robots without a quote, and is null when there is nothing to ask about", () => {
+    expect(itemOfTheDay([], "2026-12-28")).toBeNull();
+    expect(itemOfTheDay([item("b", "")], "2026-12-28")?.slug).toBe("b");
+    expect(itemOfTheDay(items, "not a date")).toBeNull();
   });
 });

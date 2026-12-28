@@ -19,6 +19,8 @@ test("home leads with readiness and is honest about what is published", async ({
   }
   await expect(page.getByTestId("home-featured")).toContainText("The first robot profiles are in editorial review");
   await expect(page.getByTestId("profile-card")).toHaveCount(0);
+  await expect(page.getByTestId("home-daily-question")).toHaveCount(0);
+  await expect(page.getByTestId("home-upkeep")).toHaveCount(0);
 });
 
 test("Be ready hub and Demo or deployment? work without a data source", async ({ page }) => {

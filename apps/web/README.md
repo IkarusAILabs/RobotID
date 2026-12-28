@@ -8,7 +8,7 @@ The product name is never typed into source code. It comes from `brand.productNa
 
 | Route | Screen | Rendering | Notes |
 |---|---|---|---|
-| `/` | S-01 Home | Static + ISR (300 s) | Featured published robots, the three readiness pathways with missions, and the trust lines; publishing revalidates it |
+| `/` | S-01 Home | Static + ISR (300 s) | Featured published robots, one published robot a day as a "Demo or deployment?" question (HOME-01), the three readiness pathways with missions, the trust lines, and the latest updates, corrections and withdrawals (HOME-03); publishing and withdrawing revalidate it |
 | `/universe` | S-02 Browse with search and filters (CAT-01, CAT-02) | Static + ISR (300 s) | Rows from the `public.evidence_profiles` view when Supabase env vars are set, otherwise an empty state that says there is no data source. Search (name, model line, maker) and filters (category, maturity, deployment status, evidence class) run in the browser on a slim copy without sources (`toBrowserProfile`); the state lives in the query string (`lib/universe/filter.ts`) |
 | `/universe/category/[code]` | Category guide | Static + ISR (300 s) | Robots placed by reviewed kind-of-work tags (`lib/universe/categories.ts`), with category art and the tagged claims |
 | `/universe/[slug]` | Evidence profile | Static + ISR (300 s) | Maturity, deployment status, evidence mix, property table, every claim with its quote, source and kind of source (`profile_source_types()`, EVD-08), an autonomy assessment per use (EVD-05), corrections, and from the second version a version history with superseded values and their dates (`profile_history()`, EVD-03); publishing revalidates it. A withdrawn profile's address shows a notice with the public reason (STU-12), not indexed |

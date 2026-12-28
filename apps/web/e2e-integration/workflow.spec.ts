@@ -326,6 +326,11 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(reader.getByText(/^Version 2, published/)).toBeVisible();
   await expectNoAxeViolations(reader);
 
+  // Home lists the correction once, as upkeep (HOME-03).
+  await reader.goto("/");
+  await expect(reader.getByTestId("home-upkeep").getByRole("listitem").filter({ hasText: name })).toHaveCount(1);
+  await expect(reader.getByTestId("home-upkeep")).toContainText(correction);
+
   await reader.goto("/corrections");
   const log = reader.getByTestId("corrections-list");
   await expect(log.getByRole("link", { name, exact: true })).toBeVisible();

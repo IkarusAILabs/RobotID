@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { brand, evidenceClassText, FICTION_LABEL } from "@platform/ui";
+import { brand, EvidenceClassChip, evidenceClassText, FICTION_LABEL } from "@platform/ui";
 import { CategoryArt } from "../components/art/CategoryArt";
 import { HeroStage } from "../components/home/HeroStage";
 import { ProfileCard } from "../components/universe/ProfileCard";
+import { formatDay, loadCorrections } from "../lib/corrections";
+import { recentUpkeep } from "../lib/observatory";
+import { loadPublishedChanges } from "../lib/published-changes";
 import { loadPublishedProfiles } from "../lib/published-profiles";
-import { BAND_TEXT, BANDS } from "../lib/readiness/bands";
+import { BAND_TEXT, BANDS, buildExerciseItems, itemOfTheDay, type ExerciseItem } from "../lib/readiness/bands";
 import { allMissions, PATHWAYS } from "../lib/readiness/pathways";
 import { siteUrl } from "../lib/seo/site";
 import { CATEGORIES } from "../lib/universe/categories";
@@ -67,10 +70,14 @@ const TRUST = [
 /**
  * S-01 Home (screen_map.md §4.1), rebuilt as the entrance to the universe
  * (immersive_redesign.md §3). Nine sections; the hero's 3D is decorative and has a drawn
- * fallback; featured robots are only ever real published profiles.
+ * fallback; featured robots, the daily question and recent upkeep are only ever real published profiles.
  */
 export default async function HomePage() {
-  const loaded = await loadPublishedProfiles();
+  const [loaded, changes, log] = await Promise.all([loadPublishedProfiles(), loadPublishedChanges(), loadCorrections()]);
+  const today = new Date().toISOString().slice(0, 10);
+  const daily = loaded.kind === "ok" ? itemOfTheDay(buildExerciseItems(loaded.profiles), today) : null;
+  // Shown only when both lists loaded, so a failure never reads as "no corrections".
+  const upkeep = changes && log.kind === "ok" ? recentUpkeep(changes, log.entries, 4) : [];
   const featured = loaded.kind === "ok" ? loaded.profiles.slice(0, 3) : [];
   const missions = allMissions();
 
@@ -201,9 +208,10 @@ export default async function HomePage() {
         <p className="mt-6 max-w-prose text-ink-secondary">
           And every claim says how we know: {Object.values(evidenceClassText).map((e) => e.name.toLowerCase()).join(", ")}.
         </p>
+        {daily ? <DailyQuestion item={daily} /> : null}
         <p className="mt-4">
           <Link href="/ready/demo-or-deployment" className="ds-btn ds-btn--amber">
-            Try Demo or deployment?
+            {daily ? "Try it with more robots" : "Try Demo or deployment?"}
           </Link>
         </p>
       </section>
@@ -303,6 +311,24 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+        {upkeep.length > 0 ? (
+          <div className="mt-8 max-w-3xl" data-testid="home-upkeep">
+            <h3 className="mb-2 text-xl font-semibold">Recently updated or corrected</h3>
+            <ul className="space-y-2">
+              {upkeep.map((u) => (
+                <li key={u.key} className="border-b border-subtle pb-2">
+                  <span className="font-semibold">
+                    {u.slug ? <Link href={`/universe/${u.slug}`}>{u.name}</Link> : u.name}
+                  </span>
+                  , {formatDay(u.day)}. {u.text}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3">
+              <Link href="/observatory">Everything that changed</Link>
+            </p>
+          </div>
+        ) : null}
         <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/methods">How we label maturity, evidence and fiction</Link>
           <Link href="/corrections">Corrections log</Link>
@@ -331,6 +357,39 @@ export default async function HomePage() {
           <p className="mt-6 text-sm text-ink-secondary">{brand.productName} is for adults.</p>
         </div>
       </section>
+    </div>
+  );
+}
+
+/** Today's "Demo or deployment?" robot (HOME-01). Plain HTML: nothing to load, store or score. */
+function DailyQuestion({ item }: { item: ExerciseItem }) {
+  const evidence = item.evidence.find((e) => e.quote !== "");
+  return (
+    <div className="ds-card mt-6 max-w-3xl" data-testid="home-daily-question">
+      <p className="ds-card__meta">Today&rsquo;s robot</p>
+      <h3 className="text-xl font-semibold">Demo or deployment: how far has {item.name} got?</h3>
+      <p className="mb-3">Decide first: deployed, piloted or only demonstrated?</p>
+      <details>
+        <summary className="cursor-pointer font-semibold">Show what the evidence says</summary>
+        <div className="mt-3 space-y-3">
+          <p>
+            <strong>{BAND_TEXT[item.band].name}.</strong> {BAND_TEXT[item.band].meaning}
+          </p>
+          {item.statusName ? <p>Deployment status: {item.statusName}.</p> : null}
+          {evidence ? (
+            <>
+              <blockquote className="border-l-4 border-subtle pl-3 text-ink-secondary">“{evidence.quote}”</blockquote>
+              <p className="text-sm">
+                <EvidenceClassChip evidenceClass={evidence.evidenceClass} showName />{" "}
+                {evidence.sourceTitle ?? evidence.sourcePublisher ?? ""}
+              </p>
+            </>
+          ) : null}
+          <p>
+            <Link href={`/universe/${item.slug}`}>Read the full profile of {item.name}</Link>
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
