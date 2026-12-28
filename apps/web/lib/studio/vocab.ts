@@ -108,7 +108,8 @@ export const REVIEW_DECISION_LABELS: Record<string, string> = {
 /** Automated-check and publish-block codes from the database, as instructions. */
 export const CHECK_FAILURE_MESSAGES: Record<string, string> = {
   entity_archived: "The profile is archived.",
-  maturity_label_missing: "Set a deployment status (it decides the maturity label) or choose a maturity label.",
+  maturity_label_missing:
+    "This profile has no maturity label. If the sources don't show how far the robot has got, keep \"Status unclear\", choose a label under \"Maturity label override\" and give your reason. Otherwise set the deployment status the sources show.",
   non_affiliation_name_missing: "Add the name used in the non-affiliation notice (usually the maker).",
   claims_pending_review: "Every claim must be reviewed by another editor first: some are still waiting.",
   no_approved_claims: "Add at least one claim and have another editor approve it.",
@@ -233,7 +234,7 @@ export function studioErrorMessage(error: unknown): string {
     [/^change_summary_required/, "Say what changed in this version."],
     [/uq_entities__slug|duplicate key.*slug/, "Another profile already uses that web address (slug)."],
     [/uq_entities__resolution_key/, "Another robot already has the same maker, model and variant."],
-    [/ck_entities__maturity_override_has_rationale/, "Give a reason when the maturity label differs from the deployment status."],
+    [/ck_entities__maturity_override_has_rationale/, "Give a reason for the maturity label: one is needed when it differs from the deployment status, or when the status is unclear."],
     [/entities_slug_check|slug/, "The web address may use only lower-case letters, numbers and single hyphens."],
     [/ck_claims__capability_has_status/, "Capability claims need a status: demonstrated, claimed or target."],
     [/claims_property_check|property/, "Property names use lower-case letters, numbers and underscores."],

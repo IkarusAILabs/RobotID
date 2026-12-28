@@ -31,14 +31,14 @@ export function EntityFields({ values = {}, disabled }: { values?: EntityFieldVa
       <TextField id="entity-model" name="model" label="Model (optional)" defaultValue={values.model} disabled={disabled} />
       <TextField id="entity-variant" name="variant" label="Variant (optional)" defaultValue={values.variant} disabled={disabled} />
       <SelectField id="entity-deployment" name="deployment_status_code" label="Deployment status" disabled={disabled}
-        hint="Decides the maturity label shown to readers."
+        hint="Choose only what a source shows. It decides the maturity label shown to readers, except “Status unclear”, which needs a label chosen below."
         defaultValue={values.deployment_status_code}
         placeholder="Not set yet"
         options={DEPLOYMENT_STATUSES.map((d) => ({ value: d.code, label: d.name }))} />
       <TextField id="entity-evidenced-on" name="deployment_status_evidenced_on" type="date" disabled={disabled}
         label="Deployment status evidenced on (optional)" defaultValue={values.deployment_status_evidenced_on} />
       <SelectField id="entity-maturity" name="maturity_label_code" label="Maturity label override (optional)" disabled={disabled}
-        hint="Only if the label should differ from the one the deployment status gives. Give a reason below."
+        hint="Needed when the status is “Status unclear”, or if the label should differ from the one the status gives. Give a reason below."
         defaultValue={overridden}
         placeholder="Follow the deployment status"
         options={MATURITY_OPTIONS.map((m) => ({ value: m.code, label: m.name }))} />

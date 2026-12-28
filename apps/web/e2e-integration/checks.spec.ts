@@ -53,6 +53,10 @@ test("(c) passing an assessed check records a pending re-check and the entry mil
   await expect(page.getByTestId("rank-reached-robotics_explorer")).toContainText("your current level");
   // Badges load for a signed-in reader, with special achievements in a row of their own (PRF-02).
   await expect(page.getByTestId("journey-badges")).toContainText("No badges yet");
+  await expect(page.getByTestId("journey-badges").getByRole("link", { name: "assessed check", exact: true })).toHaveAttribute(
+    "href",
+    "/ready/checks",
+  );
   await expect(page.getByTestId("journey-special-achievements")).toContainText("None can be earned yet");
   await expectNoAxeViolations(page);
 });

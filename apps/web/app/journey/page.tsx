@@ -243,7 +243,8 @@ function EarnedBadges({ achievements }: { achievements: Achievements }) {
       </p>
       {earned.length === 0 ? (
         <p className="text-ink-secondary">
-          No badges yet. Badges recognise demonstrated reasoning; start with the Reading the evidence path.
+          No badges yet. Badges recognise demonstrated reasoning; start with an{" "}
+          <Link href="/ready/checks">assessed check</Link>.
         </p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
