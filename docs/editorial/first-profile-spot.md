@@ -78,20 +78,20 @@ The second person signs in, opens Studio → Dashboard → **Claims waiting for 
 
 ## 5. Author: submit
 
-On the profile, press **Submit for review**. The automated checks run. Every claim needs approval, a verified quote and a verification date; the profile needs a maturity label and the non-affiliation name. If any check fails, the page lists what to fix.
+On the profile, press **Submit for review**. The automated checks run. Every claim needs approval, a verified quote and a verification date; the profile needs a maturity label and the non-affiliation name. The page lists what is still missing before you submit, and anything else the checks find.
 
 ## 6. Reviewer: editorial review and approval
 
-The reviewer opens the profile and works through **Editorial review**: the checklist, then **Accept**, then **Record editorial review**. Then they press **Approve for publication**. Spot needs no content-policy review, so it goes straight to Approved.
+The reviewer opens the profile and works through **Editorial review**: the checklist, then **Accept**, then **Record editorial review**. Accepting also moves the profile on: Spot needs no content-policy review, so it goes straight to Approved. If anything is changed after that, the page says so, and the profile goes back to draft and through review again.
 
 ## 7. Author: publish
 
-In **Publish**, under "What this version contains", write `First version: payload, mass, speed, runtime and use, from the maker's specification page.` and press **Publish**.
+In **Publish**, under "What this version contains", write `First version: payload, mass, speed, runtime and use, from the maker's specification page.` and press **Publish version 1**.
 
 The page `https://robotid.ikaruslabs.net/universe/spot` is public within about five minutes; the list at `/universe` refreshes on the same schedule.
 
 ## After publishing
 
-Published profiles are locked. To change one, use **Update this profile** under Workflow: it reopens the profile as a draft, and readers keep seeing the published version until the next one is reviewed and published. A wrong published figure gets a public correction; a claim that no longer holds is retired from the next version.
+Published profiles are locked. To change one, use **Update this profile** at the top of its page: it reopens the profile as a draft, and readers keep seeing the published version until the next one is reviewed and published. A wrong published figure gets a public correction; a claim that no longer holds is retired from the next version.
 
 **Re-verification.** Each claim is due to be checked again on a schedule (published on `/methods`): 12 months for the specifications and 6 months for where Spot is used and what it can do. Due and overdue claims appear on the Studio dashboard under **Due re-verifications**. To re-check, reopen the profile, open the source, and use **Mark as re-verified** on each claim that still holds (someone other than the claim's writer). Then submit the profile for review and publish as above.

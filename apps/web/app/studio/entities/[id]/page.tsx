@@ -8,7 +8,8 @@ import { PlacementFields } from "../../../../components/studio/PlacementFields";
 import { SourceFields } from "../../../../components/studio/SourceFields";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../components/studio/StudioForm";
-import { CheckboxField, RadioGroup, SelectField, TextArea, TextField } from "../../../../components/studio/fields";
+import { WorkflowPanel } from "../../../../components/studio/WorkflowPanel";
+import { CheckboxField, SelectField, TextArea, TextField } from "../../../../components/studio/fields";
 import { card, dangerButton, notice, secondaryButton } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { parseCapabilityClasses, parseCapabilityLinks, type CapabilityClass } from "../../../../lib/studio/capabilities";
@@ -33,8 +34,15 @@ import {
   REVIEW_DECISION_LABELS,
   REVIEW_STAGE_LABELS,
   WORKFLOW_STATUS_LABELS,
-  checkFailureMessage,
 } from "../../../../lib/studio/vocab";
+import {
+  CLAIM_RESULTS,
+  claimCounts,
+  claimsByAttention,
+  nextToReview,
+  worthChecking,
+  type ProfileRow,
+} from "../../../../lib/studio/workflow";
 import { addSourceSnapshot } from "../../sources/actions";
 import { APPROVE_ALL_CONFIRM_FIELD, approvableClaimIds } from "../../../../lib/studio/bulk";
 import {
@@ -42,20 +50,14 @@ import {
   addReference,
   deleteClaim,
   linkCapability,
-  logCorrection,
-  moveEntity,
-  publishEntity,
-  reopenEntity,
   approveAllClaims,
   reviewClaim,
-  reviewEntity,
   saveEntity,
   deleteAutonomy,
   saveAutonomy,
   savePlacement,
   setClaimRetired,
   reverifyClaim,
-  withdrawEntity,
 } from "../actions";
 
 export const metadata: Metadata = { title: "Profile · Studio", robots: { index: false, follow: false } };
@@ -72,13 +74,16 @@ const DONE: Record<string, string> = {
   "claim-deleted": "Claim deleted.",
   "capability-linked": "Capability class saved. The robot appears under it on the Connections page once this version is published.",
   "quote-added": "Quote added and checked against the source.",
-  "claim-approved": "Claim approved.",
-  "claims-approved": "All the claims you could review are approved. When every claim is approved, the author submits the profile for review.",
+  "claim-approved": "Claim approved. Claims still waiting come first below.",
+  "claims-approved": "All the claims you could review are approved. Once no claim is waiting, the profile can be submitted for review.",
   "claim-rejected": "Claim rejected.",
   "source-added": "Source saved. You can now quote it in a claim.",
   submitted: "Submitted. The automated checks passed; the profile now waits for another editor's review.",
-  "checks-failed": "The automated checks found problems. The profile stays in draft: see the list under Workflow.",
+  "checks-failed": "The automated checks found problems. The profile stays in draft: the list below shows what is missing.",
   reviewed: "Review recorded.",
+  "review-approved": "Review recorded. The profile is approved and can now be published.",
+  "review-moved": "Review recorded. The profile has moved to its next step.",
+  "review-returned": "Review recorded. The profile went back to draft with your note.",
   moved: "Profile moved to its next step.",
   returned: "Profile returned to draft.",
   reopened: "Reopened as a draft. Readers keep seeing the published version until the next one is published.",
@@ -112,13 +117,14 @@ export default async function EntityWorkspace({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profile" />;
   const { done } = await searchParams;
 
-  const [entityResult, sourcesResult, classesResult, linksResult, placementResult, autonomyResult] = await Promise.all([
+  const [entityResult, sourcesResult, classesResult, linksResult, placementResult, autonomyResult, listResult] = await Promise.all([
     ctx.supabase.rpc("studio_entity", { p_id: id }),
     ctx.supabase.rpc("studio_sources"),
     ctx.supabase.rpc("studio_capability_nodes"),
     ctx.supabase.rpc("studio_claim_capabilities", { p_entity_id: id }),
     ctx.supabase.rpc("studio_entity_placement", { p_id: id }),
     ctx.supabase.rpc("studio_autonomy", { p_entity_id: id }),
+    ctx.supabase.rpc("studio_entities"),
   ]);
   const placement = parseStudioPlacement(placementResult.data);
   const autonomy = parseAutonomy(autonomyResult.data);
@@ -144,7 +150,17 @@ export default async function EntityWorkspace({
   const live = !withdrawn && e.live_version_no != null;
   const canWithdraw = ctx.role === "senior_editor" || ctx.role === "admin";
   const doneMessage = done ? DONE[done] : undefined;
+  const claimMessage = done !== undefined && CLAIM_RESULTS.has(done);
   const approvable = locked ? [] : approvableClaimIds(data.claims);
+  const inReview = ["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status);
+  const inCategory = placement.categories.length > 0 || placement.bodyForm === "humanoid";
+  // A failed read must not look like a gap in the profile.
+  const checks =
+    placementResult.error || linksResult.error ? [] : worthChecking(data, { inCategory, capabilityLinks });
+  const queue = nextToReview(Array.isArray(listResult.data) ? (listResult.data as ProfileRow[]) : [], {
+    id: e.id,
+    name: e.canonical_name,
+  });
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio/entities">
@@ -161,15 +177,39 @@ export default async function EntityWorkspace({
           </>
         ) : null}
       </p>
-      {doneMessage ? (
+      {doneMessage && !claimMessage ? (
         <p role="status" className={notice} data-testid="done-message">
           {doneMessage}
         </p>
       ) : null}
 
-      <WorkflowPanel data={data} canWithdraw={canWithdraw} />
+      <WorkflowPanel data={data} grants={ctx.grants} canWithdraw={canWithdraw} worthChecking={checks} />
 
-      <section aria-labelledby="claims-title" className="mb-10">
+      {queue ? (
+        <p className="mb-6 text-sm" data-testid="next-to-review">
+          {queue.count === 1 ? "1 other profile needs" : `${queue.count} other profiles need`} a review. Next:{" "}
+          <Link href={`/studio/entities/${queue.next.id}`}>{queue.next.canonical_name}</Link>
+        </p>
+      ) : null}
+
+      <nav aria-label="On this page" className="mb-10">
+        <ul className="flex flex-wrap gap-4 text-sm">
+          {[
+            ["claims", "Claims"],
+            ...(locked ? [] : [["source", "Record a source"]]),
+            ["autonomy", "Autonomy"],
+            ["placement", "Where it appears"],
+            ["details", "Profile details"],
+            ["history", "History"],
+          ].map(([anchor, label]) => (
+            <li key={anchor}>
+              <a href={`#${anchor}`}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section id="claims" aria-labelledby="claims-title" className="mb-10 scroll-mt-20">
         <h2 id="claims-title" className="mb-2 text-2xl font-semibold">
           Claims ({data.claims.length})
         </h2>
@@ -177,6 +217,13 @@ export default async function EntityWorkspace({
           Each claim needs a word-for-word quote from a source, and another editor must approve it.
           Only approved claims are published.
         </p>
+        {doneMessage && claimMessage ? (
+          <p role="status" className={notice} data-testid="done-message">
+            {doneMessage}
+          </p>
+        ) : null}
+        <ClaimSummary data={data} />
+        {inReview ? <CancelsReviews /> : null}
         {approvable.length > 1 ? (
           <StudioForm
             action={approveAllClaims}
@@ -203,7 +250,7 @@ export default async function EntityWorkspace({
           </StudioForm>
         ) : null}
         <ul className="grid gap-4">
-          {data.claims.map((c) => (
+          {claimsByAttention(data.claims).map((c) => (
             <ClaimCard
               key={c.id}
               claim={c}
@@ -219,7 +266,7 @@ export default async function EntityWorkspace({
       </section>
 
       {!locked ? (
-        <section aria-labelledby="new-source-title" className="mb-10">
+        <section id="source" aria-labelledby="new-source-title" className="mb-10 scroll-mt-20">
           <h2 id="new-source-title" className="mb-2 text-2xl font-semibold">
             Record a source
           </h2>
@@ -235,7 +282,7 @@ export default async function EntityWorkspace({
 
       <Autonomy data={data} assessments={autonomy} locked={locked} />
 
-      <section aria-labelledby="placement-title" className="mb-10" data-testid="placement">
+      <section id="placement" aria-labelledby="placement-title" className="mb-10 scroll-mt-20" data-testid="placement">
         <h2 id="placement-title" className="mb-2 text-2xl font-semibold">
           Where this robot appears
         </h2>
@@ -243,14 +290,15 @@ export default async function EntityWorkspace({
           Readers find the published profile under these categories on the Robotics Universe page. Like every other detail,
           a change is reviewed and approved before it is published.
         </p>
-        {placement.categories.length === 0 && placement.bodyForm !== "humanoid" ? (
+        {!inCategory ? (
           <p className={notice} data-testid="placement-missing">
             This profile is in no category, so readers browsing a category won’t find it. Choose at least one category.
           </p>
         ) : null}
         {published ? (
-          <p className={notice}>To change the placement of a published profile, reopen it with “Update this profile” under Workflow.</p>
+          <p className={notice}>To change the placement of a published profile, reopen it with “Update this profile” at the top of this page.</p>
         ) : null}
+        {inReview ? <CancelsReviews /> : null}
         {locked ? (
           <div className="max-w-2xl">
             <PlacementFields categories={placement.categories} bodyForm={placement.bodyForm} disabled />
@@ -263,14 +311,15 @@ export default async function EntityWorkspace({
         )}
       </section>
 
-      <section aria-labelledby="details-title" className="mb-10">
+      <section id="details" aria-labelledby="details-title" className="mb-10 scroll-mt-20">
         <h2 id="details-title" className="mb-2 text-2xl font-semibold">
           Profile details
         </h2>
         {published ? (
-          <p className={notice}>This profile is published, so its details are locked. To change them, use “Update this profile” under Workflow.</p>
+          <p className={notice}>This profile is published, so its details are locked. To change them, use “Update this profile” at the top of this page.</p>
         ) : null}
         {withdrawn ? <p className={notice}>This profile was withdrawn and cannot be changed.</p> : null}
+        {inReview ? <CancelsReviews /> : null}
         {locked ? (
           <div className="max-w-2xl">
             <EntityFields values={e} disabled />
@@ -288,243 +337,35 @@ export default async function EntityWorkspace({
   );
 }
 
-function WorkflowPanel({ data, canWithdraw }: { data: StudioEntity; canWithdraw: boolean }) {
-  const e = data.entity;
-  const g = data.gate;
-  const mine = Boolean(e.created_by_me) || data.submitted_by_me;
-  const failures = data.last_checks?.decision === "fail" ? (data.last_checks.failures ?? []) : [];
-
+/** How many claims wait, are approved, and so on, in one line. */
+function ClaimSummary({ data }: { data: StudioEntity }) {
+  const n = claimCounts(data.claims);
+  const parts = [
+    n.pending > 0 ? `${n.pending} waiting for review${n.forMe > 0 ? ` (${n.forMe} you can review)` : ""}` : null,
+    n.withoutQuote > 0 ? `${n.withoutQuote} without a checked quote` : null,
+    n.approved > 0 ? `${n.approved} approved` : null,
+    n.rejected > 0 ? `${n.rejected} rejected, not published` : null,
+    n.retired > 0 ? `${n.retired} retired from the next version` : null,
+  ].filter((p) => p !== null);
+  if (parts.length === 0) return null;
   return (
-    <section aria-labelledby="workflow-title" className={`${card} mb-10`} data-testid="workflow">
-      <h2 id="workflow-title" className="mb-2 text-2xl font-semibold">
-        Workflow
-      </h2>
-
-      {e.live_version_no != null && e.status !== "published" && e.status !== "withdrawn" ? (
-        <p className={`${notice} mb-4`} data-testid="next-version-note">
-          Version {e.live_version_no} is live. These changes are version {e.live_version_no + 1}: readers keep seeing
-          version {e.live_version_no} until version {e.live_version_no + 1} is reviewed and published. To drop or change a
-          published claim, retire it from the next version and add a new claim.
-        </p>
-      ) : null}
-
-      {e.status === "draft" ? (
+    <p className="mb-4 font-medium" data-testid="claim-summary">
+      {parts.join(" · ")}
+      {n.pending === 0 && data.entity.status === "draft" ? (
         <>
-          <p className="mb-4 max-w-prose">
-            When every claim is approved, submit the profile. Automated checks run first; then
-            another editor reviews it.
-          </p>
-          {failures.length > 0 ? (
-            <div className="mb-4" data-testid="check-failures">
-              <h3 className="mb-1 font-semibold">The last automated checks found:</h3>
-              <ul className="list-disc pl-6">
-                {failures.map((f) => (
-                  <li key={f}>{checkFailureMessage(f)}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          <StudioForm action={moveEntity} submitLabel="Submit for review" submitName="to" submitValue="automated_checks">
-            <input type="hidden" name="entityId" value={e.id} />
-          </StudioForm>
+          {" · "}
+          <a href="#workflow">Back to the next step</a>
         </>
       ) : null}
-
-      {e.status === "editorial_review" ? (
-        <>
-          <p className="mb-4 max-w-prose">
-            Waiting for an editorial review by an editor who did not write or submit this profile.
-          </p>
-          {mine ? (
-            <p className={notice}>You wrote or submitted this profile, so another editor must review it.</p>
-          ) : (
-            <ReviewForm entityId={e.id} stage="editorial" />
-          )}
-          {g.editorial_ok ? (
-            <StudioForm
-              action={moveEntity}
-              submitLabel={g.requires_policy ? "Send to policy review" : "Approve for publication"}
-              submitName="to"
-              submitValue={g.requires_policy ? "policy_review" : "approved"}
-              className="mt-4"
-            >
-              <input type="hidden" name="entityId" value={e.id} />
-              <p>The current version has an accepted editorial review.</p>
-            </StudioForm>
-          ) : null}
-        </>
-      ) : null}
-
-      {e.status === "policy_review" ? (
-        <>
-          <p className="mb-4 max-w-prose">
-            This profile is flagged as sensitive. A policy reviewer must pass both the policy
-            review and the uplift test.
-          </p>
-          <ReviewForm entityId={e.id} stage="policy" />
-          <ReviewForm entityId={e.id} stage="uplift_test" />
-          {g.policy_ok ? (
-            <StudioForm
-              action={moveEntity}
-              submitLabel={g.requires_second ? "Send for second approval" : "Approve for publication"}
-              submitName="to"
-              submitValue={g.requires_second ? "second_approval" : "approved"}
-              className="mt-4"
-            >
-              <input type="hidden" name="entityId" value={e.id} />
-            </StudioForm>
-          ) : null}
-        </>
-      ) : null}
-
-      {e.status === "second_approval" ? (
-        <>
-          <p className="mb-4 max-w-prose">
-            A senior editor who has not written or reviewed this profile must give the second approval.
-          </p>
-          <ReviewForm entityId={e.id} stage="second_approval" />
-          {g.second_ok ? (
-            <StudioForm action={moveEntity} submitLabel="Approve for publication" submitName="to" submitValue="approved" className="mt-4">
-              <input type="hidden" name="entityId" value={e.id} />
-            </StudioForm>
-          ) : null}
-        </>
-      ) : null}
-
-      {e.status === "approved" ? (
-        <>
-          <p className="mb-4 max-w-prose">
-            Approved. Publishing creates a permanent, numbered version that readers see.
-          </p>
-          <StudioForm action={publishEntity} submitLabel="Publish" testId="publish-form">
-            <input type="hidden" name="entityId" value={e.id} />
-            <input type="hidden" name="slug" value={e.slug} />
-            <TextArea id="publish-summary" name="change_summary" rows={2} label="What this version contains"
-              hint="Shown in the version history, e.g. “First version: payload and deployment.”" />
-          </StudioForm>
-        </>
-      ) : null}
-
-      {e.status === "published" ? (
-        <>
-          <p className="max-w-prose">
-            Published. Readers see version {e.live_version_no ?? data.versions[0]?.version_no ?? 1} at{" "}
-            <Link href={`/universe/${e.slug}`}>/universe/{e.slug}</Link>.
-          </p>
-          <details className="mt-6" data-testid="update-profile">
-            <summary className="cursor-pointer font-medium">Update this profile</summary>
-            <p className="mt-2 max-w-prose text-sm">
-              Reopens the profile as a draft for its next version. Readers keep seeing the published version until the
-              next one has been reviewed and published.
-            </p>
-            <StudioForm action={reopenEntity} submitLabel="Reopen as a draft" className="mt-2 max-w-2xl" testId="reopen-form">
-              <input type="hidden" name="entityId" value={e.id} />
-              <TextField id="reopen-note" name="note" label="What this update is for"
-                hint="For editors, e.g. “New deployment evidence” or “Payload was misread”." />
-              <TextArea id="reopen-correction" name="correction" rows={2} label="If the published version was wrong: the public correction (optional)"
-                hint="Shown in the public corrections log when the next version is published, e.g. “The payload was given as 12 kg; the maker’s data sheet says 15 kg.”" />
-            </StudioForm>
-          </details>
-        </>
-      ) : null}
-
-      {e.status !== "published" && e.status !== "withdrawn" && e.live_version_no != null ? (
-        <details className="mt-6">
-          <summary className="cursor-pointer font-medium">Log a correction to version {e.live_version_no}</summary>
-          <StudioForm action={logCorrection} submitLabel="Log correction" className="mt-2 max-w-2xl" testId="correction-form">
-            <input type="hidden" name="entityId" value={e.id} />
-            <TextArea id="correction-summary" name="summary" rows={2} label="What was wrong, as readers will see it"
-              hint="Public when the next version is published." />
-          </StudioForm>
-        </details>
-      ) : null}
-
-      {canWithdraw && e.status !== "withdrawn" && e.live_version_no != null ? (
-        <details className="mt-6" data-testid="withdraw-profile">
-          <summary className="cursor-pointer font-medium">Withdraw from the public site</summary>
-          <p className="mt-2 max-w-prose text-sm">
-            For a profile that should not be public at all (for example a duplicate, or one that breaks the content
-            policy). It leaves the site at once, the reason is logged publicly, and it cannot be undone or edited.
-            To fix an error, update the profile instead.
-          </p>
-          <StudioForm action={withdrawEntity} submitLabel="Withdraw profile" submitClassName={dangerButton} className="mt-2 max-w-2xl">
-            <input type="hidden" name="entityId" value={e.id} />
-            <input type="hidden" name="slug" value={e.slug} />
-            <TextArea id="withdraw-reason" name="reason" rows={2} label="Public reason for withdrawing" />
-            <div className="mb-4 flex items-center gap-2">
-              <input type="checkbox" id="withdraw-confirm" name="confirm" value="yes" className="h-5 w-5" />
-              <label htmlFor="withdraw-confirm">Yes, take this profile off the public site now</label>
-            </div>
-          </StudioForm>
-        </details>
-      ) : null}
-
-      {e.status === "withdrawn" ? (
-        <p className="max-w-prose">Withdrawn. This profile is no longer on the public site and cannot be changed.</p>
-      ) : null}
-
-      {["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status) ? (
-        <details className="mt-6">
-          <summary className="cursor-pointer font-medium">Return to draft</summary>
-          <StudioForm action={moveEntity} submitLabel="Return to draft" submitName="to" submitValue="draft"
-            submitClassName={secondaryButton} className="mt-2 max-w-2xl">
-            <input type="hidden" name="entityId" value={e.id} />
-            <TextField id="return-note" name="note" label="Why it goes back to draft" />
-          </StudioForm>
-        </details>
-      ) : null}
-    </section>
+    </p>
   );
 }
 
-const STAGE_DECISIONS: Record<string, { value: string; label: string }[]> = {
-  editorial: [
-    { value: "accept", label: "Accept: the claims, quotes and wording are right" },
-    { value: "changes_requested", label: "Request changes (back to draft)" },
-    { value: "reject", label: "Reject (back to draft)" },
-  ],
-  policy: [
-    { value: "pass", label: "Pass" },
-    { value: "fail", label: "Fail (back to draft)" },
-    { value: "unsure", label: "Unsure (back to draft)" },
-  ],
-  uplift_test: [
-    { value: "pass", label: "Pass: no meaningful uplift to harm" },
-    { value: "fail", label: "Fail (back to draft)" },
-    { value: "unsure", label: "Unsure (back to draft)" },
-  ],
-  second_approval: [
-    { value: "accept", label: "Give the second approval" },
-    { value: "reject", label: "Reject (back to draft)" },
-  ],
-};
-
-function ReviewForm({ entityId, stage }: { entityId: string; stage: string }) {
-  const title = REVIEW_STAGE_LABELS[stage] ?? stage;
+function CancelsReviews() {
   return (
-    <StudioForm action={reviewEntity} submitLabel={`Record ${title.toLowerCase()}`} className="mb-4 max-w-2xl" testId={`review-${stage}`}>
-      <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-      <input type="hidden" name="entityId" value={entityId} />
-      <input type="hidden" name="stage" value={stage} />
-      {stage === "editorial" ? (
-        <fieldset className="mb-4">
-          <legend className="mb-1 font-medium">Checked</legend>
-          {[
-            { key: "quotes_match_sources", label: "Every quote matches its source" },
-            { key: "labels_correct", label: "Evidence classes and confidence are right" },
-            { key: "neutral_wording", label: "The summary is neutral and accurate" },
-          ].map((c) => (
-            <div key={c.key} className="flex items-center gap-2 py-1">
-              <input type="checkbox" id={`chk-${stage}-${c.key}`} name="checklist" value={c.key} className="h-5 w-5" />
-              <label htmlFor={`chk-${stage}-${c.key}`}>{c.label}</label>
-            </div>
-          ))}
-        </fieldset>
-      ) : null}
-      <RadioGroup id={`review-${stage}-decision`} name="decision" legend="Decision" options={STAGE_DECISIONS[stage] ?? []} />
-      <TextArea id={`review-${stage}-notes`} name="notes" rows={2} label="Notes"
-        hint="Required unless you accept or pass. Say what must change." />
-    </StudioForm>
+    <p className={notice} data-testid="cancels-reviews">
+      This profile is being reviewed. A change here cancels the reviews of this version, so it has to be reviewed again.
+    </p>
   );
 }
 
@@ -712,10 +553,14 @@ function ClaimCard({
       ) : null}
 
       {editable ? (
-        <StudioForm action={deleteClaim} submitLabel="Delete claim" submitClassName={dangerButton} className="mt-2">
-          <input type="hidden" name="entityId" value={entityId} />
-          <input type="hidden" name="claimId" value={claim.id} />
-        </StudioForm>
+        <details className="mt-2">
+          <summary className="cursor-pointer font-medium">Delete this claim</summary>
+          <StudioForm action={deleteClaim} submitLabel="Delete claim" submitClassName={dangerButton} className="mt-2">
+            <input type="hidden" name="entityId" value={entityId} />
+            <input type="hidden" name="claimId" value={claim.id} />
+            <p className="text-sm">This deletes the claim and its quotes. It cannot be undone.</p>
+          </StudioForm>
+        </details>
       ) : null}
     </li>
   );
@@ -762,7 +607,7 @@ function Autonomy({
     .filter((c) => c.rank !== "deprecated" && c.status !== "rejected")
     .map((c) => ({ id: c.id, label: `${propertyLabel(c.property)}: ${c.value_raw_text}` }));
   return (
-    <section aria-labelledby="autonomy-title" className="mb-10" data-testid="autonomy">
+    <section id="autonomy" aria-labelledby="autonomy-title" className="mb-10 scroll-mt-20" data-testid="autonomy">
       <h2 id="autonomy-title" className="mb-2 text-2xl font-semibold">
         Autonomy and human role
       </h2>
@@ -794,10 +639,14 @@ function Autonomy({
                     <AutonomyFields value={a} claims={claims} />
                   </StudioForm>
                 </details>
-                <StudioForm action={deleteAutonomy} submitLabel="Delete assessment" submitClassName={dangerButton} className="mt-2">
-                  <input type="hidden" name="entityId" value={entityId} />
-                  <input type="hidden" name="assessmentId" value={a.id} />
-                </StudioForm>
+                <details className="mt-2">
+                  <summary className="cursor-pointer font-medium">Delete this assessment</summary>
+                  <StudioForm action={deleteAutonomy} submitLabel="Delete assessment" submitClassName={dangerButton} className="mt-2">
+                    <input type="hidden" name="entityId" value={entityId} />
+                    <input type="hidden" name="assessmentId" value={a.id} />
+                    <p className="text-sm">It cannot be undone.</p>
+                  </StudioForm>
+                </details>
               </>
             )}
           </li>
@@ -818,7 +667,7 @@ function Autonomy({
 
 function History({ data }: { data: StudioEntity }) {
   return (
-    <section aria-labelledby="history-title" className="mb-10">
+    <section id="history" aria-labelledby="history-title" className="mb-10 scroll-mt-20">
       <h2 id="history-title" className="mb-2 text-2xl font-semibold">
         History
       </h2>

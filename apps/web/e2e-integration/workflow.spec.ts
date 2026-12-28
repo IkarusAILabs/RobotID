@@ -24,7 +24,18 @@ async function staffPage(browser: Browser, email: string, next: string): Promise
 }
 
 function done(page: Page, code: string) {
-  return expect(page).toHaveURL(new RegExp(`\\?done=${code}$`));
+  // Work on one claim returns to the claims, so its address ends in #claims.
+  return expect(page).toHaveURL(new RegExp(`\\?done=${code}(#claims)?$`));
+}
+
+/** Accepting the editorial review of a profile that is not sensitive also approves it. */
+async function acceptEditorialReview(page: Page) {
+  const review = page.getByTestId("review-editorial");
+  await review.getByLabel("Every quote matches its source").check();
+  await review.getByLabel("Evidence classes and confidence are right").check();
+  await review.getByLabel("Accept: the claims, quotes and wording are right").check();
+  await review.getByRole("button", { name: "Record editorial review" }).click();
+  await done(page, "review-approved");
 }
 
 test("(g) an editor writes a profile, another editor reviews it, and it is published", async ({ browser }) => {
@@ -100,15 +111,18 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   // Submitting now fails the automated checks: the claim is not approved yet.
   await editor.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
   await done(editor, "checks-failed");
-  await expect(editor.getByTestId("check-failures")).toContainText("Every claim must be reviewed");
+  await expect(editor.getByTestId("submit-checks")).toContainText("Every claim must be reviewed");
+  await expect(editor.getByTestId("next-step")).toContainText("Waiting for someone else");
   await expectNoAxeViolations(editor);
 
   // ---- Senior editor: approve the claim
   const senior = await staffPage(browser, ACCOUNTS.seniorEditor, entityPath);
   await expect(senior).toHaveURL(new RegExp(`${entityPath}$`));
+  await expect(senior.getByTestId("next-step")).toContainText("Review 1 claim");
   await senior.getByTestId("review-claim").getByRole("button", { name: "Approve claim" }).click();
   await done(senior, "claim-approved");
   await expect(senior.getByTestId("claim-status")).toContainText("Approved");
+  await expect(senior.getByTestId("done-message")).toBeInViewport();
 
   // ---- Editor: submit for review
   await editor.goto(entityPath);
@@ -117,18 +131,29 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(editor.getByTestId("entity-status")).toContainText("Editorial review");
   await expect(editor.getByTestId("workflow")).toContainText("another editor must review it");
 
-  // ---- Senior editor: editorial review, then approve
+  // ---- Senior editor: accepting the editorial review approves it
   await senior.goto(entityPath);
-  const review = senior.getByTestId("review-editorial");
-  await review.getByLabel("Every quote matches its source").check();
-  await review.getByLabel("Evidence classes and confidence are right").check();
-  await review.getByLabel("Accept: the claims, quotes and wording are right").check();
-  await review.getByRole("button", { name: "Record editorial review" }).click();
-  await done(senior, "reviewed");
-  await senior.getByTestId("workflow").getByRole("button", { name: "Approve for publication" }).click();
-  await done(senior, "moved");
+  await expect(senior.getByTestId("next-step")).toContainText("Do the editorial review");
+  await acceptEditorialReview(senior);
   await expect(senior.getByTestId("entity-status")).toContainText("Approved");
+  await expect(senior.getByTestId("next-step")).toContainText("Publish version 1");
   await expectNoAxeViolations(senior);
+
+  // ---- A change after approval cancels it: the page says so and leads back through review
+  await editor.goto(entityPath);
+  const details = editor.getByTestId("entity-details");
+  await details.getByLabel("Summary (optional)").fill("A test robot that carries loads.");
+  await details.getByRole("button", { name: "Save details" }).click();
+  await done(editor, "saved");
+  await expect(editor.getByTestId("next-step")).toContainText("it changed after it was reviewed");
+  await expect(editor.getByTestId("publish-form")).toHaveCount(0);
+  await editor.getByTestId("return-form").getByLabel("Why it goes back to draft").fill("The summary changed");
+  await editor.getByTestId("return-form").getByRole("button", { name: "Return to draft" }).click();
+  await done(editor, "returned");
+  await editor.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
+  await done(editor, "submitted");
+  await senior.goto(entityPath);
+  await acceptEditorialReview(senior);
 
   // ---- Editor: publish
   await editor.goto(entityPath);
@@ -300,14 +325,7 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await editor.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
   await done(editor, "submitted");
   await senior.goto(entityPath);
-  const review2 = senior.getByTestId("review-editorial");
-  await review2.getByLabel("Every quote matches its source").check();
-  await review2.getByLabel("Evidence classes and confidence are right").check();
-  await review2.getByLabel("Accept: the claims, quotes and wording are right").check();
-  await review2.getByRole("button", { name: "Record editorial review" }).click();
-  await done(senior, "reviewed");
-  await senior.getByTestId("workflow").getByRole("button", { name: "Approve for publication" }).click();
-  await done(senior, "moved");
+  await acceptEditorialReview(senior);
   await editor.goto(entityPath);
   const publish2 = editor.getByTestId("publish-form");
   await publish2.getByLabel("What this version contains").fill("Version 2: payload corrected.");
