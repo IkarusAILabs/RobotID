@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A second merge must not cancel the first one's run on main: its migration would wait.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   js:

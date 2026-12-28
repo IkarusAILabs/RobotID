@@ -1,6 +1,7 @@
 name: Deploy database
 
-# Applies supabase/migrations to the hosted staging project after CI passes on main.
+# Applies supabase/migrations to the hosted staging project after CI passes on main, then moves
+# the `live` branch, which the web host builds from, to the same commit.
 # Production is promoted by hand from deploy-db-production.yml, behind required reviewers.
 # The seed file is never pushed to a hosted project: it holds development sample data only.
 
@@ -33,6 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
+    outputs:
+      deployed: ${{ steps.done.outputs.deployed }}
     env:
       # Set as an environment variable of the "staging" environment (not a secret).
       SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
@@ -70,3 +73,35 @@ jobs:
       - name: Deploy the score-attempt Edge Function
         if: steps.secrets.outputs.ready == 'true'
         run: supabase functions deploy score-attempt --yes
+      - name: Record that the database is up to date
+        id: done
+        if: steps.secrets.outputs.ready == 'true'
+        run: echo "deployed=true" >> "$GITHUB_OUTPUT"
+
+  # The web host builds from `live`, not `main` (ADR-017), so readers only get code that passed
+  # CI and whose migrations are applied. Skipped when the database deploy failed or was skipped.
+  promote:
+    name: Move the live branch forward
+    needs: staging
+    if: needs.staging.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+      # A run started by hand did not follow a CI run, so check for one.
+      - name: CI passed for this commit
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&status=success&per_page=1" --jq '.total_count')
+          [ "$n" -ge 1 ] || { echo "::error::No successful CI run on main for $COMMIT; live was not moved."; exit 1; }
+      - name: Move live to this commit
+        shell: bash # with pipefail, so tee cannot hide a failure
+        run: tools/promote-live.sh "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
