@@ -133,9 +133,11 @@ export const CHECK_FAILURE_MESSAGES: Record<string, string> = {
   second_approver_is_author: "The author cannot give the second approval.",
   second_approver_is_first_approver: "The editorial reviewer cannot also give the second approval.",
   second_approver_is_policy_reviewer: "The policy reviewer cannot also give the second approval.",
-  sensitive_system_has_3d_asset: "A 3D model is attached to a system flagged as 2D-only.",
-  asset_licence_incomplete: "An attached asset has an incomplete licence record.",
-  asset_checks_not_passed: "An attached asset has not passed its checks.",
+  sensitive_system_has_3d_asset: "This robot is shown in 2D only by policy, but a 3D model is attached to it. Open 3D models in the Studio and take the model off.",
+  asset_licence_incomplete:
+    "The licence record of its 3D model has not been reviewed. Reload this page: it shows who must review it, or how to publish without the model.",
+  asset_checks_not_passed:
+    "Its 3D model has not passed its checks. Reload this page: it shows who must do them, or how to publish without the model.",
 };
 
 export function checkFailureMessage(code: string): string {

@@ -86,7 +86,7 @@ The reviewer opens the profile and works through **Editorial review**: the check
 
 ## 7. Author: publish
 
-In **Publish**, under "What this version contains", write `First version: payload, mass, speed, runtime and use, from the maker's specification page.` and press **Publish version 1**.
+In **Publish**, under "What this version contains", write `First version: payload, mass, speed, runtime and use, from the maker's specification page.` and press **Publish version 1**. If the profile has an unfinished 3D model, the page asks for that first: it names what is missing and who can do it, or lets you drop the draft model and publish without it.
 
 The page `https://robotid.ikaruslabs.net/universe/spot` is public within about five minutes; the list at `/universe` refreshes on the same schedule.
 

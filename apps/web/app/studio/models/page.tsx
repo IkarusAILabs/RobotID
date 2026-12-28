@@ -217,7 +217,7 @@ function ModelCard({
   );
 
   return (
-    <li className={card} data-testid="studio-model">
+    <li id={`model-${m.id}`} className={`${card} scroll-mt-20`} data-testid="studio-model">
       <h3 className="text-lg font-semibold">
         {m.entity_name}{" "}
         <span className="text-base font-normal text-ink-secondary">
@@ -332,7 +332,7 @@ function LicenceCard({ licence: l, canReview }: { licence: StudioLicence; canRev
   const hashMatches = l.licence_text_sha256 !== null && l.licence_text_sha256 === l.licence_file_sha256;
   const reviewable = canReview && !l.written_by_me && l.status !== "complete";
   return (
-    <li className={card} data-testid="studio-licence">
+    <li id={`licence-${l.id}`} className={`${card} scroll-mt-20`} data-testid="studio-licence">
       <h3 className="text-lg font-semibold">
         {l.attribution ?? "No attribution yet"}{" "}
         <span className="text-base font-normal text-ink-secondary">· {LICENCE_STATUS_LABELS[l.status] ?? l.status}</span>

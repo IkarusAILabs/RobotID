@@ -173,6 +173,12 @@ describe("after a review", () => {
     expect(nextStep(data("approved", { gate: g }), SENIOR).code).toBe("publish");
   });
 
+  it("puts an unfinished 3D model before publishing, but not before a changed profile", () => {
+    expect(nextStep(data("approved", { gate: gate({ editorial_ok: true }) }), EDITOR, true).code).toBe("finish_model");
+    expect(nextStep(data("approved"), EDITOR, true).code).toBe("changed");
+    expect(nextStep(data("draft"), EDITOR, true).code).toBe("submit");
+  });
+
   it("says an approved profile changed instead of offering to publish it", () => {
     const edited = data("approved");
     expect(changedSinceReview(edited)).toBe(true);

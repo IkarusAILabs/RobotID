@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(33);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -253,7 +253,16 @@ select ok((select (public.studio_models() ->> 'can_review')::boolean = false
 select throws_like($$select public.studio_set_model_fallback(current_setting('t.m')::uuid, current_setting('t.png'),
   'Another description of the model.')$$, 'model_locked%', 'a published model cannot change');
 
--- 31: taking it off removes it from the public list
+-- 31-32: an unfinished draft model stops its profile from being published, until it is dropped
+select set_config('t.draft', public.studio_add_model(jsonb_build_object('entity_id', '00000000-0000-4000-8000-000000002711',
+  'asset_licence_id', current_setting('t.lic2'), 'storage_path', current_setting('t.glb1')))::text, true);
+select throws_like($$select public.publish_entity('entity', '00000000-0000-4000-8000-000000002711', 'First version')$$,
+  'publish_blocked%asset_licence_incomplete, asset_checks_not_passed%', 'an unfinished draft model blocks publishing');
+select public.studio_archive_model(current_setting('t.draft')::uuid);
+select throws_matching($$select public.publish_entity('entity', '00000000-0000-4000-8000-000000002711', 'First version')$$,
+  '^publish_blocked: (?!.*asset_)', 'a dropped model no longer blocks it');
+
+-- 33: taking it off removes it from the public list
 select public.studio_archive_model(current_setting('t.m')::uuid);
 reset role;
 select pg_temp.act_as(null);
