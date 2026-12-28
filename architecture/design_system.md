@@ -949,7 +949,7 @@ No mascots, no child-appealing illustration (DL14).
 |---|---|---|
 | Empty attribute | Sentence that counts as content | "Not publicly documented." |
 | Empty list (filters) | Explain + action | "No profiles match 'Existing' + 'Marine'. Clear a filter." |
-| Empty profile area | Next learning step | "No badges yet. Badges recognise demonstrated reasoning; start with the Reading the evidence path." |
+| Empty profile area | Next learning step | "No badges yet. Badges recognise demonstrated reasoning; start with an assessed check." (links to the assessed checks) |
 | Error (page) | What happened, what still works, retry | "We couldn't load the sources panel. The claims are still shown. Try again." |
 | Error (3D) | Fallback to 2D automatically | "We couldn't load the 3D model. The 2D view and all facts are below." |
 | Offline (PWA, Serwist) | Neutral banner + cached content marked | "You're offline. Showing pages saved on 2026-12-08. Dates on this page may be out of date." Cached profile shows its own last-verified stamps |

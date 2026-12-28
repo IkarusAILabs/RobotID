@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(43);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -79,6 +79,22 @@ select is((select status::text from content.entities where id = current_setting(
   'draft', 'a new entity starts as draft');
 select is((select maturity_label_code from content.entities where id = current_setting('t.entity')::uuid),
   'existing', 'the maturity label follows the deployment status');
+
+-- An unclear status gives no label. The editor keeps it and chooses a label, with a reason.
+select set_config('t.unclear', public.studio_save_entity(null, jsonb_build_object(
+  'kind', 'robot', 'canonical_name', 'Unclear Bot', 'slug', 'unclear-bot-011', 'model', 'UB-1',
+  'deployment_status_code', 'status_unclear'))::text, true);
+select is((select maturity_label_code from content.entities where id = current_setting('t.unclear')::uuid),
+  null, 'an unclear status gives no maturity label');
+select throws_ok($$select public.studio_save_entity(current_setting('t.unclear')::uuid,
+  '{"deployment_status_code":"status_unclear","maturity_label_code":"emerging"}')$$,
+  '23514', null, 'a label for an unclear status needs a reason');
+select public.studio_save_entity(current_setting('t.unclear')::uuid, jsonb_build_object(
+  'deployment_status_code', 'status_unclear', 'maturity_label_code', 'emerging',
+  'maturity_override_rationale', 'The maker shows it working but names no sales.'));
+select is((select deployment_status_code || ' ' || maturity_label_code from content.entities
+            where id = current_setting('t.unclear')::uuid),
+  'status_unclear emerging', 'an unclear status is kept beside the label an editor chose');
 
 select set_config('t.snapshot', public.studio_add_source_snapshot(
   'https://example.test/workflow-bot', 'Example Maker', 'Workflow Bot data sheet', 'T2', date '2026-01-01',
