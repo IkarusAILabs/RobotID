@@ -43,6 +43,8 @@ import {
   worthChecking,
   type ProfileRow,
 } from "../../../../lib/studio/workflow";
+import { parseStudioModels } from "../../../../lib/models/records";
+import { blockingModels } from "../../../../lib/studio/model-blockers";
 import { addSourceSnapshot } from "../../sources/actions";
 import { APPROVE_ALL_CONFIRM_FIELD, approvableClaimIds } from "../../../../lib/studio/bulk";
 import {
@@ -91,6 +93,7 @@ const DONE: Record<string, string> = {
   "claim-retired": "Claim retired from the next version. Readers still see it in the published version until then.",
   "claim-reverified": "Claim re-verified. Readers see the new date when the next version is reviewed and published.",
   "claim-kept": "Claim kept in the next version.",
+  "model-dropped": "Draft 3D model dropped. The profile can be published without it.",
   withdrawn: "Withdrawn. The profile is no longer on the public site, and the withdrawal is in the public corrections log.",
   published: "Published. The public profile is live.",
 };
@@ -117,7 +120,7 @@ export default async function EntityWorkspace({
   if (ctx.kind === "not_configured") return <StudioNotConfigured title="Profile" />;
   const { done } = await searchParams;
 
-  const [entityResult, sourcesResult, classesResult, linksResult, placementResult, autonomyResult, listResult] = await Promise.all([
+  const [entityResult, sourcesResult, classesResult, linksResult, placementResult, autonomyResult, listResult, modelsResult] = await Promise.all([
     ctx.supabase.rpc("studio_entity", { p_id: id }),
     ctx.supabase.rpc("studio_sources"),
     ctx.supabase.rpc("studio_capability_nodes"),
@@ -125,6 +128,7 @@ export default async function EntityWorkspace({
     ctx.supabase.rpc("studio_entity_placement", { p_id: id }),
     ctx.supabase.rpc("studio_autonomy", { p_entity_id: id }),
     ctx.supabase.rpc("studio_entities"),
+    ctx.supabase.rpc("studio_models"),
   ]);
   const placement = parseStudioPlacement(placementResult.data);
   const autonomy = parseAutonomy(autonomyResult.data);
@@ -183,7 +187,8 @@ export default async function EntityWorkspace({
         </p>
       ) : null}
 
-      <WorkflowPanel data={data} grants={ctx.grants} canWithdraw={canWithdraw} worthChecking={checks} />
+      <WorkflowPanel data={data} grants={ctx.grants} canWithdraw={canWithdraw} worthChecking={checks}
+        models={blockingModels(parseStudioModels(modelsResult.data), e.id)} />
 
       {queue ? (
         <p className="mb-6 text-sm" data-testid="next-to-review">

@@ -165,7 +165,7 @@ const STEPS: Record<string, GuideStep> = {
     actions: [
       "Open the approved profile.",
       "Fill in \"What this version contains\".",
-      "Choose Publish.",
+      "Choose \"Publish version 1\" (or the next number). If the page names an unfinished 3D model instead, follow what it says, or drop the draft model.",
     ],
     done: "The public profile is live within about five minutes.",
   },

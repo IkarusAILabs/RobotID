@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  dropDraftModel,
   logCorrection,
   moveEntity,
   publishEntity,
@@ -9,6 +10,7 @@ import {
   withdrawEntity,
 } from "../../app/studio/entities/actions";
 import type { StaffGrant } from "../../lib/auth/staff";
+import type { BlockingModel } from "../../lib/studio/model-blockers";
 import type { StudioEntity } from "../../lib/studio/parse";
 import { REVIEW_STAGE_LABELS, checkFailureMessage } from "../../lib/studio/vocab";
 import {
@@ -42,14 +44,17 @@ export function WorkflowPanel({
   grants,
   canWithdraw,
   worthChecking,
+  models,
 }: {
   data: StudioEntity;
   grants: readonly StaffGrant[];
   canWithdraw: boolean;
   worthChecking: readonly string[];
+  /** 3D models that stop this profile from being published. */
+  models: readonly BlockingModel[];
 }) {
   const e = data.entity;
-  const next = nextStep(data, grants);
+  const next = nextStep(data, grants, models.length > 0);
   const turn = TURN[next.turn];
   const closed = e.status === "published" || e.status === "withdrawn";
   const nextVersion = !closed && e.live_version_no != null;
@@ -85,6 +90,8 @@ export function WorkflowPanel({
 
       <StepAction data={data} next={next} />
 
+      {!closed ? <ModelBlockers entityId={e.id} models={models} now={next.code === "finish_model"} /> : null}
+
       {!closed && worthChecking.length > 0 ? (
         <div className="mt-6" data-testid="worth-checking">
           <h3 className="mb-1 font-semibold">Worth checking before it is published</h3>
@@ -104,6 +111,44 @@ export function WorkflowPanel({
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** What each unfinished 3D model still needs, who can do it, and the way to publish without it. */
+function ModelBlockers({ entityId, models, now }: { entityId: string; models: readonly BlockingModel[]; now: boolean }) {
+  if (models.length === 0) return null;
+  return (
+    <div className={now ? "" : "mt-6"} data-testid="model-blockers">
+      <h3 className="mb-1 font-semibold">
+        {now ? "What its 3D model needs" : "Its 3D model will stop it from being published"}
+      </h3>
+      {models.map((m) => (
+        <div key={m.id} className="mb-4">
+          <ul className="mb-3 list-disc pl-6">
+            {m.problems.map((p) => (
+              <li key={p.what}>
+                {p.what} <strong>{p.mine ? "You can do this:" : "Someone else must do this:"}</strong> {p.fix}{" "}
+                <Link href={p.href}>{p.linkLabel}</Link>
+              </li>
+            ))}
+          </ul>
+          {m.draft ? (
+            <details>
+              <summary className="cursor-pointer font-medium">Or publish without this 3D model</summary>
+              <p className="mt-2 max-w-prose text-sm">
+                Dropping the draft changes nothing for readers, who cannot see it yet. It cannot be undone: to add the
+                model later, upload it and its 2D image again under 3D models.
+              </p>
+              <StudioForm action={dropDraftModel} submitLabel="Drop this draft model" submitClassName={dangerButton} className="mt-2"
+                testId="drop-model">
+                <input type="hidden" name="entityId" value={entityId} />
+                <input type="hidden" name="modelId" value={m.id} />
+              </StudioForm>
+            </details>
+          ) : null}
+        </div>
+      ))}
+    </div>
   );
 }
 

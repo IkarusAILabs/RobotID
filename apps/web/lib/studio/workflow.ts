@@ -155,6 +155,7 @@ export type StepCode =
   | "second"
   | "advance"
   | "changed"
+  | "finish_model"
   | "wait_publish"
   | "publish"
   | "live"
@@ -206,7 +207,12 @@ export function stagePassed(reviews: readonly Review[], stage: string): boolean 
   return reviews.some((r) => r.stage === stage && r.decision === "pass" && r.current === true);
 }
 
-export function nextStep(data: WorkflowData, grants: readonly StaffGrant[]): NextStep {
+export function nextStep(
+  data: WorkflowData,
+  grants: readonly StaffGrant[],
+  /** Whether an unfinished 3D model stops publishing (see model-blockers.ts). */
+  modelBlocks = false,
+): NextStep {
   const { entity: e, gate: g } = data;
   const counts = claimCounts(data.claims);
   const author = e.created_by_me === true;
@@ -330,6 +336,14 @@ export function nextStep(data: WorkflowData, grants: readonly StaffGrant[]): Nex
   }
 
   if (e.status === "approved") {
+    if (modelBlocks) {
+      return {
+        code: "finish_model",
+        turn: "you",
+        title: "Finish or drop its 3D model first",
+        body: "The profile itself is approved, but it cannot be published while a 3D model attached to it is unfinished.",
+      };
+    }
     return g.requires_second && !senior
       ? { code: "wait_publish", turn: "other", title: "A senior editor must publish it", body: "It needed a second approval, so only a senior editor can publish it." }
       : {

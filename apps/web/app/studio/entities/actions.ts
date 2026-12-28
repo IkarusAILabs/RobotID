@@ -352,6 +352,22 @@ export async function publishEntity(_previous: ActionResult, formData: FormData)
   redirect(entityPage(id, "published"));
 }
 
+/** Drops an unfinished draft model, so the profile can be published without it. */
+export async function dropDraftModel(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const modelId = text(formData, "modelId");
+  if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(modelId)) {
+    return { status: "error", message: "The model could not be found. Reload the page." };
+  }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_archive_model", { p_id: modelId });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  revalidatePath("/studio/models");
+  redirect(entityPage(id, "model-dropped"));
+}
+
 const CORRECTION_MAX = 1000;
 
 /** Reopens a published profile as a draft for its next version; optionally logs a correction. */
