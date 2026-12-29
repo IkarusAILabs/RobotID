@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (40 files, 932 assertions) |
+| `tests/*.sql` | pgTAP suites (41 files, 952 assertions) |
 
 ## What is implemented
 
@@ -184,6 +184,15 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - An assessment is part of the version hash and the published snapshot, so it needs the usual review. Any mode except `not_established` needs an approved, non-marketing claim of at least medium confidence, checked at submission. High autonomy must state its limits; a defence context takes no mode.
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
+
+## Importing a concept draft (DNX-01)
+
+Migration `20270117000001_concept_import.sql` (no new table) adds `studio_import_concept_draft(document, concept)` for editors.
+- **When:** the concept is approved for drafting, has the same code name as the file, and has no element, text, safeguard or panel yet. An import never overwrites work.
+- **What:** it records a snapshot of each source, then calls the same functions as the Studio's forms, so every rule applies and every quote is checked word for word. The importing editor is the author.
+- **All or nothing:** one transaction. An error names the part of the file (`import_failed: element “…” — cause`).
+- `sort_order` on `concept_elements`, `futures_mitigations` and `concept_panels` keeps the order of the file, because the rows of one import share a `created_at`.
+- 20 assertions in `tests/041_concept_import.sql`.
 
 ## Publishing concepts (STU-09, last slice)
 

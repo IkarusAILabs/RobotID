@@ -414,6 +414,62 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(conceptReview).toHaveCount(0);
   await expectNoAxeViolations(reviewer);
 
+  // DNX-01: a prepared draft fills another approved concept in one step.
+  const importName = `TEST IMPORT ${stamp.toUpperCase()}`;
+  await page.goto("/studio/concepts");
+  await proposal.getByLabel("Code name").fill(importName);
+  await proposal.getByLabel("Premise").fill("A made-up tent for the automated checks.");
+  await proposal.getByLabel("Sensitivity").selectOption("standard");
+  await proposal.getByLabel("Why it is worth doing").fill("It tries the import of a draft.");
+  await proposal.getByRole("button", { name: "Propose concept" }).click();
+  await done(page, "proposed");
+  await reviewer.goto("/studio/concepts");
+  const importDecision = reviewer.getByTestId("concepts").getByRole("article", { name: importName }).getByTestId("decide-concept");
+  await importDecision.getByLabel("Approve: it can be drafted").check();
+  await importDecision.getByLabel("Reason for your decision").fill("Good enough for the automated checks.");
+  await importDecision.getByRole("button", { name: "Record decision" }).click();
+  await done(reviewer, "approved");
+
+  await page.goto("/studio/concepts");
+  await page.getByTestId("concepts").getByRole("article", { name: importName }).getByRole("link", { name: "Work on its elements" }).click();
+  await page.getByRole("link", { name: "Import a prepared draft" }).click();
+  const draftFile = (name: string) => ({
+    name: "draft.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        format: "concept-draft-v1",
+        code_name: name,
+        sources: [{ key: "study", url: `https://example.test/tent-${stamp}`, title: "Tent study", publisher: "Test Lab", tier: "T1" }],
+        elements: [
+          { key: "opens", type: "capability_claim", tier: "research_demonstrated:trl_3_4", body: "A tent opened by itself.", source: "study", quote: "The tent opened by itself." },
+          { key: "club", type: "scenario_element", tier: "fictional", body: "The made-up Tent Club." },
+        ],
+        perspectives: { dream: { human_benefits: "People stay dry." } },
+        safeguards: [{ type: "engineering", response: "It stops when it is stuck.", actor: "Tent Club", exists_today: false }],
+        panels: [{ topic: "Why tents are slow", body: "Opening takes time and energy.", would_need: "More energy.", elements: ["opens"] }],
+      }),
+    ),
+  });
+  await page.getByLabel("Draft file (JSON)").setInputFiles(draftFile("TEST OTHER"));
+  await expect(page.getByText("This file is for TEST OTHER")).toBeVisible();
+  await page.getByLabel("Draft file (JSON)").setInputFiles(draftFile(importName));
+  const importForm = page.getByTestId("concept-import");
+  await expect(importForm).toContainText("sources 1, elements 2, safeguards 1, science panels 1");
+  await expectNoAxeViolations(page);
+  await importForm.getByRole("button", { name: "Import this draft" }).click();
+  await expect(importForm.getByRole("alert")).toContainText("Read “Tent study” and find its quotes");
+  await importForm.getByLabel("I read this page and found its quotes").check();
+  await importForm.getByLabel("Text of the page").fill("Tent study. The tent stayed closed.");
+  await importForm.getByRole("button", { name: "Import this draft" }).click();
+  await expect(importForm.getByRole("alert")).toContainText("not word for word in the text you pasted");
+  await importForm.getByLabel("Text of the page").fill("Tent study. The tent opened by itself. It took a while.");
+  await importForm.getByRole("button", { name: "Import this draft" }).click();
+  await done(page, "imported");
+  await expect(elements).toHaveCount(2);
+  await expect(elements.first()).toContainText("The tent opened by itself.");
+  await expect(page.getByRole("link", { name: "Import a prepared draft" })).toHaveCount(0);
+
   // A second senior editor approves it, records the signed external review and publishes it.
   const thirdContext = await browser.newContext();
   const third = await thirdContext.newPage();

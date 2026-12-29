@@ -11,6 +11,7 @@ import {
   canBeBasis,
   ELEMENT_TYPE_OPTIONS,
   gapText,
+  isEmptyDraft,
   optionLabel,
   parseConceptDraft,
   PERSPECTIVE_OPTIONS,
@@ -27,6 +28,7 @@ export const metadata: Metadata = { title: "Concept · Studio", robots: { index:
 const DONE: Record<string, string> = {
   "element-saved": "Element saved.",
   "element-deleted": "Element deleted.",
+  imported: "Draft imported. Read every part before you submit it.",
 };
 
 type Options = { value: string; label: string }[];
@@ -107,6 +109,11 @@ function Workspace({ concept: c, sources }: { concept: ConceptDraft; sources: Op
         </p>
       </section>
 
+      {isEmptyDraft(c) ? (
+        <p className="mb-6">
+          <Link href={`/studio/concepts/${c.id}/import`}>Import a prepared draft</Link>, if you have its file.
+        </p>
+      ) : null}
       <p className="mb-6">
         <Link href={`/studio/concepts/${c.id}/perspectives`}>Dream, Nightmare and Dual use texts, and safeguards</Link>
         {c.text_gaps ? (c.text_gaps.length === 0 ? " (complete)" : ` (${c.text_gaps.length} missing)`) : ""}
