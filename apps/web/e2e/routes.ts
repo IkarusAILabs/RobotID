@@ -10,6 +10,7 @@ export const ROUTES = [
   "/explore",
   "/dreams-nightmares",
   "/dreams-nightmares/safeguards",
+  "/dreams-nightmares/foundations",
   "/journey",
   "/ready",
   "/academy",
