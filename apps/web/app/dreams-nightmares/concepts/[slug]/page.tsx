@@ -16,6 +16,7 @@ import {
   type PublishedImage,
 } from "../../../../lib/dreams/concepts";
 import { TierLegend } from "../../../../components/TierLegend";
+import { FOUNDATIONS_PATH } from "../../../../lib/dreams/foundations";
 import { LABEL_GUIDE_PATH } from "../../../../lib/dreams/labels";
 import { SAFEGUARDS_PATH } from "../../../../lib/dreams/safeguards";
 import { loadConcept } from "../../../../lib/dreams/load";
@@ -85,6 +86,9 @@ export default async function ConceptPage({ params }: { params: Promise<{ slug: 
             <ElementItem key={e.id} element={e} all={c.elements} />
           ))}
         </ul>
+        <p className="mt-4">
+          <Link href={`${FOUNDATIONS_PATH}#${c.slug}`}>See only the real technology behind it</Link>
+        </p>
       </section>
 
       {PERSPECTIVES.map((p) => (

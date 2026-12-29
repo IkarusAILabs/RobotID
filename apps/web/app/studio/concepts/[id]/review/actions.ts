@@ -7,6 +7,7 @@ import { getSessionContext } from "../../../../../lib/auth/session";
 import { checkConceptReview, isReviewStage } from "../../../../../lib/studio/concept-review";
 import { checkExternalReview } from "../../../../../lib/studio/external-review";
 import { conceptPath } from "../../../../../lib/dreams/concepts";
+import { FOUNDATIONS_PATH } from "../../../../../lib/dreams/foundations";
 import { SAFEGUARDS_PATH } from "../../../../../lib/dreams/safeguards";
 import { SLUG_PATTERN, UUID_PATTERN } from "../../../../../lib/studio/parse";
 import { studioErrorMessage } from "../../../../../lib/studio/vocab";
@@ -87,6 +88,7 @@ export async function reopenConcept(_previous: ActionResult, formData: FormData)
 function refreshSite(slug: string) {
   revalidatePath("/dreams-nightmares");
   revalidatePath(SAFEGUARDS_PATH);
+  revalidatePath(FOUNDATIONS_PATH);
   if (!SLUG_PATTERN.test(slug)) return;
   revalidatePath(conceptPath(slug));
   revalidatePath(`${conceptPath(slug)}/card`);

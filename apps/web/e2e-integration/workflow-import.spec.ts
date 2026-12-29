@@ -536,6 +536,17 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await visitor.getByLabel("Kind of safeguard").selectOption("international");
   await expect(visitor.getByText("Choose another kind, or show all.")).toBeVisible();
 
+  // DNM-07: only its real element is a foundation, with its source.
+  const foundations = visitor.getByTestId("concept-foundations").filter({ has: visitor.getByRole("heading", { name: `Behind ${codeName}` }) });
+  await expect(async () => {
+    await visitor.goto("/dreams-nightmares/foundations");
+    await expect(foundations).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(foundations.getByRole("listitem")).toHaveCount(1);
+  await expect(foundations.getByRole("heading", { name: "An arm that carries 12 kg." })).toBeVisible();
+  await expect(foundations.getByRole("link", { name: "Test data sheet" })).toBeVisible();
+  await expectNoAxeViolations(visitor);
+
   // Withdrawn, it is gone, and so is its image.
   await third.getByText("Take it off the site").click();
   await third.getByLabel("Why it is withdrawn").fill("The automated checks are done with it.");
@@ -543,7 +554,9 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await done(third, "withdrawn");
   await expect.poll(async () => (await visitor.request.get(publicUrl)).status(), { timeout: 30_000 }).toBe(404);
   expect((await visitor.request.get(pictureUrl)).status()).toBe(404);
-  await expect.poll(async () => (await (await visitor.request.get("/dreams-nightmares/safeguards")).text()).includes(codeName), { timeout: 30_000 }).toBe(false);
+  for (const list of ["safeguards", "foundations"]) {
+    await expect.poll(async () => (await (await visitor.request.get(`/dreams-nightmares/${list}`)).text()).includes(codeName), { timeout: 30_000 }).toBe(false);
+  }
   await visitorContext.close();
   await thirdContext.close();
   await context.close();

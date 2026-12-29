@@ -8,6 +8,7 @@ import {
   FictionBanner,
 } from "@platform/ui";
 import { conceptPath, imageSrc, plainPremise, type ConceptCard } from "../../lib/dreams/concepts";
+import { FOUNDATIONS_PATH } from "../../lib/dreams/foundations";
 import { LABEL_GUIDE_PATH, TIER_GUIDE } from "../../lib/dreams/labels";
 import { SAFEGUARDS_PATH } from "../../lib/dreams/safeguards";
 import { loadConceptCards } from "../../lib/dreams/load";
@@ -129,6 +130,9 @@ export default async function DreamsNightmaresPage() {
         </ul>
         <p className="mt-4">
           <a href={LABEL_GUIDE_PATH}>How we label futures and fiction</a>
+        </p>
+        <p className="mt-2">
+          <Link href={FOUNDATIONS_PATH}>Technology foundations: the real research behind the fiction</Link>
         </p>
       </section>
 

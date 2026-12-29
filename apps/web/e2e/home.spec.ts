@@ -314,6 +314,15 @@ test("the safeguards index is one step from the hub and says when it is empty (D
   await expect(page.getByText("There are none to show yet.")).toBeVisible();
 });
 
+test("technology foundations are one step from the hub (DNM-07)", async ({ page }) => {
+  await page.goto("/dreams-nightmares");
+  await page.getByRole("link", { name: "Technology foundations" }).click();
+  await expect(page).toHaveURL(/\/dreams-nightmares\/foundations$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Technology foundations" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
+  await expect(page.getByText("There are none to show yet.")).toBeVisible();
+});
+
 test("Future Robotics leads to Dreams & Nightmares", async ({ page, request }) => {
   const response = await request.get("/future-robotics", { maxRedirects: 0 });
   expect(response.status()).toBe(308);

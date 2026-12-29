@@ -119,7 +119,7 @@ pnpm lint && pnpm typecheck && pnpm test
 
 - **Built:** the evidence record and Studio with four-eyes review; 24 published robot profiles with version history; the Robotics Universe with search, Compare and connections; the Observatory; the 3D explorer; the Readiness Academy with assessed checks and scored case studies; accounts and data rights; and the engineering base (CI gates, performance budgets, logs, live-site checks and release gates).
 - **Now, mostly review work:** 26 more prepared profiles to import and review; the first autonomy assessments, once their definitions are approved; licence reviews for the first real-robot 3D models; and independent sources to set beside the makers' own claims.
-- **Next:** Decide-level checks and calibration of pass marks, ranks and badges; more case studies; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review).
+- **Next:** calibration of pass marks, ranks and badges; more case studies; **Home and personal safety** (after counsel review) and **Conflict and security** (after policy review).
 - **Before a formal public release:** the production database, a counsel-reviewed privacy notice and terms, the naming check and an independent accessibility audit.
 - **Then:** the remaining Academy paths, and *Dreams & Nightmares*: the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
 

@@ -37,6 +37,7 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/explore", changeFrequency: "monthly", priority: 0.8 },
   { path: "/dreams-nightmares", changeFrequency: "weekly", priority: 0.7 },
   { path: "/dreams-nightmares/safeguards", changeFrequency: "weekly", priority: 0.5 },
+  { path: "/dreams-nightmares/foundations", changeFrequency: "weekly", priority: 0.5 },
   { path: "/journey", changeFrequency: "monthly", priority: 0.6 },
   { path: "/methods", changeFrequency: "monthly", priority: 0.5 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },
