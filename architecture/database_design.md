@@ -131,7 +131,7 @@ The product's hard rules become database invariants, so they cannot depend on ed
 | `workflow_status` | `proposal`, `creation_approval`, `draft`, `automated_checks`, `editorial_review`, `policy_review`, `second_approval`, `external_review`, `approved`, `published`, `due_for_review`, `superseded`, `rejected`, `withdrawn` | IA review workflow + DNX §10 state machine ("Corrected" is an event in `corrections`, not a status) |
 | `review_stage` | `automated_checks`, `creation_approval`, `editorial`, `policy`, `uplift_test`, `second_approval`, `external`, `asset`, `red_team`, `merge`, `claim` | IA; DNX §10 gates; PDC §11 |
 | `review_decision` | `accept`, `edit`, `reject`, `defer`, `changes_requested`, `pass`, `fail`, `unsure` | RED (`accept/edit/reject/defer`); DNX uplift ("unsure" escalates) |
-| `policy_flag` | `sensitive_system_no_3d`, `policy_level_only`, `defence_variant`, `second_approval_required`, `content_note`, `info_hazard_reviewed`, `fictional_concept`, `ai_generated_media`, `concept_3d_restricted` | IIA; DNX §3.1 (`concept_3d_restricted`, Rev 2.3) |
+| `policy_flag` | `sensitive_system_no_3d`, `policy_level_only`, `defence_variant`, `second_approval_required`, `content_note`, `info_hazard_reviewed`, `fictional_concept`, `ai_generated_media`, `concept_3d_restricted`, `external_review_required` | IIA; DNX §3.1 (`concept_3d_restricted`, Rev 2.3); STU-14 (`external_review_required`) |
 | `licence_status` | `incomplete`, `complete`, `under_counsel_review`, `rejected` | [DB-Proposal] from IIA #12 field list |
 | `fidelity_label` | `genuine_model`, `derived_from_open_model`, `illustrative_asset` | Brief §12; IA |
 | `futures_class` | `projected`, `probable`, `plausible`, `possible`, `wildcard` | Brief §9 |
@@ -1607,7 +1607,7 @@ create type content.content_kind     as enum ('entity','claim','autonomy_assessm
   'lesson','quiz','question','badge','special_achievement','rubric_criterion','signposting_resource');
 create type content.policy_flag      as enum ('sensitive_system_no_3d','policy_level_only','defence_variant',
   'second_approval_required','content_note','info_hazard_reviewed','fictional_concept','ai_generated_media',
-  'concept_3d_restricted');
+  'concept_3d_restricted','external_review_required');
 create type content.trl_band         as enum ('trl_8_9','trl_5_7','trl_3_4','trl_1_2_or_nd');
 create type content.perspective      as enum ('dream','nightmare','dual_use');
 create type content.valence          as enum ('dream','nightmare','mixed');
