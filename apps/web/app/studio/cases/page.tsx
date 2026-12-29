@@ -8,7 +8,7 @@ import { TextArea } from "../../../components/studio/fields";
 import { card, notice, secondaryButton } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { DECISION_TYPE_TEXT } from "../../../lib/cases/studies";
-import { importCaseStudies, withdrawCaseStudy } from "./actions";
+import { featureCaseStudy, importCaseStudies, withdrawCaseStudy } from "./actions";
 
 export const metadata: Metadata = { title: "Case studies · Studio", robots: { index: false, follow: false } };
 
@@ -20,6 +20,8 @@ const RowsSchema = z.array(
     decision_type: z.enum(CASE_DECISION_TYPE_VALUES),
     minutes: z.number().int(),
     version: z.number().int(),
+    // Absent until migration 20270107000001 is applied: the site and the database deploy separately.
+    featured: z.boolean().optional(),
   }),
 );
 
@@ -53,6 +55,16 @@ export default async function StudioCasesPage({ searchParams }: { searchParams: 
           The case is off the site. Readers keep the results they already have.
         </p>
       ) : null}
+      {done === "featured" ? (
+        <p role="status" className={notice}>
+          The case is now on the <Link href="/">home page</Link>. It replaces any case featured before.
+        </p>
+      ) : null}
+      {done === "unfeatured" ? (
+        <p role="status" className={notice}>
+          No case is featured on the home page now. Readers can still open the case.
+        </p>
+      ) : null}
       {error ? <p className={notice}>The case studies could not be loaded. Reload the page to try again.</p> : null}
 
       <section aria-labelledby="cases-title" className="mb-10">
@@ -65,14 +77,25 @@ export default async function StudioCasesPage({ searchParams }: { searchParams: 
             <li key={r.slug} className={card}>
               <p className="text-sm text-ink-secondary">
                 {DECISION_TYPE_TEXT[r.decision_type]} · about {r.minutes} minutes · version {r.version} · {r.status}
+                {r.featured ? " · on the home page" : ""}
               </p>
               <h3 className="text-lg font-semibold">
                 {r.status === "published" ? <Link href={`/case-studies/${r.slug}`}>{r.title}</Link> : r.title}
               </h3>
               {canManage && r.status === "published" ? (
-                <StudioForm action={withdrawCaseStudy} submitLabel={`Withdraw “${r.title}”`} submitClassName={secondaryButton}>
-                  <input type="hidden" name="slug" value={r.slug} />
-                </StudioForm>
+                <div className="flex flex-wrap gap-3">
+                  <StudioForm
+                    action={featureCaseStudy}
+                    submitLabel={r.featured ? `Stop featuring “${r.title}”` : `Feature “${r.title}” on the home page`}
+                    submitClassName={secondaryButton}
+                  >
+                    <input type="hidden" name="slug" value={r.slug} />
+                    <input type="hidden" name="featured" value={r.featured ? "no" : "yes"} />
+                  </StudioForm>
+                  <StudioForm action={withdrawCaseStudy} submitLabel={`Withdraw “${r.title}”`} submitClassName={secondaryButton}>
+                    <input type="hidden" name="slug" value={r.slug} />
+                  </StudioForm>
+                </div>
               ) : null}
             </li>
           ))}

@@ -45,6 +45,22 @@ export function parseCaseSummaries(raw: unknown): CaseSummary[] {
   return parsed.success ? parsed.data : [];
 }
 
+const FeaturedSchema = z.object({
+  slug: z.string().regex(CASE_SLUG),
+  title: z.string(),
+  summary: z.string(),
+  decision_type: z.enum(CASE_DECISION_TYPE_VALUES),
+  minutes: z.number().int(),
+  has_content_note: z.boolean(),
+});
+export type FeaturedCase = z.infer<typeof FeaturedSchema>;
+
+/** The case an editor chose for the home page. Null when there is none. */
+export function parseFeaturedCase(raw: unknown): FeaturedCase | null {
+  const parsed = FeaturedSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
 const ScoresSchema = z.object({
   scored_at: z.string().nullable(),
   scores: z.array(z.object({ criterion: RubricCriterionSchema, stage_id: z.string(), level: RubricLevelNoSchema })).min(1),

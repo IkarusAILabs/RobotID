@@ -186,6 +186,7 @@ export function studioErrorMessage(error: unknown): string {
     [/^licence_not_found/, "The licence record could not be found. Reload the page."],
     [/^spdx_not_allowed/, "Choose a licence from the list."],
     [/^invalid_sha256/, "Give the 64-character SHA-256 of the licence file."],
+    [/^case_not_found/, "This case is not published. Reload the page."],
     [/^model_not_found/, "The model could not be found. Reload the page."],
     [/^model_locked/, "Only a draft model can change. Take it off the profile and upload it again to change it."],
     [/^over_budget/, "The model is over the device budget, so the budget check cannot pass. Reduce it and upload it again."],

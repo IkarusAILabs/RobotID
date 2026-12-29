@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CaseChoicesSchema, parseCaseFeedback, parseCaseStudy, parseCaseSummaries, saveReflectionFailure, submitCaseFailure } from "./studies";
+import { CaseChoicesSchema, parseCaseFeedback, parseCaseStudy, parseCaseSummaries, parseFeaturedCase, saveReflectionFailure, submitCaseFailure } from "./studies";
 
 const definition = {
   caseId: "sample-case",
@@ -41,6 +41,20 @@ describe("scored case studies", () => {
     expect(parseCaseStudy({ ...raw, definition: { ...definition, scoringKey: [] } })).toBeNull();
     expect(parseCaseStudy(null)).toBeNull();
     expect(parseCaseSummaries("nonsense")).toEqual([]);
+  });
+
+  it("reads the featured case, or none", () => {
+    const featured = {
+      slug: "sample-case",
+      title: "Sample case",
+      summary: "A sample.",
+      decision_type: "safety",
+      minutes: 5,
+      has_content_note: true,
+    };
+    expect(parseFeaturedCase(featured)).toEqual(featured);
+    expect(parseFeaturedCase(null)).toBeNull();
+    expect(parseFeaturedCase({ ...featured, slug: "../profile" })).toBeNull();
   });
 
   it("links a decision to a published claim, and drops one without a source", () => {

@@ -116,6 +116,9 @@ isOneToOne: false
 "export_my_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"featured_case_study":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "find_account_by_email":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -257,6 +260,9 @@ isOneToOne: false
                            },
 "studio_error_reports":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_feature_case_study":
+{ Args: { "p_featured": boolean,"p_slug": string }; Returns: boolean
                            },
 "studio_import_assessed_checks":
 { Args: { "p_import": Json }; Returns: number

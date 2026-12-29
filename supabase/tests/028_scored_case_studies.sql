@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(40);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -191,7 +191,7 @@ select ok((select jsonb_array_length(v -> 'case_studies') = 1 and v::text !~ 'ac
   'the export has the attempt without the key');
 reset role;
 
--- 31-33: a changed case is a new version; versions are immutable; withdrawal
+-- 31-40: a changed case is a new version; versions are immutable; the featured case; withdrawal
 select pg_temp.act_as('00000000-0000-4000-8000-000000002803');
 set local role authenticated;
 select public.studio_import_case_studies(jsonb_set((select v from t where k = 'import'),
@@ -199,10 +199,34 @@ select public.studio_import_case_studies(jsonb_set((select v from t where k = 'i
 select is((public.case_study('test-case-028') -> 'definition' ->> 'version')::int, 2, 'a changed case gets a new version');
 reset role;
 select throws_ok($$update content.case_study_versions set version = 9$$, 'P0001', null, 'versions cannot be changed');
+select pg_temp.act_as('00000000-0000-4000-8000-000000002801');
+set local role authenticated;
+select throws_ok($$select public.studio_feature_case_study('test-case-028', true)$$, '42501', null,
+  'an editor cannot feature a case');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000002803');
+set local role authenticated;
+select throws_ok($$select public.studio_feature_case_study('no-such-case', true)$$, 'P0002', null,
+  'only a published case can be featured');
+select public.studio_import_case_studies(jsonb_set((select v from t where k = 'import'),
+  '{cases,0,slug}', '"test-case-028b"'));
+select public.studio_feature_case_study('test-case-028b', true);
+select public.studio_feature_case_study('test-case-028', true);
+select is((select count(*) from jsonb_array_elements(public.studio_case_studies()) c where (c ->> 'featured')::boolean),
+  1::bigint, 'featuring a case replaces the one before');
+reset role;
+select pg_temp.act_as(null);
+set local role anon;
+select is(public.featured_case_study() ->> 'slug', 'test-case-028', 'anyone can read the featured case');
+select ok(public.featured_case_study()::text !~ 'stages|scoring|acceptableItemIds', 'without its stages or key');
+reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000002803');
 set local role authenticated;
 select public.studio_withdraw_case_study('test-case-028');
 select ok(public.case_study('test-case-028') is null, 'a withdrawn case is off the site');
+select ok(public.featured_case_study() is null, 'and is no longer featured');
+select public.studio_import_case_studies((select v from t where k = 'import'));
+select ok(public.featured_case_study() is null, 'importing it again does not feature it again');
 reset role;
 
 select * from finish();

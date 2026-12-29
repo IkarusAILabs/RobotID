@@ -21,6 +21,7 @@ test("home leads with readiness and is honest about what is published", async ({
   await expect(page.getByTestId("profile-card")).toHaveCount(0);
   await expect(page.getByTestId("home-daily-question")).toHaveCount(0);
   await expect(page.getByTestId("home-upkeep")).toHaveCount(0);
+  await expect(page.getByTestId("home-featured-case")).toHaveCount(0);
 });
 
 test("the continue-learning card is only for a signed-in browser", async ({ page, context, baseURL }) => {
