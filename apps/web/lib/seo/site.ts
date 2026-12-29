@@ -43,6 +43,7 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/corrections", changeFrequency: "weekly", priority: 0.3 },
   { path: "/accessibility", changeFrequency: "monthly", priority: 0.3 },
   { path: "/licences", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/licences/open-source", changeFrequency: "monthly", priority: 0.1 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.2 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.2 },
 ];
