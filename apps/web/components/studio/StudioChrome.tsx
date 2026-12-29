@@ -14,6 +14,7 @@ export type StudioPath =
   | "/studio/lessons"
   | "/studio/checks"
   | "/studio/cases"
+  | "/studio/concepts"
   | "/studio/models"
   | "/studio/admin/roles"
   | "/studio/admin/accounts"
@@ -43,6 +44,7 @@ export function StudioChrome({
     { href: "/studio/lessons", label: "Lesson checks" },
     { href: "/studio/checks", label: "Assessed checks" },
     { href: "/studio/cases", label: "Case studies" },
+    { href: "/studio/concepts", label: "Concepts" },
     { href: "/studio/models", label: "3D models" },
     ...(admin
       ? [

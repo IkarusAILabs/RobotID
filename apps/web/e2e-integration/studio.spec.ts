@@ -125,6 +125,7 @@ test("(f) admin at aal2 sees the staff directory and the grant form; confirm dia
   await page.getByLabel("Email address of an existing account").fill(ACCOUNTS.seniorEditor);
   await page.getByLabel("Role", { exact: true }).selectOption("senior_editor");
   await page.getByRole("checkbox", { name: "Policy review" }).check();
+  await page.getByRole("checkbox", { name: "Creation approval" }).check();
   await page.getByRole("button", { name: "Grant role" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm role change" });
   await expect(dialog).toBeVisible();
@@ -135,7 +136,7 @@ test("(f) admin at aal2 sees the staff directory and the grant form; confirm dia
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Grant role" })).toBeFocused();
 
-  // Confirming saves (same role and capability as the seed, so the data is unchanged).
+  // Confirming saves (same role and capabilities as the seed, so the data is unchanged).
   await page.getByRole("button", { name: "Grant role" }).click();
   await dialog.getByRole("button", { name: "Yes, change role" }).click();
   await expect(page).toHaveURL(/\/studio\/admin\/roles\?done=granted$/);

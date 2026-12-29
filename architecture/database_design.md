@@ -896,6 +896,8 @@ Publish checks [IA automated checks; Brief §9 rules 1–8]: ≥ 1 `futures_labe
 
 There is **no `fiction_label` column**: "SPECULATIVE CONCEPT — FICTIONAL" is a system constant emitted by `public.concepts` and the UI, so no editor can alter it [DNX §3.1]. No evidence-profile columns (no autonomy, deployment status, maturity) [DL75]. Insert trigger adds `fictional_concept` and `second_approval_required` flags (both uncleareable). Publish checks by `development_level` (§10.7).
 
+**Built (STU-08, 2026-12-29):** the proposal and approval part of this table, plus `proposal_rationale text NN` for the proposer's reasons. The remaining columns and the `public.concepts` view come with STU-09 and STU-10.
+
 #### `content.concept_perspectives` [IIA]
 `id` PK · `concept_id` NN FK CASCADE · `perspective perspective NN` · `valence valence NN` (GENERATED: dream→dream, nightmare→nightmare, dual_use→mixed [DNX §3.2]) · `sections_json jsonb NN` (required section keys per perspective, DNX §6.2; CHECK keys present at publish) · `companion_section text NN` ("What could go wrong, and who is left out?" / mitigations + "What you can do" / "Who benefits, who bears the risk") · `who_benefits text N` · `who_bears_risk text N` · `content_note text N` · `second_approval_review_id uuid N` · + workflow, + audit. UNIQUE `(concept_id, perspective)`. Publish: all three perspectives present; NIGHTMARE ⇒ ≥ 1 mitigation with actor + `content_note` where `hazard_sensitivity <> 'standard'`; DUAL_USE ⇒ `who_benefits` and `who_bears_risk` non-null.
 

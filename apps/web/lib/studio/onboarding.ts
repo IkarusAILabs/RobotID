@@ -58,6 +58,7 @@ const STEPS: Record<string, GuideStep> = {
       "Send an admin the email address you signed up with.",
       "Ask for the role you need: editor or senior editor.",
       "If you will review military or security profiles, also ask for the policy review capability.",
+      "If you will decide which fictional concepts are drafted, ask for the creation approval capability.",
     ],
     done: "You can open this guide, so your role is active.",
     tip: "You can't change your own role, and each person has one active role at a time.",
