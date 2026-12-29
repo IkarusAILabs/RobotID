@@ -238,6 +238,9 @@ isOneToOne: false
 "studio_claim_capabilities":
 { Args: { "p_entity_id": string }; Returns: Json
                            },
+"studio_concept":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "studio_concepts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -249,6 +252,9 @@ isOneToOne: false
                            },
 "studio_delete_claim":
 { Args: { "p_claim_id": string }; Returns: undefined
+                           },
+"studio_delete_concept_element":
+{ Args: { "p_element_id": string }; Returns: undefined
                            },
 "studio_delete_member_document":
 { Args: { "p_slug": string }; Returns: boolean
@@ -332,6 +338,9 @@ isOneToOne: false
                            },
 "studio_save_capability_node":
 { Args: { "p_description": string,"p_name": string,"p_slug": string }; Returns: undefined
+                           },
+"studio_save_concept_element":
+{ Args: { "p_concept_id": string,"p_element_id"?: string,"p_fields": Json }; Returns: string
                            },
 "studio_save_entity":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string

@@ -86,6 +86,11 @@ function ConceptItem({ concept: c, canDecide }: { concept: Concept; canDecide: b
           ))}
         </ul>
       ) : null}
+      {c.status === "draft" ? (
+        <p className="mb-3">
+          <Link href={`/studio/concepts/${c.id}`}>Work on its elements</Link>
+        </p>
+      ) : null}
       {waiting && canDecide && !c.mine ? <DecisionForm concept={c} /> : null}
       {waiting && canDecide && c.mine ? (
         <p className="mb-3">You proposed or changed this, so another editorial lead must decide.</p>

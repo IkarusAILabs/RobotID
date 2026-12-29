@@ -17,15 +17,15 @@ import {
  * live maker pages. The file's two sources disagree about the payload, so the published page
  * must show both values (CAT-05). It also needs an external review (STU-14), is then flagged
  * 2D only (STU-11), and is withdrawn at the end. Uses a made-up test robot, never a prepared
- * profile of a real maker. The same two people then try a concept proposal (STU-08). Named to
- * run after studio.spec.ts, which signs the editor in first.
+ * profile of a real maker. The same two people then try a concept proposal (STU-08) and its
+ * elements (STU-09). Named to run after studio.spec.ts, which signs the editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
   page,
   browser,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(360_000);
   const stamp = Date.now().toString(36);
   const slug = `test-import-${stamp}`;
   const file = (quote: string) =>
@@ -248,5 +248,36 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await decision.getByRole("button", { name: "Record decision" }).click();
   await done(reviewer, "approved");
   await expect(theirs).toContainText("Approved for drafting");
+
+  // STU-09: the approved concept gets elements. Fiction needs no source; a real part does, word for word.
+  await page.goto("/studio/concepts");
+  await mine.getByRole("link", { name: "Work on its elements" }).click();
+  const add = page.getByTestId("add-element");
+  const elements = page.getByTestId("concept-elements").getByRole("article");
+  await add.getByLabel("Element", { exact: true }).fill("A made-up lamp.");
+  await add.getByLabel("What it is", { exact: true }).selectOption("component");
+  await add.getByRole("button", { name: "Add element" }).click();
+  await expect(add.getByText("Choose how real it is.").first()).toBeVisible();
+  await expectNoAxeViolations(page);
+  await add.getByLabel("How real it is").selectOption("fictional");
+  await add.getByRole("button", { name: "Add element" }).click();
+  await done(page, "element-saved");
+  await expect(page.getByRole("article", { name: "A made-up lamp." }).locator("[data-tier=FIC]")).toBeVisible();
+  await expect(add.getByLabel("Element", { exact: true })).toHaveValue("");
+
+  const sheet = await add.getByLabel("Source", { exact: true }).locator("option", { hasText: "Test data sheet" }).first().getAttribute("value");
+  await add.getByLabel("Element", { exact: true }).fill("An arm that carries 12 kg.");
+  await add.getByLabel("What it is", { exact: true }).selectOption("capability_claim");
+  await add.getByLabel("How real it is").selectOption("research_demonstrated:trl_5_7");
+  await add.getByLabel("Source", { exact: true }).selectOption(sheet ?? "");
+  await add.getByLabel("Quote", { exact: true }).fill("Payload: 13 kg");
+  await add.getByRole("button", { name: "Add element" }).click();
+  await expect(add.getByRole("alert")).toContainText("not word-for-word in the source text");
+  await add.getByLabel("Quote", { exact: true }).fill("Payload: 12 kg");
+  await add.getByRole("button", { name: "Add element" }).click();
+  await expect(elements).toHaveCount(2);
+  await expect(page.getByRole("article", { name: "An arm that carries 12 kg." }).getByRole("link", { name: "Test data sheet" })).toBeVisible();
+  await expect(page.getByTestId("concept-gaps")).toContainText("at least six elements. It has 2.");
+  await expectNoAxeViolations(page);
   await context.close();
 });
