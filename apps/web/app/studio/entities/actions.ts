@@ -347,7 +347,10 @@ export async function publishEntity(_previous: ActionResult, formData: FormData)
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
   refreshPublicPages();
-  if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
+  if (SLUG_PATTERN.test(slug)) {
+    revalidatePath(`/universe/${slug}`);
+    revalidatePath(`/universe/${slug}/card`);
+  }
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "published"));
 }
@@ -425,7 +428,10 @@ export async function withdrawEntity(_previous: ActionResult, formData: FormData
   if (error) return { status: "error", message: studioErrorMessage(error) };
   const slug = text(formData, "slug");
   refreshPublicPages();
-  if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
+  if (SLUG_PATTERN.test(slug)) {
+    revalidatePath(`/universe/${slug}`);
+    revalidatePath(`/universe/${slug}/card`);
+  }
   revalidatePath(entityPage(id));
   redirect(entityPage(id, "withdrawn"));
 }

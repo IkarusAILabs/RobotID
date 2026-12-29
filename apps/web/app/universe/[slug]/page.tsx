@@ -8,7 +8,9 @@ import { isSoftwareClaim, propertyLabel } from "../../../lib/profile/properties"
 import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
-import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
+import { loadProfile } from "../../../lib/profile/load";
+import { cardAlt, cardPath, shareCard } from "../../../lib/profile/share-card";
+import { claimValueText, evidenceMix, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { AutonomySection } from "../../../components/universe/AutonomySection";
 import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
@@ -29,46 +31,9 @@ import { FIDELITY_LABELS, licenceAnchor } from "../../../lib/models/records";
 /** Static with periodic regeneration; publishing also revalidates this path. */
 export const revalidate = 300;
 
-interface PublicViewClient {
-  from(view: "evidence_profiles"): {
-    select(columns: string): {
-      eq(column: string, value: string): {
-        maybeSingle(): PromiseLike<{ data: unknown; error: unknown }>;
-      };
-    };
-  };
-}
-
 interface PublicRpcClient {
   rpc(fn: "profile_history" | "profile_source_types", args: { p_slug: string }): PromiseLike<{ data: unknown; error: unknown }>;
 }
-
-interface Loaded {
-  profile: ProfileSnapshot;
-  versionNo: number | null;
-  publishedOn: string | null;
-}
-
-const loadProfile = cache(async (slug: string): Promise<Loaded | null> => {
-  if (!SLUG_PATTERN.test(slug)) return null;
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return null;
-  const client = supabase as unknown as PublicViewClient;
-  const { data, error } = await client
-    .from("evidence_profiles")
-    .select("slug, version_no, published_at, snapshot_json")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (error || !data || typeof data !== "object") return null;
-  const row = data as { version_no?: unknown; published_at?: unknown; snapshot_json?: unknown };
-  const profile = parseProfileSnapshot(row.snapshot_json);
-  if (!profile) return null;
-  return {
-    profile,
-    versionNo: typeof row.version_no === "number" ? row.version_no : null,
-    publishedOn: typeof row.published_at === "string" ? row.published_at.slice(0, 10) : null,
-  };
-});
 
 /** The published versions, newest first; empty when they cannot be read, so the page still renders. */
 async function loadHistory(slug: string): Promise<ProfileVersion[]> {
@@ -108,6 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/universe/${loaded.profile.slug}`,
     siteName: brand.productName,
     type: "article",
+    image: { url: cardPath(slug, loaded.versionNo), alt: cardAlt(shareCard(loaded.profile)), width: 1200, height: 630 },
   });
 }
 
@@ -353,6 +319,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           {publishedLong ? `, published ${publishedLong}` : ""}. Published versions are never edited in place.{" "}
           See the <Link href="/corrections">corrections log</Link>, or{" "}
           <Link href={`/corrections/report?profile=${p.slug}`}>report an error on this profile</Link>.
+        </p>
+        <p className="mt-2">
+          Sharing this profile? Links to it show{" "}
+          <a href={cardPath(p.slug, versionNo)} data-testid="share-card-link">
+            this image card
+          </a>
+          , with the maturity label and the non-affiliation note.
         </p>
       </footer>
     </article>

@@ -61,18 +61,21 @@ export function pageMetadata({
   path,
   siteName,
   type = "website",
+  image,
 }: {
   title: string;
   description: string;
   path: string;
   siteName: string;
   type?: "website" | "article";
+  /** The page's own social card; without one it uses app/opengraph-image.tsx. */
+  image?: { url: string; alt: string; width: number; height: number };
 }) {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { type, siteName, locale: "en_GB", title, description, url: path },
-    twitter: { card: "summary_large_image" as const, title, description },
+    openGraph: { type, siteName, locale: "en_GB", title, description, url: path, ...(image ? { images: [image] } : {}) },
+    twitter: { card: "summary_large_image" as const, title, description, ...(image ? { images: [image] } : {}) },
   };
 }
