@@ -937,6 +937,8 @@ HE rule: deferred constraint trigger requires ≥ 1 `concept_element_extrapolati
 #### `content.concept_panels` [DNX §3.2, §6.3 — not in IIA list; GAP → §20 D13]
 `id` PK · `concept_id` NN · `topic NN` · `body NN` (≤ 200 words CHECK) · `what_would_have_to_be_true text NN` · `diagram_concept_asset_id uuid N` · `cited_element_ids uuid[] NN` · `display_order smallint NN` · + workflow, + audit. Publish: ≥ 1 panel for `brief`, ≥ 3 for `fully_developed_interactive` [DNX §6.1]; every sentence-level claim maps to a tiered element (editorial check recorded in `reviews`).
 
+**Built (STU-09, third slice, 2026-12-29):** `concept_panels`, without `diagram_concept_asset_id` (concept assets are STU-10), `display_order` (panels keep the order they were written in) and a workflow status of its own (the concept's counts).
+
 **Not created as separate tables** (DNX indicative names): `concept_safeguards` → `futures_mitigations`; `concept_foundation_links` → `futures_signals`; `concept_hotspots` → `concept_elements.hotspot_*` (IIA puts "3D node name for hotspots" on elements); `concept_animations` → `concept_assets` (`asset_kind = 'animation_clip'`; IIA lists "animation clips" in concept_assets); `asset_provenance_log` → `concept_assets` provenance columns, versioned per row (`version_no`). See §19 X4.
 
 ### 7.9 Schema `content`: case studies and rubrics (9 tables)

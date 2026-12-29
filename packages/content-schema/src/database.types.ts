@@ -256,6 +256,9 @@ isOneToOne: false
 "studio_delete_concept_element":
 { Args: { "p_element_id": string }; Returns: undefined
                            },
+"studio_delete_concept_panel":
+{ Args: { "p_panel_id": string }; Returns: undefined
+                           },
 "studio_delete_concept_safeguard":
 { Args: { "p_safeguard_id": string }; Returns: undefined
                            },
@@ -344,6 +347,9 @@ isOneToOne: false
                            },
 "studio_save_concept_element":
 { Args: { "p_concept_id": string,"p_element_id"?: string,"p_fields": Json }; Returns: string
+                           },
+"studio_save_concept_panel":
+{ Args: { "p_concept_id": string,"p_fields": Json,"p_panel_id"?: string }; Returns: string
                            },
 "studio_save_concept_perspective":
 { Args: { "p_concept_id": string,"p_fields": Json,"p_perspective": string }; Returns: undefined
