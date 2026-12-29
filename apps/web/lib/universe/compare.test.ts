@@ -113,3 +113,19 @@ describe("compare evidence", () => {
     expect(differs(row)).toBe(true);
   });
 });
+
+describe("conflicting values (CAT-05)", () => {
+  it("marks the cell of the robot whose values differ, and keeps every value", () => {
+    const row = buildRows(
+      resolveColumns(
+        [
+          robot("a", { claims: [claim("payload_kg", "14 kg"), claim("payload_kg", "20 kg")] }),
+          robot("b", { claims: [claim("payload_kg", "14 kg")] }),
+        ],
+        ["a", "b"],
+      ),
+    ).find((r) => r.key === "claim:payload_kg");
+    expect(row?.cells.map((c) => c?.conflict)).toEqual([true, false]);
+    expect(row?.cells[0]?.claims).toHaveLength(2);
+  });
+});

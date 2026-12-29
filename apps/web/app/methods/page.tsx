@@ -145,6 +145,18 @@ export default function MethodsPage() {
           ),
         },
         {
+          id: "conflicting-values",
+          heading: "When values differ",
+          body: (
+            <p>
+              Sources sometimes give different values for the same measurement, such as a robot’s payload or top speed.
+              When more than one is published, the profile shows them side by side with their sources and dates. We do not
+              average them or pick a winner. Values that match after converting units are not marked as different. Two
+              values can also differ because they were measured in different conditions, so read each quote.
+            </p>
+          ),
+        },
+        {
           id: "source-types",
           heading: "Kinds of source",
           body: (

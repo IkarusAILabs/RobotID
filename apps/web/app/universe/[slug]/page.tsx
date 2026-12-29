@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, type ReactNode } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
+import { findConflicts } from "../../../lib/profile/conflicts";
 import { isSoftwareClaim, propertyLabel } from "../../../lib/profile/properties";
 import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
@@ -10,6 +11,7 @@ import { STATUS_LABEL } from "../../../lib/connections";
 import { claimValueText, evidenceMix, parseProfileSnapshot, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { AutonomySection } from "../../../components/universe/AutonomySection";
+import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
@@ -135,12 +137,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const today = todayIso();
 
   const softwareClaims = p.claims.filter(isSoftwareClaim);
-  const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c));
-  const claimCard = (c: ProfileSnapshot["claims"][number]) => (
+  const conflicts = findConflicts(p.claims);
+  const conflicting = new Set(conflicts.flatMap((c) => c.claims));
+  const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c) && !conflicting.has(c));
+  const claimCard = (c: ProfileSnapshot["claims"][number], sources: ReactNode = null) => (
         <div key={c.id} id={`claim-${c.id}`} className="scroll-mt-24 rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
           <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
           <dd>
             <p className="mb-2 text-xl">{claimValueText(c)}</p>
+            {sources}
             <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
               <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
               {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
@@ -280,6 +285,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           ))}
           .
         </p>
+        {conflicts.length > 0 ? (
+          <p className="mt-2" data-testid="conflict-summary">
+            Published values differ for:{" "}
+            {conflicts.map((c, i) => (
+              <span key={c.property}>
+                {i > 0 ? ", " : ""}
+                <a href={`#conflict-${c.property}`}>{c.label}</a>
+              </span>
+            ))}
+            .
+          </p>
+        ) : null}
       </section>
 
       <AutonomySection assessments={p.autonomy} claims={p.claims} />
@@ -293,7 +310,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           apps, as its sources describe them.
         </p>
         {softwareClaims.length > 0 ? (
-          <dl className="grid gap-6">{softwareClaims.map(claimCard)}</dl>
+          <dl className="grid gap-6">{softwareClaims.map((c) => claimCard(c))}</dl>
         ) : (
           <p className="max-w-prose">No software stack is documented for this profile yet.</p>
         )}
@@ -307,9 +324,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           Each statement shows how strong its evidence is and quotes its source word for word.{" "}
           <Link href="/methods">How we label evidence</Link>.
         </p>
-        <dl className="grid gap-6">
-          {otherClaims.map(claimCard)}
-        </dl>
+        <ClaimConflicts conflicts={conflicts} renderClaim={claimCard} />
+        {otherClaims.length > 0 ? <dl className="grid gap-6">{otherClaims.map((c) => claimCard(c))}</dl> : null}
       </section>
 
       {corrected.length > 0 ? (

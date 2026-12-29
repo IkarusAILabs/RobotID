@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import {
   ACCOUNTS,
   SEED_TOTP_SECRET,
+  acceptEditorialReview,
+  done,
   expectNoAxeViolations,
   signInWithEmailCode,
   verifyTotp,
@@ -12,9 +14,10 @@ import {
  * Studio profile import: a file whose quote is not in the source text saves nothing; the
  * corrected file creates a draft with proposed claims, which another editor approves with
  * "Approve all claims". Import all is checked only up to its confirmation, because it copies
- * live maker pages. Uses a made-up test robot, never a
- * prepared profile of a real maker. Named to run after studio.spec.ts, which signs the
- * editor in first.
+ * live maker pages. The file's two sources disagree about the payload, so the published page
+ * must show both values (CAT-05); the profile is withdrawn at the end. Uses a made-up test
+ * robot, never a prepared profile of a real maker. Named to run after studio.spec.ts, which
+ * signs the editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
@@ -46,6 +49,15 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
           fetch_mode: "full",
           text: "Test data sheet. Payload: 12 kg. Weight: 30 kg with battery.",
         },
+        {
+          key: "brochure",
+          url: `https://example.test/${slug}/brochure`,
+          publisher: "Test Reseller",
+          title: "Test brochure",
+          tier: "T2",
+          fetch_mode: "full",
+          text: "Test brochure. It carries 15 kg.",
+        },
       ],
       claims: [
         {
@@ -63,6 +75,14 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
           evidence_class: "MD",
           confidence: "medium",
           quotes: [{ source: "sheet", quote: "Weight: 30 kg" }],
+        },
+        {
+          property: "payload_kg",
+          value: "15 kg",
+          unit: "kg",
+          evidence_class: "MD",
+          confidence: "medium",
+          quotes: [{ source: "brochure", quote: "It carries 15 kg" }],
         },
       ],
     });
@@ -109,20 +129,54 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page.getByTestId("approve-all-claims")).toHaveCount(0);
   const profileUrl = page.url().replace(/\?.*$/, "");
 
-  // Another editor approves both claims in one step, after confirming the comparison.
+  // Another editor approves every claim in one step, after confirming the comparison.
   const context = await browser.newContext();
   const reviewer = await context.newPage();
   await waitForEmailCooldown(ACCOUNTS.seniorEditor);
   await signInWithEmailCode(reviewer, ACCOUNTS.seniorEditor, new URL(profileUrl).pathname);
   await verifyTotp(reviewer, SEED_TOTP_SECRET);
   const approveAll = reviewer.getByTestId("approve-all-claims");
-  await approveAll.getByRole("button", { name: "Approve all 2 claims" }).click();
+  await approveAll.getByRole("button", { name: "Approve all 3 claims" }).click();
   await expect(approveAll.getByRole("alert")).toContainText("Confirm that you compared every quote");
   await approveAll.getByRole("checkbox", { name: /I compared every quote/ }).check();
-  await approveAll.getByRole("button", { name: "Approve all 2 claims" }).click();
+  await approveAll.getByRole("button", { name: "Approve all 3 claims" }).click();
   await expect(reviewer).toHaveURL(/\?done=claims-approved$/);
   await expect(reviewer.getByTestId("approve-all-claims")).toHaveCount(0);
   await expect(reviewer.getByTestId("review-claim")).toHaveCount(0);
   await expectNoAxeViolations(reviewer);
+
+  // CAT-05: once published, both payloads are shown side by side with their sources.
+  await page.goto(profileUrl);
+  await page.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
+  await done(page, "submitted");
+  await reviewer.goto(profileUrl);
+  await acceptEditorialReview(reviewer);
+  await page.goto(profileUrl);
+  const publish = page.getByTestId("publish-form");
+  await publish.getByLabel("What this version contains").fill("First version: two payloads.");
+  await publish.getByRole("button", { name: "Publish" }).click();
+  await done(page, "published");
+
+  const readerContext = await browser.newContext();
+  const reader = await readerContext.newPage();
+  await reader.goto(`/universe/${slug}`);
+  const conflict = reader.getByTestId("claim-conflict");
+  await expect(conflict.getByRole("heading", { name: "Payload: the published values differ" })).toBeVisible();
+  await expect(conflict.getByTestId("public-claim")).toHaveCount(2);
+  await expect(conflict.getByTestId("public-claim").filter({ hasText: "12 kg" })).toContainText("Test Maker, publication date not known");
+  await expect(conflict.getByTestId("public-claim").filter({ hasText: "15 kg" })).toContainText("Test Reseller, publication date not known");
+  await expect(reader.getByTestId("public-claim")).toHaveCount(3);
+  await expect(reader.getByTestId("conflict-summary").getByRole("link", { name: "Payload" })).toBeVisible();
+  await expectNoAxeViolations(reader);
+  await readerContext.close();
+
+  // Take the made-up robot off the site again, so later tests see the catalogue they expect.
+  await reviewer.goto(profileUrl);
+  const withdraw = reviewer.getByTestId("withdraw-profile");
+  await withdraw.getByText("Withdraw from the public site").click();
+  await withdraw.getByLabel("Public reason for withdrawing").fill("Test profile created by the automated checks.");
+  await withdraw.getByLabel("Yes, take this profile off the public site now").check();
+  await withdraw.getByRole("button", { name: "Withdraw profile" }).click();
+  await done(reviewer, "withdrawn");
   await context.close();
 });

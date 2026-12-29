@@ -176,17 +176,22 @@ export function CompareBody({
                     {row.cells.map((cell, i) => (
                       <td key={i}>
                         {cell === null ? null : cell.claims.length > 0 ? (
-                          <ul className="grid gap-2">
-                            {cell.claims.map((c) => (
-                              <li key={c.id}>
-                                <span>{claimValueText(c)}</span>{" "}
-                                <EvidenceClassChip evidenceClass={c.evidenceClass} />
-                                {c.disputed ? (
-                                  <span className="font-semibold"> Disputed</span>
-                                ) : null}
-                              </li>
-                            ))}
-                          </ul>
+                          <>
+                            {cell.conflict ? (
+                              <p className="mb-1 text-sm font-semibold">Published values differ</p>
+                            ) : null}
+                            <ul className="grid gap-2">
+                              {cell.claims.map((c) => (
+                                <li key={c.id}>
+                                  <span>{claimValueText(c)}</span>{" "}
+                                  <EvidenceClassChip evidenceClass={c.evidenceClass} />
+                                  {c.disputed ? (
+                                    <span className="font-semibold"> Disputed</span>
+                                  ) : null}
+                                </li>
+                              ))}
+                            </ul>
+                          </>
                         ) : cell.text ? (
                           cell.text
                         ) : (

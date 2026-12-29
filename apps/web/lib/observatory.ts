@@ -1,6 +1,7 @@
 import type { EvidenceClass } from "@platform/ui";
 import { z } from "zod";
 import type { CorrectionEntry } from "./corrections";
+import { findConflicts } from "./profile/conflicts";
 import { evidenceMix, type ProfileSnapshot } from "./profile/snapshot";
 import { CATEGORIES, categoriesForProfile } from "./universe/categories";
 
@@ -127,6 +128,8 @@ export interface Coverage {
   /** Claims whose re-check date has passed, out of the claims that have one (OBV-04). */
   overdue: number;
   dated: number;
+  /** Measurements for which a profile publishes different values (CAT-05). */
+  conflicts: { slug: string; name: string; property: string; label: string }[];
 }
 
 export function coverage(profiles: readonly ProfileSnapshot[], today: string): Coverage {
@@ -147,6 +150,9 @@ export function coverage(profiles: readonly ProfileSnapshot[], today: string): C
     evidence: evidenceMix(claims),
     overdue: due.filter((d) => d < today).length,
     dated: due.length,
+    conflicts: profiles.flatMap(({ slug, name, claims: own }) =>
+      findConflicts(own).map(({ property, label }) => ({ slug, name, property, label })),
+    ),
   };
 }
 

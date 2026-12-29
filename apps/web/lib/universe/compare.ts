@@ -1,4 +1,5 @@
 import { autonomyText } from "../profile/autonomy";
+import { findConflicts } from "../profile/conflicts";
 import { claimValueText } from "../profile/format";
 import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
@@ -63,6 +64,8 @@ export interface Cell {
   /** Plain text used to detect differences. */
   text: string;
   claims: ProfileClaim[];
+  /** The claims give different values for one measurement (CAT-05). */
+  conflict?: boolean;
 }
 
 export interface Row {
@@ -120,6 +123,7 @@ export function buildRows(columns: readonly Column[]): Row[] {
             .sort()
             .join(" | "),
           claims,
+          conflict: findConflicts(claims).length > 0,
         };
       }),
     });

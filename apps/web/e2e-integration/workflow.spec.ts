@@ -2,6 +2,8 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   ACCOUNTS,
   SEED_TOTP_SECRET,
+  acceptEditorialReview,
+  done,
   expectNoAxeViolations,
   signInWithEmailCode,
   verifyTotp,
@@ -21,21 +23,6 @@ async function staffPage(browser: Browser, email: string, next: string): Promise
   await signInWithEmailCode(page, email, next);
   await verifyTotp(page, SEED_TOTP_SECRET);
   return page;
-}
-
-function done(page: Page, code: string) {
-  // Work on one claim returns to the claims, so its address ends in #claims.
-  return expect(page).toHaveURL(new RegExp(`\\?done=${code}(#claims)?$`));
-}
-
-/** Accepting the editorial review of a profile that is not sensitive also approves it. */
-async function acceptEditorialReview(page: Page) {
-  const review = page.getByTestId("review-editorial");
-  await review.getByLabel("Every quote matches its source").check();
-  await review.getByLabel("Evidence classes and confidence are right").check();
-  await review.getByLabel("Accept: the claims, quotes and wording are right").check();
-  await review.getByRole("button", { name: "Record editorial review" }).click();
-  await done(page, "review-approved");
 }
 
 test("(g) an editor writes a profile, another editor reviews it, and it is published", async ({ browser }) => {

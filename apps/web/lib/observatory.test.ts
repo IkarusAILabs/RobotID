@@ -113,4 +113,11 @@ describe("status board and coverage", () => {
     expect(c.emptyCategories).toBe(c.categories.length - 1);
     expect(coverage([profile({})], "2026-12-22").unplaced).toEqual([{ slug: "arm", name: "Arm" }]);
   });
+
+  it("lists each measurement whose published values differ (CAT-05)", () => {
+    const claims = ["12 kg", "15 kg"].map((value) => ({ property: "payload_kg", value, unit: "kg", evidenceClass: "MD", reverifyDue: null }));
+    const c = coverage([profile({ claims: claims as unknown as ProfileSnapshot["claims"] })], "2026-12-22");
+    expect(c.conflicts).toEqual([{ slug: "arm", name: "Arm", property: "payload_kg", label: "Payload" }]);
+    expect(coverage([profile({})], "2026-12-22").conflicts).toEqual([]);
+  });
 });
