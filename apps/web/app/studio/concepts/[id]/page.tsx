@@ -103,7 +103,7 @@ function Workspace({ concept: c, sources }: { concept: ConceptDraft; sources: Op
           </ul>
         )}
         <p className="mt-2 text-sm text-ink-secondary">
-          Publishing a concept is not in the Studio yet.
+          When nothing is missing, submit it from “Review and approval”.
         </p>
       </section>
 

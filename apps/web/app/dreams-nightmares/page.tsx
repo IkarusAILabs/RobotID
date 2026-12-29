@@ -4,10 +4,16 @@ import {
   brand,
   CLASSIFICATION_TIERS,
   ClassificationTierChip,
+  FICTION_LABEL,
   FictionBanner,
   tierText,
 } from "@platform/ui";
+import { conceptPath, imageSrc, plainPremise, type ConceptCard } from "../../lib/dreams/concepts";
+import { loadConceptCards } from "../../lib/dreams/load";
 import { pageMetadata } from "../../lib/seo/site";
+
+/** Static with periodic regeneration; publishing a concept also revalidates this path. */
+export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: brand.dnModuleName,
@@ -54,11 +60,11 @@ const RULES = [
 ] as const;
 
 /**
- * S-07 D&N hub (screen_map.md §4.3). Concept content is not published yet, so this page
- * explains the zone and its rules only; it shows no scenario that has not been through
- * the two-editor concept review (ADR-012). Dawn and dusk, never red and green (design_system §3.5.5).
+ * S-07 D&N hub (screen_map.md §4.3). It lists the published concepts, and until there is one it
+ * explains the zone and its rules only: nothing here has skipped the concept review (ADR-012). Dawn and dusk, never red and green (design_system §3.5.5).
  */
-export default function DreamsNightmaresPage() {
+export default async function DreamsNightmaresPage() {
+  const concepts = await loadConceptCards();
   return (
     <div>
       <div className="ds-bleed dn-hub">
@@ -76,6 +82,8 @@ export default function DreamsNightmaresPage() {
         </div>
       </div>
 
+      {concepts.length > 0 ? <Concepts concepts={concepts} /> : null}
+
       <section aria-labelledby="zones-title" className="ds-section">
         <h2 id="zones-title" className="ds-title text-2xl">
           Four ways in
@@ -87,16 +95,20 @@ export default function DreamsNightmaresPage() {
               <p className="ds-card__meta">{z.metaphor}</p>
               <h3 className="ds-card__title">{z.name}</h3>
               <p className="ds-card__body">{z.body}</p>
-              <p className="ds-card__cta">
-                <span className="ds-tag ds-tag--soon">In editorial review</span>
-              </p>
+              {concepts.length === 0 ? (
+                <p className="ds-card__cta">
+                  <span className="ds-tag ds-tag--soon">In editorial review</span>
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>
-        <p className="mt-4 max-w-prose text-sm text-ink-secondary">
-          The first concepts are being written and reviewed. They appear here only after two editors
-          have approved them, with every label in place.
-        </p>
+        {concepts.length === 0 ? (
+          <p className="mt-4 max-w-prose text-sm text-ink-secondary">
+            The first concepts are being written and reviewed. They appear here only after two editors
+            have approved them, with every label in place.
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="tiers-title" className="ds-section ds-section--rule">
@@ -147,6 +159,33 @@ export default function DreamsNightmaresPage() {
         </Link>
       </section>
     </div>
+  );
+}
+
+/** Each card says it is fiction, because a card can be read on its own. */
+function Concepts({ concepts }: { concepts: readonly ConceptCard[] }) {
+  return (
+    <section aria-labelledby="concepts-title" className="ds-section">
+      <h2 id="concepts-title" className="ds-title text-2xl">
+        Concepts
+      </h2>
+      <ul className="grid gap-4 md:grid-cols-2" data-testid="published-concepts">
+        {concepts.map((c) => (
+          <li key={c.slug} className="ds-card">
+            {c.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- served unchanged, so marks inside the file stay
+              <img src={imageSrc(c.image)} alt={c.image.alt_text} className="mb-3 max-h-64 max-w-full rounded" loading="lazy" />
+            ) : null}
+            <p className="ds-card__meta">{FICTION_LABEL}</p>
+            <h3 className="ds-card__title">
+              <Link href={conceptPath(c.slug)}>{c.code_name}</Link>
+            </h3>
+            <p className="ds-card__body">{plainPremise(c.premise)}</p>
+            {c.image ? <p className="text-sm text-ink-secondary">{c.image.caption}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -14,6 +14,8 @@ const base: ConceptReview = {
   can_policy: false,
   is_senior: false,
   requires_external: true,
+  slug: "test",
+  versions: 0,
   reviews: [],
 };
 const step = (over: Partial<ConceptReview>) => nextStep({ ...base, ...over }).action;
@@ -38,6 +40,8 @@ describe("nextStep (STU-09)", () => {
     expect(step({ status: "second_approval", is_senior: true, reviewed_before: true })).toBeNull();
     expect(step({ status: "second_approval", is_senior: true })).toBe("review");
     expect(step({ status: "external_review", is_senior: true, reviewed_before: true })).toBe("external");
+    expect(step({ status: "approved" })).toBeNull();
+    expect(step({ status: "approved", is_senior: true })).toBe("publish");
   });
 });
 

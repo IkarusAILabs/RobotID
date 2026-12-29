@@ -17,6 +17,13 @@ const reviewSchema = z.object({
   can_policy: z.boolean(),
   is_senior: z.boolean(),
   requires_external: z.boolean(),
+  /** Absent until the database can publish concepts (the site can deploy first). */
+  slug: z.string().default(""),
+  /** What is on the site now, whatever the working copy's status. */
+  published_version: z.number().nullish(),
+  published_on: z.string().nullish(),
+  /** How many versions were ever published. */
+  versions: z.number().default(0),
   reviews: z
     .array(
       z.object({
@@ -62,7 +69,7 @@ export const isReviewStage = (v: string): v is ReviewStage =>
 
 export interface NextStep {
   /** What this person can do now; null when they wait for someone else. */
-  action: "submit" | "review" | "external" | null;
+  action: "submit" | "review" | "external" | "publish" | null;
   text: string;
 }
 
@@ -95,7 +102,16 @@ export function nextStep(r: ConceptReview): NextStep {
         ? { action: "external", text: "Someone outside the team must review it. Record their signed review here." }
         : { action: null, text: "It waits for a senior editor to record the signed external review." };
     case "approved":
-      return { action: null, text: "Every review is done. Publishing a concept is not in the Studio yet." };
+      return r.is_senior
+        ? { action: "publish", text: "Every review is done. Publishing makes it public at once." }
+        : { action: null, text: "Every review is done. It waits for a senior editor to publish it." };
+    case "published":
+      return {
+        action: null,
+        text: "It is on the site. To change it, take it back to draft: readers keep seeing this version until the next one is published.",
+      };
+    case "withdrawn":
+      return { action: null, text: "It is not on the site. Take it back to draft to work on it again." };
     default:
       return { action: null, text: "It is not in review." };
   }

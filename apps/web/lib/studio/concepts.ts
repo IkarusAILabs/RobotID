@@ -54,6 +54,8 @@ export const CONCEPT_STATUS_LABELS: Record<string, string> = {
   second_approval: "Waiting for the second approval",
   external_review: "Waiting for the external review",
   approved: "Approved",
+  published: "Published",
+  withdrawn: "Withdrawn",
 };
 
 const MAX_WORDS = 150;

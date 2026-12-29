@@ -5,9 +5,10 @@ import { FictionBanner, formatLongDate } from "@platform/ui";
 import { ExternalReviewFields } from "../../../../../components/studio/ExternalReview";
 import { StudioChrome, StudioNotConfigured } from "../../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../../components/studio/StudioForm";
-import { CheckboxField, RadioGroup, TextArea } from "../../../../../components/studio/fields";
-import { card, notice, secondaryButton } from "../../../../../components/ui-classes";
+import { CheckboxField, RadioGroup, TextArea, TextField } from "../../../../../components/studio/fields";
+import { card, dangerButton, notice, secondaryButton } from "../../../../../components/ui-classes";
 import { requireStudio } from "../../../../../lib/auth/studio";
+import { conceptPath } from "../../../../../lib/dreams/concepts";
 import {
   ANSWER_OPTIONS,
   nextStep,
@@ -18,7 +19,14 @@ import {
 import { CONCEPT_STATUS_LABELS } from "../../../../../lib/studio/concepts";
 import { UUID_PATTERN } from "../../../../../lib/studio/parse";
 import { REVIEW_DECISION_LABELS, REVIEW_STAGE_LABELS } from "../../../../../lib/studio/vocab";
-import { recordConceptExternalReview, reopenConcept, reviewConcept, submitConcept } from "./actions";
+import {
+  publishConcept,
+  recordConceptExternalReview,
+  reopenConcept,
+  reviewConcept,
+  submitConcept,
+  withdrawConcept,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Concept review · Studio", robots: { index: false, follow: false } };
 
@@ -26,6 +34,8 @@ const DONE: Record<string, string> = {
   submitted: "Submitted. Someone who did not write it does the editorial review.",
   reviewed: "Review recorded.",
   returned: "The concept is back in draft.",
+  published: "Published. Readers can open it now.",
+  withdrawn: "Withdrawn. It is off the site; its image can stay in a browser for up to an hour.",
 };
 
 /** STU-09, fourth slice: a finished concept goes through its reviews. */
@@ -63,7 +73,7 @@ export default async function ConceptReviewPage({
 
 function Review({ review: r }: { review: ConceptReview }) {
   const step = nextStep(r);
-  const canReopen = ["editorial_review", "policy_review", "second_approval", "external_review", "approved"].includes(r.status);
+  const canReopen = ["editorial_review", "policy_review", "second_approval", "external_review", "approved", "published", "withdrawn"].includes(r.status);
   return (
     <>
       <FictionBanner />
@@ -78,6 +88,13 @@ function Review({ review: r }: { review: ConceptReview }) {
           <Link href={`/studio/concepts/${r.id}/panels`}>science panels</Link>,{" "}
           <Link href={`/studio/concepts/${r.id}/images`}>images</Link>.
         </p>
+        {r.published_version && r.slug ? (
+          <p className="mb-3">
+            On the site: <Link href={conceptPath(r.slug)}>version {r.published_version}</Link>
+            {r.published_on ? `, published ${formatLongDate(r.published_on) ?? r.published_on}` : ""}.
+          </p>
+        ) : null}
+        {step.action === "publish" ? <PublishForm review={r} /> : null}
         {step.action === "submit" ? (
           <StudioForm action={submitConcept} submitLabel="Submit for review" testId="submit-concept">
             <input type="hidden" name="conceptId" value={r.id} />
@@ -130,6 +147,18 @@ function Review({ review: r }: { review: ConceptReview }) {
         )}
       </section>
 
+      {r.published_version && r.is_senior ? (
+        <details className="mb-4" data-testid="withdraw-concept">
+          <summary className="cursor-pointer font-medium">Take it off the site</summary>
+          <p className="mt-2 max-w-prose text-sm">Readers can no longer open it. Its versions and reviews are kept.</p>
+          <StudioForm action={withdrawConcept} submitLabel="Withdraw concept" submitClassName={dangerButton} className="mt-2 max-w-2xl">
+            <input type="hidden" name="conceptId" value={r.id} />
+            <input type="hidden" name="slug" value={r.slug} />
+            <TextArea id="withdraw-reason" name="reason" rows={2} label="Why it is withdrawn" />
+          </StudioForm>
+        </details>
+      ) : null}
+
       {canReopen ? (
         <details data-testid="reopen-concept">
           <summary className="cursor-pointer font-medium">Take it back to draft</summary>
@@ -141,6 +170,20 @@ function Review({ review: r }: { review: ConceptReview }) {
         </details>
       ) : null}
     </>
+  );
+}
+
+function PublishForm({ review: r }: { review: ConceptReview }) {
+  const first = r.versions === 0;
+  return (
+    <StudioForm action={publishConcept} submitLabel="Publish concept" className="max-w-2xl" testId="publish-concept">
+      <input type="hidden" name="conceptId" value={r.id} />
+      <input type="hidden" name="version" value={r.version} />
+      <input type="hidden" name="slug" value={r.slug} />
+      <input type="hidden" name="first" value={first ? "yes" : "no"} />
+      <TextField id="publish-summary" name="summary" label="What changed"
+        hint={first ? "Leave it empty for the first version." : "For the log, in 5 to 500 characters."} />
+    </StudioForm>
   );
 }
 
