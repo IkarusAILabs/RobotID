@@ -326,6 +326,8 @@ All D&N screens carry the module header, sub-nav and fiction notice. Every conce
 | Analytics events | `safeguards_filter {facet}` |
 | Mobile layout | Cards instead of table |
 
+**Built (DNM-08, 2026-12-29):** cards at every width; filters by type and by "Exists today" or "Fictional design proposal". There is no filter by actor, because who acts is free text and not one of the listed groups. The analytics event is not built.
+
 #### S-14 Concept profile — `/dreams-nightmares/concepts/[slug]` (states `?perspective=dream|nightmare|dual-use|compare`)
 
 | Field | Specification |

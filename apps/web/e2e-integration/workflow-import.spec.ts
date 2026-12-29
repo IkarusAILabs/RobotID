@@ -519,6 +519,23 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   const pictureUrl = await picture.evaluate((e) => (e as HTMLImageElement).src);
   expect((await visitor.request.get(`${publicUrl}/card`)).headers()["content-type"]).toContain("image/png");
 
+  // DNM-08: its safeguards are in the index, where a real one is told apart from an invented one.
+  await visitor.getByRole("link", { name: "See the safeguards of every concept" }).click();
+  const safeguards = visitor.getByTestId("safeguard-index");
+  await expect(async () => {
+    await visitor.goto("/dreams-nightmares/safeguards");
+    await expect(safeguards.getByRole("link", { name: codeName }).first()).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expectNoAxeViolations(visitor);
+  const register = safeguards.getByRole("heading", { name: "Operators register the made-up lamp." });
+  await visitor.getByLabel("Does it exist?").selectOption("proposal");
+  await expect(register).toHaveCount(0);
+  await visitor.getByLabel("Does it exist?").selectOption("today");
+  await expect(register).toBeVisible();
+  await expect(safeguards.getByText("Test Rule 1").first()).toBeVisible();
+  await visitor.getByLabel("Kind of safeguard").selectOption("international");
+  await expect(visitor.getByText("Choose another kind, or show all.")).toBeVisible();
+
   // Withdrawn, it is gone, and so is its image.
   await third.getByText("Take it off the site").click();
   await third.getByLabel("Why it is withdrawn").fill("The automated checks are done with it.");
@@ -526,6 +543,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await done(third, "withdrawn");
   await expect.poll(async () => (await visitor.request.get(publicUrl)).status(), { timeout: 30_000 }).toBe(404);
   expect((await visitor.request.get(pictureUrl)).status()).toBe(404);
+  await expect.poll(async () => (await (await visitor.request.get("/dreams-nightmares/safeguards")).text()).includes(codeName), { timeout: 30_000 }).toBe(false);
   await visitorContext.close();
   await thirdContext.close();
   await context.close();

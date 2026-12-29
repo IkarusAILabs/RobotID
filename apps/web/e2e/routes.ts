@@ -9,6 +9,7 @@ export const ROUTES = [
   "/universe/category/security",
   "/explore",
   "/dreams-nightmares",
+  "/dreams-nightmares/safeguards",
   "/journey",
   "/ready",
   "/academy",

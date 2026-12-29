@@ -305,6 +305,15 @@ test("the labels of futures and fiction are explained, one step from the hub (DN
   await expect(page.getByTestId("tier-guide").getByRole("term")).toHaveCount(5);
 });
 
+test("the safeguards index is one step from the hub and says when it is empty (DNM-08)", async ({ page }) => {
+  await page.goto("/dreams-nightmares");
+  await page.getByRole("main").getByRole("link", { name: "Human safeguards" }).click();
+  await expect(page).toHaveURL(/\/dreams-nightmares\/safeguards$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Human safeguards" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
+  await expect(page.getByText("There are none to show yet.")).toBeVisible();
+});
+
 test("Future Robotics leads to Dreams & Nightmares", async ({ page, request }) => {
   const response = await request.get("/future-robotics", { maxRedirects: 0 });
   expect(response.status()).toBe(308);

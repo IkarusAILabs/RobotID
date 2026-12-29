@@ -9,6 +9,7 @@ import {
 } from "@platform/ui";
 import { conceptPath, imageSrc, plainPremise, type ConceptCard } from "../../lib/dreams/concepts";
 import { LABEL_GUIDE_PATH, TIER_GUIDE } from "../../lib/dreams/labels";
+import { SAFEGUARDS_PATH } from "../../lib/dreams/safeguards";
 import { loadConceptCards } from "../../lib/dreams/load";
 import { pageMetadata } from "../../lib/seo/site";
 
@@ -93,7 +94,9 @@ export default async function DreamsNightmaresPage() {
             <li key={z.name} className={`ds-card dn-zone dn-zone--${z.valence}`}>
               <ValenceGlyph valence={z.valence} />
               <p className="ds-card__meta">{z.metaphor}</p>
-              <h3 className="ds-card__title">{z.name}</h3>
+              <h3 className="ds-card__title">
+                {z.valence === "safeguard" ? <Link href={SAFEGUARDS_PATH}>{z.name}</Link> : z.name}
+              </h3>
               <p className="ds-card__body">{z.body}</p>
               {concepts.length === 0 ? (
                 <p className="ds-card__cta">
