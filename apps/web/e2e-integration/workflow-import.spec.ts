@@ -456,6 +456,9 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect.poll(() => picture.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBe(1);
   await expect(visitor.getByTestId("concept-nightmare")).toContainText("Made-up safeguard 3.");
   await expectNoAxeViolations(visitor);
+  await visitor.getByText("What the labels mean").click();
+  await expect(visitor.getByTestId("tier-legend").getByRole("link", { name: "How we label futures and fiction" })).toBeVisible();
+  await expectNoAxeViolations(visitor);
   const publicUrl = visitor.url();
   const pictureUrl = await picture.evaluate((e) => (e as HTMLImageElement).src);
   expect((await visitor.request.get(`${publicUrl}/card`)).headers()["content-type"]).toContain("image/png");

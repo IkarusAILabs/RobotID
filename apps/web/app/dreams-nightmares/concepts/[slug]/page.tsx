@@ -15,6 +15,8 @@ import {
   type PublishedElement,
   type PublishedImage,
 } from "../../../../lib/dreams/concepts";
+import { TierLegend } from "../../../../components/TierLegend";
+import { LABEL_GUIDE_PATH } from "../../../../lib/dreams/labels";
 import { loadConcept } from "../../../../lib/dreams/load";
 import { pageMetadata } from "../../../../lib/seo/site";
 import type { ConceptSafeguard } from "../../../../lib/studio/concept-elements";
@@ -45,7 +47,7 @@ export default async function ConceptPage({ params }: { params: Promise<{ slug: 
   const [main, ...others] = c.images;
   return (
     <article>
-      <FictionBanner conceptName={c.code_name} labelPolicyHref="/methods#futures-and-concepts" />
+      <FictionBanner conceptName={c.code_name} labelPolicyHref={LABEL_GUIDE_PATH} />
       <p className="mt-6">
         <Link href="/dreams-nightmares">{brand.dnModuleName}</Link>
       </p>
@@ -76,6 +78,7 @@ export default async function ConceptPage({ params }: { params: Promise<{ slug: 
         <h2 id="real" className="ds-title scroll-mt-24 text-2xl">
           What is real, and what is invented
         </h2>
+        <TierLegend />
         <ul className="grid max-w-3xl gap-4" data-testid="concept-elements">
           {c.elements.map((e) => (
             <ElementItem key={e.id} element={e} all={c.elements} />

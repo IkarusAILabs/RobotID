@@ -297,6 +297,14 @@ test("Dreams & Nightmares carries the fiction label and publishes no unreviewed 
   await expect(page.getByText("In editorial review")).toHaveCount(4);
 });
 
+test("the labels of futures and fiction are explained, one step from the hub (DNM-10)", async ({ page }) => {
+  await page.goto("/dreams-nightmares");
+  await page.getByRole("link", { name: "How we label futures and fiction" }).click();
+  await expect(page).toHaveURL(/\/methods#futures-and-concepts$/);
+  await expect(page.getByRole("heading", { level: 2, name: "How we label futures and fiction" })).toBeInViewport();
+  await expect(page.getByTestId("tier-guide").getByRole("term")).toHaveCount(5);
+});
+
 test("Future Robotics leads to Dreams & Nightmares", async ({ page, request }) => {
   const response = await request.get("/future-robotics", { maxRedirects: 0 });
   expect(response.status()).toBe(308);

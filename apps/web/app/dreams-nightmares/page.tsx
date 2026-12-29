@@ -6,9 +6,9 @@ import {
   ClassificationTierChip,
   FICTION_LABEL,
   FictionBanner,
-  tierText,
 } from "@platform/ui";
 import { conceptPath, imageSrc, plainPremise, type ConceptCard } from "../../lib/dreams/concepts";
+import { LABEL_GUIDE_PATH, TIER_GUIDE } from "../../lib/dreams/labels";
 import { loadConceptCards } from "../../lib/dreams/load";
 import { pageMetadata } from "../../lib/seo/site";
 
@@ -69,7 +69,7 @@ export default async function DreamsNightmaresPage() {
     <div>
       <div className="ds-bleed dn-hub">
         <div className="ds-bleed__inner">
-          <FictionBanner labelPolicyHref="/methods#futures-and-concepts" />
+          <FictionBanner labelPolicyHref={LABEL_GUIDE_PATH} />
           <header className="dn-hub__head">
             <p className="ds-eyebrow ds-eyebrow--amber">{brand.dnTagline}</p>
             <h1 className="ds-title dn-hub__title">{brand.dnModuleName}</h1>
@@ -120,10 +120,13 @@ export default async function DreamsNightmaresPage() {
           {CLASSIFICATION_TIERS.map((t) => (
             <li key={t} className="ds-card">
               <ClassificationTierChip tier={t} />
-              <p className="ds-card__body text-sm">{tierText[t].name}</p>
+              <p className="ds-card__body text-sm">{TIER_GUIDE[t].meaning}</p>
             </li>
           ))}
         </ul>
+        <p className="mt-4">
+          <a href={LABEL_GUIDE_PATH}>How we label futures and fiction</a>
+        </p>
       </section>
 
       <section aria-labelledby="rules-title" className="ds-section ds-section--rule">

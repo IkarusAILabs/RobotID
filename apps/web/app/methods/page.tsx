@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  brand,
   ClassificationTierChip,
   CLASSIFICATION_TIERS,
   EVIDENCE_CLASSES,
@@ -10,8 +11,10 @@ import {
   MATURITY_LEVELS,
   MaturityLabel,
   maturityText,
+  tierText,
 } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
+import { TIER_GUIDE } from "../../lib/dreams/labels";
 import { propertyLabel } from "../../lib/profile/properties";
 import { AUTONOMY_MODES } from "../../lib/profile/autonomy";
 import { CLAIM_LABELS, CONFIDENCE_BANDS, GLOSSARY, statusesFor } from "../../lib/profile/method-rules";
@@ -242,21 +245,52 @@ export default function MethodsPage() {
         },
         {
           id: "futures-and-concepts",
-          heading: "How we label futures and concepts",
+          heading: "How we label futures and fiction",
           body: (
             <>
               <p>
-                Speculative concepts are fictional. Every view of a concept carries this notice:
+                The machines in <Link href="/dreams-nightmares">{brand.dnModuleName}</Link> do not exist. We
+                invent them to explore where robotics could lead, and every view of one carries this notice:
               </p>
               <FictionBanner />
-              <p>Each element of a concept is labelled with one of five tiers.</p>
-              <ul className="flex flex-wrap gap-2" aria-label="Classification tiers">
+              <p>
+                The notice is also in the caption of every image and in the picture that appears when someone shares a
+                link. Captions say whether an AI tool made the image.
+              </p>
+              <h3 className="text-xl font-semibold">Five labels, from real to invented</h3>
+              <p>
+                A fictional machine can still be built on real science. So each part of a concept has one of five
+                labels, which tells you how close that part is to something real.
+              </p>
+              <dl className="space-y-4" data-testid="tier-guide">
                 {CLASSIFICATION_TIERS.map((t) => (
-                  <li key={t}>
-                    <ClassificationTierChip tier={t} />
-                  </li>
+                  <div key={t}>
+                    <dt className="font-semibold">
+                      <ClassificationTierChip tier={t} /> <span aria-hidden="true">{tierText[t].name}</span>
+                    </dt>
+                    <dd className="m-0 mt-1">
+                      {TIER_GUIDE[t].meaning} {TIER_GUIDE[t].rule}
+                    </dd>
+                  </div>
                 ))}
+              </dl>
+              <h3 className="text-xl font-semibold">What a label does not say</h3>
+              <ul className="list-disc space-y-2 pl-6">
+                <li>
+                  It is about one part, not the whole machine. Real parts do not make a concept real, or likely.
+                </li>
+                <li>It does not say when something will happen, or whether it should.</li>
+                <li>
+                  It is not one of the labels on a real robot. Those rest on evidence about that robot, and a concept
+                  never gets them.
+                </li>
               </ul>
+              <h3 className="text-xl font-semibold">Dream, Nightmare and Dual use</h3>
+              <p>
+                Each concept is told in three ways: how it could help, how it could harm, and how the same design can do
+                both. These are stories, not predictions. The harmful one always comes with safeguards, and says who can
+                act on them.
+              </p>
             </>
           ),
         },
