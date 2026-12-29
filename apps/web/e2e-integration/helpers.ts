@@ -181,3 +181,19 @@ export async function verifyTotp(page: Page, secret: string): Promise<void> {
   await page.getByLabel("6-digit code from your authenticator app").fill(await freshTotp(secret));
   await page.getByRole("button", { name: "Verify" }).click();
 }
+
+/** The Studio returned with this notice. */
+export function done(page: Page, code: string) {
+  // Work on one claim returns to the claims, so its address ends in #claims.
+  return expect(page).toHaveURL(new RegExp(`\\?done=${code}(#claims)?$`));
+}
+
+/** Accepting the editorial review of a profile that is not sensitive also approves it. */
+export async function acceptEditorialReview(page: Page) {
+  const review = page.getByTestId("review-editorial");
+  await review.getByLabel("Every quote matches its source").check();
+  await review.getByLabel("Evidence classes and confidence are right").check();
+  await review.getByLabel("Accept: the claims, quotes and wording are right").check();
+  await review.getByRole("button", { name: "Record editorial review" }).click();
+  await done(page, "review-approved");
+}

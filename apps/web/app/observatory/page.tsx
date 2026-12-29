@@ -202,6 +202,24 @@ export default async function ObservatoryPage() {
                   : `${c.overdue} of ${c.dated} dated claims are past their re-check date.`}{" "}
                 <Link href="/methods">How the schedule works</Link>
               </li>
+              <li data-testid="observatory-conflicts">
+                {c.conflicts.length === 0 ? (
+                  `None of the ${c.profiles} profiles publishes different values for one measurement.`
+                ) : (
+                  <>
+                    Published values differ for {many(c.conflicts.length, "measurement")} across {c.profiles} profiles:{" "}
+                    {c.conflicts.map((k, i) => (
+                      <span key={`${k.slug}-${k.property}`}>
+                        {i > 0 ? ", " : ""}
+                        <Link href={`/universe/${k.slug}#conflict-${k.property}`}>
+                          {k.name} ({k.label.toLowerCase()})
+                        </Link>
+                      </span>
+                    ))}
+                  </>
+                )}{" "}
+                <Link href="/methods#conflicting-values">How we show them</Link>
+              </li>
             </ul>
 
             <table className="mb-8 w-full border-collapse tabular-nums">
