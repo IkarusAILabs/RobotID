@@ -29,3 +29,10 @@ export async function loadConceptCards(): Promise<ConceptCard[]> {
     return [];
   }
 }
+
+/** The published copy of every concept; one that cannot be read is left out. */
+export async function loadConcepts(): Promise<PublishedConcept[]> {
+  const cards = await loadConceptCards();
+  const loaded = await Promise.all(cards.map((c) => loadConcept(c.slug).catch(() => null)));
+  return loaded.filter((c): c is PublishedConcept => c !== null);
+}

@@ -17,6 +17,7 @@ import {
 } from "../../../../lib/dreams/concepts";
 import { TierLegend } from "../../../../components/TierLegend";
 import { LABEL_GUIDE_PATH } from "../../../../lib/dreams/labels";
+import { SAFEGUARDS_PATH } from "../../../../lib/dreams/safeguards";
 import { loadConcept } from "../../../../lib/dreams/load";
 import { pageMetadata } from "../../../../lib/seo/site";
 import type { ConceptSafeguard } from "../../../../lib/studio/concept-elements";
@@ -225,6 +226,9 @@ function Safeguards({ items }: { items: readonly ConceptSafeguard[] }) {
           </li>
         ))}
       </ul>
+      <p className="mt-4">
+        <Link href={SAFEGUARDS_PATH}>See the safeguards of every concept</Link>
+      </p>
     </>
   );
 }
