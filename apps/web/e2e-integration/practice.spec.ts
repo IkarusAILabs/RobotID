@@ -32,6 +32,24 @@ test("(p) saved lesson answers are scored on the server and shown privately on M
   await expect(staff).toHaveURL(/\?done=published$/);
   await expect(staff.getByTestId("lesson-check-demo-or-deployment")).toContainText("Published and up to date (2 questions)");
   await expectNoAxeViolations(staff);
+
+  // The same editor chooses the case study for the home page, then takes it off again (HOME-04).
+  await staff.goto("/studio/cases");
+  await staff.getByRole("button", { name: "Feature “Sample case: a placeholder” on the home page" }).click();
+  await expect(staff).toHaveURL(/\?done=featured$/);
+  await expect(staff.getByRole("button", { name: "Stop featuring “Sample case: a placeholder”" })).toBeVisible();
+  await expectNoAxeViolations(staff);
+  await staff.goto("/");
+  const featured = staff.getByTestId("home-featured-case");
+  await expect(featured).toContainText("A fictionalised case. It has a content note");
+  await expectNoAxeViolations(staff);
+  await featured.getByRole("link", { name: "Sample case: a placeholder" }).click();
+  await expect(staff).toHaveURL(/\/case-studies\/sample-case$/);
+  await staff.goto("/studio/cases");
+  await staff.getByRole("button", { name: "Stop featuring “Sample case: a placeholder”" }).click();
+  await expect(staff).toHaveURL(/\?done=unfeatured$/);
+  await staff.goto("/");
+  await expect(staff.getByTestId("home-featured-case")).toHaveCount(0);
   await staffContext.close();
 
   // ---- A new reader answers lesson 1 and saves: right on question 1, wrong on question 2

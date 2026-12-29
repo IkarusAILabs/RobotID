@@ -11,6 +11,12 @@ import { studioErrorMessage } from "../../../lib/studio/vocab";
 
 const MAX_BYTES = 2_000_000;
 
+/** The list here, and the home page, which may feature a case (HOME-04). */
+function refreshCasePages() {
+  revalidatePath("/studio/cases");
+  revalidatePath("/");
+}
+
 /**
  * Imports scored case studies from the private content repository's JSON file. The file is checked
  * first; the database validates again and checks the senior-editor role.
@@ -53,7 +59,7 @@ export async function importCaseStudies(_previous: ActionResult, formData: FormD
     }
     return { status: "error", message: studioErrorMessage(error) };
   }
-  revalidatePath("/studio/cases");
+  refreshCasePages();
   redirect(`/studio/cases?done=imported&n=${parsed.cases.length}`);
 }
 
@@ -64,6 +70,19 @@ export async function withdrawCaseStudy(_previous: ActionResult, formData: FormD
   if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
   const { error } = await session.supabase.rpc("studio_withdraw_case_study", { p_slug: slug });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  revalidatePath("/studio/cases");
+  refreshCasePages();
   redirect("/studio/cases?done=withdrawn");
+}
+
+/** Chooses the case shown on the home page, or stops showing it. The database keeps at most one. */
+export async function featureCaseStudy(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const slug = formData.get("slug");
+  const featured = formData.get("featured") === "yes";
+  if (typeof slug !== "string" || !CASE_SLUG.test(slug)) return { status: "error", message: "Reload the page and try again." };
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
+  const { error } = await session.supabase.rpc("studio_feature_case_study", { p_slug: slug, p_featured: featured });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  refreshCasePages();
+  redirect(`/studio/cases?done=${featured ? "featured" : "unfeatured"}`);
 }

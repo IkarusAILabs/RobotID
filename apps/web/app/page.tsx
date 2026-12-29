@@ -5,6 +5,8 @@ import { CategoryArt } from "../components/art/CategoryArt";
 import { ContinueLearning } from "../components/home/ContinueLearning";
 import { HeroStage } from "../components/home/HeroStage";
 import { ProfileCard } from "../components/universe/ProfileCard";
+import { loadFeaturedCase } from "../lib/cases/featured";
+import { DECISION_TYPE_TEXT, type FeaturedCase } from "../lib/cases/studies";
 import { formatDay, loadCorrections } from "../lib/corrections";
 import { recentUpkeep } from "../lib/observatory";
 import { loadPublishedChanges } from "../lib/published-changes";
@@ -74,7 +76,12 @@ const TRUST = [
  * fallback; featured robots, the daily question and recent upkeep are only ever real published profiles.
  */
 export default async function HomePage() {
-  const [loaded, changes, log] = await Promise.all([loadPublishedProfiles(), loadPublishedChanges(), loadCorrections()]);
+  const [loaded, changes, log, featuredCase] = await Promise.all([
+    loadPublishedProfiles(),
+    loadPublishedChanges(),
+    loadCorrections(),
+    loadFeaturedCase(),
+  ]);
   const today = new Date().toISOString().slice(0, 10);
   const daily = loaded.kind === "ok" ? itemOfTheDay(buildExerciseItems(loaded.profiles), today) : null;
   // Shown only when both lists loaded, so a failure never reads as "no corrections".
@@ -279,6 +286,7 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
+        {featuredCase ? <FeaturedCaseCard study={featuredCase} /> : null}
       </section>
 
       {/* 7. Dreams & Nightmares */}
@@ -362,6 +370,26 @@ export default async function HomePage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** The case study an editor chose for the home page (HOME-04). */
+function FeaturedCaseCard({ study }: { study: FeaturedCase }) {
+  return (
+    <article className="ds-card ds-card--amber mt-6 max-w-3xl" data-testid="home-featured-case">
+      <p className="ds-card__meta">
+        Featured case study · {DECISION_TYPE_TEXT[study.decision_type]} · about {study.minutes} minutes
+      </p>
+      <h3 className="ds-card__title">
+        <Link className="ds-card__link" href={`/case-studies/${study.slug}`}>
+          {study.title}
+        </Link>
+      </h3>
+      <p className="ds-card__body">{study.summary}</p>
+      <p className="text-sm text-ink-secondary">
+        A fictionalised case.{study.has_content_note ? " It has a content note, which you can read before you start." : ""}
+      </p>
+    </article>
   );
 }
 
