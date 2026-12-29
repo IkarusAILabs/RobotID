@@ -9,6 +9,7 @@ export const ACCOUNTS = {
   learner: "learner@robotid.test",
   editor: "editor@robotid.test",
   seniorEditor: "senior-editor@robotid.test",
+  secondSeniorEditor: "senior-editor-2@robotid.test",
   admin: "admin@robotid.test",
   staffNoMfa: "staff-nomfa@robotid.test",
 } as const;

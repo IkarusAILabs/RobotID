@@ -179,6 +179,7 @@ select pg_catalog.set_config('app.workflow_txn', 'off', false);
 --   learner@robotid.test         learner
 --   editor@robotid.test          editor          TOTP secret JBSWY3DPEHPK3PXP
 --   senior-editor@robotid.test   senior_editor   TOTP secret JBSWY3DPEHPK3PXP   capabilities policy_review, creation_approval, asset_review
+--   senior-editor-2@robotid.test senior_editor   TOTP secret JBSWY3DPEHPK3PXP
 --   admin@robotid.test           admin           TOTP secret JBSWY3DPEHPK3PXP
 --   staff-nomfa@robotid.test     editor          no MFA factor
 
@@ -187,7 +188,8 @@ insert into account.age_screen_records (id, outcome, screen_version, terms_versi
   ('5eed0000-0000-4000-8000-0000000a5002', 'passed', 'seed-screen-v1', 'seed-terms-v1'),
   ('5eed0000-0000-4000-8000-0000000a5003', 'passed', 'seed-screen-v1', 'seed-terms-v1'),
   ('5eed0000-0000-4000-8000-0000000a5004', 'passed', 'seed-screen-v1', 'seed-terms-v1'),
-  ('5eed0000-0000-4000-8000-0000000a5005', 'passed', 'seed-screen-v1', 'seed-terms-v1')
+  ('5eed0000-0000-4000-8000-0000000a5005', 'passed', 'seed-screen-v1', 'seed-terms-v1'),
+  ('5eed0000-0000-4000-8000-0000000a5006', 'passed', 'seed-screen-v1', 'seed-terms-v1')
 on conflict do nothing;
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -203,7 +205,8 @@ select '00000000-0000-0000-0000-000000000000', a.id, 'authenticated', 'authentic
     ('5eed0000-0000-4000-8000-0000000a0002'::uuid, 'editor@robotid.test',        '5eed0000-0000-4000-8000-0000000a5002'::uuid),
     ('5eed0000-0000-4000-8000-0000000a0003'::uuid, 'senior-editor@robotid.test', '5eed0000-0000-4000-8000-0000000a5003'::uuid),
     ('5eed0000-0000-4000-8000-0000000a0004'::uuid, 'admin@robotid.test',         '5eed0000-0000-4000-8000-0000000a5004'::uuid),
-    ('5eed0000-0000-4000-8000-0000000a0005'::uuid, 'staff-nomfa@robotid.test',   '5eed0000-0000-4000-8000-0000000a5005'::uuid)
+    ('5eed0000-0000-4000-8000-0000000a0005'::uuid, 'staff-nomfa@robotid.test',   '5eed0000-0000-4000-8000-0000000a5005'::uuid),
+    ('5eed0000-0000-4000-8000-0000000a0006'::uuid, 'senior-editor-2@robotid.test', '5eed0000-0000-4000-8000-0000000a5006'::uuid)
   ) as a(id, email, screen_id)
  where not exists (select 1 from auth.users u where u.id = a.id or u.email = a.email);
 
@@ -214,7 +217,7 @@ select gen_random_uuid(), u.id::text, u.id,
   from auth.users u
  where u.id in ('5eed0000-0000-4000-8000-0000000a0001', '5eed0000-0000-4000-8000-0000000a0002',
                 '5eed0000-0000-4000-8000-0000000a0003', '5eed0000-0000-4000-8000-0000000a0004',
-                '5eed0000-0000-4000-8000-0000000a0005')
+                '5eed0000-0000-4000-8000-0000000a0005', '5eed0000-0000-4000-8000-0000000a0006')
    and not exists (select 1 from auth.identities i where i.user_id = u.id and i.provider = 'email');
 
 -- Admin first (bootstrap), then the others granted by the admin.
@@ -225,19 +228,20 @@ select s.user_id, s.role::editorial.staff_role, s.caps::editorial.staff_capabili
     ('5eed0000-0000-4000-8000-0000000a0004'::uuid, 'admin',         '{}'::text[]),
     ('5eed0000-0000-4000-8000-0000000a0002'::uuid, 'editor',        '{}'::text[]),
     ('5eed0000-0000-4000-8000-0000000a0003'::uuid, 'senior_editor', '{policy_review,creation_approval,asset_review}'::text[]),
-    ('5eed0000-0000-4000-8000-0000000a0005'::uuid, 'editor',        '{}'::text[])
+    ('5eed0000-0000-4000-8000-0000000a0005'::uuid, 'editor',        '{}'::text[]),
+    ('5eed0000-0000-4000-8000-0000000a0006'::uuid, 'senior_editor', '{}'::text[])
   ) as s(user_id, role, caps)
  where exists (select 1 from account.users u where u.id = s.user_id)
    and not exists (select 1 from editorial.staff_roles r where r.user_id = s.user_id and r.revoked_at is null);
 
--- Verified TOTP factors for the three MFA staff accounts (TEST-ONLY secret).
+-- Verified TOTP factors for the four MFA staff accounts (TEST-ONLY secret).
 do $$
 begin
   insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, secret, created_at, updated_at)
   select gen_random_uuid(), u.id, 'seed-totp', 'totp', 'verified', 'JBSWY3DPEHPK3PXP', now(), now()
     from auth.users u
    where u.id in ('5eed0000-0000-4000-8000-0000000a0002', '5eed0000-0000-4000-8000-0000000a0003',
-                  '5eed0000-0000-4000-8000-0000000a0004')
+                  '5eed0000-0000-4000-8000-0000000a0004', '5eed0000-0000-4000-8000-0000000a0006')
      and not exists (select 1 from auth.mfa_factors f where f.user_id = u.id);
 exception when others then
   raise notice 'seed: TOTP factors not created (%): enrol MFA through the app instead', sqlerrm;

@@ -6,7 +6,8 @@ import type { ActionResult } from "../../../../../lib/auth/form-state";
 import { getSessionContext } from "../../../../../lib/auth/session";
 import { checkConceptReview, isReviewStage } from "../../../../../lib/studio/concept-review";
 import { checkExternalReview } from "../../../../../lib/studio/external-review";
-import { UUID_PATTERN } from "../../../../../lib/studio/parse";
+import { conceptPath } from "../../../../../lib/dreams/concepts";
+import { SLUG_PATTERN, UUID_PATTERN } from "../../../../../lib/studio/parse";
 import { studioErrorMessage } from "../../../../../lib/studio/vocab";
 
 /* STU-09: submitting, reviewing and taking back a concept. The database checks who may. */
@@ -79,4 +80,47 @@ export async function reopenConcept(_previous: ActionResult, formData: FormData)
   const { error } = await session.supabase.rpc("studio_reopen_concept", { p_id: id, p_reason: reason });
   if (error) return { status: "error", message: studioErrorMessage(error) };
   finish(id, "returned");
+}
+
+/** The pages that show a published concept. The sitemap follows within the hour. */
+function refreshSite(slug: string) {
+  revalidatePath("/dreams-nightmares");
+  if (!SLUG_PATTERN.test(slug)) return;
+  revalidatePath(conceptPath(slug));
+  revalidatePath(`${conceptPath(slug)}/card`);
+}
+
+export async function publishConcept(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "conceptId");
+  if (!UUID_PATTERN.test(id)) return NOT_FOUND;
+  const summary = text(formData, "summary");
+  const first = text(formData, "first") === "yes";
+  if (summary.length > 500 || (!first && summary.length < 5)) {
+    return { status: "invalid", fieldErrors: { "publish-summary": "Say what changed, in 5 to 500 characters." } };
+  }
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SESSION_ENDED;
+  const { error } = await session.supabase.rpc("studio_publish_concept", {
+    p_id: id,
+    p_summary: summary,
+    p_version: text(formData, "version"),
+  });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  refreshSite(text(formData, "slug"));
+  finish(id, "published");
+}
+
+export async function withdrawConcept(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "conceptId");
+  if (!UUID_PATTERN.test(id)) return NOT_FOUND;
+  const reason = text(formData, "reason");
+  if (reason.length < 10 || reason.length > 1000) {
+    return { status: "invalid", fieldErrors: { "withdraw-reason": "Say why, in 10 to 1,000 characters." } };
+  }
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SESSION_ENDED;
+  const { error } = await session.supabase.rpc("studio_withdraw_concept", { p_id: id, p_reason: reason });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  refreshSite(text(formData, "slug"));
+  finish(id, "withdrawn");
 }

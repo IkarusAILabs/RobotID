@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (39 files, 904 assertions) |
+| `tests/*.sql` | pgTAP suites (40 files, 932 assertions) |
 
 ## What is implemented
 
@@ -185,6 +185,17 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
 
+## Publishing concepts (STU-09, last slice)
+
+Migration `20270116000001_concept_publishing.sql` (no new table) adds `speculative_concepts.published_version_id`.
+- **Publishing:** `studio_publish_concept(concept, summary, version)`, a senior editor, from approved. It checks that every review is about exactly this version, then stores an immutable copy in `editorial.profile_versions` and an event in `editorial.publication_events`.
+- **Readers** get that copy from `published_concept(slug)` and `published_concepts()`. It holds no name of an editor or reviewer, no prompt and no contract.
+- **Changing it:** `studio_reopen_concept` also works from published. Readers keep the published copy until the next one.
+- **Withdrawing:** `studio_withdraw_concept(concept, reason)`, a senior editor, at any time while a copy is public.
+- **Images:** a Storage policy lets visitors read a file while `concept_image_is_public(path)` is true.
+- "The first concepts", which need an external review, are now counted from what was ever published.
+- 28 assertions in `tests/040_concept_publishing.sql`.
+
 ## Concept images (STU-10)
 
 Migration `20270115000001_concept_images.sql` (one new table, 66 in total): `content.concept_assets`, and `speculative_concepts.hero_concept_asset_2d_id`.
@@ -192,7 +203,7 @@ Migration `20270115000001_concept_images.sql` (one new table, 66 in total): `con
 - **Reviewing:** `studio_review_concept_image(fields, image)`, for an editor with the `asset_review` capability who did not add it. One "no" in the seven checks rejects the image. The rights record is reviewed in the same step.
 - **Main image:** the first approved image, or the one chosen with `studio_set_concept_main_image(image)`. A concept cannot be submitted without one. Approved images are part of the version its reviewers read.
 - **Removing:** `studio_remove_concept_image(image)` keeps the row, the file and the review.
-- **Files** are in the private bucket `concept-images`, named by their hash and stored unchanged. The Studio shows them through links that expire. Publishing a concept will need a way to serve them to readers.
+- **Files** are in the private bucket `concept-images`, named by their hash and stored unchanged. The Studio shows them through links that expire. Visitors can read an image only while a published concept shows it.
 - Not built: writing AI marks (IPTC, C2PA) into the file, 3D models and clips.
 - 27 assertions in `tests/039_concept_images.sql`.
 
@@ -205,7 +216,6 @@ Migration `20270114000001_concept_review.sql` (no new table) takes a finished co
 - **Who:** nobody who proposed, submitted, wrote or last changed a part reviews it. The policy review needs the `policy_review` capability. The second approver is a senior editor who did no earlier review of the same version, so a concept needs at least three people.
 - **External review:** `studio_record_concept_external_review(fields, concept, version)`, for a concept of high sensitivity, one flagged for it, and the first ones published. How many count as first is the policy parameter `external_review_first_n_concepts` (6).
 - **Taking back:** `studio_reopen_concept(concept, reason)`, any editor, from review or approved.
-- Publishing is not built.
 - 29 assertions in `tests/038_concept_review.sql`.
 
 ## Science panels (STU-09, third slice)
@@ -358,6 +368,7 @@ Each account passes through the real gate: the seed inserts a passed `age_screen
 | `learner@robotid.test` | learner | none | `5eed0000-0000-4000-8000-0000000a0001` |
 | `editor@robotid.test` | editor | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0002` |
 | `senior-editor@robotid.test` | senior_editor + `policy_review` | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0003` |
+| `senior-editor-2@robotid.test` | senior_editor | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0006` |
 | `admin@robotid.test` | admin | verified, test secret `JBSWY3DPEHPK3PXP` | `5eed0000-0000-4000-8000-0000000a0004` |
 | `staff-nomfa@robotid.test` | editor | none (for the enrolment path) | `5eed0000-0000-4000-8000-0000000a0005` |
 

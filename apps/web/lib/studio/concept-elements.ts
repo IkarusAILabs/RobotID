@@ -20,7 +20,7 @@ const elementSchema = z.object({
 });
 export type ConceptElement = z.infer<typeof elementSchema>;
 
-const perspectiveSchema = z.object({
+export const perspectiveSchema = z.object({
   perspective: z.string(),
   sections: z.record(z.string(), z.string()).default({}),
   companion: z.string().nullish(),
@@ -30,7 +30,7 @@ const perspectiveSchema = z.object({
 });
 export type ConceptPerspective = z.infer<typeof perspectiveSchema>;
 
-const safeguardSchema = z.object({
+export const safeguardSchema = z.object({
   id: z.string(),
   type: z.string(),
   response: z.string(),
@@ -40,7 +40,7 @@ const safeguardSchema = z.object({
 });
 export type ConceptSafeguard = z.infer<typeof safeguardSchema>;
 
-const panelSchema = z.object({
+export const panelSchema = z.object({
   id: z.string(),
   topic: z.string(),
   body: z.string(),

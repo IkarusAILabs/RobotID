@@ -900,7 +900,9 @@ There is **no `fiction_label` column**: "SPECULATIVE CONCEPT — FICTIONAL" is a
 
 **Built (STU-08, 2026-12-29):** the proposal and approval part of this table, plus `proposal_rationale text NN` for the proposer's reasons. The remaining columns and the `public.concepts` view come with STU-09 and STU-10.
 
-**Built (STU-09, fourth slice, 2026-12-29):** submission and the reviews of §10.5 (common checks 1–5) up to `approved`, in `studio_submit_concept`, `studio_review_concept`, `studio_record_concept_external_review` and `studio_reopen_concept`. `policy_parameters.external_review_first_n_concepts` is 6 (§20 D16). Publishing is not built.
+**Built (STU-09, fourth slice, 2026-12-29):** submission and the reviews of §10.5 (common checks 1–5) up to `approved`, in `studio_submit_concept`, `studio_review_concept`, `studio_record_concept_external_review` and `studio_reopen_concept`. `policy_parameters.external_review_first_n_concepts` is 6 (§20 D16).
+
+**Built (STU-09, last slice, 2026-12-29):** `published_version_id`, `studio_publish_concept` and `studio_withdraw_concept`. Instead of the `public.concepts` views, readers call `published_concept` and `published_concepts`, which return the immutable copy.
 
 #### `content.concept_perspectives` [IIA]
 `id` PK · `concept_id` NN FK CASCADE · `perspective perspective NN` · `valence valence NN` (GENERATED: dream→dream, nightmare→nightmare, dual_use→mixed [DNX §3.2]) · `sections_json jsonb NN` (required section keys per perspective, DNX §6.2; CHECK keys present at publish) · `companion_section text NN` ("What could go wrong, and who is left out?" / mitigations + "What you can do" / "Who benefits, who bears the risk") · `who_benefits text N` · `who_bears_risk text N` · `content_note text N` · `second_approval_review_id uuid N` · + workflow, + audit. UNIQUE `(concept_id, perspective)`. Publish: all three perspectives present; NIGHTMARE ⇒ ≥ 1 mitigation with actor + `content_note` where `hazard_sensitivity <> 'standard'`; DUAL_USE ⇒ `who_benefits` and `who_bears_risk` non-null.

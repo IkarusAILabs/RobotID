@@ -25,7 +25,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   page,
   browser,
 }) => {
-  test.setTimeout(480_000);
+  test.setTimeout(600_000);
   const stamp = Date.now().toString(36);
   const slug = `test-import-${stamp}`;
   const file = (quote: string) =>
@@ -409,9 +409,65 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expectNoAxeViolations(reviewer);
   for (const no of await conceptReview.getByLabel("No", { exact: true }).all()) await no.check();
   await conceptReview.getByRole("button", { name: "Record review" }).click();
-  // The second approval needs a third person, whom these checks do not have.
+  // The second approval needs a third person.
   await expect(reviewer.getByTestId("concept-next")).toContainText("another senior editor must give it");
   await expect(conceptReview).toHaveCount(0);
   await expectNoAxeViolations(reviewer);
+
+  // A second senior editor approves it, records the signed external review and publishes it.
+  const thirdContext = await browser.newContext();
+  const third = await thirdContext.newPage();
+  await signInWithEmailCode(third, ACCOUNTS.secondSeniorEditor, "/studio");
+  await verifyTotp(third, SEED_TOTP_SECRET);
+  await expect(third).toHaveURL(/\/studio$/);
+  await third.goto(`${conceptUrl}/review`);
+  const lastReview = third.getByTestId("review-concept");
+  await lastReview.getByLabel("Approve it").check();
+  await lastReview.getByLabel("I read every element").check();
+  await lastReview.getByRole("button", { name: "Record review" }).click();
+  await expect(third.getByRole("heading", { name: "Waiting for the external review" })).toBeVisible();
+  const signed = third.getByTestId("external-review-form");
+  await signed.getByLabel("Reviewer's name").fill("Test Adviser");
+  await signed.getByLabel("Reviewer's role").fill("Content-policy adviser");
+  await signed.getByLabel("What they reviewed").fill("Every text and image of the concept.");
+  await third.locator("#external-date").fill("2026-01-05");
+  await third.locator("#external-document").fill("Test reviews folder");
+  await third.locator("#external-decision").getByRole("radio").first().check();
+  await signed.getByLabel("I have the signed review, and it is of this version").check();
+  await expectNoAxeViolations(third);
+  await signed.getByRole("button", { name: "Record external review" }).click();
+  await expect(third.getByRole("heading", { name: "Approved", exact: true })).toBeVisible();
+  await third.getByRole("button", { name: "Publish concept" }).click();
+  await done(third, "published");
+  await expectNoAxeViolations(third);
+
+  // Readers, signed out, find it on the hub and open it with its label, image and share card.
+  const visitorContext = await browser.newContext();
+  const visitor = await visitorContext.newPage();
+  await expect(async () => {
+    await visitor.goto("/dreams-nightmares");
+    await expect(visitor.getByTestId("published-concepts").getByRole("link", { name: codeName })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expectNoAxeViolations(visitor);
+  await visitor.getByTestId("published-concepts").getByRole("link", { name: codeName }).click();
+  await expect(visitor.getByRole("heading", { level: 1, name: codeName })).toBeVisible();
+  await expect(visitor.getByRole("region", { name: "Fiction notice" })).toContainText("SPECULATIVE CONCEPT — FICTIONAL");
+  const picture = visitor.getByRole("img", { name: "One pixel, for the checks." });
+  await expect.poll(() => picture.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBe(1);
+  await expect(visitor.getByTestId("concept-nightmare")).toContainText("Made-up safeguard 3.");
+  await expectNoAxeViolations(visitor);
+  const publicUrl = visitor.url();
+  const pictureUrl = await picture.evaluate((e) => (e as HTMLImageElement).src);
+  expect((await visitor.request.get(`${publicUrl}/card`)).headers()["content-type"]).toContain("image/png");
+
+  // Withdrawn, it is gone, and so is its image.
+  await third.getByText("Take it off the site").click();
+  await third.getByLabel("Why it is withdrawn").fill("The automated checks are done with it.");
+  await third.getByRole("button", { name: "Withdraw concept" }).click();
+  await done(third, "withdrawn");
+  await expect.poll(async () => (await visitor.request.get(publicUrl)).status(), { timeout: 30_000 }).toBe(404);
+  expect((await visitor.request.get(pictureUrl)).status()).toBe(404);
+  await visitorContext.close();
+  await thirdContext.close();
   await context.close();
 });

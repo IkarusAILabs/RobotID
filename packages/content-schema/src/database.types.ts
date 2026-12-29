@@ -110,6 +110,9 @@ isOneToOne: false
 "case_study":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"concept_image_is_public":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
 "delete_my_account":
 { Args: { "p_confirmation": string }; Returns: undefined
                            },
@@ -158,6 +161,12 @@ isOneToOne: false
 { Args: { "p_change_summary": string,"p_id": string,"p_kind": string }; Returns: string
                            },
 "published_changes":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"published_concept":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"published_concepts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "published_models":
@@ -324,6 +333,9 @@ isOneToOne: false
 "studio_propose_concept":
 { Args: { "p_fields": Json,"p_id"?: string }; Returns: string
                            },
+"studio_publish_concept":
+{ Args: { "p_id": string,"p_summary": string,"p_version": string }; Returns: number
+                           },
 "studio_publish_model":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -416,6 +428,9 @@ isOneToOne: false
                            },
 "studio_withdraw_case_study":
 { Args: { "p_slug": string }; Returns: boolean
+                           },
+"studio_withdraw_concept":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "studio_withdraw_entity":
 { Args: { "p_id": string,"p_reason": string }; Returns: string
