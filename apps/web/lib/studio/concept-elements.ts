@@ -73,6 +73,10 @@ export function parseConceptDraft(raw: unknown): ConceptDraft | null {
   return p.success ? p.data : null;
 }
 
+/** Approved, and nothing written yet: only then can a prepared draft be imported (DNX-01). */
+export const isEmptyDraft = (c: ConceptDraft): boolean =>
+  c.status === "draft" && c.elements.length + c.perspectives.length + c.safeguards.length + c.panels.length === 0;
+
 export const ELEMENT_TYPE_OPTIONS = [
   { value: "component", label: "Part of the machine" },
   { value: "capability_claim", label: "Something it can do" },

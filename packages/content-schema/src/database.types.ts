@@ -306,6 +306,9 @@ isOneToOne: false
 "studio_import_case_studies":
 { Args: { "p_import": Json }; Returns: number
                            },
+"studio_import_concept_draft":
+{ Args: { "p_doc": Json,"p_id": string }; Returns: undefined
+                           },
 "studio_import_entity_draft":
 { Args: { "p_doc": Json }; Returns: string
                            },
