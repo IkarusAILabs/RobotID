@@ -57,7 +57,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 65 tables across 56 migrations; 38 pgTAP files with 876 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 66 tables across 57 migrations; 39 pgTAP files with 904 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |
@@ -167,7 +167,7 @@ flowchart TB
     PG[("Postgres<br/>schemas: public (views/RPC only), account, content,<br/>learning, editorial, staging, ops, util")]
     EF["Edge Functions<br/>score-attempt · export-account<br/>revalidate-dispatch · research-workers (light)"]
     CRON["Supabase Cron (pg_cron)<br/>enqueue-only + observatory snapshots"]
-    STO["Storage buckets<br/>assets-3d (public, immutable) · assets-2d (public)<br/>snapshots (private) · exports (private, short-lived)"]
+    STO["Storage buckets<br/>assets-3d (public, immutable) · assets-2d (public)<br/>concept-images (private)<br/>snapshots (private) · exports (private, short-lived)"]
   end
 
   subgraph RE["Research Engine runtime (packages/research-engine)"]
