@@ -48,6 +48,10 @@ test("(p) saved lesson answers are scored on the server and shown privately on M
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/profile$/);
 
+  // Home points a new reader to the first lesson (HOME-02).
+  await page.goto("/");
+  await expect(page.getByTestId("continue-learning")).toContainText("Lesson 1 of 5");
+
   await page.goto("/journey");
   await expect(page.getByTestId("journey-practice")).toContainText("0 of 5 lesson checks saved");
 
@@ -65,6 +69,14 @@ test("(p) saved lesson answers are scored on the server and shown privately on M
   await expect(record).toContainText("1 of 5 lesson checks saved");
   await expect(record).toContainText("1 of 2 right, saved");
   await expectNoAxeViolations(page);
+
+  // Home now points to the next lesson.
+  await page.goto("/");
+  const next = page.getByTestId("continue-learning");
+  await expect(next).toContainText("Lesson 2 of 5");
+  await next.getByRole("link", { name: "Open the lesson" }).click();
+  await expect(page).toHaveURL(/\/ready\/work\/path\/reading-a-claim$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Reading a robot claim" })).toBeVisible();
   await context.close();
 
   // ---- Signed out, the page shows no one's record
@@ -72,5 +84,8 @@ test("(p) saved lesson answers are scored on the server and shown privately on M
   await anon.goto("/journey");
   await expect(anon.getByTestId("journey-practice")).toHaveCount(0);
   await expect(anon.getByTestId("journey-status")).toContainText("Sign in");
+  await anon.goto("/");
+  await expect(anon.getByTestId("home-dod")).toBeVisible();
+  await expect(anon.getByTestId("continue-learning")).toHaveCount(0);
   await anon.close();
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand, EvidenceClassChip, evidenceClassText, FICTION_LABEL } from "@platform/ui";
 import { CategoryArt } from "../components/art/CategoryArt";
+import { ContinueLearning } from "../components/home/ContinueLearning";
 import { HeroStage } from "../components/home/HeroStage";
 import { ProfileCard } from "../components/universe/ProfileCard";
 import { formatDay, loadCorrections } from "../lib/corrections";
@@ -114,6 +115,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Signed-in readers only, added in the browser: this page is cached for everyone. */}
+      <ContinueLearning />
 
       {/* 2. Discover the Robotics Universe */}
       <section aria-labelledby="discover-title" className="ds-section">
