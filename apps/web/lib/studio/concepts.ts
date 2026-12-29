@@ -43,10 +43,17 @@ export const HAZARD_OPTIONS = [
 
 export const isHazard = (v: string): boolean => HAZARD_OPTIONS.some((h) => h.value === v);
 
+export const IN_REVIEW: readonly string[] = ["editorial_review", "policy_review", "second_approval", "external_review"];
+
 export const CONCEPT_STATUS_LABELS: Record<string, string> = {
   proposal: "Waiting for the editorial lead",
   rejected: "Rejected",
   draft: "Approved for drafting",
+  editorial_review: "In editorial review",
+  policy_review: "In policy review",
+  second_approval: "Waiting for the second approval",
+  external_review: "Waiting for the external review",
+  approved: "Approved",
 };
 
 const MAX_WORDS = 150;

@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (37 files, 848 assertions) |
+| `tests/*.sql` | pgTAP suites (38 files, 876 assertions) |
 
 ## What is implemented
 
@@ -184,6 +184,18 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - An assessment is part of the version hash and the published snapshot, so it needs the usual review. Any mode except `not_established` needs an approved, non-marketing claim of at least medium confidence, checked at submission. High autonomy must state its limits; a defence context takes no mode.
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
+
+## Concept review (STU-09, fourth slice)
+
+Migration `20270114000001_concept_review.sql` (no new table) takes a finished concept from draft to approved: editorial review, policy review with the uplift test, second approval and, where needed, external review.
+- **Submitting:** `studio_submit_concept(concept)` refuses a concept with anything missing. Its texts are then locked.
+- **Reviewing:** `studio_review_concept(fields, concept, version)` records one step and moves on. The version is a hash of everything the reviewer read, so a decision is about exactly that. Any reviewer can send the concept back with a reason.
+- **Uplift test:** four written answers. One "yes" or "unsure" sends the concept back, whatever the reviewer chose. A question about images comes with concept images (STU-10).
+- **Who:** nobody who proposed, submitted, wrote or last changed a part reviews it. The policy review needs the `policy_review` capability. The second approver is a senior editor who did no earlier review of the same version, so a concept needs at least three people.
+- **External review:** `studio_record_concept_external_review(fields, concept, version)`, for a concept of high sensitivity, one flagged for it, and the first ones published. How many count as first is the policy parameter `external_review_first_n_concepts` (6).
+- **Taking back:** `studio_reopen_concept(concept, reason)`, any editor, from review or approved.
+- Publishing is not built: a concept also needs a labelled image. Images will be part of the version, so a concept approved before then is reviewed again.
+- 28 assertions in `tests/038_concept_review.sql`.
 
 ## Science panels (STU-09, third slice)
 

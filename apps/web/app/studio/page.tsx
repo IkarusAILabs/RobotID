@@ -6,7 +6,7 @@ import { WORKFLOW_STATUS_LABELS } from "../../lib/studio/vocab";
 import { requireStudio } from "../../lib/auth/studio";
 import { formatLongDate } from "@platform/ui";
 import { propertyLabel } from "../../lib/profile/properties";
-import { parseConcepts } from "../../lib/studio/concepts";
+import { IN_REVIEW, parseConcepts } from "../../lib/studio/concepts";
 import { parseReverificationQueue } from "../../lib/studio/reverification";
 
 export const metadata: Metadata = {
@@ -35,7 +35,9 @@ export default async function StudioPage() {
   const { data: queueData } = await ctx.supabase.rpc("studio_reverification_queue", { p_within_days: 60 });
   const queue = parseReverificationQueue(queueData);
   const { data: conceptData } = await ctx.supabase.rpc("studio_concepts");
-  const proposals = (parseConcepts(conceptData)?.concepts ?? []).filter((c) => c.status === "proposal");
+  const concepts = parseConcepts(conceptData)?.concepts ?? [];
+  const proposals = concepts.filter((c) => c.status === "proposal").length;
+  const conceptsInReview = concepts.filter((c) => IN_REVIEW.includes(c.status)).length;
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio">
@@ -79,13 +81,13 @@ export default async function StudioPage() {
             ))}
           </ul>
         </section>
-        {proposals.length > 0 ? (
+        {proposals + conceptsInReview > 0 ? (
           <section aria-labelledby="concepts-queue-title" className={`${card} md:col-span-2`} data-testid="studio-concepts-queue">
             <h2 id="concepts-queue-title" className="text-xl font-semibold mb-2">
-              Concept proposals
+              Concepts
             </h2>
             <p>
-              {proposals.length} waiting for the editorial lead: <Link href="/studio/concepts">open concepts</Link>.
+              {proposals} waiting for the editorial lead and {conceptsInReview} in review: <Link href="/studio/concepts">open concepts</Link>.
             </p>
           </section>
         ) : null}

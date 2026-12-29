@@ -6,6 +6,7 @@ import type { ActionResult, FieldErrors } from "../../../lib/auth/form-state";
 import { getSessionContext } from "../../../lib/auth/session";
 import { AUTONOMY_MODES, SUPERVISION_STRUCTURES, USE_CONTEXTS } from "../../../lib/profile/autonomy";
 import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
+import { checkExternalReview } from "../../../lib/studio/external-review";
 import { SLUG_PATTERN, UUID_PATTERN, parseStudioEntity, slugify } from "../../../lib/studio/parse";
 import { CONFIDENCE_OPTIONS, isManualPolicyFlag, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
 import { CLAIM_RESULTS, nextTransition } from "../../../lib/studio/workflow";
@@ -364,34 +365,7 @@ export async function setPolicyFlag(_previous: ActionResult, formData: FormData)
 export async function recordExternalReview(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "entityId");
   if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
-  const fields = {
-    name: text(formData, "name"),
-    role: text(formData, "role"),
-    scope: text(formData, "scope"),
-    reviewed_on: text(formData, "reviewed_on"),
-    document: text(formData, "document"),
-    decision: text(formData, "decision"),
-    notes: text(formData, "notes"),
-  };
-  const errors: FieldErrors = {};
-  const between = (v: string, min: number, max: number) => v.length >= min && v.length <= max;
-  if (!between(fields.name, 2, 200)) errors["external-name"] = "Give the reviewer's name, in 2 to 200 characters.";
-  if (!between(fields.role, 2, 200)) errors["external-role"] = "Give their role, in 2 to 200 characters.";
-  if (!between(fields.scope, 10, 1000)) errors["external-scope"] = "Say what they reviewed, in 10 to 1,000 characters.";
-  const day = new Date(`${fields.reviewed_on}T00:00:00Z`);
-  if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(fields.reviewed_on) ||
-    Number.isNaN(day.getTime()) ||
-    day.toISOString().slice(0, 10) !== fields.reviewed_on ||
-    day.getTime() > Date.now()
-  ) {
-    errors["external-date"] = "Give the date on the signed review. It cannot be in the future.";
-  }
-  if (!between(fields.document, 3, 300)) errors["external-document"] = "Say where the signed review is kept, in 3 to 300 characters.";
-  if (!["pass", "fail"].includes(fields.decision)) errors["external-decision"] = "Choose the result.";
-  if (fields.notes.length > 2000) errors["external-notes"] = "Use at most 2,000 characters.";
-  else if (fields.decision === "fail" && !fields.notes) errors["external-notes"] = "Say what the reviewer found.";
-  if (formData.get("signed") !== "yes") errors["external-signed"] = "Confirm that you have the signed review.";
+  const { fields, errors } = checkExternalReview((name) => text(formData, name));
   if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
 
   const supabase = await supabaseOrNull();

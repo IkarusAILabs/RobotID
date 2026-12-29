@@ -35,10 +35,10 @@ export function ExternalReviews({ gate }: { gate: StudioEntity["gate"] }) {
   );
 }
 
-export function RecordExternalReview({ entityId }: { entityId: string }) {
+/** The fields `checkExternalReview` reads. */
+export function ExternalReviewFields() {
   return (
-    <StudioForm action={recordExternalReview} submitLabel="Record external review" className="mb-4 max-w-2xl" testId="external-review-form">
-      <input type="hidden" name="entityId" value={entityId} />
+    <>
       <TextField id="external-name" name="name" label="Reviewer's name" hint="Only editors see it. Tell the reviewer that you record it." />
       <TextField id="external-role" name="role" label="Reviewer's role" hint="e.g. “Safeguarding adviser”." />
       <TextArea id="external-scope" name="scope" rows={2} label="What they reviewed" />
@@ -52,6 +52,15 @@ export function RecordExternalReview({ entityId }: { entityId: string }) {
         ]} />
       <TextArea id="external-notes" name="notes" rows={2} label="Notes" hint="Required if it did not pass. Say what must change." />
       <CheckboxField id="external-signed" name="signed" label="I have the signed review, and it is of this version" />
+    </>
+  );
+}
+
+export function RecordExternalReview({ entityId }: { entityId: string }) {
+  return (
+    <StudioForm action={recordExternalReview} submitLabel="Record external review" className="mb-4 max-w-2xl" testId="external-review-form">
+      <input type="hidden" name="entityId" value={entityId} />
+      <ExternalReviewFields />
     </StudioForm>
   );
 }
