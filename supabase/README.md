@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (38 files, 876 assertions) |
+| `tests/*.sql` | pgTAP suites (39 files, 904 assertions) |
 
 ## What is implemented
 
@@ -185,17 +185,28 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
 
+## Concept images (STU-10)
+
+Migration `20270115000001_concept_images.sql` (one new table, 66 in total): `content.concept_assets`, and `speculative_concepts.hero_concept_asset_2d_id`.
+- **Adding:** `studio_add_concept_image(concept, fields)`, any editor, while the concept is a draft. The record says how the image was made, by whom, with which tool and prompts (AI), and under which terms or contract. The function writes the fiction label and the caption; nobody types them.
+- **Reviewing:** `studio_review_concept_image(fields, image)`, for an editor with the `asset_review` capability who did not add it. One "no" in the seven checks rejects the image. The rights record is reviewed in the same step.
+- **Main image:** the first approved image, or the one chosen with `studio_set_concept_main_image(image)`. A concept cannot be submitted without one. Approved images are part of the version its reviewers read.
+- **Removing:** `studio_remove_concept_image(image)` keeps the row, the file and the review.
+- **Files** are in the private bucket `concept-images`, named by their hash and stored unchanged. The Studio shows them through links that expire. Publishing a concept will need a way to serve them to readers.
+- Not built: writing AI marks (IPTC, C2PA) into the file, 3D models and clips.
+- 27 assertions in `tests/039_concept_images.sql`.
+
 ## Concept review (STU-09, fourth slice)
 
 Migration `20270114000001_concept_review.sql` (no new table) takes a finished concept from draft to approved: editorial review, policy review with the uplift test, second approval and, where needed, external review.
-- **Submitting:** `studio_submit_concept(concept)` refuses a concept with anything missing. Its texts are then locked.
+- **Submitting:** `studio_submit_concept(concept)` refuses a concept with anything missing. Its texts and images are then locked.
 - **Reviewing:** `studio_review_concept(fields, concept, version)` records one step and moves on. The version is a hash of everything the reviewer read, so a decision is about exactly that. Any reviewer can send the concept back with a reason.
-- **Uplift test:** four written answers. One "yes" or "unsure" sends the concept back, whatever the reviewer chose. A question about images comes with concept images (STU-10).
+- **Uplift test:** five written answers. One "yes" or "unsure" sends the concept back, whatever the reviewer chose. One question is about its images.
 - **Who:** nobody who proposed, submitted, wrote or last changed a part reviews it. The policy review needs the `policy_review` capability. The second approver is a senior editor who did no earlier review of the same version, so a concept needs at least three people.
 - **External review:** `studio_record_concept_external_review(fields, concept, version)`, for a concept of high sensitivity, one flagged for it, and the first ones published. How many count as first is the policy parameter `external_review_first_n_concepts` (6).
 - **Taking back:** `studio_reopen_concept(concept, reason)`, any editor, from review or approved.
-- Publishing is not built: a concept also needs a labelled image. Images will be part of the version, so a concept approved before then is reviewed again.
-- 28 assertions in `tests/038_concept_review.sql`.
+- Publishing is not built.
+- 29 assertions in `tests/038_concept_review.sql`.
 
 ## Science panels (STU-09, third slice)
 
@@ -376,7 +387,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 65 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 66 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -417,13 +428,13 @@ Each test file is self-contained:
 
 ## Deferred to later slices (48 tables)
 
-- **content (32)**
+- **content (31)**
   - Lookups: robot_categories, competency_levels, challenge_dimensions
   - Catalogue: entity_aliases, entity_relations, entity_categories
   - Evidence: conflict_sets, conflict_set_members
   - Profile attributes: profile_editorial_sections, editorial_section_claims
   - Connections: capability_edges, robot_capabilities, robot_capability_claims
-  - Assets: concept_assets, signposting_resources
+  - Assets: signposting_resources
   - D&N: futures_articles, futures_labels, futures_signals
   - Cases: case_study_stages, case_study_options, case_study_items, case_study_stage_criteria, case_study_option_criteria, case_study_entities, rubric_criteria, rubric_levels
   - Academy: learning_paths, modules, lessons, question_claims, competency_alignments, special_achievements
@@ -431,7 +442,7 @@ Each test file is self-contained:
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 48 tables plus the 59 design tables already built are the design's 107; with the six additions, 65 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
+`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the six additions, 66 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 

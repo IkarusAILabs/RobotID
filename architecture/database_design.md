@@ -856,6 +856,8 @@ Trigger `tg_assets_3d__no_3d_on_sensitive` (I4): BEFORE INSERT/UPDATE OF `entity
 
 Trigger on insert: auto-creates `fictional_concept` flag and, when `ai_generated`, the `ai_generated_media` flag [IIA Rev 2.2 "build checks block a concept asset without provenance or label"].
 
+**Built (STU-10, 2026-12-29):** `concept_assets` for still images only, and `speculative_concepts.hero_concept_asset_2d_id`. Without the 3D and clip columns (they come with C3D), the C2PA columns (no way to sign or verify files yet), `generator_tool_version` (written with the tool) and `uplift_review_id` (the image question is part of the concept's own uplift test). Added: `visible_label_check`, because the label must be on the image itself. The flags are set by `studio_add_concept_image` instead of a trigger.
+
 #### `content.signposting_resources` [GAP → §20 D15; PDC §2]
 `id` PK · `name NN` · `url NN` · `region text NN` (e.g. `UK`) · `description` · `verified_on date NN` · `verified_by uuid NN` · `reverify_due_on date NN` · + workflow, + audit. Required (≥ 1 published, `reverify_due_on >= current_date`) for any case or perspective carrying a `content_note` flag that needs support signposting (Dragonfly). PDC states the list "is not yet compiled or verified".
 
@@ -898,7 +900,7 @@ There is **no `fiction_label` column**: "SPECULATIVE CONCEPT — FICTIONAL" is a
 
 **Built (STU-08, 2026-12-29):** the proposal and approval part of this table, plus `proposal_rationale text NN` for the proposer's reasons. The remaining columns and the `public.concepts` view come with STU-09 and STU-10.
 
-**Built (STU-09, fourth slice, 2026-12-29):** submission and the reviews of §10.5 (common checks 1–5) up to `approved`, in `studio_submit_concept`, `studio_review_concept`, `studio_record_concept_external_review` and `studio_reopen_concept`. `policy_parameters.external_review_first_n_concepts` is 6 (§20 D16). Publishing waits for concept assets (STU-10).
+**Built (STU-09, fourth slice, 2026-12-29):** submission and the reviews of §10.5 (common checks 1–5) up to `approved`, in `studio_submit_concept`, `studio_review_concept`, `studio_record_concept_external_review` and `studio_reopen_concept`. `policy_parameters.external_review_first_n_concepts` is 6 (§20 D16). Publishing is not built.
 
 #### `content.concept_perspectives` [IIA]
 `id` PK · `concept_id` NN FK CASCADE · `perspective perspective NN` · `valence valence NN` (GENERATED: dream→dream, nightmare→nightmare, dual_use→mixed [DNX §3.2]) · `sections_json jsonb NN` (required section keys per perspective, DNX §6.2; CHECK keys present at publish) · `companion_section text NN` ("What could go wrong, and who is left out?" / mitigations + "What you can do" / "Who benefits, who bears the risk") · `who_benefits text N` · `who_bears_risk text N` · `content_note text N` · `second_approval_review_id uuid N` · + workflow, + audit. UNIQUE `(concept_id, perspective)`. Publish: all three perspectives present; NIGHTMARE ⇒ ≥ 1 mitigation with actor + `content_note` where `hazard_sensitivity <> 'standard'`; DUAL_USE ⇒ `who_benefits` and `who_bears_risk` non-null.

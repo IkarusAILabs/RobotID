@@ -211,6 +211,9 @@ isOneToOne: false
 "studio_add_claim":
 { Args: { "p_entity_id": string,"p_fields": Json }; Returns: string
                            },
+"studio_add_concept_image":
+{ Args: { "p_concept_id": string,"p_fields": Json }; Returns: string
+                           },
 "studio_add_model":
 { Args: { "p_fields": Json }; Returns: string
                            },
@@ -240,6 +243,9 @@ isOneToOne: false
                            },
 "studio_concept":
 { Args: { "p_id": string }; Returns: Json
+                           },
+"studio_concept_images":
+{ Args: { "p_concept_id": string }; Returns: Json
                            },
 "studio_concept_review":
 { Args: { "p_id": string }; Returns: Json
@@ -327,6 +333,9 @@ isOneToOne: false
 "studio_record_external_review":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string
                            },
+"studio_remove_concept_image":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "studio_reopen_concept":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
@@ -347,6 +356,9 @@ isOneToOne: false
                            },
 "studio_review_concept":
 { Args: { "p_fields": Json,"p_id": string,"p_version": string }; Returns: string
+                           },
+"studio_review_concept_image":
+{ Args: { "p_fields": Json,"p_id": string }; Returns: string
                            },
 "studio_save_asset_licence":
 { Args: { "p_fields": Json,"p_id"?: string }; Returns: string
@@ -374,6 +386,9 @@ isOneToOne: false
                            },
 "studio_set_claim_retired":
 { Args: { "p_claim_id": string,"p_reason"?: string,"p_retired": boolean }; Returns: undefined
+                           },
+"studio_set_concept_main_image":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "studio_set_entity_placement":
 { Args: { "p_body_form": string,"p_category_codes": (string)[],"p_id": string }; Returns: undefined

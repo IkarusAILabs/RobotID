@@ -116,6 +116,9 @@ function Workspace({ concept: c, sources }: { concept: ConceptDraft; sources: Op
         {typeof c.panels_missing !== "number" ? "" : c.panels_missing === 0 ? " (complete)" : ` (${c.panels_missing} missing)`}
       </p>
       <p className="mb-6">
+        <Link href={`/studio/concepts/${c.id}/images`}>Images</Link>
+      </p>
+      <p className="mb-6">
         <Link href={`/studio/concepts/${c.id}/review`}>Review and approval</Link>
       </p>
 

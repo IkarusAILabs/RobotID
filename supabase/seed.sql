@@ -178,7 +178,7 @@ select pg_catalog.set_config('app.workflow_txn', 'off', false);
 --
 --   learner@robotid.test         learner
 --   editor@robotid.test          editor          TOTP secret JBSWY3DPEHPK3PXP
---   senior-editor@robotid.test   senior_editor   TOTP secret JBSWY3DPEHPK3PXP   capabilities policy_review, creation_approval
+--   senior-editor@robotid.test   senior_editor   TOTP secret JBSWY3DPEHPK3PXP   capabilities policy_review, creation_approval, asset_review
 --   admin@robotid.test           admin           TOTP secret JBSWY3DPEHPK3PXP
 --   staff-nomfa@robotid.test     editor          no MFA factor
 
@@ -224,7 +224,7 @@ select s.user_id, s.role::editorial.staff_role, s.caps::editorial.staff_capabili
   from (values
     ('5eed0000-0000-4000-8000-0000000a0004'::uuid, 'admin',         '{}'::text[]),
     ('5eed0000-0000-4000-8000-0000000a0002'::uuid, 'editor',        '{}'::text[]),
-    ('5eed0000-0000-4000-8000-0000000a0003'::uuid, 'senior_editor', '{policy_review,creation_approval}'::text[]),
+    ('5eed0000-0000-4000-8000-0000000a0003'::uuid, 'senior_editor', '{policy_review,creation_approval,asset_review}'::text[]),
     ('5eed0000-0000-4000-8000-0000000a0005'::uuid, 'editor',        '{}'::text[])
   ) as s(user_id, role, caps)
  where exists (select 1 from account.users u where u.id = s.user_id)

@@ -1,10 +1,10 @@
 -- STU-09, fourth slice: a finished concept is submitted, reviewed by people who did not write it, and approved.
--- Staff:  E ...3801 editor (writes)          R ...3802 editor + creation_approval + policy_review
+-- Staff:  E ...3801 editor (writes)          R ...3802 editor + creation_approval, policy_review, asset_review
 --         S ...3803 senior_editor (second)   T ...3804 senior_editor   U ...3805 learner
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(29);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -54,7 +54,7 @@ create or replace function pg_temp.review(p_over jsonb default '{}', p_version t
 returns text language sql as $$
   select public.studio_review_concept(jsonb_build_object('stage', pg_temp.status(), 'decision', 'pass', 'confirmed', true,
       'notes', 'Read in full; nothing here helps anyone do harm.',
-      'answers', '{"uplift": "no", "figures": "no", "method": "no", "brief": "no"}'::jsonb) || p_over,
+      'answers', '{"uplift": "no", "figures": "no", "image": "no", "method": "no", "brief": "no"}'::jsonb) || p_over,
     current_setting('t.concept')::uuid, coalesce(p_version, pg_temp.review_of() ->> 'version'));
 $$;
 create or replace function pg_temp.external(p_over jsonb default '{}')
@@ -72,7 +72,7 @@ select pg_temp.mk_staff('00000000-0000-4000-8000-000000003802', 'editor');
 select pg_temp.mk_staff('00000000-0000-4000-8000-000000003803', 'senior_editor');
 select pg_temp.mk_staff('00000000-0000-4000-8000-000000003804', 'senior_editor');
 select pg_temp.mk_user('00000000-0000-4000-8000-000000003805');
-update editorial.staff_roles set capabilities = '{creation_approval,policy_review}'
+update editorial.staff_roles set capabilities = '{creation_approval,policy_review,asset_review}'
  where user_id = '00000000-0000-4000-8000-000000003802';
 
 select pg_temp.as_user(1);
@@ -110,6 +110,14 @@ select public.studio_save_concept_safeguard(current_setting('t.concept')::uuid, 
 select public.studio_save_concept_panel(current_setting('t.concept')::uuid, jsonb_build_object('topic', 'Why kites fall',
   'body', 'Without wind there is no lift, so a kite falls.', 'would_need', 'There would have to be wind.',
   'elements', (select jsonb_agg(id) from content.concept_elements where concept_id = current_setting('t.concept')::uuid)));
+select is(pg_temp.review_of() ->> 'missing', '1', 'only the main image is missing');
+select set_config('t.image', public.studio_add_concept_image(current_setting('t.concept')::uuid, jsonb_build_object('path', 'images/' || repeat('a', 64) || '.png', 'made', 'none', 'maker', 'Test Artist',
+      'contribution', 'Drew and coloured it.', 'made_on', '2026-01-05', 'rights_ref', 'Contract T-1',
+      'rights_note', 'All rights assigned to us.', 'alt_text', 'A made-up kite robot on a hill.'))::text, true);
+select pg_temp.as_user(2);
+select public.studio_review_concept_image('{"label": "pass", "weapons": "pass", "military": "pass", "people": "pass", "likeness": "pass", "policy": "pass",
+      "rights": "pass"}'::jsonb, current_setting('t.image')::uuid);
+select pg_temp.as_user(1);
 select is(pg_temp.review_of() ->> 'missing', '0', 'nothing is missing now');
 select pg_temp.submit();
 select is(pg_temp.status(), 'editorial_review', 'a finished concept goes to editorial review');
@@ -134,7 +142,7 @@ select pg_temp.as_user(2);
 select throws_like($$select pg_temp.review('{"answers": {"uplift": "no"}}')$$, 'uplift_answers_required%',
   'every question of the uplift test is answered');
 select throws_like($$select pg_temp.review('{"notes": ""}')$$, 'concept_review_notes_required%', 'in writing');
-select is(pg_temp.review('{"answers": {"uplift": "unsure", "figures": "no", "method": "no", "brief": "no"}}'), 'draft',
+select is(pg_temp.review('{"answers": {"uplift": "unsure", "figures": "no", "image": "no", "method": "no", "brief": "no"}}'), 'draft',
   'one doubt sends it back, even when the reviewer passes it');
 select is((select string_agg(r.review_stage || ':' || r.decision, ',' order by r.review_stage)
              from editorial.reviews r where r.target_id = current_setting('t.concept')::uuid

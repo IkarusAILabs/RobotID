@@ -126,6 +126,7 @@ test("(f) admin at aal2 sees the staff directory and the grant form; confirm dia
   await page.getByLabel("Role", { exact: true }).selectOption("senior_editor");
   await page.getByRole("checkbox", { name: "Policy review" }).check();
   await page.getByRole("checkbox", { name: "Creation approval" }).check();
+  await page.getByRole("checkbox", { name: "Asset review" }).check();
   await page.getByRole("button", { name: "Grant role" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm role change" });
   await expect(dialog).toBeVisible();

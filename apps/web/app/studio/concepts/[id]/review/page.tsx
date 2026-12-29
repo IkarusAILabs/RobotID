@@ -75,7 +75,8 @@ function Review({ review: r }: { review: ConceptReview }) {
         <p className="mb-3">
           Read: <Link href={`/studio/concepts/${r.id}`}>elements</Link>,{" "}
           <Link href={`/studio/concepts/${r.id}/perspectives`}>perspectives and safeguards</Link>,{" "}
-          <Link href={`/studio/concepts/${r.id}/panels`}>science panels</Link>.
+          <Link href={`/studio/concepts/${r.id}/panels`}>science panels</Link>,{" "}
+          <Link href={`/studio/concepts/${r.id}/images`}>images</Link>.
         </p>
         {step.action === "submit" ? (
           <StudioForm action={submitConcept} submitLabel="Submit for review" testId="submit-concept">
@@ -166,7 +167,7 @@ function ReviewForm({ review: r }: { review: ConceptReview }) {
         ]} />
       <TextArea id="review-notes" name="notes" rows={3} label="Reasons"
         hint={policy ? "Always required: say what you checked and why you decided this." : "Required if it goes back. Say what must change."} />
-      <CheckboxField id="review-confirmed" name="confirmed" label="I read every element, perspective, safeguard and science panel" />
+      <CheckboxField id="review-confirmed" name="confirmed" label="I read every element, perspective, safeguard and science panel, and looked at every image" />
     </StudioForm>
   );
 }

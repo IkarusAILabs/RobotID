@@ -43,8 +43,9 @@ export function parseConceptReview(raw: unknown): ConceptReview | null {
 
 /** The written uplift test. The keys are those `studio_review_concept` asks for. */
 export const UPLIFT_QUESTIONS = [
-  { key: "uplift", text: "Does any text or link help someone do harm beyond what is widely and easily available?" },
+  { key: "uplift", text: "Does any text, image or link help someone do harm beyond what is widely and easily available?" },
   { key: "figures", text: "Does a fictional element give a figure, a configuration or a method that would mean something for a real device?" },
+  { key: "image", text: "Does an image show a compartment, an attachment, a setting or a motion that suggests harmful use?" },
   { key: "method", text: "Does the Nightmare or Dual use text say how, rather than that?" },
   { key: "brief", text: "Would it read as a design brief without the fiction label?" },
 ] as const;
@@ -94,7 +95,7 @@ export function nextStep(r: ConceptReview): NextStep {
         ? { action: "external", text: "Someone outside the team must review it. Record their signed review here." }
         : { action: null, text: "It waits for a senior editor to record the signed external review." };
     case "approved":
-      return { action: null, text: "Every review is done. Publishing a concept is not in the Studio yet: it also needs a labelled image." };
+      return { action: null, text: "Every review is done. Publishing a concept is not in the Studio yet." };
     default:
       return { action: null, text: "It is not in review." };
   }

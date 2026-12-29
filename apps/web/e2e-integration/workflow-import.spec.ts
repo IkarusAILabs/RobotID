@@ -352,6 +352,44 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
     await expect(page.getByTestId("safeguards").getByRole("heading", { name: `Made-up safeguard ${n}.` })).toBeVisible();
     await expect(guard.getByLabel("What it does")).toHaveValue("");
   }
+  // The main image: added by the editor, checked by someone else. The file is one pixel.
+  await page.goto(`${conceptUrl}/images`);
+  await expect(page.getByText("Still missing: an approved main image.")).toBeVisible();
+  const addImage = page.getByTestId("add-image");
+  await addImage.getByRole("button", { name: "Add image" }).click();
+  await expect(addImage.getByText("Choose a PNG, WebP or JPEG image.").first()).toBeVisible();
+  await expectNoAxeViolations(page);
+  await addImage.getByLabel("Image file").setInputFiles({
+    name: "lamp.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  });
+  await addImage.getByLabel("Description").fill("One pixel, for the checks.");
+  await addImage.getByLabel("How it was made").selectOption("none");
+  await addImage.getByLabel("Who made it").fill("Test Artist");
+  await addImage.getByLabel("What that person did").fill("Drew the pixel.");
+  await addImage.getByLabel("Made on").fill("2026-01-05");
+  await addImage.getByLabel("Terms or contract").fill("Contract T-1");
+  await addImage.getByLabel("Rights we have").fill("All rights assigned to us.");
+  await addImage.getByRole("button", { name: "Add image" }).click();
+  await done(page, "image-added");
+  const preview = page.getByRole("img", { name: "One pixel, for the checks." });
+  // The signed link to the private file works.
+  await expect.poll(() => preview.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBe(1);
+  await expect(page.getByText("Artist's concept by Test Artist. Not a real device.")).toBeVisible();
+  await expect(page.getByText("You added it, so another asset reviewer must check it.")).toBeVisible();
+
+  await reviewer.goto(`${conceptUrl}/images`);
+  const imageReview = reviewer.getByTestId("review-image");
+  await expectNoAxeViolations(reviewer);
+  for (const yes of await imageReview.getByLabel("Yes", { exact: true }).all()) await yes.check();
+  await imageReview.getByRole("button", { name: "Record review" }).click();
+  await done(reviewer, "image-approved");
+  await expect(reviewer.getByRole("heading", { name: "Image 1 (main image)" })).toBeVisible();
+
   await page.goto(`${conceptUrl}/review`);
   await page.getByRole("button", { name: "Submit for review" }).click();
   await done(page, "submitted");
