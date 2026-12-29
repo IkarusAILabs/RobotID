@@ -17,7 +17,7 @@ import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
-import { categoriesForProfile } from "../../../lib/universe/categories";
+import { categoriesForProfile, isTwoDOnly } from "../../../lib/universe/categories";
 import { bodyFormByCode } from "../../../lib/universe/body-forms";
 import { formatDay, loadCorrections, withdrawalFor, type CorrectionEntry } from "../../../lib/corrections";
 import { isWorkTaskGroup, workTaskGroupName } from "../../../lib/readiness/work";
@@ -98,7 +98,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const publishedLong = publishedOn ? formatLongDate(publishedOn) : null;
   const evidencedLong = p.deploymentEvidencedOn ? formatLongDate(p.deploymentEvidencedOn) : null;
   const categories = categoriesForProfile(p);
-  const policy2d = categories.some((c) => c.policy2dOnly);
+  const policy2d = isTwoDOnly(p);
   const liveModel = policy2d ? null : await liveModelFor(p.slug);
   const today = todayIso();
 
@@ -228,7 +228,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
           </div>
           <aside aria-label="Media" className="featured-empty self-start" data-testid="profile-media">
             {policy2d ? (
-              <p>Shown in 2D by policy: {brand.productName} does not present military or security systems as interactive models.</p>
+              <p>Shown in 2D by policy: {brand.productName} does not present military or security-sensitive systems as interactive models.</p>
             ) : (
               <ProfileMedia name={p.name} bodyForm={p.bodyForm} model={liveModel} />
             )}

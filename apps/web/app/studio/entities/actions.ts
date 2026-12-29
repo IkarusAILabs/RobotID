@@ -7,7 +7,7 @@ import { getSessionContext } from "../../../lib/auth/session";
 import { AUTONOMY_MODES, SUPERVISION_STRUCTURES, USE_CONTEXTS } from "../../../lib/profile/autonomy";
 import { PROPERTY_PATTERN } from "../../../lib/profile/properties";
 import { SLUG_PATTERN, UUID_PATTERN, parseStudioEntity, slugify } from "../../../lib/studio/parse";
-import { CONFIDENCE_OPTIONS, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
+import { CONFIDENCE_OPTIONS, isManualPolicyFlag, reverifyErrorMessage, studioErrorMessage } from "../../../lib/studio/vocab";
 import { CLAIM_RESULTS, nextTransition } from "../../../lib/studio/workflow";
 import { isWorkTaskGroup } from "../../../lib/readiness/work";
 import { APPROVE_ALL_CONFIRM_FIELD } from "../../../lib/studio/bulk";
@@ -331,6 +331,33 @@ export async function requireExternalReview(_previous: ActionResult, formData: F
   if (error) return { status: "error", message: studioErrorMessage(error) };
   revalidatePath(entityPage(id));
   redirect(entityPage(id, required ? "external-required" : "external-dropped"));
+}
+
+/** STU-11: sets a content-policy flag, or (senior editors, on a draft) clears one. */
+export async function setPolicyFlag(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const set = text(formData, "set") === "yes";
+  const key = set ? "flag-add" : "flag-clear";
+  if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
+  const flag = text(formData, "flag");
+  const reason = text(formData, "reason");
+  const errors: FieldErrors = {};
+  if (!isManualPolicyFlag(flag)) errors[key] = "Choose a flag from the list.";
+  if (reason.length < 10 || reason.length > 1000) errors[`${key}-reason`] = "Say why, in 10 to 1,000 characters.";
+  if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_set_policy_flag", { p_flag: flag, p_id: id, p_reason: reason, p_set: set });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  if (flag === "sensitive_system_no_3d") {
+    // Readers see this one at once: cards and the profile page stop or start offering 3D.
+    refreshPublicPages();
+    const slug = text(formData, "slug");
+    if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
+  }
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, set ? "flag-added" : "flag-cleared"));
 }
 
 /** STU-14: records a signed review by someone outside the team, for the current version. */

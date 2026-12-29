@@ -41,6 +41,7 @@ const gate = (over: Partial<WorkflowData["gate"]> = {}): WorkflowData["gate"] =>
   external_ok: false,
   external_failed: false,
   external_reviews: [],
+  policy_flags: [],
   ...over,
 });
 

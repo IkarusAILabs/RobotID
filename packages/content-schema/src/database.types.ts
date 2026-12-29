@@ -342,6 +342,9 @@ isOneToOne: false
 "studio_set_model_fallback":
 { Args: { "p_alt_text": string,"p_id": string,"p_storage_path": string }; Returns: undefined
                            },
+"studio_set_policy_flag":
+{ Args: { "p_flag": string,"p_id": string,"p_reason": string,"p_set": boolean }; Returns: undefined
+                           },
 "studio_set_source_kind":
 { Args: { "p_source_id": string,"p_state_linked": boolean,"p_tier": string }; Returns: undefined
                            },
@@ -365,6 +368,9 @@ isOneToOne: false
                            },
 "transition_status":
 { Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_to": string }; Returns: Json
+                           },
+"two_d_only_profiles":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {

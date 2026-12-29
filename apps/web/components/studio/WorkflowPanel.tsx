@@ -26,6 +26,7 @@ import {
 } from "../../lib/studio/workflow";
 import { card, dangerButton, notice, secondaryButton } from "../ui-classes";
 import { ExternalRequirement, ExternalReviews, RecordExternalReview } from "./ExternalReview";
+import { ChangePolicyFlag, PolicyFlags, flagChoices } from "./PolicyFlags";
 import { StudioForm } from "./StudioForm";
 import { RadioGroup, TextArea, TextField } from "./fields";
 
@@ -60,11 +61,16 @@ export function WorkflowPanel({
   const closed = e.status === "published" || e.status === "withdrawn";
   const nextVersion = !closed && e.live_version_no != null;
   const canReturn = ["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status);
-  const canDropExternal = e.created_by_me !== true && grants.some((g) => g.role === "senior_editor" || g.role === "admin");
+  const flags = flagChoices(data.gate.policy_flags);
+  const canLoosen = e.created_by_me !== true && grants.some((g) => g.role === "senior_editor" || g.role === "admin");
   const others = [
     canReturn && next.code !== "changed" && next.code !== "external_failed" ? <ReturnToDraft key="return" entityId={e.id} /> : null,
-    !closed && (!data.gate.requires_external || canDropExternal) ? (
+    !closed && (!data.gate.requires_external || canLoosen) ? (
       <ExternalRequirement key="external" entityId={e.id} required={data.gate.requires_external} />
+    ) : null,
+    e.status !== "withdrawn" && flags.add.length > 0 ? <ChangePolicyFlag key="flag-add" entity={e} codes={flags.add} set /> : null,
+    e.status === "draft" && canLoosen && flags.clear.length > 0 ? (
+      <ChangePolicyFlag key="flag-clear" entity={e} codes={flags.clear} set={false} />
     ) : null,
     nextVersion ? <LogCorrection key="correct" entityId={e.id} version={e.live_version_no ?? 1} /> : null,
     canWithdraw && e.status !== "withdrawn" && e.live_version_no != null ? (
@@ -96,6 +102,8 @@ export function WorkflowPanel({
       <StepAction data={data} next={next} />
 
       {!closed ? <ModelBlockers entityId={e.id} models={models} now={next.code === "finish_model"} /> : null}
+
+      <PolicyFlags flags={data.gate.policy_flags} />
 
       {!closed ? <ExternalReviews gate={data.gate} /> : null}
 

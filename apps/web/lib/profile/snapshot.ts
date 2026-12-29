@@ -123,6 +123,8 @@ export interface ProfileSnapshot {
   categories: string[];
   /** Body plan code set in the Studio (lib/universe/body-forms.ts), or null. */
   bodyForm: string | null;
+  /** Flagged "2D only" in the Studio. Not in the snapshot: the loaders fill it in (two-d-only.ts). */
+  twoDOnly: boolean;
   /** Per mode and context (EVD-05); empty for versions published before it was assessed. */
   autonomy: AutonomyAssessment[];
   claims: ProfileClaim[];
@@ -203,6 +205,7 @@ export function parseProfileSnapshot(raw: unknown): ProfileSnapshot | null {
     nextCheckDue: claims.map((c) => c.reverifyDue).filter((d): d is string => d !== null).sort()[0] ?? null,
     categories: e.categories ?? [],
     bodyForm: e.body_form ?? null,
+    twoDOnly: false,
     autonomy: parseAutonomy(parsed.data.autonomy),
     claims,
   };

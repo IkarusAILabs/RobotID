@@ -80,6 +80,19 @@ const gateSchema = z.object({
       }),
     )
     .default([]),
+  // STU-11: every content-policy flag the profile has or had, active ones first.
+  policy_flags: z
+    .array(
+      z.object({
+        id: z.string(),
+        flag: z.string(),
+        reason: z.string(),
+        set_on: z.string(),
+        cleared_on: z.string().nullish(),
+        cleared_reason: z.string().nullish(),
+      }),
+    )
+    .default([]),
 });
 
 const studioEntitySchema = z.object({

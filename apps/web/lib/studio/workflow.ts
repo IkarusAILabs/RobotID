@@ -292,7 +292,7 @@ export function nextStep(
       code: "changed",
       turn: "you",
       title: "Return it to draft: it changed after it was reviewed",
-      body: "The reviews were of an earlier version, so this one cannot go on. Return it to draft, then submit it again.",
+      body: "The profile or its content-policy flags changed, so the reviews it has are not enough. Return it to draft, then submit it again.",
     };
   }
   if (["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status) && g.requires_external && g.external_failed) {
