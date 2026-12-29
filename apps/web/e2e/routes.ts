@@ -47,6 +47,7 @@ export const ROUTES = [
   "/content-policy",
   "/accessibility",
   "/licences",
+  "/licences/open-source",
   "/corrections",
   "/corrections/report",
   "/corrections/report/sent",

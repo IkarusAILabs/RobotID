@@ -42,6 +42,8 @@ jobs:
       - name: Type-check the Edge Functions (Deno, with the workspace scoring package)
         run: deno check --config supabase/functions/score-attempt/deno.json supabase/functions/score-attempt/index.ts
       - run: pnpm run build:web
+      - name: Open-source notices are complete (TRU-06)
+        run: node tools/open-source-notices.mjs --check
       - name: Third-party origin and tracker check (SEC-08)
         run: node tools/origin-check.mjs
       - name: JavaScript budget per route, no 3D code at start (PERF-01)

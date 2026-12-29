@@ -60,7 +60,12 @@ export default async function LicencesPage() {
         },
         {
           heading: "Open-source software",
-          body: <p>A list of open-source notices will be generated and published here.</p>,
+          body: (
+            <p>
+              See the <Link href="/licences/open-source">open-source software this site is built with</Link>, with every
+              licence and notice.
+            </p>
+          ),
         },
         {
           heading: "Trade marks and affiliation",

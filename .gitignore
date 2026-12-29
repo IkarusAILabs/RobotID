@@ -5,6 +5,9 @@
 node_modules/
 .next/
 dist/
+# Made by tools/open-source-notices.mjs before each build
+apps/web/generated/
+apps/web/public/licences/
 coverage/
 *.tsbuildinfo
 playwright-report/

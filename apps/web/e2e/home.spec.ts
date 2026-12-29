@@ -179,6 +179,20 @@ test("footer links to every trust page", async ({ page }) => {
   }
 });
 
+test("the licences page leads to the open-source list and its licence texts", async ({ page, request }) => {
+  await page.goto("/licences");
+  await page.getByRole("link", { name: "open-source software this site is built with" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Open-source software" })).toBeVisible();
+  const list = page.getByTestId("open-source-packages");
+  await expect(list).toContainText(/next \d+\.\d+\.\d+: MIT/);
+  await expect(list).toContainText(/three \d+\.\d+\.\d+: MIT/);
+  await expect(list).not.toContainText("@platform/");
+  await expect(page.getByRole("link", { name: "Read every licence and notice" })).toHaveAttribute("href", "/licences/open-source.txt");
+  const text = await request.get("/licences/open-source.txt");
+  expect(text.status()).toBe(200);
+  expect(await text.text()).toContain("Permission is hereby granted");
+});
+
 test("security headers are sent", async ({ request }) => {
   const response = await request.get("/");
   const headers = response.headers();

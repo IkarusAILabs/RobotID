@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "node ../../tools/open-source-notices.mjs && next build --webpack",
     "start": "node server.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
