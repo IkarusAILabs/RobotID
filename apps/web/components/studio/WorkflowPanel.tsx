@@ -25,6 +25,7 @@ import {
   type WorkflowStep,
 } from "../../lib/studio/workflow";
 import { card, dangerButton, notice, secondaryButton } from "../ui-classes";
+import { ExternalRequirement, ExternalReviews, RecordExternalReview } from "./ExternalReview";
 import { StudioForm } from "./StudioForm";
 import { RadioGroup, TextArea, TextField } from "./fields";
 
@@ -59,8 +60,12 @@ export function WorkflowPanel({
   const closed = e.status === "published" || e.status === "withdrawn";
   const nextVersion = !closed && e.live_version_no != null;
   const canReturn = ["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status);
+  const canDropExternal = e.created_by_me !== true && grants.some((g) => g.role === "senior_editor" || g.role === "admin");
   const others = [
-    canReturn && next.code !== "changed" ? <ReturnToDraft key="return" entityId={e.id} /> : null,
+    canReturn && next.code !== "changed" && next.code !== "external_failed" ? <ReturnToDraft key="return" entityId={e.id} /> : null,
+    !closed && (!data.gate.requires_external || canDropExternal) ? (
+      <ExternalRequirement key="external" entityId={e.id} required={data.gate.requires_external} />
+    ) : null,
     nextVersion ? <LogCorrection key="correct" entityId={e.id} version={e.live_version_no ?? 1} /> : null,
     canWithdraw && e.status !== "withdrawn" && e.live_version_no != null ? (
       <Withdraw key="withdraw" entityId={e.id} slug={e.slug} />
@@ -91,6 +96,8 @@ export function WorkflowPanel({
       <StepAction data={data} next={next} />
 
       {!closed ? <ModelBlockers entityId={e.id} models={models} now={next.code === "finish_model"} /> : null}
+
+      {!closed ? <ExternalReviews gate={data.gate} /> : null}
 
       {!closed && worthChecking.length > 0 ? (
         <div className="mt-6" data-testid="worth-checking">
@@ -200,6 +207,7 @@ function StepAction({ data, next }: { data: StudioEntity; next: NextStep }): Rea
         </p>
       );
     case "changed":
+    case "external_failed":
       return <ReturnForm entityId={e.id} main />;
     case "advance": {
       const to = nextTransition(data) ?? "approved";
@@ -225,6 +233,8 @@ function StepAction({ data, next }: { data: StudioEntity; next: NextStep }): Rea
       );
     case "second":
       return <ReviewForm entityId={e.id} stage="second_approval" />;
+    case "external":
+      return <RecordExternalReview entityId={e.id} />;
     case "publish":
       return <Publish data={data} />;
     case "live":

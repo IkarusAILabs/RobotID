@@ -11,6 +11,7 @@ import {
   otherFailures,
   rowNextStep,
   submitChecks,
+  waitsForExternal,
   workflowSteps,
   worthChecking,
   type ProfileRow,
@@ -36,6 +37,10 @@ const gate = (over: Partial<WorkflowData["gate"]> = {}): WorkflowData["gate"] =>
   editorial_ok: false,
   policy_ok: false,
   second_ok: false,
+  requires_external: false,
+  external_ok: false,
+  external_failed: false,
+  external_reviews: [],
   ...over,
 });
 
@@ -228,5 +233,40 @@ describe("the list of profiles", () => {
     expect(nextToReview(rows, { id: "Jackal", name: "Jackal" })).toMatchObject({ next: { id: "Tally" }, count: 2 });
     expect(nextToReview(rows, { id: "Tally", name: "Tally" })).toMatchObject({ next: { id: "Atlas" }, count: 2 });
     expect(nextToReview([row("Moxi", "approved")], { id: "x", name: "x" })).toBeNull();
+  });
+});
+
+describe("external review (STU-14)", () => {
+  const needed = { requires_external: true };
+  const reviewed = data("editorial_review", { gate: gate({ ...needed, editorial_ok: true }) });
+
+  it("holds the profile when only the outside review is missing, and says who records it", () => {
+    expect(waitsForExternal(reviewed)).toBe(true);
+    expect(nextTransition(reviewed)).toBeNull();
+    expect(nextStep(reviewed, SENIOR)).toMatchObject({ code: "external", turn: "you" });
+    expect(nextStep(reviewed, ADMIN).code).toBe("external");
+    expect(nextStep(reviewed, EDITOR)).toMatchObject({ code: "wait_external", turn: "other" });
+    expect(nextStep({ ...reviewed, submitted_by_me: true }, SENIOR).code).toBe("wait_external");
+  });
+
+  it("does not come before the reviews inside the team", () => {
+    expect(nextStep(data("editorial_review", { gate: gate(needed) }), SENIOR).code).toBe("editorial");
+    const sensitive = data("editorial_review", { gate: gate({ ...SENSITIVE, ...needed, editorial_ok: true }) });
+    expect(nextTransition(sensitive)).toBe("policy_review");
+    const second = { ...SENSITIVE, ...needed, editorial_ok: true, policy_ok: true };
+    expect(nextStep(data("second_approval", { gate: gate(second) }), SENIOR).code).toBe("second");
+    expect(nextStep(data("second_approval", { gate: gate({ ...second, second_ok: true }) }), SENIOR).code).toBe("external");
+  });
+
+  it("lets the profile on once the review passed, and stops publishing if it is asked for late", () => {
+    const passed = gate({ ...needed, editorial_ok: true, external_ok: true });
+    expect(nextTransition(data("editorial_review", { gate: passed }))).toBe("approved");
+    expect(nextStep(data("approved", { gate: passed }), EDITOR).code).toBe("publish");
+    expect(nextStep(data("approved", { gate: gate({ ...needed, editorial_ok: true }) }), EDITOR).code).toBe("wait_external");
+  });
+
+  it("sends a version that failed back to draft", () => {
+    const failed = data("editorial_review", { gate: gate({ ...needed, external_failed: true }) });
+    expect(nextStep(failed, SENIOR).code).toBe("external_failed");
   });
 });

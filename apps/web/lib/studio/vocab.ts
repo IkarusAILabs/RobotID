@@ -93,6 +93,7 @@ export const REVIEW_STAGE_LABELS: Record<string, string> = {
   policy: "Policy review",
   uplift_test: "Uplift test",
   second_approval: "Second approval",
+  external: "External review",
   claim: "Claim review",
 };
 
@@ -127,6 +128,8 @@ export const CHECK_FAILURE_MESSAGES: Record<string, string> = {
   second_approval_required: "This profile needs a second approval by another senior editor.",
   second_approval_not_required: "This profile needs no second approval: approve it directly.",
   second_approval_missing: "An independent senior editor must give the second approval.",
+  external_review_missing:
+    "This profile needs a signed external review of its current version. A senior editor records it on this page.",
   uplift_test_missing: "A policy reviewer must record the uplift test.",
   publisher_must_be_senior_editor: "Only a senior editor can publish a profile that needed a second approval.",
   second_approver_not_senior_editor: "The second approver must be a senior editor.",
@@ -176,6 +179,11 @@ export function studioErrorMessage(error: unknown): string {
     [/^invalid_case_import/, "The case file was not accepted: a title, text, decision type or scoring key is not valid."],
     [/^invalid_import/, "The import file does not match the expected format. Use the file from the private content repository."],
     [/^not_authorised: only a senior editor can change capability classes/, "Only a senior editor can change capability classes."],
+    [/^not_authorised: only a senior editor can record an external review/, "Only a senior editor can record an external review."],
+    [/^not_authorised: only a senior editor can drop an external review/, "Only a senior editor can drop the external review."],
+    [/^external_reason_required/, "Say why, in 10 to 1,000 characters."],
+    [/^external_review_not_required/, "This profile does not need an external review. Reload the page."],
+    [/^invalid_external_review/, "Give the reviewer, their role, what they reviewed, a date that is not in the future, where the signed review is kept and its result."],
     [/^not_authorised: this needs the asset review capability/, "This needs the asset review capability. Ask an admin to grant it."],
     [/^four_eyes/, "You wrote or uploaded this, so another asset reviewer must review it."],
     [/^licence_locked/, "A complete licence record cannot be changed. Record a new one if something was wrong."],

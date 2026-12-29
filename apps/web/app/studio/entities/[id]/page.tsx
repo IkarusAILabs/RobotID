@@ -85,6 +85,8 @@ const DONE: Record<string, string> = {
   reviewed: "Review recorded.",
   "review-approved": "Review recorded. The profile is approved and can now be published.",
   "review-moved": "Review recorded. The profile has moved to its next step.",
+  "external-required": "This profile now needs a signed external review before it can be approved.",
+  "external-dropped": "This profile no longer needs an external review. Your reason was recorded.",
   "review-returned": "Review recorded. The profile went back to draft with your note.",
   moved: "Profile moved to its next step.",
   returned: "Profile returned to draft.",

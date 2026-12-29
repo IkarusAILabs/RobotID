@@ -300,17 +300,78 @@ export async function reviewEntity(_previous: ActionResult, formData: FormData):
   });
   if (error) return { status: "error", message: studioErrorMessage(error) };
 
-  let result = "review-returned";
-  if (["accept", "pass"].includes(decision)) {
-    result = "reviewed";
-    const { data } = await supabase.rpc("studio_entity", { p_id: id });
-    const current = parseStudioEntity(data);
-    const to = current ? nextTransition(current) : null;
-    if (to) {
-      const moved = await supabase.rpc("transition_status", { p_kind: "entity", p_id: id, p_to: to });
-      if (!moved.error) result = to === "approved" ? "review-approved" : "review-moved";
-    }
+  const result = ["accept", "pass"].includes(decision) ? await moveOn(supabase, id) : "review-returned";
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, result));
+}
+
+/** After a passing review: moves the profile to its next step when nothing else is missing. */
+async function moveOn(supabase: NonNullable<Awaited<ReturnType<typeof supabaseOrNull>>>, id: string): Promise<string> {
+  const { data } = await supabase.rpc("studio_entity", { p_id: id });
+  const current = parseStudioEntity(data);
+  const to = current ? nextTransition(current) : null;
+  if (!to) return "reviewed";
+  const moved = await supabase.rpc("transition_status", { p_kind: "entity", p_id: id, p_to: to });
+  if (moved.error) return "reviewed";
+  return to === "approved" ? "review-approved" : "review-moved";
+}
+
+/** STU-14: an outside reviewer must sign off this profile, or (senior editors) no longer must. */
+export async function requireExternalReview(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const required = text(formData, "required") === "yes";
+  if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
+  const reason = text(formData, "reason");
+  if (reason.length < 10 || reason.length > 1000) {
+    return { status: "invalid", fieldErrors: { "external-reason": "Say why, in 10 to 1,000 characters." } };
   }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_require_external_review", { p_id: id, p_reason: reason, p_required: required });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, required ? "external-required" : "external-dropped"));
+}
+
+/** STU-14: records a signed review by someone outside the team, for the current version. */
+export async function recordExternalReview(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
+  const fields = {
+    name: text(formData, "name"),
+    role: text(formData, "role"),
+    scope: text(formData, "scope"),
+    reviewed_on: text(formData, "reviewed_on"),
+    document: text(formData, "document"),
+    decision: text(formData, "decision"),
+    notes: text(formData, "notes"),
+  };
+  const errors: FieldErrors = {};
+  const between = (v: string, min: number, max: number) => v.length >= min && v.length <= max;
+  if (!between(fields.name, 2, 200)) errors["external-name"] = "Give the reviewer's name, in 2 to 200 characters.";
+  if (!between(fields.role, 2, 200)) errors["external-role"] = "Give their role, in 2 to 200 characters.";
+  if (!between(fields.scope, 10, 1000)) errors["external-scope"] = "Say what they reviewed, in 10 to 1,000 characters.";
+  const day = new Date(`${fields.reviewed_on}T00:00:00Z`);
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(fields.reviewed_on) ||
+    Number.isNaN(day.getTime()) ||
+    day.toISOString().slice(0, 10) !== fields.reviewed_on ||
+    day.getTime() > Date.now()
+  ) {
+    errors["external-date"] = "Give the date on the signed review. It cannot be in the future.";
+  }
+  if (!between(fields.document, 3, 300)) errors["external-document"] = "Say where the signed review is kept, in 3 to 300 characters.";
+  if (!["pass", "fail"].includes(fields.decision)) errors["external-decision"] = "Choose the result.";
+  if (fields.notes.length > 2000) errors["external-notes"] = "Use at most 2,000 characters.";
+  else if (fields.decision === "fail" && !fields.notes) errors["external-notes"] = "Say what the reviewer found.";
+  if (formData.get("signed") !== "yes") errors["external-signed"] = "Confirm that you have the signed review.";
+  if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
+
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_record_external_review", { p_id: id, p_fields: fields });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  const result = fields.decision === "pass" ? await moveOn(supabase, id) : "review-returned";
   revalidatePath(entityPage(id));
   redirect(entityPage(id, result));
 }

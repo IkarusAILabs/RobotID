@@ -297,8 +297,14 @@ isOneToOne: false
 "studio_publish_model":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"studio_record_external_review":
+{ Args: { "p_fields": Json,"p_id": string }; Returns: string
+                           },
 "studio_reopen_entity":
 { Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
+                           },
+"studio_require_external_review":
+{ Args: { "p_id": string,"p_reason": string,"p_required": boolean }; Returns: undefined
                            },
 "studio_reverification_queue":
 { Args: { "p_within_days"?: number }; Returns: Json
