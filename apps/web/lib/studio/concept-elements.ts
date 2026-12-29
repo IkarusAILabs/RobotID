@@ -40,6 +40,16 @@ const safeguardSchema = z.object({
 });
 export type ConceptSafeguard = z.infer<typeof safeguardSchema>;
 
+const panelSchema = z.object({
+  id: z.string(),
+  topic: z.string(),
+  body: z.string(),
+  would_need: z.string(),
+  /** The elements it cites. */
+  elements: z.array(z.string()).default([]),
+});
+export type ConceptPanel = z.infer<typeof panelSchema>;
+
 const conceptSchema = z.object({
   id: z.string(),
   code_name: z.string(),
@@ -52,6 +62,9 @@ const conceptSchema = z.object({
   text_gaps: z.array(z.object({ perspective: z.string(), part: z.string() })).nullish(),
   perspectives: z.array(perspectiveSchema).default([]),
   safeguards: z.array(safeguardSchema).default([]),
+  /** Absent until the database has the panels. */
+  panels_missing: z.number().nullish(),
+  panels: z.array(panelSchema).default([]),
 });
 export type ConceptDraft = z.infer<typeof conceptSchema>;
 

@@ -103,13 +103,17 @@ function Workspace({ concept: c, sources }: { concept: ConceptDraft; sources: Op
           </ul>
         )}
         <p className="mt-2 text-sm text-ink-secondary">
-          The science panels and publishing are not in the Studio yet.
+          Publishing a concept is not in the Studio yet.
         </p>
       </section>
 
       <p className="mb-6">
         <Link href={`/studio/concepts/${c.id}/perspectives`}>Dream, Nightmare and Dual use texts, and safeguards</Link>
         {c.text_gaps ? (c.text_gaps.length === 0 ? " (complete)" : ` (${c.text_gaps.length} missing)`) : ""}
+      </p>
+      <p className="mb-6">
+        <Link href={`/studio/concepts/${c.id}/panels`}>Science panels</Link>
+        {typeof c.panels_missing !== "number" ? "" : c.panels_missing === 0 ? " (complete)" : ` (${c.panels_missing} missing)`}
       </p>
 
       <section aria-labelledby="elements-title" className="mb-8">

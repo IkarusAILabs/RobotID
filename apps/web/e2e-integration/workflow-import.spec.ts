@@ -303,5 +303,22 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await done(page, "safeguard-saved");
   await expect(page.getByTestId("safeguards").getByRole("heading", { name: "Operators register the made-up lamp." })).toBeVisible();
   await expectNoAxeViolations(page);
+
+  // A science panel must cite an element of the concept.
+  await page.getByRole("link", { name: `${codeName}: elements` }).click();
+  await page.getByRole("link", { name: "Science panels" }).click();
+  await expect(page.getByText("Still missing: 1 panel.")).toBeVisible();
+  const panel = page.getByTestId("add-panel");
+  await panel.getByLabel("Topic").fill("Why the made-up lamp is dim");
+  await panel.getByLabel("Explanation").fill("A small lamp stores little energy, so it is dim.");
+  await panel.getByLabel("What would have to be true").fill("It would have to store more energy.");
+  await panel.getByRole("button", { name: "Add panel" }).click();
+  await expect(panel.getByText("Tick the elements this panel rests on.").first()).toBeVisible();
+  await expectNoAxeViolations(page);
+  await panel.getByLabel("A made-up lamp.").check();
+  await panel.getByRole("button", { name: "Add panel" }).click();
+  await done(page, "panel-saved");
+  await expect(page.getByRole("article", { name: "Why the made-up lamp is dim" }).locator("[data-tier=FIC]")).toBeVisible();
+  await expectNoAxeViolations(page);
   await context.close();
 });
