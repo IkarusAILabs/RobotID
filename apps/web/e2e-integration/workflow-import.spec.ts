@@ -25,7 +25,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   page,
   browser,
 }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(480_000);
   const stamp = Date.now().toString(36);
   const slug = `test-import-${stamp}`;
   const file = (quote: string) =>
@@ -320,5 +320,60 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await done(page, "panel-saved");
   await expect(page.getByRole("article", { name: "Why the made-up lamp is dim" }).locator("[data-tier=FIC]")).toBeVisible();
   await expectNoAxeViolations(page);
+
+  // The rest of the concept, then its reviews by someone who did not write it.
+  const conceptUrl = page.url().replace(/\/panels.*$/, "");
+  await page.goto(`${conceptUrl}/review`);
+  await expect(page.getByTestId("concept-next")).toContainText("It cannot be submitted yet");
+  await page.goto(conceptUrl);
+  for (let n = 3; n <= 6; n++) {
+    await add.getByLabel("Element", { exact: true }).fill(`Made-up part ${n}.`);
+    await add.getByLabel("What it is", { exact: true }).selectOption("component");
+    await add.getByLabel("How real it is").selectOption("fictional");
+    await add.getByRole("button", { name: "Add element" }).click();
+    await expect(elements).toHaveCount(n);
+    await expect(add.getByLabel("Element", { exact: true })).toHaveValue("");
+  }
+  await page.goto(`${conceptUrl}/perspectives`);
+  for (const [key, label] of [["dream", "Dream"], ["nightmare", "Nightmare"], ["dual_use", "Dual use"]] as const) {
+    const section = page.getByTestId(`perspective-${key}`);
+    await section.getByText(`Write or change the ${label} text`).click();
+    for (const field of await section.getByRole("textbox").all()) await field.fill("A made-up text for the checks.");
+    await section.getByRole("button", { name: `Save ${label}` }).click();
+    // The Nightmare still waits for its safeguards.
+    await expect(section).toContainText(key === "nightmare" ? "Still missing: At least three safeguards." : "Complete: every part has a text.");
+  }
+  for (const n of [2, 3]) {
+    await guard.getByLabel("What it does").fill(`Made-up safeguard ${n}.`);
+    await guard.getByLabel("Kind of safeguard").selectOption("engineering");
+    await guard.getByLabel("Who acts").fill("The operator");
+    await guard.getByLabel("Does it exist?").selectOption("proposal");
+    await guard.getByRole("button", { name: "Add safeguard" }).click();
+    await expect(page.getByTestId("safeguards").getByRole("heading", { name: `Made-up safeguard ${n}.` })).toBeVisible();
+    await expect(guard.getByLabel("What it does")).toHaveValue("");
+  }
+  await page.goto(`${conceptUrl}/review`);
+  await page.getByRole("button", { name: "Submit for review" }).click();
+  await done(page, "submitted");
+  await expect(page.getByTestId("review-concept")).toHaveCount(0);
+
+  await reviewer.goto(`${conceptUrl}/review`);
+  const conceptReview = reviewer.getByTestId("review-concept");
+  await conceptReview.getByLabel("It passes").check();
+  await conceptReview.getByLabel("I read every element").check();
+  await conceptReview.getByRole("button", { name: "Record review" }).click();
+  await expect(reviewer.getByRole("heading", { name: "In policy review" })).toBeVisible();
+  await conceptReview.getByLabel("It passes").check();
+  await conceptReview.getByLabel("I read every element").check();
+  await conceptReview.getByLabel("Reasons").fill("Made-up texts for the automated checks.");
+  await conceptReview.getByRole("button", { name: "Record review" }).click();
+  await expect(conceptReview.getByText("Answer every question of the uplift test.").first()).toBeVisible();
+  await expectNoAxeViolations(reviewer);
+  for (const no of await conceptReview.getByLabel("No", { exact: true }).all()) await no.check();
+  await conceptReview.getByRole("button", { name: "Record review" }).click();
+  // The second approval needs a third person, whom these checks do not have.
+  await expect(reviewer.getByTestId("concept-next")).toContainText("another senior editor must give it");
+  await expect(conceptReview).toHaveCount(0);
+  await expectNoAxeViolations(reviewer);
   await context.close();
 });

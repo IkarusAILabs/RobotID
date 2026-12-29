@@ -115,6 +115,9 @@ function Workspace({ concept: c, sources }: { concept: ConceptDraft; sources: Op
         <Link href={`/studio/concepts/${c.id}/panels`}>Science panels</Link>
         {typeof c.panels_missing !== "number" ? "" : c.panels_missing === 0 ? " (complete)" : ` (${c.panels_missing} missing)`}
       </p>
+      <p className="mb-6">
+        <Link href={`/studio/concepts/${c.id}/review`}>Review and approval</Link>
+      </p>
 
       <section aria-labelledby="elements-title" className="mb-8">
         <h2 id="elements-title" className="mb-3 text-2xl font-semibold">

@@ -241,6 +241,9 @@ isOneToOne: false
 "studio_concept":
 { Args: { "p_id": string }; Returns: Json
                            },
+"studio_concept_review":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "studio_concepts":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -318,8 +321,14 @@ isOneToOne: false
 "studio_publish_model":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"studio_record_concept_external_review":
+{ Args: { "p_fields": Json,"p_id": string,"p_version": string }; Returns: string
+                           },
 "studio_record_external_review":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string
+                           },
+"studio_reopen_concept":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
 "studio_reopen_entity":
 { Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
@@ -335,6 +344,9 @@ isOneToOne: false
                            },
 "studio_review_asset_licence":
 { Args: { "p_decision": string,"p_id": string }; Returns: undefined
+                           },
+"studio_review_concept":
+{ Args: { "p_fields": Json,"p_id": string,"p_version": string }; Returns: string
                            },
 "studio_save_asset_licence":
 { Args: { "p_fields": Json,"p_id"?: string }; Returns: string
@@ -383,6 +395,9 @@ isOneToOne: false
                            },
 "studio_sources":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_submit_concept":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "studio_withdraw_case_study":
 { Args: { "p_slug": string }; Returns: boolean
