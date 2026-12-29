@@ -930,6 +930,8 @@ HE rule: deferred constraint trigger requires ≥ 1 `concept_element_extrapolati
 #### `content.concept_element_extrapolations` [DNX `extrapolated_from`]
 `he_element_id` NN FK CASCADE · `basis_element_id` NN FK RESTRICT · PK both. CHECK `he_element_id <> basis_element_id`; trigger checks tiers (HE → RDC/ED) and same concept.
 
+**Built (STU-09, first slice, 2026-12-29):** `classification_tiers`, `concept_elements` and `concept_element_extrapolations`. Still to come on elements: `claim_id`, `hotspot_node`, `hotspot_view_mode`, `uplift_review_id`, `is_published` and the two publication rules above, which `editorial.concept_element_gaps` already reports. `trl_band` is required from the first save, because the tier decides it.
+
 #### `content.concept_panels` [DNX §3.2, §6.3 — not in IIA list; GAP → §20 D13]
 `id` PK · `concept_id` NN · `topic NN` · `body NN` (≤ 200 words CHECK) · `what_would_have_to_be_true text NN` · `diagram_concept_asset_id uuid N` · `cited_element_ids uuid[] NN` · `display_order smallint NN` · + workflow, + audit. Publish: ≥ 1 panel for `brief`, ≥ 3 for `fully_developed_interactive` [DNX §6.1]; every sentence-level claim maps to a tiered element (editorial check recorded in `reviews`).
 
