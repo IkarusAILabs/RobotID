@@ -7,6 +7,7 @@ import {
   CATEGORY_CODES,
   categoriesForProfile,
   isCategoryCode,
+  isTwoDOnly,
   profilesInCategory,
 } from "./categories";
 
@@ -74,6 +75,10 @@ describe("robot categories", () => {
     expect(categoriesForProfile(walker).map((c) => c.code)).toEqual(["humanoid", "industrial"]);
     expect(old.categories).toEqual([]);
     expect(old.bodyForm).toBeNull();
+    // STU-11: 2D only by its category, or by a flag on the robot itself.
+    expect(isTwoDOnly(dog)).toBe(false);
+    expect(isTwoDOnly({ ...dog, twoDOnly: true })).toBe(true);
+    expect(isTwoDOnly({ ...dog, categories: ["security"] })).toBe(true);
     expect(profilesInCategory([dog, walker, old], "humanoid").map((p) => p.slug)).toEqual(["walker"]);
   });
 

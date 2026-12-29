@@ -135,7 +135,7 @@ pnpm --filter @platform/web e2e:integration  # playwright.integration.config.ts:
 
 - Anonymous sessions (AUTH-03) and the optional sign-up choices (reminders, learning-gain study).
 - Per-request CSP nonces. `script-src` still includes `'unsafe-inline'` because Next's inline bootstrap scripts need it on static pages. Tightening this is the Stage 2 nonce spike (architecture_overview.md §9.2).
-- Profile tabs other than settings, data export, account deletion and erasure requests; MFA recovery codes; the Studio dashboard's placeholder sections, content-policy flags and external review records.
+- Profile tabs other than settings, data export, account deletion and erasure requests; MFA recovery codes; the Studio dashboard's placeholder sections.
 - `/api/csp-report` endpoint and CSP reporting.
 - The case-study library, the Observatory, and the D&N concept pages beyond the hub. The primary nav lists only routes that exist.
 - Mobile bottom tab bar (§5.1). On small screens the primary nav folds behind a Menu button (shown open when JavaScript is off).

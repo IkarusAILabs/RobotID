@@ -1190,7 +1190,7 @@ Status changes (`status` column) are never a plain `U`: they always go through `
 | **content — catalogue & evidence** (`entities`, `entity_aliases`, `entity_relations`, `entity_categories`, `claims`, `claim_references`, `conflict_sets`, `conflict_set_members`) | S(P) | S(P) | S I U D(d); `claims` I also via F:accept_claim_proposal | + approve claim reviews | S I U D(d) | — (reads `staging.entity_resolution_index`, `staging.published_claim_index`) |
 | **content — profile attributes** (`autonomy_assessments`, `autonomy_assessment_claims`, `profile_editorial_sections`, `editorial_section_claims`) | S(P) | S(P) | S I U D(d) | same | same | — |
 | **content — connections** (`capability_nodes`, `capability_edges`, `robot_capabilities`, `robot_capability_claims`) | S(P) | S(P) | S I U D(d) | same | same | — |
-| `content_policy_flags` | S(P) (only `content_note`, `fictional_concept`, `ai_generated_media`, `policy_level_only` projected) | same as anon | S I U (cannot clear `sensitive_system_no_3d` or concept defaults) | S I U (may clear `sensitive_system_no_3d`) | S I U | — |
+| `content_policy_flags` | S(P) (only `content_note`, `fictional_concept`, `ai_generated_media`, `policy_level_only` projected) | same as anon | S I U (cannot clear any flag, STU-11) | S I U (may clear flags, not concept defaults) | S I U | — |
 | `asset_licences` | S(P) (attribution, SPDX, fidelity only) | S(P) | S I U D(d) | same | same | — |
 | `assets_3d`, `assets_2d` | S(P) | S(P) | S I U D(d) (asset_review capability to set checks) | same | same | — |
 | `concept_assets` | S(P) | S(P) | S I U D(d) (asset_review capability to set checks) | same | same | — |

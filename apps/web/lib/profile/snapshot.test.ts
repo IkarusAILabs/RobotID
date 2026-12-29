@@ -122,6 +122,7 @@ describe("toBrowserProfile", () => {
       nextCheckDue: null,
       categories: [],
       bodyForm: null,
+      twoDOnly: false,
       autonomy: [],
       claims: [
         {

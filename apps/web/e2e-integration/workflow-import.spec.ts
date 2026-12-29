@@ -15,9 +15,9 @@ import {
  * corrected file creates a draft with proposed claims, which another editor approves with
  * "Approve all claims". Import all is checked only up to its confirmation, because it copies
  * live maker pages. The file's two sources disagree about the payload, so the published page
- * must show both values (CAT-05). It also needs an external review (STU-14). The profile is withdrawn at the end. Uses a made-up test
- * robot, never a prepared profile of a real maker. Named to run after studio.spec.ts, which
- * signs the editor in first.
+ * must show both values (CAT-05). It also needs an external review (STU-14), is then flagged
+ * 2D only (STU-11), and is withdrawn at the end. Uses a made-up test robot, never a prepared
+ * profile of a real maker. Named to run after studio.spec.ts, which signs the editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
@@ -189,7 +189,25 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "15 kg" })).toContainText("Test Reseller, publication date not known");
   await expect(reader.getByTestId("public-claim")).toHaveCount(3);
   await expect(reader.getByTestId("conflict-summary").getByRole("link", { name: "Payload" })).toBeVisible();
+  await expect(reader.getByTestId("profile-illustrative-model")).toBeVisible();
   await expectNoAxeViolations(reader);
+
+  // STU-11: a "2D only" flag on the live profile takes the 3D view away at once.
+  const addFlag = page.getByTestId("flag-add");
+  await addFlag.getByText("Add a content-policy flag").click();
+  await addFlag.getByRole("button", { name: "Add flag" }).click();
+  await expect(addFlag.getByText("Choose a flag from the list.").first()).toBeVisible();
+  await expectNoAxeViolations(page);
+  await addFlag.getByLabel("Flag", { exact: true }).selectOption("sensitive_system_no_3d");
+  await addFlag.getByLabel("Why it needs this flag").fill("The automated checks try this step.");
+  await addFlag.getByRole("button", { name: "Add flag" }).click();
+  await done(page, "flag-added");
+  await expect(page.getByTestId("policy-flags")).toContainText("Sensitive system: 2D only");
+  await expect(async () => {
+    await reader.reload();
+    await expect(reader.getByTestId("profile-media")).toContainText("Shown in 2D by policy", { timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(reader.getByTestId("profile-illustrative-model")).toHaveCount(0);
   await readerContext.close();
 
   // Take the made-up robot off the site again, so later tests see the catalogue they expect.

@@ -35,6 +35,7 @@ const robot = (slug: string, over: Partial<ProfileSnapshot> = {}): ProfileSnapsh
     deploymentStatusDiscontinued: false,
     categories: [],
     bodyForm: null,
+    twoDOnly: false,
     autonomy: [],
     deploymentEvidencedOn: null,
     maturity: "existing",

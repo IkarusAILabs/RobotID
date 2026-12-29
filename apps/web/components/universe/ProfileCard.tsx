@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LastVerified, MaturityLabel } from "@platform/ui";
 import type { ProfileSnapshot } from "../../lib/profile/snapshot";
-import { categoriesForProfile } from "../../lib/universe/categories";
+import { categoriesForProfile, isTwoDOnly } from "../../lib/universe/categories";
 import { bodyFormByCode } from "../../lib/universe/body-forms";
 
 /**
@@ -18,7 +18,7 @@ export function ProfileCard({
 }) {
   const categories = categoriesForProfile(p);
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const policy2d = categories.some((c) => c.policy2dOnly);
+  const policy2d = isTwoDOnly(p);
   const illustrative = Boolean(bodyFormByCode(p.bodyForm)?.explorerModel);
   return (
     <article className="ds-card" data-testid="profile-card">

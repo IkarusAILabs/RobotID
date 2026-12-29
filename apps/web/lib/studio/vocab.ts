@@ -63,6 +63,24 @@ export const FETCH_MODES = [
   { code: "snippet_only", name: "I saw only a search summary" },
 ] as const;
 
+const FULL_REVIEW = "Needs a policy review, an uplift test and a second approval.";
+
+/**
+ * Content-policy flags of a profile (STU-11), and what each one does. Editors set those marked
+ * "manual"; the database refuses any other (public.studio_set_policy_flag).
+ */
+export const POLICY_FLAGS = [
+  { code: "sensitive_system_no_3d", name: "Sensitive system: 2D only", effect: `${FULL_REVIEW} No 3D model can be attached, and its page offers no 3D view.`, manual: true },
+  { code: "policy_level_only", name: "Policy level only", effect: `${FULL_REVIEW} Keep the text at policy level, with no operational detail.`, manual: true },
+  { code: "defence_variant", name: "Has a defence variant", effect: FULL_REVIEW, manual: true },
+  { code: "second_approval_required", name: "Second approval required", effect: FULL_REVIEW, manual: true },
+  { code: "content_note", name: "Distressing content", effect: "Needs a policy review and an uplift test. Readers are not shown a note yet, so say it in the summary.", manual: true },
+  { code: "external_review_required", name: "External review required", effect: "Needs a signed review by someone outside the team.", manual: false },
+  { code: "info_hazard_reviewed", name: "Information hazards reviewed", effect: "Recorded when a flagged version was published after its policy review.", manual: false },
+] as const;
+
+export const isManualPolicyFlag = (code: string): boolean => POLICY_FLAGS.some((f) => f.manual && f.code === code);
+
 export const WORKFLOW_STATUS_LABELS: Record<string, string> = {
   draft: "Draft",
   automated_checks: "Automated checks",
@@ -181,6 +199,12 @@ export function studioErrorMessage(error: unknown): string {
     [/^not_authorised: only a senior editor can change capability classes/, "Only a senior editor can change capability classes."],
     [/^not_authorised: only a senior editor can record an external review/, "Only a senior editor can record an external review."],
     [/^not_authorised: only a senior editor can drop an external review/, "Only a senior editor can drop the external review."],
+    [/^not_authorised: only a senior editor can clear a policy flag/, "Only a senior editor can clear a content-policy flag."],
+    [/^self_review: the author cannot (clear|drop)/, "You wrote this profile, so another senior editor must decide this."],
+    [/^flag_reason_required/, "Say why, in 10 to 1,000 characters."],
+    [/^flag_needs_draft/, "A flag can be cleared only while the profile is a draft."],
+    [/^flag_not_set/, "That flag is no longer set. Reload the page."],
+    [/^invalid_policy_flag/, "Choose a flag from the list."],
     [/^external_reason_required/, "Say why, in 10 to 1,000 characters."],
     [/^external_review_not_required/, "This profile does not need an external review. Reload the page."],
     [/^invalid_external_review/, "Give the reviewer, their role, what they reviewed, a date that is not in the future, where the signed review is kept and its result."],
@@ -203,6 +227,7 @@ export function studioErrorMessage(error: unknown): string {
     [/^profile_not_published/, "Publish the profile before its model."],
     [/^invalid_fidelity_label/, "Choose where the model comes from."],
     [/^invalid_storage_path/, "The file could not be stored. Upload it again."],
+    [/^sensitive_system_no_3d: archive/, "Take its 3D model off first, under 3D models. Then add this flag."],
     [/^sensitive_system_no_3d/, "This robot is shown in 2D only by policy, so it cannot have a 3D model."],
     [/^not_authorised/, "You do not have the Studio role this needs. Verify with your authenticator app, then retry."],
     [/^mfa_required/, "Verify with your authenticator app again, then retry."],

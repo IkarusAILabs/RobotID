@@ -194,6 +194,11 @@ export function categoriesForProfile(profile: ProfileSnapshot): RobotCategory[] 
   return CATEGORIES.filter((c) => chosen.has(c.code) || c.taskGroups.some((t) => tags.has(t)));
 }
 
+/** No 3D view of any kind: by its category, or because editors flagged the robot itself (STU-11). */
+export function isTwoDOnly(profile: ProfileSnapshot): boolean {
+  return profile.twoDOnly || categoriesForProfile(profile).some((c) => c.policy2dOnly);
+}
+
 export function profilesInCategory(
   profiles: readonly ProfileSnapshot[],
   code: CategoryCode,

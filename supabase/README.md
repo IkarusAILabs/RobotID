@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (32 files, 734 assertions) |
+| `tests/*.sql` | pgTAP suites (33 files, 755 assertions) |
 
 ## What is implemented
 
@@ -184,6 +184,15 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - An assessment is part of the version hash and the published snapshot, so it needs the usual review. Any mode except `not_established` needs an approved, non-marketing claim of at least medium confidence, checked at submission. High autonomy must state its limits; a defence context takes no mode.
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
+
+## Content-policy flags (STU-11)
+
+Migration `20270109000001_policy_flags.sql`:
+- **Setting one:** `studio_set_policy_flag(flag, id, reason, set)`. Any editor can set `sensitive_system_no_3d`, `policy_level_only`, `defence_variant`, `second_approval_required` or `content_note` on a profile that is not withdrawn, because a flag only adds checks. On a published profile it applies to the next version. `external_review_required` has its own function (below), and publishing sets `info_hazard_reviewed`.
+- **Clearing one:** a senior editor or admin who did not write the profile, with a reason, and only while it is a draft. `policy_flag_clear_guard` now asks for a senior editor for every flag, also on a direct table update; a cleared flag stays cleared.
+- **Audit:** the flag row keeps both reasons and dates, `editorial.change_events` logs each change, and the Studio reads the whole list from `gate.policy_flags`.
+- **Display:** `two_d_only_profiles()` (anon) lists the published profiles flagged `sensitive_system_no_3d`. It is read live, so the flag takes a robot's 3D view away without a new version.
+- 21 assertions in `tests/033_policy_flags.sql`.
 
 ## External reviews (STU-14)
 
