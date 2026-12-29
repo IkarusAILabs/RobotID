@@ -23,6 +23,37 @@ test("home leads with readiness and is honest about what is published", async ({
   await expect(page.getByTestId("home-upkeep")).toHaveCount(0);
 });
 
+test("the continue-learning card is only for a signed-in browser", async ({ page, context, baseURL }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("home-dod")).toBeVisible();
+  await expect(page.getByTestId("continue-learning")).toHaveCount(0);
+
+  // A session cookie and the server's answer (stubbed: this suite has no database).
+  await context.addCookies([{ name: "sb-test-auth-token", value: "stub", url: baseURL ?? "http://localhost:3000" }]);
+  let body: unknown = {
+    signedIn: true,
+    step: { title: "Reading a robot claim", text: "Lesson 2 of 5.", href: "/ready/work/path/reading-a-claim", action: "Open the lesson" },
+  };
+  await page.route("**/journey/next", (route) => route.fulfill({ json: body }));
+  await page.reload();
+  const card = page.getByTestId("continue-learning");
+  await expect(card.getByRole("heading", { level: 3, name: "Reading a robot claim" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Open the lesson" })).toHaveAttribute("href", "/ready/work/path/reading-a-claim");
+  await expect(card.getByRole("link", { name: "Open My Journey" })).toHaveAttribute("href", "/journey");
+  const axe = await new AxeBuilder({ page })
+    .include('[data-testid="continue-learning"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  // An expired session: the server's answer wins and the card goes away.
+  body = { signedIn: false, step: null };
+  const answered = page.waitForResponse("**/journey/next");
+  await page.reload();
+  await answered;
+  await expect(card).toHaveCount(0);
+});
+
 test("Be ready hub and Demo or deployment? work without a data source", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Try Demo or deployment?" }).click();
