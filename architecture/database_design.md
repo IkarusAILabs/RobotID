@@ -901,6 +901,8 @@ There is **no `fiction_label` column**: "SPECULATIVE CONCEPT — FICTIONAL" is a
 #### `content.concept_perspectives` [IIA]
 `id` PK · `concept_id` NN FK CASCADE · `perspective perspective NN` · `valence valence NN` (GENERATED: dream→dream, nightmare→nightmare, dual_use→mixed [DNX §3.2]) · `sections_json jsonb NN` (required section keys per perspective, DNX §6.2; CHECK keys present at publish) · `companion_section text NN` ("What could go wrong, and who is left out?" / mitigations + "What you can do" / "Who benefits, who bears the risk") · `who_benefits text N` · `who_bears_risk text N` · `content_note text N` · `second_approval_review_id uuid N` · + workflow, + audit. UNIQUE `(concept_id, perspective)`. Publish: all three perspectives present; NIGHTMARE ⇒ ≥ 1 mitigation with actor + `content_note` where `hazard_sensitivity <> 'standard'`; DUAL_USE ⇒ `who_benefits` and `who_bears_risk` non-null.
 
+**Built (STU-09, second slice, 2026-12-29):** `concept_perspectives`, and `futures_mitigations` for concepts. Not stored: `valence` (it follows from the perspective), a workflow status for each perspective (the concept's counts), `second_approval_review_id`, `is_fictional_design_proposal` (it is `not exists_today`), `reference_claim_id` and `addresses_element_ids`. `companion_section` is null for Dual use, whose companion is `who_benefits` and `who_bears_risk`. Futures articles will add their own parent column to `futures_mitigations`.
+
 #### `content.concept_elements` [IIA; DL77; DNX §3.2, §4]
 | Column | Type | Null | Notes |
 |---|---|---|---|

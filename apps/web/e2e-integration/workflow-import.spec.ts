@@ -279,5 +279,29 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page.getByRole("article", { name: "An arm that carries 12 kg." }).getByRole("link", { name: "Test data sheet" })).toBeVisible();
   await expect(page.getByTestId("concept-gaps")).toContainText("at least six elements. It has 2.");
   await expectNoAxeViolations(page);
+
+  // Its three perspectives may be saved unfinished; a safeguard that exists today cites a real document.
+  await page.getByRole("link", { name: "Dream, Nightmare and Dual use texts, and safeguards" }).click();
+  const dream = page.getByTestId("perspective-dream");
+  await expect(dream).toContainText("Still missing: Positive applications; Human benefits");
+  await dream.getByText("Write or change the Dream text").click();
+  await dream.getByLabel("Positive applications").fill("It lights the way in the automated checks.");
+  await expectNoAxeViolations(page);
+  await dream.getByRole("button", { name: "Save Dream" }).click();
+  await done(page, "perspective-saved");
+  await expect(dream).toContainText("Still missing: Human benefits");
+
+  const guard = page.getByTestId("add-safeguard");
+  await guard.getByLabel("What it does").fill("Operators register the made-up lamp.");
+  await guard.getByLabel("Kind of safeguard").selectOption("regulatory");
+  await guard.getByLabel("Who acts").fill("A test regulator");
+  await guard.getByLabel("Does it exist?").selectOption("today");
+  await guard.getByRole("button", { name: "Add safeguard" }).click();
+  await expect(guard.getByText("Name the real law, standard or guidance.").first()).toBeVisible();
+  await guard.getByLabel("Law, standard or guidance").fill("Test Rule 1");
+  await guard.getByRole("button", { name: "Add safeguard" }).click();
+  await done(page, "safeguard-saved");
+  await expect(page.getByTestId("safeguards").getByRole("heading", { name: "Operators register the made-up lamp." })).toBeVisible();
+  await expectNoAxeViolations(page);
   await context.close();
 });
