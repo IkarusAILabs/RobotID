@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (31 files, 698 assertions) |
+| `tests/*.sql` | pgTAP suites (32 files, 734 assertions) |
 
 ## What is implemented
 
@@ -185,6 +185,15 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
 
+## External reviews (STU-14)
+
+Migrations `20270108000001_external_review_flag.sql` (the policy flag) and `20270108000002_external_review.sql`:
+- **Requiring one:** `studio_require_external_review(id, reason, required)`. Any editor can require it; only a senior editor or admin who did not write the profile can drop it. Both reasons are kept on the flag.
+- **Recording one:** `studio_record_external_review(id, fields)`, for a senior editor or admin who neither wrote nor submitted the profile. It adds an `external` row to `editorial.reviews` with the reviewer's name and role, scope, date, where the signed document is kept, and the result. The document is not uploaded. The row is bound to the version hash, so any change needs a new review.
+- **The gate:** `tg_entities__external_review_guard` refuses `approved` and `published` while the review is required and missing, whichever function makes the change. A failed review returns the profile to draft and stands for that version, even if another reviewer passes it.
+- It covers profiles. Case studies and concepts have no approval step in the database yet; Dragonfly's rule of several named reviewers (DNC-06) comes with them.
+- 24 assertions in `tests/032_external_review.sql`.
+
 ## Observatory (EP-26; OBV-01, OBV-02)
 
 - `published_changes()` (migration `20270101000001_published_changes.sql`, anon) lists every published version of each live profile with counts of claims added, checked again and retired since the version before it, and the deployment status before and after. It is computed on read from the immutable `editorial.profile_versions`; there is no `ops.observatory_snapshots` table yet (OBV-05). A withdrawn profile leaves this list, so a past month can lose an entry; the withdrawal itself stays in `corrections_log`.
@@ -337,7 +346,7 @@ Each test file is self-contained:
 - **Function owners.** Definer functions are owned by the migration role, not by per-schema NOLOGIN owner roles (§10).
 - **`editorial.change_events`** is a plain table. Monthly range partitioning is deferred.
 - **Reviews trigger deferred.** `tg_reviews__second_approver_independent`, the insert-time check, is not built yet. The four-eyes rule is enforced in `publish_entity` and in `editorial.record_review`, which is now the only way to write `editorial.reviews`.
-- **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External review, red-team and the category-based second-approval triggers wait for their tables.
+- **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External reviews are enforced by a trigger on the status (below). Red-team and the category-based second-approval triggers wait for their tables.
 - **`auth.users` deletion.** Erasure removes every RobotID row and queues the Auth user in `ops.auth_user_deletions`; `ops.purge_auth_users()` deletes `auth.users` as the migration owner, so no `service_role` key is needed in any runtime ([ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md)). `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
 - **Badges (increment 5).** One award per badge (a badge's stage comes from its criteria, so there is no second stage row), no OB 3.0 columns yet, and no Studio badge editing: the eight badges and their competencies are seeded from database_design.md §15. Criteria thresholds (Apply in the named competencies) are placeholders pending calibration, and special achievements are catalogue-only until the Dreams & Nightmares challenge engine exists.
 - **Not yet built.** Rate limiting (`ops.rate_limits`), complaint acknowledgement emails, and the re-verification and retention jobs. `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, `transition_status` and the two deletion jobs exist.

@@ -128,7 +128,7 @@ export const ReviewDecisionSchema = z.enum(REVIEW_DECISION_VALUES);
 export type ReviewDecision = (typeof REVIEW_DECISION_VALUES)[number];
 
 /** Postgres enum `policy_flag`. */
-export const POLICY_FLAG_VALUES = ["sensitive_system_no_3d", "policy_level_only", "defence_variant", "second_approval_required", "content_note", "info_hazard_reviewed", "fictional_concept", "ai_generated_media", "concept_3d_restricted"] as const;
+export const POLICY_FLAG_VALUES = ["sensitive_system_no_3d", "policy_level_only", "defence_variant", "second_approval_required", "content_note", "info_hazard_reviewed", "fictional_concept", "ai_generated_media", "concept_3d_restricted", "external_review_required"] as const;
 export const PolicyFlagSchema = z.enum(POLICY_FLAG_VALUES);
 export type PolicyFlag = (typeof POLICY_FLAG_VALUES)[number];
 

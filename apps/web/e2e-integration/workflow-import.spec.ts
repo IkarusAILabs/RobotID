@@ -15,7 +15,7 @@ import {
  * corrected file creates a draft with proposed claims, which another editor approves with
  * "Approve all claims". Import all is checked only up to its confirmation, because it copies
  * live maker pages. The file's two sources disagree about the payload, so the published page
- * must show both values (CAT-05); the profile is withdrawn at the end. Uses a made-up test
+ * must show both values (CAT-05). It also needs an external review (STU-14). The profile is withdrawn at the end. Uses a made-up test
  * robot, never a prepared profile of a real maker. Named to run after studio.spec.ts, which
  * signs the editor in first.
  */
@@ -146,11 +146,33 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expectNoAxeViolations(reviewer);
 
   // CAT-05: once published, both payloads are shown side by side with their sources.
+  // STU-14: this one also needs an outside reviewer, so an accepted review does not approve it yet.
   await page.goto(profileUrl);
+  const requirement = page.getByTestId("external-requirement");
+  await requirement.getByText("Require an external review").click();
+  await requirement.getByLabel("Why it needs one").fill("The automated checks try this step.");
+  await requirement.getByRole("button", { name: "Require it" }).click();
+  await done(page, "external-required");
   await page.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
   await done(page, "submitted");
   await reviewer.goto(profileUrl);
-  await acceptEditorialReview(reviewer);
+  await acceptEditorialReview(reviewer, "reviewed");
+  await page.goto(profileUrl);
+  await expect(page.getByTestId("next-step")).toContainText("A senior editor must record the external review");
+  const external = reviewer.getByTestId("external-review-form");
+  await external.getByRole("button", { name: "Record external review" }).click();
+  await expect(external.getByText("Confirm that you have the signed review.").first()).toBeVisible();
+  await expectNoAxeViolations(reviewer);
+  await external.getByLabel("Reviewer's name").fill("Test Adviser");
+  await external.getByLabel("Reviewer's role").fill("Safeguarding adviser");
+  await external.getByLabel("What they reviewed").fill("The whole made-up profile.");
+  await external.getByLabel("Date on the signed review").fill("2026-01-05");
+  await external.getByLabel("Where the signed review is kept").fill("Test reviews folder");
+  await external.getByLabel("Passed", { exact: true }).check();
+  await external.getByLabel("I have the signed review, and it is of this version").check();
+  await external.getByRole("button", { name: "Record external review" }).click();
+  await done(reviewer, "review-approved");
+  await expect(reviewer.getByTestId("external-reviews")).toContainText("Test Adviser, Safeguarding adviser, 5 January 2026");
   await page.goto(profileUrl);
   const publish = page.getByTestId("publish-form");
   await publish.getByLabel("What this version contains").fill("First version: two payloads.");

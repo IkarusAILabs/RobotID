@@ -188,12 +188,12 @@ export function done(page: Page, code: string) {
   return expect(page).toHaveURL(new RegExp(`\\?done=${code}(#claims)?$`));
 }
 
-/** Accepting the editorial review of a profile that is not sensitive also approves it. */
-export async function acceptEditorialReview(page: Page) {
+/** Accepting the editorial review approves a profile that is not sensitive and needs no external review. */
+export async function acceptEditorialReview(page: Page, result = "review-approved") {
   const review = page.getByTestId("review-editorial");
   await review.getByLabel("Every quote matches its source").check();
   await review.getByLabel("Evidence classes and confidence are right").check();
   await review.getByLabel("Accept: the claims, quotes and wording are right").check();
   await review.getByRole("button", { name: "Record editorial review" }).click();
-  await done(page, "review-approved");
+  await done(page, result);
 }

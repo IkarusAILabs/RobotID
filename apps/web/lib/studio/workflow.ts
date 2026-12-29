@@ -152,6 +152,9 @@ export type StepCode =
   | "wait_policy"
   | "policy"
   | "wait_second"
+  | "external"
+  | "wait_external"
+  | "external_failed"
   | "second"
   | "advance"
   | "changed"
@@ -186,10 +189,29 @@ export function changedSinceReview(data: Pick<WorkflowData, "entity" | "claims" 
   return status === "approved" && g.requires_second && !g.second_ok;
 }
 
+/** An outside reviewer's signed review of this version is needed and not recorded (STU-14). */
+const externalMissing = (g: WorkflowData["gate"]) => g.requires_external && !g.external_ok;
+
+/** Every review inside the team is done, and only the external one is missing. */
+export function waitsForExternal(data: Pick<WorkflowData, "entity" | "claims" | "gate">): boolean {
+  const g = data.gate;
+  if (!externalMissing(g) || changedSinceReview(data) || claimCounts(data.claims).pending > 0) return false;
+  switch (data.entity.status) {
+    case "editorial_review":
+      return g.editorial_ok && !g.requires_policy;
+    case "policy_review":
+      return g.policy_ok && !g.requires_second;
+    case "second_approval":
+      return g.second_ok;
+    default:
+      return data.entity.status === "approved";
+  }
+}
+
 /** Where an accepted review takes the profile, or null while something is still missing. */
 export function nextTransition(data: Pick<WorkflowData, "entity" | "claims" | "gate">): string | null {
   const g = data.gate;
-  if (changedSinceReview(data) || claimCounts(data.claims).pending > 0) return null;
+  if (changedSinceReview(data) || claimCounts(data.claims).pending > 0 || waitsForExternal(data)) return null;
   switch (data.entity.status) {
     case "editorial_review":
       return g.editorial_ok ? (g.requires_policy ? "policy_review" : "approved") : null;
@@ -272,6 +294,26 @@ export function nextStep(
       title: "Return it to draft: it changed after it was reviewed",
       body: "The reviews were of an earlier version, so this one cannot go on. Return it to draft, then submit it again.",
     };
+  }
+  if (["editorial_review", "policy_review", "second_approval", "approved"].includes(e.status) && g.requires_external && g.external_failed) {
+    return {
+      code: "external_failed",
+      turn: "you",
+      title: "Return it to draft: the external review did not pass",
+      body: "That result stands for this version. Return it to draft and change what the reviewer found before it is submitted again.",
+    };
+  }
+  if (waitsForExternal(data)) {
+    const body = "The reviews inside the team are done. This profile also needs a signed review from someone outside it.";
+    const mayRecord = grants.some((x) => x.role === "senior_editor" || x.role === "admin");
+    return mayRecord && !author && !data.submitted_by_me
+      ? { code: "external", turn: "you", title: "Record the external review", body: `${body} Record it here once you have it.` }
+      : {
+          code: "wait_external",
+          turn: "other",
+          title: "A senior editor must record the external review",
+          body: `${body} A senior editor who did not write or submit the profile records it.`,
+        };
   }
   if (nextTransition(data)) {
     return { code: "advance", turn: "you", title: "Move it to the next step", body: "The current version has the review it needed." };

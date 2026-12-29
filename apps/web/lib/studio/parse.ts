@@ -62,6 +62,24 @@ const gateSchema = z.object({
   editorial_ok: z.boolean(),
   policy_ok: z.boolean(),
   second_ok: z.boolean(),
+  // STU-14; the defaults cover a database that does not have external reviews yet.
+  requires_external: z.boolean().default(false),
+  external_ok: z.boolean().default(false),
+  external_failed: z.boolean().default(false),
+  external_reviews: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string().nullish(),
+        role: z.string().nullish(),
+        scope: z.string().nullish(),
+        reviewed_on: z.string().nullish(),
+        document: z.string().nullish(),
+        decision: z.string(),
+        current: z.boolean(),
+      }),
+    )
+    .default([]),
 });
 
 const studioEntitySchema = z.object({
