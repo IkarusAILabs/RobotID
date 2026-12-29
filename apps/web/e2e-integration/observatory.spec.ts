@@ -22,3 +22,20 @@ test("(o) the Observatory counts published profiles with denominators, and says 
   await expect(page.getByTestId("observatory-caption").first()).toContainText("not the state of the world");
   await expectNoAxeViolations(page);
 });
+
+test("(o) a profile's share card is its own image, described in words (CAT-15)", async ({ page, request }) => {
+  await page.goto("/universe/boston-dynamics-spot");
+  const og = page.locator('meta[property="og:image"]');
+  await expect(og).toHaveCount(1);
+  await expect(og).toHaveAttribute("content", /\/universe\/boston-dynamics-spot\/card\?v=1$/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/universe\/boston-dynamics-spot\/card\?v=1$/);
+  const alt = page.locator('meta[property="og:image:alt"]');
+  await expect(alt).toHaveAttribute("content", /Maturity: Existing\./);
+  await expect(alt).toHaveAttribute("content", /Not affiliated with, endorsed by or sponsored by Boston Dynamics\./);
+
+  const card = await request.get((await page.getByTestId("share-card-link").getAttribute("href")) ?? "");
+  expect(card.status()).toBe(200);
+  expect(card.headers()["content-type"]).toContain("image/png");
+  expect((await card.body()).length).toBeGreaterThan(5_000);
+  expect((await request.get("/universe/no-such-robot/card")).status()).toBe(404);
+});
