@@ -17,7 +17,8 @@ import {
  * live maker pages. The file's two sources disagree about the payload, so the published page
  * must show both values (CAT-05). It also needs an external review (STU-14), is then flagged
  * 2D only (STU-11), and is withdrawn at the end. Uses a made-up test robot, never a prepared
- * profile of a real maker. Named to run after studio.spec.ts, which signs the editor in first.
+ * profile of a real maker. The same two people then try a concept proposal (STU-08). Named to
+ * run after studio.spec.ts, which signs the editor in first.
  */
 
 test("(i) an editor imports a profile file; a quote that is not word for word saves nothing", async ({
@@ -218,5 +219,34 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await withdraw.getByLabel("Yes, take this profile off the public site now").check();
   await withdraw.getByRole("button", { name: "Withdraw profile" }).click();
   await done(reviewer, "withdrawn");
+
+  // STU-08, with the same two people: a concept is proposed, and only the editorial lead (the
+  // seeded senior editor) can let it be drafted.
+  const codeName = `TEST CONCEPT ${stamp.toUpperCase()}`;
+  await page.goto("/studio/concepts");
+  const proposal = page.getByTestId("propose-concept");
+  await proposal.getByLabel("Code name").fill(codeName);
+  await proposal.getByRole("button", { name: "Propose concept" }).click();
+  await expect(proposal.getByText("Choose how sensitive it is.").first()).toBeVisible();
+  await proposal.getByLabel("Premise").fill("A made-up robot that exists only for the automated checks.");
+  await proposal.getByLabel("Sensitivity").selectOption("standard");
+  await proposal.getByLabel("Why it is worth doing").fill("It tries the approval step.");
+  await proposal.getByRole("button", { name: "Propose concept" }).click();
+  await done(page, "proposed");
+  const mine = page.getByTestId("concepts").getByRole("article", { name: codeName });
+  await expect(mine).toContainText("FICTIONAL. A made-up robot");
+  await expect(mine.getByTestId("decide-concept")).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  await reviewer.goto("/studio");
+  await reviewer.getByTestId("studio-concepts-queue").getByRole("link", { name: "open concepts" }).click();
+  const theirs = reviewer.getByTestId("concepts").getByRole("article", { name: codeName });
+  const decision = theirs.getByTestId("decide-concept");
+  await decision.getByLabel("Approve: it can be drafted").check();
+  await decision.getByLabel("Reason for your decision").fill("Good enough for the automated checks.");
+  await expectNoAxeViolations(reviewer);
+  await decision.getByRole("button", { name: "Record decision" }).click();
+  await done(reviewer, "approved");
+  await expect(theirs).toContainText("Approved for drafting");
   await context.close();
 });

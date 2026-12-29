@@ -238,6 +238,12 @@ isOneToOne: false
 "studio_claim_capabilities":
 { Args: { "p_entity_id": string }; Returns: Json
                            },
+"studio_concepts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_decide_concept":
+{ Args: { "p_decision": string,"p_hazard": string,"p_id": string,"p_notes": string,"p_version": string }; Returns: undefined
+                           },
 "studio_delete_autonomy":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -293,6 +299,9 @@ isOneToOne: false
                            },
 "studio_practice_quizzes":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_propose_concept":
+{ Args: { "p_fields": Json,"p_id"?: string }; Returns: string
                            },
 "studio_publish_model":
 { Args: { "p_id": string }; Returns: undefined

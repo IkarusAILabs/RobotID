@@ -6,6 +6,7 @@ import { WORKFLOW_STATUS_LABELS } from "../../lib/studio/vocab";
 import { requireStudio } from "../../lib/auth/studio";
 import { formatLongDate } from "@platform/ui";
 import { propertyLabel } from "../../lib/profile/properties";
+import { parseConcepts } from "../../lib/studio/concepts";
 import { parseReverificationQueue } from "../../lib/studio/reverification";
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export default async function StudioPage() {
   const claimsWaiting = rows.filter((r) => r.pending_claims > 0);
   const { data: queueData } = await ctx.supabase.rpc("studio_reverification_queue", { p_within_days: 60 });
   const queue = parseReverificationQueue(queueData);
+  const { data: conceptData } = await ctx.supabase.rpc("studio_concepts");
+  const proposals = (parseConcepts(conceptData)?.concepts ?? []).filter((c) => c.status === "proposal");
 
   return (
     <StudioChrome role={ctx.role} admin={ctx.admin} email={ctx.email} current="/studio">
@@ -76,6 +79,16 @@ export default async function StudioPage() {
             ))}
           </ul>
         </section>
+        {proposals.length > 0 ? (
+          <section aria-labelledby="concepts-queue-title" className={`${card} md:col-span-2`} data-testid="studio-concepts-queue">
+            <h2 id="concepts-queue-title" className="text-xl font-semibold mb-2">
+              Concept proposals
+            </h2>
+            <p>
+              {proposals.length} waiting for the editorial lead: <Link href="/studio/concepts">open concepts</Link>.
+            </p>
+          </section>
+        ) : null}
         <section aria-labelledby="reverify-title" className={`${card} md:col-span-2`} data-testid="studio-reverify">
           <h2 id="reverify-title" className="text-xl font-semibold mb-2">
             Due re-verifications
