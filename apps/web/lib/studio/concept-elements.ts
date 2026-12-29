@@ -20,6 +20,26 @@ const elementSchema = z.object({
 });
 export type ConceptElement = z.infer<typeof elementSchema>;
 
+const perspectiveSchema = z.object({
+  perspective: z.string(),
+  sections: z.record(z.string(), z.string()).default({}),
+  companion: z.string().nullish(),
+  who_benefits: z.string().nullish(),
+  who_bears_risk: z.string().nullish(),
+  content_note: z.string().nullish(),
+});
+export type ConceptPerspective = z.infer<typeof perspectiveSchema>;
+
+const safeguardSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  response: z.string(),
+  actor: z.string(),
+  reference: z.string().nullish(),
+  exists_today: z.boolean(),
+});
+export type ConceptSafeguard = z.infer<typeof safeguardSchema>;
+
 const conceptSchema = z.object({
   id: z.string(),
   code_name: z.string(),
@@ -28,6 +48,10 @@ const conceptSchema = z.object({
   status: z.string(),
   gaps: z.array(z.object({ code: z.string(), element_id: z.string().nullish() })).default([]),
   elements: z.array(elementSchema).default([]),
+  /** Absent until the database has the perspectives (the site can deploy first). */
+  text_gaps: z.array(z.object({ perspective: z.string(), part: z.string() })).nullish(),
+  perspectives: z.array(perspectiveSchema).default([]),
+  safeguards: z.array(safeguardSchema).default([]),
 });
 export type ConceptDraft = z.infer<typeof conceptSchema>;
 

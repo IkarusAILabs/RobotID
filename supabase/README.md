@@ -1,6 +1,6 @@
 # RobotID database (Supabase Postgres 17)
 
-[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 62 tables, 56 of the design's 107 and six additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 64 tables, 58 of the design's 107 and six additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
 
 ## Layout
 
@@ -27,19 +27,19 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (35 files, 809 assertions) |
+| `tests/*.sql` | pgTAP suites (36 files, 833 assertions) |
 
 ## What is implemented
 
-**Tables (62).**
+**Tables (64).**
 - `account`: users, user_profiles, age_screen_records, consent_records, data_subject_requests
 - `editorial`: staff_roles, policy_parameters, reviews, profile_versions, publication_events, change_events, corrections, error_reports, member_documents, source_read_confirmations
 - `staging`: agents, activities, sources, source_snapshots
-- `content`: maturity_labels, deployment_statuses, entities, claims, claim_references, content_policy_flags, asset_licences, assets_3d, quizzes, questions, question_options, scoring_rule_versions, competencies, progression_levels, achievement_types, learning_lenses, badges, badge_competencies, capability_nodes, claim_capabilities, assets_2d, case_studies, case_study_versions, autonomy_assessments, autonomy_assessment_claims, speculative_concepts, classification_tiers, concept_elements, concept_element_extrapolations
+- `content`: maturity_labels, deployment_statuses, entities, claims, claim_references, content_policy_flags, asset_licences, assets_3d, quizzes, questions, question_options, scoring_rule_versions, competencies, progression_levels, achievement_types, learning_lenses, badges, badge_competencies, capability_nodes, claim_capabilities, assets_2d, case_studies, case_study_versions, autonomy_assessments, autonomy_assessment_claims, speculative_concepts, classification_tiers, concept_elements, concept_element_extrapolations, concept_perspectives, futures_mitigations
 - `learning`: quiz_attempts, quiz_answers, competency_evidence, user_progress, user_ranks, user_badges, user_unlocks, case_study_attempts, rubric_scores, case_reflections
 - `ops`: child_use_signals, job_runs, underage_account_removals, auth_user_deletions
 
-Six are additions beyond the Stage 1 table count (§7.16): `editorial.member_documents`, `editorial.source_read_confirmations`, `ops.auth_user_deletions`, `content.claim_capabilities`, `content.case_study_versions` and `learning.case_reflections`. The other 56 are design tables. The tables still to build are listed under "Deferred to later slices".
+Six are additions beyond the Stage 1 table count (§7.16): `editorial.member_documents`, `editorial.source_read_confirmations`, `ops.auth_user_deletions`, `content.claim_capabilities`, `content.case_study_versions` and `learning.case_reflections`. The other 58 are design tables. The tables still to build are listed under "Deferred to later slices".
 
 **RLS.** RLS is enabled on every table, and forced when the table owner has BYPASSRLS, which Supabase's `postgres` role has. Access is deny-by-default and follows the §9 matrix:
 - Learners see only their own `account` rows.
@@ -185,6 +185,16 @@ Migration `20261219000001_assessed_checks.sql` (five new tables, 40 in total):
 - `entity_version_hash`, `build_entity_snapshot` and `entity_automated_checks` now wrap their earlier bodies, renamed `…_base`. Change the `_base` function for anything else.
 - A missing assessment does not block publishing yet. 18 assertions in `tests/031_autonomy_assessments.sql`.
 
+## Concept perspectives and safeguards (STU-09, second slice)
+
+Migration `20270112000001_concept_perspectives.sql` (two new tables, 64 in total): `content.concept_perspectives` and `content.futures_mitigations`.
+- **Perspectives:** one Dream, one Nightmare and one Dual use text for each concept. `content.perspective_section_keys` lists the sections each has, and a CHECK refuses any other. Texts can be saved unfinished.
+- **Safeguards:** each has a kind, what it does and who acts. One that exists today must cite a real document; any other is a fictional design proposal. They belong to the Nightmare.
+- **What is missing:** `editorial.concept_text_gaps(concept)` lists empty sections, the companion text ("What could go wrong, and who is left out?" or "What you can do"), who benefits and who bears the risk, a content note when the sensitivity is not standard, and fewer than three safeguards. Publishing will have to find it empty.
+- **Functions:** `studio_save_concept_perspective(concept, fields, perspective)`, `studio_save_concept_safeguard(concept, fields, safeguard)` and `studio_delete_concept_safeguard(safeguard)`, for editors, only while the concept is a draft. `studio_concept` now returns the texts too.
+- The database cannot tell whether a Nightmare text says too much. That stays with the policy review and the written uplift test.
+- 24 assertions in `tests/036_concept_perspectives.sql`.
+
 ## Concept elements (STU-09, first slice)
 
 Migration `20270111000001_concept_elements.sql` (three new tables, 62 in total): the lookup `content.classification_tiers`, `content.concept_elements` and `content.concept_element_extrapolations`.
@@ -193,7 +203,7 @@ Migration `20270111000001_concept_elements.sql` (three new tables, 62 in total):
 - **Projections:** a hypothetical element names the research-demonstrated or emerging elements of the same concept that it is projected from. Those cannot be deleted, or change to another kind of tier, while it does.
 - **What is missing:** an element may be saved before its source is found. `editorial.concept_element_gaps(concept)` lists fewer than six elements, a missing quote, a source that was not read in full and a missing projection. Publishing will have to find it empty.
 - **Functions:** `studio_concept(id)`, `studio_save_concept_element(concept, fields, element)` and `studio_delete_concept_element(element)`, for editors, only while the concept is a draft.
-- Not built yet: `claim_id`, the hotspot columns, `uplift_review_id` and `is_published` (§7.8), the perspectives, the science panels and publishing. Nothing is public.
+- Not built yet: `claim_id`, the hotspot columns, `uplift_review_id` and `is_published` (§7.8), the science panels and publishing. Nothing is public.
 - 28 assertions in `tests/035_concept_elements.sql`.
 
 ## Concept proposals (STU-08)
@@ -345,7 +355,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 62 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 64 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -384,23 +394,23 @@ Each test file is self-contained:
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
 - **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.
 
-## Deferred to later slices (51 tables)
+## Deferred to later slices (49 tables)
 
-- **content (35)**
+- **content (33)**
   - Lookups: robot_categories, competency_levels, challenge_dimensions
   - Catalogue: entity_aliases, entity_relations, entity_categories
   - Evidence: conflict_sets, conflict_set_members
   - Profile attributes: profile_editorial_sections, editorial_section_claims
   - Connections: capability_edges, robot_capabilities, robot_capability_claims
   - Assets: concept_assets, signposting_resources
-  - D&N: futures_articles, futures_labels, futures_signals, futures_mitigations, concept_perspectives, concept_panels
+  - D&N: futures_articles, futures_labels, futures_signals, concept_panels
   - Cases: case_study_stages, case_study_options, case_study_items, case_study_stage_criteria, case_study_option_criteria, case_study_entities, rubric_criteria, rubric_levels
   - Academy: learning_paths, modules, lessons, question_claims, competency_alignments, special_achievements
 - **learning (7):** case_study_responses, retrieval_schedule, user_special_achievements, saved_items, private_notes, contribute_artefacts, artefact_reviews
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 51 tables plus the 56 design tables already built are the design's 107; with the six additions, 62 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
+`account` and `editorial` are complete. These 49 tables plus the 58 design tables already built are the design's 107; with the six additions, 64 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 
