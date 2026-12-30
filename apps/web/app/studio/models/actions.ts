@@ -14,6 +14,7 @@ import {
   MAX_MODEL_BYTES,
 } from "../../../lib/models/glb";
 import { SHA256_PATTERN, SPDX_ALLOWED, STORAGE_BUCKET } from "../../../lib/models/records";
+import { LICENCES_PATH, licenceRecordAnchor, modelAnchor, MODELS_PATH } from "../../../lib/studio/model-queue";
 import { studioErrorMessage } from "../../../lib/studio/vocab";
 import type { AppSupabaseClient } from "../../../lib/supabase/types";
 
@@ -24,7 +25,6 @@ import type { AppSupabaseClient } from "../../../lib/supabase/types";
  */
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const PAGE = "/studio/models";
 const SESSION_ENDED: ActionResult = { status: "error", message: "Your session has ended. Sign in again." };
 
 function text(formData: FormData, key: string): string {
@@ -54,9 +54,11 @@ async function upload(supabase: AppSupabaseClient, path: string, bytes: Uint8Arr
   return String(status) === "409" || /already exists/i.test(error.message);
 }
 
-function done(code: string): never {
-  revalidatePath(PAGE);
-  redirect(`${PAGE}?done=${code}`);
+/** Back to the page the work was on, with the model or record it was about still open. */
+function done(code: string, page: string, item?: string): never {
+  revalidatePath(MODELS_PATH);
+  revalidatePath(LICENCES_PATH);
+  redirect(`${page}?done=${code}${item ? `&item=${item}` : ""}`);
 }
 
 export async function saveLicence(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -91,7 +93,7 @@ export async function saveLicence(_previous: ActionResult, formData: FormData): 
 
   const supabase = await supabaseOrNull();
   if (!supabase) return SESSION_ENDED;
-  const { error } = await supabase.rpc("studio_save_asset_licence", {
+  const { data: savedId, error } = await supabase.rpc("studio_save_asset_licence", {
     ...(id ? { p_id: id } : {}),
     p_fields: {
       source_repo: text(formData, "source_repo"),
@@ -108,7 +110,7 @@ export async function saveLicence(_previous: ActionResult, formData: FormData): 
     },
   });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  done("licence-saved");
+  done("licence-saved", LICENCES_PATH, licenceRecordAnchor(savedId));
 }
 
 export async function reviewLicence(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -121,7 +123,7 @@ export async function reviewLicence(_previous: ActionResult, formData: FormData)
   if (!supabase) return SESSION_ENDED;
   const { error } = await supabase.rpc("studio_review_asset_licence", { p_id: id, p_decision: decision });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  done(decision === "complete" ? "licence-complete" : "licence-rejected");
+  done(decision === "complete" ? "licence-complete" : "licence-rejected", LICENCES_PATH, licenceRecordAnchor(id));
 }
 
 export async function uploadModel(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -149,7 +151,7 @@ export async function uploadModel(_previous: ActionResult, formData: FormData): 
     return { status: "error", message: "The file could not be stored. Try again, or tell the developers." };
   }
   const { stats } = inspected;
-  const { error } = await supabase.rpc("studio_add_model", {
+  const { data: modelId, error } = await supabase.rpc("studio_add_model", {
     p_fields: {
       entity_id: entityId,
       asset_licence_id: licenceId,
@@ -163,7 +165,7 @@ export async function uploadModel(_previous: ActionResult, formData: FormData): 
     },
   });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  done("model-added");
+  done("model-added", MODELS_PATH, modelAnchor(modelId));
 }
 
 export async function uploadFallback(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -188,7 +190,7 @@ export async function uploadFallback(_previous: ActionResult, formData: FormData
   }
   const { error } = await supabase.rpc("studio_set_model_fallback", { p_id: id, p_storage_path: path, p_alt_text: alt });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  done("fallback-saved");
+  done("fallback-saved", MODELS_PATH, modelAnchor(id));
 }
 
 export async function saveModelChecks(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -208,7 +210,7 @@ export async function saveModelChecks(_previous: ActionResult, formData: FormDat
     p_content_policy: policy,
   });
   if (error) return { status: "error", message: studioErrorMessage(error) };
-  done("checks-saved");
+  done("checks-saved", MODELS_PATH, modelAnchor(id));
 }
 
 export async function publishModel(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -221,7 +223,7 @@ export async function publishModel(_previous: ActionResult, formData: FormData):
   if (error) return { status: "error", message: studioErrorMessage(error) };
   if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) revalidatePath(`/universe/${slug}`);
   revalidatePath("/licences");
-  done("model-published");
+  done("model-published", MODELS_PATH, modelAnchor(id));
 }
 
 export async function archiveModel(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -234,5 +236,5 @@ export async function archiveModel(_previous: ActionResult, formData: FormData):
   if (error) return { status: "error", message: studioErrorMessage(error) };
   if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) revalidatePath(`/universe/${slug}`);
   revalidatePath("/licences");
-  done("model-archived");
+  done("model-archived", MODELS_PATH);
 }

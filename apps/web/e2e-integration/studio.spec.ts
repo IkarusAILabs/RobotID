@@ -70,6 +70,43 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await expect(primary.getByRole("link", { name: "Your profile" })).toBeVisible();
   await expect(primary.getByRole("link", { name: "Sign in" })).toHaveCount(0);
 
+  // Licence records have their own page. A folded card opens from the list of what is waiting.
+  await page.goto("/studio/models");
+  await expect(page.getByRole("heading", { level: 1, name: "3D models" })).toBeVisible();
+  await expect(page.getByTestId("models-queue")).toBeVisible();
+  await expectNoAxeViolations(page);
+  await page.getByRole("navigation", { name: "3D models and licences" }).getByRole("link", { name: /^Licence records/ }).click();
+  await expect(page).toHaveURL(/\/studio\/models\/licences$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Licence records" })).toBeVisible();
+  const source = `https://example.test/models-${Date.now()}`;
+  await page.getByText("Record a licence", { exact: true }).click();
+  await page.locator("#licence-source-new").fill(source);
+  await page.locator("#licence-pinned-new").fill("v1");
+  await page.getByTestId("licence-form-new").getByRole("button", { name: "Save licence record" }).click();
+  await expect(page).toHaveURL(/done=licence-saved&item=licence-/);
+  const queue = page.getByTestId("models-queue");
+  const finish = queue.getByRole("link", { name: `Finish the licence record: ${source}` });
+  await expect(finish).toBeVisible();
+  const record = page.getByTestId("studio-licence").filter({ hasText: source });
+  await expect(record.getByRole("heading", { name: "Models that use this record" })).toBeVisible();
+  await record.locator("summary").first().click();
+  await expect(record.getByRole("heading", { name: "Models that use this record" })).toBeHidden();
+  await finish.click();
+  await expect(record.getByRole("heading", { name: "Models that use this record" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Once it is filled in, it waits for a reviewer who did not write it.
+  await record.getByText("Edit this record").click();
+  await record.getByLabel("Licence", { exact: true }).selectOption("MIT");
+  await record.locator("input[type=file]").setInputFiles({ name: "LICENSE", mimeType: "text/plain", buffer: Buffer.from("A made-up licence text.\n") });
+  await record.locator("input[id^=licence-attribution-]").fill("Test Lab");
+  await record.locator("textarea[id^=licence-changes-]").fill("Nothing: made up by the automated checks.");
+  await record.locator("select[id^=licence-logos-]").selectOption("yes");
+  await record.getByRole("button", { name: "Save licence record" }).click();
+  await expect(finish).toHaveCount(0);
+  await queue.getByText(/^Waiting for someone or something else/).click();
+  await expect(queue.getByRole("link", { name: "Wait for the licence review: Test Lab" }).first()).toBeVisible();
+
   // Editors are not admins: the roles page is not theirs.
   await page.goto("/studio/admin/roles");
   await expect(page).toHaveURL(/\/studio$/);

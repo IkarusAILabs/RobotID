@@ -37,7 +37,7 @@ describe("blockingModels", () => {
   it("says who can review the licence record, and links to it", () => {
     const first = (s: ReturnType<typeof state>) => blockingModels(s, "e1")[0]?.problems[0];
     const m = { licence_status: "incomplete" };
-    expect(first(state(m))).toMatchObject({ mine: true, href: "/studio/models#licence-l1" });
+    expect(first(state(m))).toMatchObject({ mine: true, href: "/studio/models/licences#licence-l1" });
     expect(first(state(m, { written_by_me: true }))).toMatchObject({ mine: false });
     expect(first(state(m, { written_by_me: true }))?.fix).toContain("You wrote");
     expect(first(state(m, { can_review: false }))).toMatchObject({ mine: false });

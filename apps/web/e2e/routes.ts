@@ -42,6 +42,7 @@ export const ROUTES = [
   "/studio/cases",
   "/studio/concepts",
   "/studio/models",
+  "/studio/models/licences",
   "/studio/admin/roles",
   "/studio/admin/accounts",
   "/about",

@@ -1,4 +1,5 @@
 import type { StudioModels } from "../models/records";
+import { LICENCES_PATH, licenceRecordAnchor, modelAnchor, MODELS_PATH } from "./model-queue";
 
 /*
  * Why a 3D model stops its profile from being published, and what to do about it. Mirrors the
@@ -29,7 +30,7 @@ export function blockingModels(state: Pick<StudioModels, "models" | "licences" |
       const problems: ModelProblem[] = [];
 
       if (m.licence_status !== "complete") {
-        const link = { href: `/studio/models#licence-${m.licence_id}`, linkLabel: "Open the licence record" };
+        const link = { href: `${LICENCES_PATH}#${licenceRecordAnchor(m.licence_id)}`, linkLabel: "Open the licence record" };
         const wroteIt = state.licences.find((l) => l.id === m.licence_id)?.written_by_me === true;
         if (m.licence_status === "rejected") {
           problems.push({
@@ -66,7 +67,7 @@ export function blockingModels(state: Pick<StudioModels, "models" | "licences" |
         const failed = checks.some((c) => c.result === "fail");
         const canCheck = state.canReview && !m.uploaded_by_me;
         problems.push({
-          href: `/studio/models#model-${m.id}`,
+          href: `${MODELS_PATH}#${modelAnchor(m.id)}`,
           linkLabel: "Open the model",
           what: failed ? `It did not pass its checks (${names}).` : `Its checks are not recorded (${names}).`,
           fix: failed

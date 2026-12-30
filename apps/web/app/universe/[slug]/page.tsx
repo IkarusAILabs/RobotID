@@ -11,12 +11,15 @@ import { STATUS_LABEL } from "../../../lib/connections";
 import { loadProfile } from "../../../lib/profile/load";
 import { cardAlt, cardPath, shareCard } from "../../../lib/profile/share-card";
 import { claimValueText, evidenceMix, type ProfileSnapshot } from "../../../lib/profile/snapshot";
+import { ModelFigure } from "../../../components/art/ModelFigures";
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { AutonomySection } from "../../../components/universe/AutonomySection";
 import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
+import { OriginalSources } from "../../../components/universe/OriginalSources";
 import { ProfileContentNote } from "../../../components/universe/ProfileContentNote";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
+import { makerPage, originalSources, type OriginalSource } from "../../../lib/profile/original-sources";
 import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
 import { categoriesForProfile, isTwoDOnly } from "../../../lib/universe/categories";
 import { bodyFormByCode } from "../../../lib/universe/body-forms";
@@ -104,6 +107,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const today = todayIso();
 
   const softwareClaims = p.claims.filter(isSoftwareClaim);
+  const sources = originalSources(p.claims, sourceTypes);
+  const maker = makerPage(sources, p.nonAffiliationName);
   const conflicts = findConflicts(p.claims);
   const conflicting = new Set(conflicts.flatMap((c) => c.claims));
   const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c) && !conflicting.has(c));
@@ -221,6 +226,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
               </p>
             ) : null}
             {p.summary ? <p className="mb-3 max-w-prose text-lg">{p.summary}</p> : null}
+            {sources.length > 0 ? (
+              <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="source-links">
+                {maker ? (
+                  <a className="ds-btn ds-btn--ghost" href={maker.url} rel="noopener noreferrer">
+                    Maker’s page: {maker.host}
+                  </a>
+                ) : null}
+                <a href="#sources-title">
+                  {sources.length === 1 ? "The original source" : `All ${sources.length} original sources`}
+                </a>
+              </p>
+            ) : null}
             {p.nonAffiliationName ? (
               <p className="max-w-prose text-sm text-ink-secondary" data-testid="non-affiliation">
                 {brand.productName} is not affiliated with, endorsed by or sponsored by {p.nonAffiliationName}. Names are used
@@ -232,7 +249,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
             {policy2d ? (
               <p>Shown in 2D by policy: {brand.productName} does not present military or security-sensitive systems as interactive models.</p>
             ) : (
-              <ProfileMedia name={p.name} bodyForm={p.bodyForm} model={liveModel} />
+              <ProfileMedia name={p.name} bodyForm={p.bodyForm} model={liveModel} maker={maker} />
             )}
           </aside>
         </div>
@@ -296,6 +313,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
         {otherClaims.length > 0 ? <dl className="grid gap-6">{otherClaims.map((c) => claimCard(c))}</dl> : null}
       </section>
 
+      <OriginalSources sources={sources} />
+
       {corrected.length > 0 ? (
         <section aria-labelledby="corrections-title" className="mb-8 max-w-prose" data-testid="profile-corrections">
           <h2 id="corrections-title" className="mb-2 text-2xl font-semibold">
@@ -355,10 +374,21 @@ function WithdrawnProfile({ entry }: { entry: CorrectionEntry }) {
 }
 
 /**
- * The media panel when the profile has no licensed 3D model: an ORIGINAL illustrative model of
- * the same kind of body, clearly labelled, never presented as the product itself.
+ * The media panel. A licensed model shows its reviewed still image first. Without one, the panel
+ * shows an ORIGINAL drawing of the same kind of body, clearly labelled, never presented as the
+ * product itself. Makers' photos are theirs, so the panel links to the maker's page instead.
  */
-function ProfileMedia({ name, bodyForm, model }: { name: string; bodyForm: string | null; model: LiveModel | null }) {
+function ProfileMedia({
+  name,
+  bodyForm,
+  model,
+  maker,
+}: {
+  name: string;
+  bodyForm: string | null;
+  model: LiveModel | null;
+  maker: OriginalSource | null;
+}) {
   if (model?.fallback) {
     return (
       <LicensedModel
@@ -374,18 +404,33 @@ function ProfileMedia({ name, bodyForm, model }: { name: string; bodyForm: strin
       />
     );
   }
+  const pictures = maker ? (
+    <p className="mt-3 text-sm">
+      For pictures of {name} itself, go to{" "}
+      <a href={maker.url} rel="noopener noreferrer">
+        the maker’s page
+      </a>
+      .
+    </p>
+  ) : null;
   const form = bodyFormByCode(bodyForm);
   if (form?.explorerModel && form.modelPhrase) {
     return (
       <div data-testid="profile-illustrative-model">
-        <p className="mb-2 font-semibold">Explore this kind of robot in 3D</p>
-        <p className="text-sm text-ink-secondary">
-          Turn and open the parts of {form.modelPhrase}, drawn for {brand.productName}. It is not a model of {name}: a 3D view of
-          {" "}{name} itself appears here only when a licensed model has passed licence and content checks.
-        </p>
+        <figure>
+          <ModelFigure model={form.explorerModel} className="mx-auto mb-3 block h-64 w-full" />
+          <figcaption>
+            <span className="mb-2 block font-semibold">Illustration: this is not {name}</span>
+            <span className="block text-sm text-ink-secondary">
+              Our own drawing of {form.modelPhrase}, to show the general kind of body. An image and a 3D view of {name} itself
+              appear here only when a licensed model has passed licence and content checks.
+            </span>
+          </figcaption>
+        </figure>
+        {pictures}
         <p className="mt-3">
           <Link className="ds-btn ds-btn--primary" href={`/explore?model=${form.explorerModel}`}>
-            Open the 3D explorer
+            Explore this kind of robot in 3D
           </Link>
         </p>
       </div>
@@ -399,6 +444,7 @@ function ProfileMedia({ name, bodyForm, model }: { name: string; bodyForm: strin
         illustrative model of its kind of body appears once editors set its body form. Everything we know about this
         robot is in the text below.
       </p>
+      {pictures}
       <p className="mt-3 text-sm">
         <Link href="/explore">See how robots like this are built in the 3D explorer</Link>
       </p>
