@@ -146,6 +146,37 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(reviewer.getByTestId("review-claim")).toHaveCount(0);
   await expectNoAxeViolations(reviewer);
 
+  // STU-11: the author writes what readers are told first, changes it, and another senior editor clears it.
+  await page.goto(profileUrl);
+  const distressing = page.getByTestId("flag-add");
+  await distressing.getByText("Add a content-policy flag").click();
+  await distressing.getByLabel("Flag", { exact: true }).selectOption("content_note");
+  await distressing.getByLabel("Why it needs this flag").fill("The automated checks try this step.");
+  await distressing.getByRole("button", { name: "Add flag" }).click();
+  await expect(distressing.getByText("Say what the page mentions, in 20 to 500 characters.").first()).toBeVisible();
+  await distressing.getByLabel("Flag", { exact: true }).selectOption("content_note");
+  await distressing.getByLabel("Why it needs this flag").fill("The automated checks try this step.");
+  await distressing.getByLabel("Note for readers").fill("This page mentions an injury at work.");
+  await distressing.getByRole("button", { name: "Add flag" }).click();
+  await done(page, "flag-added");
+  await expect(page.getByTestId("reader-note")).toContainText("This page mentions an injury at work.");
+  const changeNote = page.getByTestId("flag-note");
+  await changeNote.getByText("Change the note for readers").click();
+  await expect(changeNote.getByLabel("Note for readers")).toHaveValue("This page mentions an injury at work.");
+  await expectNoAxeViolations(page);
+  await changeNote.getByLabel("Note for readers").fill("This page mentions an injury. It does not describe it.");
+  await changeNote.getByLabel("Why the page needs this note").fill("A clearer wording for the checks.");
+  await changeNote.getByRole("button", { name: "Save note" }).click();
+  await done(page, "flag-note-changed");
+  await expect(page.getByTestId("reader-note")).toContainText("It does not describe it.");
+  await reviewer.goto(profileUrl);
+  const clearFlag = reviewer.getByTestId("flag-clear");
+  await clearFlag.getByText("Clear a content-policy flag").click();
+  await clearFlag.getByLabel("Flag", { exact: true }).selectOption("content_note");
+  await clearFlag.getByLabel("Why the flag no longer applies").fill("It was only a check.");
+  await clearFlag.getByRole("button", { name: "Clear flag" }).click();
+  await done(reviewer, "flag-cleared");
+
   // CAT-05: once published, both payloads are shown side by side with their sources.
   // STU-14: this one also needs an outside reviewer, so an accepted review does not approve it yet.
   await page.goto(profileUrl);

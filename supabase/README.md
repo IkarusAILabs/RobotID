@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (42 files, 979 assertions) |
+| `tests/*.sql` | pgTAP suites (42 files, 985 assertions) |
 
 ## What is implemented
 
@@ -289,7 +289,8 @@ Migration `20270109000001_policy_flags.sql`:
 - **Clearing one:** a senior editor or admin who did not write the profile, with a reason, and only while it is a draft. `policy_flag_clear_guard` now asks for a senior editor for every flag, also on a direct table update; a cleared flag stays cleared.
 - **Audit:** the flag row keeps both reasons and dates, `editorial.change_events` logs each change, and the Studio reads the whole list from `gate.policy_flags`.
 - **Display:** `two_d_only_profiles()` (anon) lists the published profiles flagged `sensitive_system_no_3d`. It is read live, so the flag takes a robot's 3D view away without a new version.
-- 21 assertions in `tests/033_policy_flags.sql`.
+- **The note for readers** (`20270121000001_profile_content_note.sql`): `content_note` needs a `p_reader_note` of 20 to 500 characters. It can be set or changed on a draft or a published profile, not during the reviews, because it is part of the version: `entity_version_hash` and `build_entity_snapshot` include it when there is one, and are unchanged when there is none. Readers see it as `content_note` in the published snapshot. The reason stays private.
+- 27 assertions in `tests/033_policy_flags.sql`.
 
 ## External reviews (STU-14)
 

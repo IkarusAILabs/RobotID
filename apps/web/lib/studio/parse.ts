@@ -87,6 +87,7 @@ const gateSchema = z.object({
         id: z.string(),
         flag: z.string(),
         reason: z.string(),
+        reader_note: z.string().nullish(),
         set_on: z.string(),
         cleared_on: z.string().nullish(),
         cleared_reason: z.string().nullish(),

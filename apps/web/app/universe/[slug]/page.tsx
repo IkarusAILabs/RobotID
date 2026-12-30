@@ -14,6 +14,7 @@ import { claimValueText, evidenceMix, type ProfileSnapshot } from "../../../lib/
 import { CorrectionsList } from "../../../components/CorrectionsList";
 import { AutonomySection } from "../../../components/universe/AutonomySection";
 import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
+import { ProfileContentNote } from "../../../components/universe/ProfileContentNote";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { parseSourceTypes, sourcesSummary, type SourceType } from "../../../lib/profile/source-types";
@@ -184,6 +185,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
 
   return (
     <article aria-labelledby="profile-title">
+      {p.contentNote ? <ProfileContentNote name={p.name} note={p.contentNote} /> : null}
       <header className="ds-bleed ds-space page-head">
         <div className="ds-bleed__inner grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div>
@@ -197,7 +199,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
               ))}
             </p>
             <p className="ds-eyebrow">Evidence profile</p>
-            <h1 id="profile-title" className="ds-title">
+            <h1 id="profile-title" className="ds-title scroll-mt-24" tabIndex={-1}>
               {p.name}
             </h1>
             {p.modelLine ? <p className="mb-3 text-ink-secondary">{p.modelLine}</p> : null}
