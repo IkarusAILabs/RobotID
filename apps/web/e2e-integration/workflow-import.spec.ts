@@ -221,7 +221,13 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "15 kg" })).toContainText("Test Reseller, publication date not known");
   await expect(reader.getByTestId("public-claim")).toHaveCount(3);
   await expect(reader.getByTestId("conflict-summary").getByRole("link", { name: "Payload" })).toBeVisible();
-  await expect(reader.getByTestId("profile-illustrative-model")).toBeVisible();
+  await expect(reader.getByTestId("profile-illustrative-model")).toContainText("Illustration: this is not");
+  await expect(reader.getByTestId("profile-illustrative-model").locator("svg")).toBeVisible();
+  await expect(reader.getByTestId("original-sources").getByRole("listitem")).toHaveCount(2);
+  await expect(reader.getByTestId("source-links").getByRole("link", { name: "Maker’s page: example.test" })).toHaveAttribute(
+    "href",
+    `https://example.test/${slug}`,
+  );
   await expectNoAxeViolations(reader);
 
   // STU-11: a "2D only" flag on the live profile takes the 3D view away at once.

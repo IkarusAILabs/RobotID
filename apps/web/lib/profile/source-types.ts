@@ -14,6 +14,7 @@ export const STATE_LINKED_ABOUT =
   "News media whose editorial line a government controls. Public funding alone does not count, and the same test applies to every country.";
 
 export interface SourceType {
+  code: (typeof SOURCE_TYPES)[number]["code"];
   name: string;
   stateLinked: boolean;
 }
@@ -30,7 +31,7 @@ export function parseSourceTypes(raw: unknown): Map<string, SourceType> {
   return new Map(
     (parsed.success ? parsed.data : []).map((r) => [
       r.url,
-      { name: SOURCE_TYPES.find((t) => t.code === r.tier)?.name ?? "", stateLinked: r.state_linked },
+      { code: r.tier, name: SOURCE_TYPES.find((t) => t.code === r.tier)?.name ?? "", stateLinked: r.state_linked },
     ]),
   );
 }

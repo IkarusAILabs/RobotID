@@ -159,6 +159,12 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expect(reader.getByTestId("non-affiliation")).toContainText("Test Maker");
   await expect(reader.getByTestId("profile-autonomy")).toContainText("Commercial use: carrying loads");
   await expect(reader.getByTestId("profile-autonomy")).toContainText("Not established");
+  await expect(reader.getByTestId("source-links").getByRole("link", { name: "Maker’s page: example.test" })).toHaveAttribute(
+    "href",
+    `https://example.test/${slug}`,
+  );
+  await expect(reader.getByTestId("original-sources").getByRole("listitem")).toHaveCount(1);
+  await expect(reader.getByTestId("original-sources")).toContainText("Quoted once");
   await reader.getByText(/^Source: /).click();
   await expect(reader.getByText(/^Kind of source: /)).toBeVisible();
   await expect(reader.getByText("“carries a payload of 14 kg”")).toBeVisible();
