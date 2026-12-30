@@ -13,6 +13,8 @@ const conceptSchema = z.object({
   mine: z.boolean(),
   /** Changes in its evidence that nobody checked yet (DNM-13). */
   evidence_open: z.number().default(0),
+  /** Images that nobody reviewed yet (STU-10). */
+  images_waiting: z.number().default(0),
   /** Identifies the text a decision is about. */
   version: z.string(),
   decisions: z

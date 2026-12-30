@@ -42,6 +42,14 @@ export function parsePublishedConcept(raw: unknown): PublishedConcept | null {
   return p.success ? p.data : null;
 }
 
+const withdrawnSchema = z.object({ code_name: z.string(), withdrawn_on: z.string() });
+export type WithdrawnConcept = z.infer<typeof withdrawnSchema>;
+
+export function parseWithdrawnConcept(raw: unknown): WithdrawnConcept | null {
+  const p = withdrawnSchema.safeParse(raw);
+  return p.success ? p.data : null;
+}
+
 const cardSchema = z.object({
   slug: z.string(),
   code_name: z.string(),

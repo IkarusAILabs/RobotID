@@ -155,11 +155,12 @@ function Review({ review: r }: { review: ConceptReview }) {
       {r.published_version && r.is_senior ? (
         <details className="mb-4" data-testid="withdraw-concept">
           <summary className="cursor-pointer font-medium">Take it off the site</summary>
-          <p className="mt-2 max-w-prose text-sm">Readers can no longer open it. Its versions and reviews are kept.</p>
+          <p className="mt-2 max-w-prose text-sm">Its address will say that it was withdrawn. Its versions and reviews are kept.</p>
           <StudioForm action={withdrawConcept} submitLabel="Withdraw concept" submitClassName={dangerButton} className="mt-2 max-w-2xl">
             <input type="hidden" name="conceptId" value={r.id} />
             <input type="hidden" name="slug" value={r.slug} />
-            <TextArea id="withdraw-reason" name="reason" rows={2} label="Why it is withdrawn" />
+            <TextArea id="withdraw-reason" name="reason" rows={2} label="Why it is withdrawn"
+              hint="For the log. Readers see only that it was withdrawn, and when." />
           </StudioForm>
         </details>
       ) : null}

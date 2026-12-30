@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(29);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -138,8 +138,12 @@ select is((select string_agg(l.status::text, ',' order by a.version_no) from con
 -- choosing and removing
 select pg_temp.as_user(1);
 select set_config('t.c', pg_temp.add('c', '{"made": "ai_assisted"}')::text, true);
+select is((select (c ->> 'images_waiting')::int from jsonb_array_elements(public.studio_concepts() -> 'concepts') c
+            where c ->> 'id' = current_setting('t.concept')), 1, 'the list of concepts counts the image that waits');
 select pg_temp.as_user(2);
 select pg_temp.judge('t.c');
+select is((select (c ->> 'images_waiting')::int from jsonb_array_elements(public.studio_concepts() -> 'concepts') c
+            where c ->> 'id' = current_setting('t.concept')), 0, 'and not once it is reviewed');
 select is(pg_temp.image('t.c') ->> 'main', 'false', 'a second image does not replace the main one');
 select set_config('t.version', public.studio_concept_review(current_setting('t.concept')::uuid) ->> 'version', true);
 select public.studio_set_concept_main_image(current_setting('t.c')::uuid);

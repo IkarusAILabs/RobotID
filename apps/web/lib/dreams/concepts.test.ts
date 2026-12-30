@@ -4,6 +4,7 @@ import {
   imageSrc,
   parseConceptCards,
   parsePublishedConcept,
+  parseWithdrawnConcept,
   plainPremise,
   projectedFrom,
   shorten,
@@ -54,4 +55,10 @@ describe("published concepts (DNM-03)", () => {
     expect(plainPremise("FICTIONAL: A kite.")).toBe("A kite.");
     expect(shorten("one two three", 9)).toBe("one two…");
   });
+});
+
+it("parseWithdrawnConcept needs a name and a day", () => {
+  const notice = { code_name: "TEST", withdrawn_on: "2026-12-30" };
+  expect(parseWithdrawnConcept(notice)).toEqual(notice);
+  expect(parseWithdrawnConcept(null)).toBeNull();
 });
