@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -109,6 +109,8 @@ select is(pg_temp.open_flags(), 1, 'the same change is listed once');
 select is((select (c ->> 'evidence_open')::int from jsonb_array_elements(public.studio_concepts() -> 'concepts') c
             where c ->> 'id' = current_setting('t.concept')), 1, 'the list of concepts counts it');
 select isnt(public.published_concept('test-tent'), null, 'readers keep the published copy');
+select is(public.published_concept('test-tent') -> 'under_review', '["https://example.test/tent-042"]'::jsonb,
+  'which names the source under review');
 
 -- settling it
 select pg_temp.as_user(1);
@@ -117,6 +119,7 @@ select pg_temp.as_user(3);
 select throws_like($$select pg_temp.settle('no')$$, 'concept_reason_required%', 'the answer needs a reason');
 select pg_temp.settle();
 select is(pg_temp.review_of() ->> 'status', 'published', 'the last answer puts it back to published');
+select is(public.published_concept('test-tent') -> 'under_review', '[]'::jsonb, 'and readers see no source under review');
 select throws_like($$select pg_temp.settle()$$, 'concept_evidence_settled%', 'a flag is settled once');
 
 -- a robot's claim that rests on the same source is retired

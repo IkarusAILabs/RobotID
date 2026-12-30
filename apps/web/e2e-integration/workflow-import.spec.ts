@@ -600,12 +600,25 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   const evidence = third.getByTestId("concept-evidence");
   await expect(evidence).toContainText("Quote: “Payload: 12 kg”");
   await expectNoAxeViolations(third);
-  expect((await visitor.request.get(publicUrl)).status()).toBe(200);
+  // Readers keep the page, with a note beside that one statement.
+  const note = visitor.getByTestId("source-under-review");
+  for (const url of [publicUrl, "/dreams-nightmares/foundations"]) {
+    await expect(async () => {
+      await visitor.goto(url);
+      await expect(note).toHaveCount(1, { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(visitor.getByRole("listitem").filter({ has: note })).toContainText("An arm that carries 12 kg.");
+    await expectNoAxeViolations(visitor);
+  }
   await evidence.getByLabel("Why the concept still holds").fill("The made-up arm does not depend on the exact number.");
   await evidence.getByRole("button", { name: "It still holds" }).click();
   await done(third, "settled");
   await expect(third.getByRole("heading", { name: "Published", exact: true })).toBeVisible();
   await expect(evidence).toContainText("does not depend on the exact number");
+  await expect(async () => {
+    await visitor.goto(publicUrl);
+    await expect(note).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
 
   // Withdrawn, it is gone, and so is its image.
   await third.getByText("Take it off the site").click();

@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (42 files, 977 assertions) |
+| `tests/*.sql` | pgTAP suites (42 files, 979 assertions) |
 
 ## What is implemented
 
@@ -203,7 +203,8 @@ Migration `20270118000001_concept_evidence.sql` adds `content.concept_evidence_f
 - **Effect:** a published concept becomes `due_for_review`. Readers keep the published copy. No concept becomes `published` while a change is open.
 - **Answer:** `studio_settle_concept_evidence(flag, note)`, any editor who did not write the concept. The last answer puts it back to `published`. Otherwise it goes back to draft or is withdrawn.
 - **Limits:** a new copy exists only when someone records one; pages are not fetched again automatically (RE-06). Someone who pastes another passage of the same page also raises a flag.
-- 18 assertions in `tests/042_concept_evidence.sql`.
+- **Readers** see “Source under review” beside each statement that quotes such a source: `published_concept` lists the addresses in `under_review` (`20270120000001_source_under_review.sql`).
+- 20 assertions in `tests/042_concept_evidence.sql`.
 
 ## Publishing concepts (STU-09, last slice)
 

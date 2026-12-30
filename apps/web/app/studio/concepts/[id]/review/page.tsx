@@ -217,6 +217,7 @@ function Evidence({ review: r }: { review: ConceptReview }) {
               ) : (
                 <StudioForm action={settleConceptEvidence} submitLabel="It still holds" submitClassName={secondaryButton} className="max-w-2xl">
                   <input type="hidden" name="conceptId" value={r.id} />
+                  <input type="hidden" name="slug" value={r.slug} />
                   <input type="hidden" name="flagId" value={e.id} />
                   <TextArea id={`evidence-${e.id}`} name="note" rows={2} label="Why the concept still holds"
                     hint="Read the source again first. If it no longer holds, take the concept back to draft below." />

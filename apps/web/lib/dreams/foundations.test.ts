@@ -35,6 +35,12 @@ describe("technology foundations (DNM-07)", () => {
     expect(kite?.foundations[1]).toMatchObject({ target: true, source: null, projections: ["Element 2."] });
   });
 
+  it("marks only the statements whose source is under review (DNM-13)", () => {
+    const [marked] = conceptFoundations([{ ...concept, under_review: ["https://www.example.test/robot/"] }], []);
+    expect(marked?.foundations.map((f) => f.underReview)).toEqual([true, false]);
+    expect(kite?.foundations.some((f) => f.underReview)).toBe(false);
+  });
+
   it("compares pages, not spellings of an address", () => {
     expect(pageKey("https://www.example.test/a/#part")).toBe(pageKey("http://example.test/a"));
     expect(pageKey("https://example.test/a?id=1")).not.toBe(pageKey("https://example.test/a?id=2"));
