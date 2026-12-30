@@ -24,6 +24,22 @@ const reviewSchema = z.object({
   published_on: z.string().nullish(),
   /** How many versions were ever published. */
   versions: z.number().default(0),
+  /** Changes in the evidence behind it, open ones first (DNM-13). Absent until the database has them. */
+  evidence: z
+    .array(
+      z.object({
+        id: z.string(),
+        source_title: z.string(),
+        source_url: z.string(),
+        raised_on: z.string(),
+        resolved_on: z.string().nullish(),
+        note: z.string().nullish(),
+        /** The retired claim about a robot; without one, a quote is not in the newest copy of the source. */
+        claim: z.object({ robot: z.string(), value: z.string().nullish(), reason: z.string().nullish() }).nullish(),
+        elements: z.array(z.object({ body: z.string(), quote: z.string() })).default([]),
+      }),
+    )
+    .default([]),
   reviews: z
     .array(
       z.object({
@@ -42,6 +58,8 @@ const reviewSchema = z.object({
     .default([]),
 });
 export type ConceptReview = z.infer<typeof reviewSchema>;
+
+export const openEvidence = (r: Pick<ConceptReview, "evidence">) => r.evidence.filter((e) => !e.resolved_on);
 
 export function parseConceptReview(raw: unknown): ConceptReview | null {
   const p = reviewSchema.safeParse(raw);
@@ -102,6 +120,9 @@ export function nextStep(r: ConceptReview): NextStep {
         ? { action: "external", text: "Someone outside the team must review it. Record their signed review here." }
         : { action: null, text: "It waits for a senior editor to record the signed external review." };
     case "approved":
+      if (openEvidence(r).length > 0) {
+        return { action: null, text: "Every review is done, but the evidence behind it changed since. Check that first: see below." };
+      }
       return r.is_senior
         ? { action: "publish", text: "Every review is done. Publishing makes it public at once." }
         : { action: null, text: "Every review is done. It waits for a senior editor to publish it." };
@@ -109,6 +130,11 @@ export function nextStep(r: ConceptReview): NextStep {
       return {
         action: null,
         text: "It is on the site. To change it, take it back to draft: readers keep seeing this version until the next one is published.",
+      };
+    case "due_for_review":
+      return {
+        action: null,
+        text: "It is on the site, but the evidence behind it changed. Check each change below: say why the concept still holds, or take it back to draft.",
       };
     case "withdrawn":
       return { action: null, text: "It is not on the site. Take it back to draft to work on it again." };

@@ -12,6 +12,7 @@ import { conceptPath } from "../../../../../lib/dreams/concepts";
 import {
   ANSWER_OPTIONS,
   nextStep,
+  openEvidence,
   parseConceptReview,
   UPLIFT_QUESTIONS,
   type ConceptReview,
@@ -24,6 +25,7 @@ import {
   recordConceptExternalReview,
   reopenConcept,
   reviewConcept,
+  settleConceptEvidence,
   submitConcept,
   withdrawConcept,
 } from "./actions";
@@ -33,6 +35,7 @@ export const metadata: Metadata = { title: "Concept review · Studio", robots: {
 const DONE: Record<string, string> = {
   submitted: "Submitted. Someone who did not write it does the editorial review.",
   reviewed: "Review recorded.",
+  settled: "Recorded. The concept still holds after this change.",
   returned: "The concept is back in draft.",
   published: "Published. Readers can open it now.",
   withdrawn: "Withdrawn. It is off the site; its image can stay in a browser for up to an hour.",
@@ -73,7 +76,7 @@ export default async function ConceptReviewPage({
 
 function Review({ review: r }: { review: ConceptReview }) {
   const step = nextStep(r);
-  const canReopen = ["editorial_review", "policy_review", "second_approval", "external_review", "approved", "published", "withdrawn"].includes(r.status);
+  const canReopen = ["editorial_review", "policy_review", "second_approval", "external_review", "approved", "published", "due_for_review", "withdrawn"].includes(r.status);
   return (
     <>
       <FictionBanner />
@@ -110,6 +113,8 @@ function Review({ review: r }: { review: ConceptReview }) {
           </StudioForm>
         ) : null}
       </section>
+
+      {r.evidence.length > 0 ? <Evidence review={r} /> : null}
 
       <section aria-labelledby="path-title" className="mb-6 max-w-prose">
         <h2 id="path-title" className="mb-2 text-xl font-semibold">
@@ -170,6 +175,66 @@ function Review({ review: r }: { review: ConceptReview }) {
         </details>
       ) : null}
     </>
+  );
+}
+
+/** DNM-13: what changed in the evidence, and who still has to look at it. */
+function Evidence({ review: r }: { review: ConceptReview }) {
+  const open = openEvidence(r);
+  const settled = r.evidence.filter((e) => e.resolved_on);
+  return (
+    <section aria-labelledby="evidence-title" className="mb-6 max-w-3xl" data-testid="concept-evidence">
+      <h2 id="evidence-title" className="mb-2 text-xl font-semibold">
+        Changes in the evidence
+      </h2>
+      {open.length > 0 ? (
+        <ul className="mb-4 grid list-none gap-4 p-0">
+          {open.map((e) => (
+            <li key={e.id} className={card}>
+              <p className="mb-2">
+                <a href={e.source_url} rel="noopener noreferrer">
+                  {e.source_title}
+                </a>
+                , {formatLongDate(e.raised_on) ?? e.raised_on}:{" "}
+                {e.claim
+                  ? `a claim about ${e.claim.robot} that rests on this source was retired${e.claim.value ? ` (“${e.claim.value}”)` : ""}.${e.claim.reason ? ` Reason: ${e.claim.reason}` : ""}`
+                  : "a newer copy of this source does not contain every quote below."}
+              </p>
+              {e.elements.length > 0 ? (
+                <ul className="mb-3 list-disc pl-6">
+                  {e.elements.map((x) => (
+                    <li key={`${x.body}|${x.quote}`}>
+                      {x.body} Quote: “{x.quote}”
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mb-3">No element of the working copy quotes this source any more.</p>
+              )}
+              {r.contributor ? (
+                <p>You wrote or submitted a part of the concept, so someone else must check this.</p>
+              ) : (
+                <StudioForm action={settleConceptEvidence} submitLabel="It still holds" submitClassName={secondaryButton} className="max-w-2xl">
+                  <input type="hidden" name="conceptId" value={r.id} />
+                  <input type="hidden" name="flagId" value={e.id} />
+                  <TextArea id={`evidence-${e.id}`} name="note" rows={2} label="Why the concept still holds"
+                    hint="Read the source again first. If it no longer holds, take the concept back to draft below." />
+                </StudioForm>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {settled.length > 0 ? (
+        <ul className="list-disc pl-6">
+          {settled.map((e) => (
+            <li key={e.id}>
+              {e.source_title}: checked {formatLongDate(e.resolved_on ?? "") ?? e.resolved_on}. {e.note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 
