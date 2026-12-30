@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(33);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -176,6 +176,7 @@ select throws_like($$select pg_temp.publish('Another change.')$$, 'concept_publi
   'every review must be about this version');
 
 -- withdrawing
+select is(public.withdrawn_concept('test-kite'), null, 'a published concept has no withdrawal notice');
 select pg_temp.as_user(1);
 select throws_ok($$select public.studio_withdraw_concept(current_setting('t.concept')::uuid, 'A reason that is long enough.')$$,
   '42501', null, 'an editor cannot withdraw');
@@ -185,6 +186,9 @@ select throws_like($$select public.studio_withdraw_concept(current_setting('t.co
 select public.studio_withdraw_concept(current_setting('t.concept')::uuid, 'A reason that is long enough.');
 select is(public.published_concept('test-kite'), null, 'a withdrawn concept is off the site');
 select is(public.concept_image_is_public('images/' || repeat('a', 64) || '.png'), false, 'and so is its image');
+select is(public.withdrawn_concept('test-kite'), jsonb_build_object('code_name', 'TEST KITE', 'withdrawn_on', current_date),
+  'its address says that it was withdrawn and when, without the reason');
+select ok(has_function_privilege('anon', 'public.withdrawn_concept(text)', 'execute'), 'and visitors can read that');
 select throws_like($$select public.studio_withdraw_concept(current_setting('t.concept')::uuid, 'A reason that is long enough.')$$,
   'concept_not_published%', 'it is withdrawn once');
 select set_config('request.jwt.claims', '', true);

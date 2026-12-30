@@ -382,7 +382,11 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(page.getByText("Artist's concept by Test Artist. Not a real device.")).toBeVisible();
   await expect(page.getByText("You added it, so another asset reviewer must check it.")).toBeVisible();
 
-  await reviewer.goto(`${conceptUrl}/images`);
+  // The dashboard reminds the reviewer of it.
+  await reviewer.goto("/studio");
+  await expectNoAxeViolations(reviewer);
+  await reviewer.getByTestId("concept-images-waiting").getByRole("link", { name: codeName }).click();
+  await expect(reviewer).toHaveURL(/\/images$/);
   const imageReview = reviewer.getByTestId("review-image");
   await expectNoAxeViolations(reviewer);
   for (const yes of await imageReview.getByLabel("Yes", { exact: true }).all()) await yes.check();
@@ -608,7 +612,15 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await third.getByLabel("Why it is withdrawn").fill("The automated checks are done with it.");
   await third.getByRole("button", { name: "Withdraw concept" }).click();
   await done(third, "withdrawn");
-  await expect.poll(async () => (await visitor.request.get(publicUrl)).status(), { timeout: 30_000 }).toBe(404);
+  // Its address keeps a notice, still labelled as fiction and without the internal reason.
+  await expect(async () => {
+    await visitor.goto(publicUrl);
+    await expect(visitor.getByRole("heading", { level: 1, name: `${codeName} has been withdrawn` })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(visitor.getByRole("region", { name: "Fiction notice" })).toContainText(label);
+  await expect(visitor.getByTestId("concept-withdrawn")).not.toContainText("automated checks");
+  await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expectNoAxeViolations(visitor);
   expect((await visitor.request.get(pictureUrl)).status()).toBe(404);
   for (const list of ["safeguards", "foundations"]) {
     await expect.poll(async () => (await (await visitor.request.get(`/dreams-nightmares/${list}`)).text()).includes(codeName), { timeout: 30_000 }).toBe(false);

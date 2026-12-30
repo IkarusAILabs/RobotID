@@ -14,12 +14,13 @@ import {
   type PublishedConcept,
   type PublishedElement,
   type PublishedImage,
+  type WithdrawnConcept,
 } from "../../../../lib/dreams/concepts";
 import { TierLegend } from "../../../../components/TierLegend";
 import { FOUNDATIONS_PATH } from "../../../../lib/dreams/foundations";
 import { LABEL_GUIDE_PATH } from "../../../../lib/dreams/labels";
 import { SAFEGUARDS_PATH } from "../../../../lib/dreams/safeguards";
-import { loadConcept } from "../../../../lib/dreams/load";
+import { loadConcept, loadWithdrawnConcept } from "../../../../lib/dreams/load";
 import { pageMetadata } from "../../../../lib/seo/site";
 import type { ConceptSafeguard } from "../../../../lib/studio/concept-elements";
 import { PERSPECTIVES, SAFEGUARD_TYPE_OPTIONS, type PerspectiveDefinition } from "../../../../lib/studio/concept-perspectives";
@@ -30,7 +31,12 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const c = await loadConcept(slug);
-  if (!c) return { title: "Concept not found" };
+  if (!c) {
+    const withdrawn = await loadWithdrawnConcept(slug);
+    return withdrawn
+      ? { title: `${withdrawn.code_name}: withdrawn`, robots: { index: false, follow: true } }
+      : { title: "Concept not found" };
+  }
   return pageMetadata({
     title: `${c.code_name}: a fictional concept`,
     description: `${FICTION_LABEL}. ${shorten(plainPremise(c.premise), 180)}`,
@@ -45,7 +51,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ConceptPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const c = await loadConcept(slug);
-  if (!c) notFound();
+  if (!c) {
+    const withdrawn = await loadWithdrawnConcept(slug);
+    if (withdrawn) return <WithdrawnNotice concept={withdrawn} />;
+    notFound();
+  }
   const [main, ...others] = c.images;
   return (
     <article>
@@ -234,5 +244,22 @@ function Safeguards({ items }: { items: readonly ConceptSafeguard[] }) {
         <Link href={SAFEGUARDS_PATH}>See the safeguards of every concept</Link>
       </p>
     </>
+  );
+}
+
+/** Someone who kept the link learns that it was fiction and that it is gone (STU-12). */
+function WithdrawnNotice({ concept: c }: { concept: WithdrawnConcept }) {
+  return (
+    <article data-testid="concept-withdrawn">
+      <FictionBanner conceptName={c.code_name} labelPolicyHref={LABEL_GUIDE_PATH} />
+      <h1 className="ds-title mb-3 mt-6 text-4xl">{c.code_name} has been withdrawn</h1>
+      <p className="mb-2 max-w-prose">
+        We took this fictional concept off the site on {formatLongDate(c.withdrawn_on) ?? c.withdrawn_on}. It never described a
+        real device.
+      </p>
+      <p className="max-w-prose">
+        See the concepts that are published in <Link href="/dreams-nightmares">{brand.dnModuleName}</Link>.
+      </p>
+    </article>
   );
 }

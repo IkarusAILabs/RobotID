@@ -38,6 +38,7 @@ export default async function StudioPage() {
   const concepts = parseConcepts(conceptData)?.concepts ?? [];
   const proposals = concepts.filter((c) => c.status === "proposal").length;
   const conceptsDue = concepts.filter((c) => c.evidence_open > 0 && c.status !== "withdrawn");
+  const imagesWaiting = concepts.filter((c) => c.images_waiting > 0);
   const conceptsInReview = concepts.filter((c) => IN_REVIEW.includes(c.status)).length;
 
   return (
@@ -82,7 +83,7 @@ export default async function StudioPage() {
             ))}
           </ul>
         </section>
-        {proposals + conceptsInReview + conceptsDue.length > 0 ? (
+        {proposals + conceptsInReview + conceptsDue.length + imagesWaiting.length > 0 ? (
           <section aria-labelledby="concepts-queue-title" className={`${card} md:col-span-2`} data-testid="studio-concepts-queue">
             <h2 id="concepts-queue-title" className="text-xl font-semibold mb-2">
               Concepts
@@ -90,6 +91,19 @@ export default async function StudioPage() {
             <p>
               {proposals} waiting for the editorial lead and {conceptsInReview} in review: <Link href="/studio/concepts">open concepts</Link>.
             </p>
+            {imagesWaiting.length > 0 ? (
+              <>
+                <p className="mt-2">Images waiting for an asset reviewer who did not add them:</p>
+                <ul className="list-disc pl-6" data-testid="concept-images-waiting">
+                  {imagesWaiting.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/studio/concepts/${c.id}/images`}>{c.code_name}</Link>: {c.images_waiting}{" "}
+                      {c.images_waiting === 1 ? "image" : "images"}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             {conceptsDue.length > 0 ? (
               <>
                 <p className="mt-2">The evidence behind these changed. Someone who did not write them checks whether they still hold:</p>

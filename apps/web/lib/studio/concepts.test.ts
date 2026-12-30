@@ -35,6 +35,6 @@ describe("parseConcepts", () => {
     };
     const list = parseConcepts({ can_decide: true, concepts: [row, { id: 2 }] });
     expect(list?.canDecide).toBe(true);
-    expect(list?.concepts.map((c) => [c.id, c.decisions, c.evidence_open])).toEqual([["1", [], 0]]);
+    expect(list?.concepts.map((c) => [c.id, c.decisions, c.evidence_open, c.images_waiting])).toEqual([["1", [], 0, 0]]);
   });
 });

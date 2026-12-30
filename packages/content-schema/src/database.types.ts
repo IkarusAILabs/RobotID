@@ -455,6 +455,9 @@ isOneToOne: false
                            },
 "two_d_only_profiles":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"withdrawn_concept":
+{ Args: { "p_slug": string }; Returns: Json
                            }
           }
           Enums: {

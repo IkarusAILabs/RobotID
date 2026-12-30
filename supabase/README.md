@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (42 files, 972 assertions) |
+| `tests/*.sql` | pgTAP suites (42 files, 977 assertions) |
 
 ## What is implemented
 
@@ -212,10 +212,11 @@ Migration `20270116000001_concept_publishing.sql` (no new table) adds `speculati
 - **Readers** get that copy from `published_concept(slug)` and `published_concepts()`. It holds no name of an editor or reviewer, no prompt and no contract.
 - **Changing it:** `studio_reopen_concept` also works from published. Readers keep the published copy until the next one.
 - **Withdrawing:** `studio_withdraw_concept(concept, reason)`, a senior editor, at any time while a copy is public.
+- **After a withdrawal** `withdrawn_concept(slug)` gives readers the name and the day, never the reason (`20270119000001_concept_notices.sql`).
 - **Images:** a Storage policy lets visitors read a file while `concept_image_is_public(path)` is true.
 - "The first concepts", which need an external review, are now counted from what was ever published.
 - A concept never appears among the robots or their changes, although both keep their versions in `editorial.profile_versions` (DNM-12).
-- 30 assertions in `tests/040_concept_publishing.sql`.
+- 33 assertions in `tests/040_concept_publishing.sql`.
 
 ## Concept images (STU-10)
 
@@ -226,7 +227,8 @@ Migration `20270115000001_concept_images.sql` (one new table, 66 in total): `con
 - **Removing:** `studio_remove_concept_image(image)` keeps the row, the file and the review.
 - **Files** are in the private bucket `concept-images`, named by their hash and stored unchanged. The Studio shows them through links that expire. Visitors can read an image only while a published concept shows it.
 - Not built: writing AI marks (IPTC, C2PA) into the file, 3D models and clips.
-- 27 assertions in `tests/039_concept_images.sql`.
+- **Reminder:** `studio_concepts` counts the images that wait for a review, for the Studio dashboard (`20270119000001_concept_notices.sql`).
+- 29 assertions in `tests/039_concept_images.sql`.
 
 ## Concept review (STU-09, fourth slice)
 
