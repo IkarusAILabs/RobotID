@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand, ClassificationTierChip, FictionBanner, MaturityLabel } from "@platform/ui";
+import { SourceUnderReview } from "../../../components/dreams/SourceUnderReview";
 import { conceptFoundations, FOUNDATIONS_PATH, type ConceptFoundations, type Foundation } from "../../../lib/dreams/foundations";
 import { LABEL_GUIDE_PATH } from "../../../lib/dreams/labels";
 import { loadConcepts } from "../../../lib/dreams/load";
@@ -98,6 +99,7 @@ function FoundationItem({ foundation: f }: { foundation: Foundation }) {
           {f.source.publisher ? `, ${f.source.publisher}` : ""}
         </p>
       ) : null}
+      {f.underReview ? <SourceUnderReview /> : null}
       {f.robots.length > 0 ? (
         <div className="mt-2 text-sm">
           <p>Robots whose evidence cites the same page:</p>

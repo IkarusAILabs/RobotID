@@ -10,12 +10,14 @@ import {
   plainPremise,
   projectedFrom,
   shorten,
+  sourceUnderReview,
   webUrl,
   type PublishedConcept,
   type PublishedElement,
   type PublishedImage,
   type WithdrawnConcept,
 } from "../../../../lib/dreams/concepts";
+import { SourceUnderReview } from "../../../../components/dreams/SourceUnderReview";
 import { TierLegend } from "../../../../components/TierLegend";
 import { FOUNDATIONS_PATH } from "../../../../lib/dreams/foundations";
 import { LABEL_GUIDE_PATH } from "../../../../lib/dreams/labels";
@@ -93,7 +95,7 @@ export default async function ConceptPage({ params }: { params: Promise<{ slug: 
         <TierLegend />
         <ul className="grid max-w-3xl gap-4" data-testid="concept-elements">
           {c.elements.map((e) => (
-            <ElementItem key={e.id} element={e} all={c.elements} />
+            <ElementItem key={e.id} element={e} all={c.elements} underReview={sourceUnderReview(c, e)} />
           ))}
         </ul>
         <p className="mt-4">
@@ -159,7 +161,15 @@ function Figure({ image }: { image: PublishedImage }) {
   );
 }
 
-function ElementItem({ element: e, all }: { element: PublishedElement; all: readonly PublishedElement[] }) {
+function ElementItem({
+  element: e,
+  all,
+  underReview,
+}: {
+  element: PublishedElement;
+  all: readonly PublishedElement[];
+  underReview: boolean;
+}) {
   const from = projectedFrom(e, all);
   const url = webUrl(e.source_url);
   return (
@@ -182,6 +192,7 @@ function ElementItem({ element: e, all }: { element: PublishedElement; all: read
           {e.publisher ? `, ${e.publisher}` : ""}
         </p>
       ) : null}
+      {underReview ? <SourceUnderReview /> : null}
     </li>
   );
 }

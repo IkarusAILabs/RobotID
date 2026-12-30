@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult, FieldErrors } from "../../../lib/auth/form-state";
+import { FOUNDATIONS_PATH } from "../../../lib/dreams/foundations";
 import { getSessionContext } from "../../../lib/auth/session";
 import { UUID_PATTERN } from "../../../lib/studio/parse";
 import { FETCH_MODES, SOURCE_TIERS, studioErrorMessage } from "../../../lib/studio/vocab";
@@ -49,6 +50,9 @@ export async function addSourceSnapshot(_previous: ActionResult, formData: FormD
   if (error || typeof data !== "string") return { status: "error", message: studioErrorMessage(error) };
 
   revalidatePath("/studio/sources");
+  // A newer copy can put a source of a published concept under review (DNM-13).
+  revalidatePath(FOUNDATIONS_PATH);
+  revalidatePath("/dreams-nightmares/concepts/[slug]", "page");
   const back = text(formData, "returnTo");
   if (UUID_PATTERN.test(back)) redirect(`/studio/entities/${back}?done=source-added`);
   redirect("/studio/sources?done=added");

@@ -1,5 +1,5 @@
 import type { ProfileSnapshot } from "../profile/snapshot";
-import { conceptPath, webUrl, type PublishedConcept, type PublishedElement } from "./concepts";
+import { conceptPath, sourceUnderReview, webUrl, type PublishedConcept, type PublishedElement } from "./concepts";
 
 /** The real research and robots each published concept starts from (DNM-07). */
 export const FOUNDATIONS_PATH = "/dreams-nightmares/foundations";
@@ -13,6 +13,8 @@ export interface Foundation {
   tier: "RTF" | "RDC" | "ED";
   target: boolean;
   source: { title: string; publisher: string | null; url: string | null } | null;
+  /** Its source changed, and an editor is checking it (DNM-13). */
+  underReview: boolean;
   /** Published robots with a claim that cites the same page. */
   robots: RobotLink[];
   /** The concept's own hypothetical elements that are projected from this one. */
@@ -76,6 +78,7 @@ export function conceptFoundations(
         source: e.source_title
           ? { title: e.source_title, publisher: e.publisher ?? null, url: webUrl(e.source_url) }
           : null,
+        underReview: sourceUnderReview(c, e),
         robots: pages.get(pageKey(e.source_url) ?? "") ?? [],
         projections: c.elements.filter((x) => x.tier === "HE" && x.basis.includes(e.id)).map((x) => x.body),
       })),

@@ -312,7 +312,7 @@ All D&N screens carry the module header, sub-nav and fiction notice. Every conce
 | Analytics events | `foundation_link_open {target_type}` |
 | Mobile layout | Accordion per concept |
 
-**Built (DNM-07, 2026-12-29):** one section per concept with links to each, instead of a selector and accordions. A robot is linked when one of its published claims cites the same page as the element; editors do not link claims by hand. Each robot shows its maturity label; evidence classes stay on its profile. The "Source under review" state (DNM-13) and the analytics event are not built.
+**Built (DNM-07, 2026-12-29):** one section per concept with links to each, instead of a selector and accordions. A robot is linked when one of its published claims cites the same page as the element; editors do not link claims by hand. Each robot shows its maturity label; evidence classes stay on its profile. The "Source under review" note (DNM-13, 2026-12-30) is here and on the concept page. The analytics event is not built.
 
 #### S-13 Human Safeguards — `/dreams-nightmares/safeguards`
 

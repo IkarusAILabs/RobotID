@@ -84,7 +84,7 @@ export async function reopenConcept(_previous: ActionResult, formData: FormData)
   finish(id, "returned");
 }
 
-/** DNM-13: the evidence changed, and the concept still holds. Readers see no difference. */
+/** DNM-13: the evidence changed, and the concept still holds. The note to readers goes away. */
 export async function settleConceptEvidence(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "conceptId");
   const flag = text(formData, "flagId");
@@ -97,6 +97,7 @@ export async function settleConceptEvidence(_previous: ActionResult, formData: F
   if (session.kind !== "signed_in") return SESSION_ENDED;
   const { error } = await session.supabase.rpc("studio_settle_concept_evidence", { p_flag_id: flag, p_note: note });
   if (error) return { status: "error", message: studioErrorMessage(error) };
+  refreshSite(text(formData, "slug"));
   finish(id, "settled");
 }
 

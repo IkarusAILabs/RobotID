@@ -34,6 +34,8 @@ const conceptSchema = z.object({
   safeguards: z.array(safeguardSchema),
   panels: z.array(panelSchema),
   images: z.array(imageSchema),
+  /** Addresses of sources that changed and are being checked again (DNM-13). */
+  under_review: z.array(z.string()).nullish(),
 });
 export type PublishedConcept = z.infer<typeof conceptSchema>;
 
@@ -79,6 +81,9 @@ export function projectedFrom(e: PublishedElement, all: readonly PublishedElemen
   const names = all.filter((x) => e.basis.includes(x.id)).map((x) => x.body.replace(/\.$/, ""));
   return names.length > 0 ? names.join("; ") : undefined;
 }
+
+export const sourceUnderReview = (c: Pick<PublishedConcept, "under_review">, e: Pick<PublishedElement, "source_url">): boolean =>
+  !!e.source_url && (c.under_review ?? []).includes(e.source_url);
 
 /** A link only when the address is a web address. */
 export const webUrl = (url: string | null | undefined): string | null => (url && /^https?:\/\//i.test(url) ? url : null);
