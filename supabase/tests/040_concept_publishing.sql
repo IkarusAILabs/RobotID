@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(30);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -161,6 +161,12 @@ select throws_like($$select pg_temp.publish()$$, 'concept_summary_required%', 'a
 select is(pg_temp.publish('Added a seventh part.'), 2, 'the second version replaces the first');
 select is(jsonb_array_length(public.published_concept('test-kite') -> 'elements'), 7, 'for readers too');
 
+-- DNM-12: a concept is never a robot, although both keep their versions in one table
+select ok(not exists (select 1 from public.evidence_profiles p where p.slug = 'test-kite')
+          and public.published_changes()::text not like '%test-kite%'
+          and public.profile_history('test-kite') = '[]'::jsonb,
+  'a published concept is in no list of robots or of their changes');
+
 -- a status without its reviews does not publish
 select set_config('request.jwt.claims', '', true);
 update content.concept_panels set topic = 'Changed behind the reviewers' where concept_id = current_setting('t.concept')::uuid;
@@ -185,6 +191,8 @@ select set_config('request.jwt.claims', '', true);
 select is((select string_agg(e.event_kind || v.version_no, ',' order by v.version_no, e.event_kind) from editorial.publication_events e
              join editorial.profile_versions v on v.id = e.profile_version_id
             where v.content_id = current_setting('t.concept')::uuid), 'publish1,publish2,withdraw2', 'the log keeps every step');
+select ok(not exists (select 1 from public.corrections_log l where l.slug = 'test-kite'),
+  'its withdrawal is not listed among the corrections of robot profiles');
 
 select * from finish();
 rollback;

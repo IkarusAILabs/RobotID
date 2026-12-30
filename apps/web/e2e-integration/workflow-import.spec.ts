@@ -547,6 +547,38 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(foundations.getByRole("link", { name: "Test data sheet" })).toBeVisible();
   await expectNoAxeViolations(visitor);
 
+  // DNM-06: every surface carries the label: page, caption, link preview and the pixels of the share card.
+  const label = "SPECULATIVE CONCEPT — FICTIONAL";
+  for (const url of ["/dreams-nightmares", publicUrl, "/dreams-nightmares/safeguards", "/dreams-nightmares/foundations"]) {
+    await visitor.goto(url);
+    await expect(visitor.getByRole("main")).toContainText(codeName);
+    await expect(visitor.getByRole("region", { name: "Fiction notice" })).toContainText(label);
+    for (const shown of await visitor.locator('main img[src*="/dreams-nightmares/images/"]').all()) {
+      await expect(shown.locator("xpath=ancestor::*[self::figure or self::li][1]")).toContainText(`${label}. `);
+    }
+  }
+  await visitor.goto(publicUrl);
+  for (const name of ["og:description", "og:image:alt"]) {
+    await expect(visitor.locator(`meta[property="${name}"]`)).toHaveAttribute("content", new RegExp(`^${label}`));
+  }
+  // The label and its frame are the only amber on the card, so amber pixels show that it was drawn.
+  const amber = await visitor.evaluate(async (src) => {
+    const picture = new Image();
+    picture.src = src;
+    await picture.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = picture.naturalWidth;
+    canvas.height = picture.naturalHeight;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(picture, 0, 0);
+    // Inside the frame, where only the words are.
+    const { data } = context.getImageData(90, 70, 600, 45);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i]! > 200 && data[i + 1]! > 160 && data[i + 2]! < 160) count++;
+    return count;
+  }, `${publicUrl}/card`);
+  expect(amber).toBeGreaterThan(1_000);
+
   // Withdrawn, it is gone, and so is its image.
   await third.getByText("Take it off the site").click();
   await third.getByLabel("Why it is withdrawn").fill("The automated checks are done with it.");
