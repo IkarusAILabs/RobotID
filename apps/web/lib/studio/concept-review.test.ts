@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkConceptReview, nextStep, parseConceptReview, UPLIFT_QUESTIONS, type ConceptReview } from "./concept-review";
+import { checkConceptReview, nextStep, openEvidence, parseConceptReview, UPLIFT_QUESTIONS, type ConceptReview } from "./concept-review";
 import { checkExternalReview } from "./external-review";
 
 const base: ConceptReview = {
@@ -16,6 +16,7 @@ const base: ConceptReview = {
   requires_external: true,
   slug: "test",
   versions: 0,
+  evidence: [],
   reviews: [],
 };
 const step = (over: Partial<ConceptReview>) => nextStep({ ...base, ...over }).action;
@@ -42,6 +43,15 @@ describe("nextStep (STU-09)", () => {
     expect(step({ status: "external_review", is_senior: true, reviewed_before: true })).toBe("external");
     expect(step({ status: "approved" })).toBeNull();
     expect(step({ status: "approved", is_senior: true })).toBe("publish");
+  });
+
+  it("does not offer to publish over a change in the evidence that nobody checked (DNM-13)", () => {
+    const change = { id: "e", source_title: "Tent study", source_url: "https://example.test", raised_on: "2026-12-30", elements: [] };
+    expect(step({ status: "approved", is_senior: true, evidence: [change] })).toBeNull();
+    const settled = { ...change, resolved_on: "2026-12-30", note: "It still holds." };
+    expect(step({ status: "approved", is_senior: true, evidence: [settled] })).toBe("publish");
+    expect(openEvidence({ evidence: [change, settled] })).toEqual([change]);
+    expect(nextStep({ ...base, status: "due_for_review" }).text).toContain("the evidence behind it changed");
   });
 });
 

@@ -84,6 +84,22 @@ export async function reopenConcept(_previous: ActionResult, formData: FormData)
   finish(id, "returned");
 }
 
+/** DNM-13: the evidence changed, and the concept still holds. Readers see no difference. */
+export async function settleConceptEvidence(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "conceptId");
+  const flag = text(formData, "flagId");
+  if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(flag)) return NOT_FOUND;
+  const note = text(formData, "note");
+  if (note.length < 10 || note.length > 1000) {
+    return { status: "invalid", fieldErrors: { [`evidence-${flag}`]: "Say why, in 10 to 1,000 characters." } };
+  }
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SESSION_ENDED;
+  const { error } = await session.supabase.rpc("studio_settle_concept_evidence", { p_flag_id: flag, p_note: note });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  finish(id, "settled");
+}
+
 /** The pages that show a published concept. The sitemap follows within the hour. */
 function refreshSite(slug: string) {
   revalidatePath("/dreams-nightmares");

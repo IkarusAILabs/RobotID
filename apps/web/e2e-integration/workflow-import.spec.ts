@@ -545,6 +545,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(foundations.getByRole("listitem")).toHaveCount(1);
   await expect(foundations.getByRole("heading", { name: "An arm that carries 12 kg." })).toBeVisible();
   await expect(foundations.getByRole("link", { name: "Test data sheet" })).toBeVisible();
+  const sheetUrl = (await foundations.getByRole("link", { name: "Test data sheet" }).getAttribute("href")) ?? "";
   await expectNoAxeViolations(visitor);
 
   // DNM-06: every surface carries the label: page, caption, link preview and the pixels of the share card.
@@ -578,6 +579,29 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
     return count;
   }, `${publicUrl}/card`);
   expect(amber).toBeGreaterThan(1_000);
+
+  // DNM-13: a newer copy of the data sheet lost the quote, so the concept is due for review.
+  await third.goto("/studio/sources");
+  const newer = third.getByTestId("add-source");
+  await newer.getByLabel("Address of the page you read").fill(sheetUrl);
+  await newer.getByLabel("Title of the page or document").fill("Test data sheet");
+  await newer.getByLabel("Kind of source").selectOption("T2");
+  await newer.getByLabel("I read the full page").check();
+  await newer.getByLabel("Text of the source").fill("Test data sheet, second edition. Payload: 11 kg.");
+  await newer.getByRole("button", { name: "Save source" }).click();
+  await done(third, "added");
+  await third.goto("/studio");
+  await third.getByTestId("studio-concepts-queue").getByRole("link", { name: codeName }).click();
+  await expect(third.getByRole("heading", { name: "Due for review" })).toBeVisible();
+  const evidence = third.getByTestId("concept-evidence");
+  await expect(evidence).toContainText("Quote: “Payload: 12 kg”");
+  await expectNoAxeViolations(third);
+  expect((await visitor.request.get(publicUrl)).status()).toBe(200);
+  await evidence.getByLabel("Why the concept still holds").fill("The made-up arm does not depend on the exact number.");
+  await evidence.getByRole("button", { name: "It still holds" }).click();
+  await done(third, "settled");
+  await expect(third.getByRole("heading", { name: "Published", exact: true })).toBeVisible();
+  await expect(evidence).toContainText("does not depend on the exact number");
 
   // Withdrawn, it is gone, and so is its image.
   await third.getByText("Take it off the site").click();

@@ -945,6 +945,11 @@ HE rule: deferred constraint trigger requires ≥ 1 `concept_element_extrapolati
 
 **Built (STU-09, third slice, 2026-12-29):** `concept_panels`, without `diagram_concept_asset_id` (concept assets are STU-10), `display_order` (panels keep the order they were written in; `sort_order` orders those of one import) and a workflow status of its own (the concept's counts).
 
+#### `content.concept_evidence_flags` [DB-Proposal, DNM-13; not in the §7.16 count]
+`id` PK · `concept_id` NN FK CASCADE · `source_id` NN FK → `staging.sources` · `claim_id` N FK → `claims` (the retired claim; null: a quote is not in the newest copy of the source) · `raised_at` · `resolved_at N` · `resolved_by N` · `resolution_note N` (10–1000 characters, required with `resolved_at`). One open row per concept, source and claim.
+
+**Built (2026-12-30):** two triggers raise the rows and set a published concept to `due_for_review`; a third refuses `published` while one is open.
+
 **Not created as separate tables** (DNX indicative names): `concept_safeguards` → `futures_mitigations`; `concept_foundation_links` → `futures_signals`; `concept_hotspots` → `concept_elements.hotspot_*` (IIA puts "3D node name for hotspots" on elements); `concept_animations` → `concept_assets` (`asset_kind = 'animation_clip'`; IIA lists "animation clips" in concept_assets); `asset_provenance_log` → `concept_assets` provenance columns, versioned per row (`version_no`). See §19 X4.
 
 ### 7.9 Schema `content`: case studies and rubrics (9 tables)
@@ -1161,7 +1166,7 @@ IIA's "about sixty revised" tables become 107 here mainly because many-to-many l
 | `tg_content_policy_flags__no_3d_on_sensitive` | `content.content_policy_flags` BEFORE INSERT | rejects setting the flag while a live 3D asset is linked | I4 |
 | `tg_claims__publish_requires_verified_quote` (deferred) | `content.claims` | approved/published ⇒ ≥ 1 verified reference | I2 |
 | `tg_claim_references__verify_quote` | `content.claim_references`, `staging.claim_proposal_references`, `content.concept_elements` | sets `quote_verified` by substring match against the snapshot | I2, I5 |
-| `tg_claims__flag_dependents` | `content.claims` AFTER UPDATE OF status, rank | sets dependants (futures articles, concepts, questions, autonomy assessments) to `due_for_review` | DNX §6.4; DNF |
+| `tg_claims__flag_dependents` | `content.claims` AFTER UPDATE OF status, rank | sets dependants (futures articles, concepts, questions, autonomy assessments) to `due_for_review`. Built for concepts only (`tg_claims__flag_concepts`, `tg_source_snapshots__flag_concepts`; DNM-13, 2026-12-30) | DNX §6.4; DNF |
 | `tg_concept_elements__he_requires_basis` (deferred) | `content.concept_elements` | published HE ⇒ ≥ 1 RDC/ED basis | I5 |
 | `tg_speculative_concepts__default_flags` | AFTER INSERT | adds `fictional_concept` + `second_approval_required` | DNX §3.1 |
 | `tg_concept_assets__default_flags` | AFTER INSERT | adds `fictional_concept`; `ai_generated_media` when AI | IIA Rev 2.2 |

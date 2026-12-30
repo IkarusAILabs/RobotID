@@ -11,6 +11,8 @@ const conceptSchema = z.object({
   proposed_on: z.string(),
   /** The caller proposed it or last changed it, so someone else must decide. */
   mine: z.boolean(),
+  /** Changes in its evidence that nobody checked yet (DNM-13). */
+  evidence_open: z.number().default(0),
   /** Identifies the text a decision is about. */
   version: z.string(),
   decisions: z
@@ -55,6 +57,7 @@ export const CONCEPT_STATUS_LABELS: Record<string, string> = {
   external_review: "Waiting for the external review",
   approved: "Approved",
   published: "Published",
+  due_for_review: "Due for review",
   withdrawn: "Withdrawn",
 };
 

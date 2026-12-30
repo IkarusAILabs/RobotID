@@ -37,6 +37,7 @@ export default async function StudioPage() {
   const { data: conceptData } = await ctx.supabase.rpc("studio_concepts");
   const concepts = parseConcepts(conceptData)?.concepts ?? [];
   const proposals = concepts.filter((c) => c.status === "proposal").length;
+  const conceptsDue = concepts.filter((c) => c.evidence_open > 0 && c.status !== "withdrawn");
   const conceptsInReview = concepts.filter((c) => IN_REVIEW.includes(c.status)).length;
 
   return (
@@ -81,7 +82,7 @@ export default async function StudioPage() {
             ))}
           </ul>
         </section>
-        {proposals + conceptsInReview > 0 ? (
+        {proposals + conceptsInReview + conceptsDue.length > 0 ? (
           <section aria-labelledby="concepts-queue-title" className={`${card} md:col-span-2`} data-testid="studio-concepts-queue">
             <h2 id="concepts-queue-title" className="text-xl font-semibold mb-2">
               Concepts
@@ -89,6 +90,19 @@ export default async function StudioPage() {
             <p>
               {proposals} waiting for the editorial lead and {conceptsInReview} in review: <Link href="/studio/concepts">open concepts</Link>.
             </p>
+            {conceptsDue.length > 0 ? (
+              <>
+                <p className="mt-2">The evidence behind these changed. Someone who did not write them checks whether they still hold:</p>
+                <ul className="list-disc pl-6">
+                  {conceptsDue.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/studio/concepts/${c.id}/review`}>{c.code_name}</Link>: {c.evidence_open}{" "}
+                      {c.evidence_open === 1 ? "change" : "changes"}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </section>
         ) : null}
         <section aria-labelledby="reverify-title" className={`${card} md:col-span-2`} data-testid="studio-reverify">

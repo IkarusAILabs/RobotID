@@ -423,6 +423,9 @@ isOneToOne: false
 "studio_set_source_kind":
 { Args: { "p_source_id": string,"p_state_linked": boolean,"p_tier": string }; Returns: undefined
                            },
+"studio_settle_concept_evidence":
+{ Args: { "p_flag_id": string,"p_note": string }; Returns: undefined
+                           },
 "studio_sources":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
