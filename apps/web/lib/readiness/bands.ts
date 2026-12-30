@@ -71,12 +71,15 @@ export interface ExerciseItem {
   evidence: ExerciseEvidence[];
 }
 
-/** Published robots with a clear band, by name, each with up to three use-related claims. */
+/**
+ * Published robots with a clear band, by name, each with up to three use-related claims. A robot whose
+ * page opens with a content note is left out: the question would show its quotes without the note.
+ */
 export function buildExerciseItems(profiles: readonly ProfileSnapshot[]): ExerciseItem[] {
   const items: ExerciseItem[] = [];
   for (const p of profiles) {
     const band = deploymentBand(p.deploymentStatusCode);
-    if (!band || p.maturity === "speculative") continue;
+    if (!band || p.maturity === "speculative" || p.contentNote) continue;
     const evidence = p.claims
       .filter((c) => USE_PROPERTIES.includes(c.property))
       .sort((a, b) => USE_PROPERTIES.indexOf(a.property) - USE_PROPERTIES.indexOf(b.property))

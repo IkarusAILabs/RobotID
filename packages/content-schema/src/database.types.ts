@@ -418,7 +418,7 @@ isOneToOne: false
 { Args: { "p_alt_text": string,"p_id": string,"p_storage_path": string }; Returns: undefined
                            },
 "studio_set_policy_flag":
-{ Args: { "p_flag": string,"p_id": string,"p_reason": string,"p_set": boolean }; Returns: undefined
+{ Args: { "p_flag": string,"p_id": string,"p_reader_note"?: string,"p_reason": string,"p_set": boolean }; Returns: undefined
                            },
 "studio_set_source_kind":
 { Args: { "p_source_id": string,"p_state_linked": boolean,"p_tier": string }; Returns: undefined

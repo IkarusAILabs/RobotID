@@ -85,6 +85,7 @@ const DONE: Record<string, string> = {
   reviewed: "Review recorded.",
   "review-approved": "Review recorded. The profile is approved and can now be published.",
   "review-moved": "Review recorded. The profile has moved to its next step.",
+  "flag-note-changed": "Note for readers saved. It is part of the version that is reviewed and published next.",
   "flag-added": "Content-policy flag added. The steps on this page show what it now needs.",
   "flag-cleared": "Content-policy flag cleared. Your reason was recorded.",
   "external-required": "This profile now needs a signed external review before it can be approved.",

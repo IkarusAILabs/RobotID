@@ -67,6 +67,7 @@ const snapshotSchema = z.object({
   entity: entitySchema,
   claims: z.array(z.unknown()).nullish(),
   autonomy: z.unknown().optional(),
+  content_note: z.string().nullish(),
 });
 
 export interface ProfileReference {
@@ -127,6 +128,8 @@ export interface ProfileSnapshot {
   twoDOnly: boolean;
   /** Per mode and context (EVD-05); empty for versions published before it was assessed. */
   autonomy: AutonomyAssessment[];
+  /** What readers are told before the page, when it mentions something distressing (STU-11). */
+  contentNote: string | null;
   claims: ProfileClaim[];
 }
 
@@ -207,6 +210,7 @@ export function parseProfileSnapshot(raw: unknown): ProfileSnapshot | null {
     bodyForm: e.body_form ?? null,
     twoDOnly: false,
     autonomy: parseAutonomy(parsed.data.autonomy),
+    contentNote: parsed.data.content_note?.trim() || null,
     claims,
   };
 }

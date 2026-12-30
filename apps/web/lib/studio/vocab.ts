@@ -74,7 +74,7 @@ export const POLICY_FLAGS = [
   { code: "policy_level_only", name: "Policy level only", effect: `${FULL_REVIEW} Keep the text at policy level, with no operational detail.`, manual: true },
   { code: "defence_variant", name: "Has a defence variant", effect: FULL_REVIEW, manual: true },
   { code: "second_approval_required", name: "Second approval required", effect: FULL_REVIEW, manual: true },
-  { code: "content_note", name: "Distressing content", effect: "Needs a policy review and an uplift test. Readers are not shown a note yet, so say it in the summary.", manual: true },
+  { code: "content_note", name: "Distressing content", effect: "Needs a policy review and an uplift test. Its page opens with the note you write for readers.", manual: true },
   { code: "external_review_required", name: "External review required", effect: "Needs a signed review by someone outside the team.", manual: false },
   { code: "info_hazard_reviewed", name: "Information hazards reviewed", effect: "Recorded when a flagged version was published after its policy review.", manual: false },
 ] as const;
@@ -256,6 +256,8 @@ export function studioErrorMessage(error: unknown): string {
     [/^concept_reason_required/, "Say why, in 10 to 1,000 characters."],
     [/^invalid_concept_/, "Check the code name, the premise and the reason, then try again."],
     [/^flag_reason_required/, "Say why, in 10 to 1,000 characters."],
+    [/^reader_note_required/, "Say what the page mentions, in 20 to 500 characters."],
+    [/^note_needs_draft/, "Return the profile to draft first. The note is part of the version, so it needs its reviews again."],
     [/^flag_needs_draft/, "A flag can be cleared only while the profile is a draft."],
     [/^flag_not_set/, "That flag is no longer set. Reload the page."],
     [/^invalid_policy_flag/, "Choose a flag from the list."],

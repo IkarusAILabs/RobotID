@@ -71,6 +71,14 @@ describe("parseProfileSnapshot", () => {
     expect(p?.claims[0]?.reverifyDue).toBeNull();
   });
 
+  it("reads the note for readers, and has none for versions without one", () => {
+    expect(parseProfileSnapshot(snapshot)?.contentNote).toBeNull();
+    expect(parseProfileSnapshot({ ...snapshot, content_note: " " })?.contentNote).toBeNull();
+    expect(parseProfileSnapshot({ ...snapshot, content_note: "This page mentions an injury at work." })?.contentNote).toBe(
+      "This page mentions an injury at work.",
+    );
+  });
+
   it("labels low-confidence claims as unverified", () => {
     const claims = parseProfileSnapshot(snapshot)?.claims ?? [];
     expect(claims.find((c) => c.id === "b")?.unverified).toBe(true);
@@ -124,6 +132,7 @@ describe("toBrowserProfile", () => {
       bodyForm: null,
       twoDOnly: false,
       autonomy: [],
+      contentNote: null,
       claims: [
         {
           id: "c1",

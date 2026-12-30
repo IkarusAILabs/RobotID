@@ -6,7 +6,10 @@ import { secondaryButton } from "../ui-classes";
 import { StudioForm } from "./StudioForm";
 import { SelectField, TextArea } from "./fields";
 
-/** STU-11: content-policy flags. They add checks to a profile; readers never see the reasons. */
+const NOTE_HINT =
+  "Say plainly what the page mentions, and what it does not show. For example: “This page mentions an injury at work. It does not describe it.” 20 to 500 characters.";
+
+/** STU-11: content-policy flags. They add checks to a profile; readers never see the reasons, only the note written for them. */
 
 type Flag = StudioEntity["gate"]["policy_flags"][number];
 
@@ -27,6 +30,11 @@ export function PolicyFlags({ flags }: { flags: readonly Flag[] }) {
           {active.map((f) => (
             <li key={f.id}>
               <strong>{nameOf(f.flag)}</strong> (set {day(f.set_on)}). {info(f.flag)?.effect} Reason: {f.reason}
+              {f.reader_note ? (
+                <span className="block" data-testid="reader-note">
+                  Readers are told: “{f.reader_note}”
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -78,6 +86,28 @@ export function ChangePolicyFlag({ entity, codes, set }: { entity: { id: string;
         <input type="hidden" name="set" value={set ? "yes" : "no"} />
         <SelectField id={key} name="flag" label="Flag" placeholder="Choose a flag" options={codes.map((c) => ({ value: c, label: nameOf(c) }))} />
         <TextArea id={`${key}-reason`} name="reason" rows={2} label={set ? "Why it needs this flag" : "Why the flag no longer applies"} />
+        {set && codes.includes("content_note") ? (
+          <TextArea id={`${key}-reader`} name="note" rows={2} label="Note for readers (only for “Distressing content”)" hint={NOTE_HINT} />
+        ) : null}
+      </StudioForm>
+    </details>
+  );
+}
+
+/** Changes what readers are told before the page, on a draft or for the next version of a published profile. */
+export function ChangeReaderNote({ entity, note }: { entity: { id: string; slug: string }; note: string | null }) {
+  return (
+    <details data-testid="flag-note">
+      <summary className="cursor-pointer font-medium">Change the note for readers</summary>
+      <p className="mt-2 max-w-prose text-sm">The note is part of the version, so a new wording is reviewed with it.</p>
+      <StudioForm action={setPolicyFlag} submitLabel="Save note" submitClassName={secondaryButton} className="mt-2 max-w-2xl">
+        <input type="hidden" name="entityId" value={entity.id} />
+        <input type="hidden" name="slug" value={entity.slug} />
+        <input type="hidden" name="set" value="yes" />
+        <input type="hidden" name="change" value="note" />
+        <input type="hidden" name="flag" value="content_note" />
+        <TextArea id="flag-note-reader" name="note" rows={2} label="Note for readers" hint={NOTE_HINT} defaultValue={note} />
+        <TextArea id="flag-note-reason" name="reason" rows={2} label="Why the page needs this note" />
       </StudioForm>
     </details>
   );

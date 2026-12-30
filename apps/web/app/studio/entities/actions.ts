@@ -338,18 +338,30 @@ export async function requireExternalReview(_previous: ActionResult, formData: F
 export async function setPolicyFlag(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "entityId");
   const set = text(formData, "set") === "yes";
-  const key = set ? "flag-add" : "flag-clear";
+  const changingNote = set && text(formData, "change") === "note";
+  const key = changingNote ? "flag-note" : set ? "flag-add" : "flag-clear";
   if (!UUID_PATTERN.test(id)) return { status: "error", message: "The profile could not be found. Reload the page." };
   const flag = text(formData, "flag");
   const reason = text(formData, "reason");
+  const note = text(formData, "note");
+  const withNote = set && flag === "content_note";
   const errors: FieldErrors = {};
   if (!isManualPolicyFlag(flag)) errors[key] = "Choose a flag from the list.";
   if (reason.length < 10 || reason.length > 1000) errors[`${key}-reason`] = "Say why, in 10 to 1,000 characters.";
+  if (withNote && (note.length < 20 || note.length > 500)) {
+    errors[`${key}-reader`] = "Say what the page mentions, in 20 to 500 characters.";
+  }
   if (Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
 
   const supabase = await supabaseOrNull();
   if (!supabase) return SESSION_ENDED;
-  const { error } = await supabase.rpc("studio_set_policy_flag", { p_flag: flag, p_id: id, p_reason: reason, p_set: set });
+  const { error } = await supabase.rpc("studio_set_policy_flag", {
+    p_flag: flag,
+    p_id: id,
+    p_reason: reason,
+    p_set: set,
+    ...(withNote ? { p_reader_note: note } : {}),
+  });
   if (error) return { status: "error", message: studioErrorMessage(error) };
   if (flag === "sensitive_system_no_3d") {
     // Readers see this one at once: cards and the profile page stop or start offering 3D.
@@ -358,7 +370,7 @@ export async function setPolicyFlag(_previous: ActionResult, formData: FormData)
     if (SLUG_PATTERN.test(slug)) revalidatePath(`/universe/${slug}`);
   }
   revalidatePath(entityPage(id));
-  redirect(entityPage(id, set ? "flag-added" : "flag-cleared"));
+  redirect(entityPage(id, changingNote ? "flag-note-changed" : set ? "flag-added" : "flag-cleared"));
 }
 
 /** STU-14: records a signed review by someone outside the team, for the current version. */

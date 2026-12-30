@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(27);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -48,17 +48,18 @@ select pg_temp.mk_staff('00000000-0000-4000-8000-000000003301', 'editor');
 select pg_temp.mk_staff('00000000-0000-4000-8000-000000003302', 'senior_editor');
 select pg_temp.mk_user('00000000-0000-4000-8000-000000003303');
 
-create or replace function pg_temp.set_flag(p_flag text, p_set boolean, p_reason text default 'A reason that is long enough.')
+create or replace function pg_temp.set_flag(p_flag text, p_set boolean, p_reason text default 'A reason that is long enough.',
+  p_note text default 'This page mentions an injury at work.')
 returns void language sql as $$
-  select public.studio_set_policy_flag(p_flag, current_setting('t.entity')::uuid, p_reason, p_set);
+  select public.studio_set_policy_flag(p_flag, current_setting('t.entity')::uuid, p_reason, p_set, p_note);
 $$;
 create or replace function pg_temp.gate(p_key text)
 returns text language sql as $$
   select editorial.entity_review_gate(current_setting('t.entity')::uuid) ->> p_key;
 $$;
 
--- 1-2: access
-select ok(not has_function_privilege('anon', 'public.studio_set_policy_flag(text, uuid, text, boolean)', 'execute'),
+-- Access
+select ok(not has_function_privilege('anon', 'public.studio_set_policy_flag(text, uuid, text, boolean, text)', 'execute'),
   'anon cannot set a flag');
 select pg_temp.act_as('00000000-0000-4000-8000-000000003303');
 select throws_ok($$select public.studio_set_policy_flag('content_note', gen_random_uuid(), 'A long enough reason', true)$$,
@@ -78,14 +79,17 @@ select set_config('t.claim', public.studio_add_claim(current_setting('t.entity')
 select public.studio_add_reference(current_setting('t.claim')::uuid, current_setting('t.snapshot')::uuid,
   'carries a payload of 12 kg', null);
 
--- 3-5: what is refused
+-- What is refused
 select throws_like($$select pg_temp.set_flag('info_hazard_reviewed', true)$$, 'invalid_policy_flag%',
   'a flag that publishing sets is not set by hand');
 select throws_like($$select pg_temp.set_flag('external_review_required', true)$$, 'invalid_policy_flag%',
   'the external review has its own function');
 select throws_like($$select pg_temp.set_flag('content_note', true, 'short')$$, 'flag_reason_required%', 'a reason is needed');
+select throws_like($$select pg_temp.set_flag('content_note', true, 'A long enough reason.', 'Sad.')$$, 'reader_note_required%',
+  'a content note says what readers are told');
+select set_config('t.hash', editorial.entity_version_hash(current_setting('t.entity')::uuid), true);
 
--- 6-9: an editor sets flags, and the review gate follows
+-- An editor sets flags, and the review gate follows
 select lives_ok($$select pg_temp.set_flag('content_note', true)$$, 'an editor sets a flag');
 select is(pg_temp.gate('requires_policy') || '|' || pg_temp.gate('requires_second'), 'true|false',
   'a content note asks for the policy review only');
@@ -93,19 +97,30 @@ select lives_ok($$select pg_temp.set_flag('policy_level_only', true)$$, 'a secon
 select is(pg_temp.gate('requires_policy') || '|' || pg_temp.gate('requires_second'), 'true|true',
   'it also asks for a second approval');
 
--- 10: what the Studio reads
+-- What the Studio reads
 select is((select f ->> 'flag' || '|' || (f ->> 'reason') || '|' || coalesce(f ->> 'cleared_on', 'active')
              from jsonb_array_elements(public.studio_entity(current_setting('t.entity')::uuid) -> 'gate' -> 'policy_flags') f
             where f ->> 'flag' = 'content_note'),
   'content_note|A reason that is long enough.|active', 'the Studio sees the flag and its reason');
 
--- 11-12: an editor cannot clear any flag, in the Studio or in the table
+-- The note is part of the version: in what is published, and in what the reviews are bound to
+select is(editorial.build_entity_snapshot(current_setting('t.entity')::uuid) ->> 'content_note',
+  'This page mentions an injury at work.', 'the next published version carries the note');
+select set_config('t.noted', editorial.entity_version_hash(current_setting('t.entity')::uuid), true);
+select pg_temp.set_flag('content_note', true, 'A clearer wording for readers.', 'This page mentions an injury. It does not describe it.');
+select is((select f ->> 'reader_note' from jsonb_array_elements(pg_temp.gate('policy_flags')::jsonb) f
+            where f ->> 'flag' = 'content_note'),
+  'This page mentions an injury. It does not describe it.', 'an editor can change the note on a draft');
+select ok(editorial.entity_version_hash(current_setting('t.entity')::uuid)
+            not in (current_setting('t.hash'), current_setting('t.noted')), 'and every wording is a version of its own');
+
+-- An editor cannot clear any flag, in the Studio or in the table
 select throws_ok($$select pg_temp.set_flag('content_note', false)$$, '42501', null, 'an editor cannot clear a flag');
 select throws_ok($$update content.content_policy_flags set cleared_at = now(), cleared_rationale = 'x'
   where target_id = current_setting('t.entity')::uuid and flag = 'content_note'$$, '42501', null,
   'nor by changing the table');
 
--- 13-14: not while it is in review
+-- Not while it is in review
 select pg_temp.act_as('00000000-0000-4000-8000-000000003302');
 select public.record_review('claim', current_setting('t.claim')::uuid, 'claim', 'accept');
 select pg_temp.act_as('00000000-0000-4000-8000-000000003301');
@@ -114,8 +129,10 @@ select is(public.transition_status('entity', current_setting('t.entity')::uuid, 
 select pg_temp.act_as('00000000-0000-4000-8000-000000003302');
 select throws_like($$select pg_temp.set_flag('policy_level_only', false)$$, 'flag_needs_draft%',
   'a flag is not cleared during the reviews');
+select throws_like($$select pg_temp.set_flag('content_note', true)$$, 'note_needs_draft%',
+  'nor is the note changed during them');
 
--- 15-18: a senior editor clears it from a draft; the history stays
+-- A senior editor clears it from a draft; the history stays
 select public.transition_status('entity', current_setting('t.entity')::uuid, 'draft', 'Back to draft to change a flag.');
 select lives_ok($$select pg_temp.set_flag('policy_level_only', false)$$, 'a senior editor clears a flag');
 select is(pg_temp.gate('requires_second'), 'false', 'the second approval is no longer needed');
@@ -124,7 +141,13 @@ select is((select count(*)::int from jsonb_array_elements(pg_temp.gate('policy_f
             where f ->> 'flag' = 'policy_level_only' and f ->> 'cleared_reason' = 'A reason that is long enough.'),
   1, 'the cleared flag and its reason stay in the history');
 
--- 19-21: the public list of robots shown in 2D only, read live
+select pg_temp.set_flag('content_note', false);
+select ok(not (editorial.build_entity_snapshot(current_setting('t.entity')::uuid) ? 'content_note')
+          and editorial.entity_version_hash(current_setting('t.entity')::uuid)
+            = editorial.entity_version_hash_without_note(current_setting('t.entity')::uuid),
+  'without the flag the version carries no note');
+
+-- The public list of robots shown in 2D only, read live
 select pg_temp.set_flag('sensitive_system_no_3d', true);
 select is(public.two_d_only_profiles() ? 'flag-bot-033', false, 'an unpublished profile is not listed');
 -- Published directly here: the whole route is covered by 004 and 011.

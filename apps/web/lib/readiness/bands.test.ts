@@ -67,6 +67,11 @@ describe("buildExerciseItems", () => {
     expect(arm?.evidence[0]?.sourceUrl).toBe("https://example.test/spec");
   });
 
+  it("leaves out a robot whose page opens with a content note", () => {
+    const noted = { ...profile("noted", "Noted", "pilot"), contentNote: "This page mentions an injury at work." };
+    expect(buildExerciseItems([noted, profile("plain", "Plain", "pilot")]).map((i) => i.slug)).toEqual(["plain"]);
+  });
+
   it("counts robots per band, never people or jobs", () => {
     expect(
       bandCounts([
