@@ -6,7 +6,9 @@ import { panelSchema, perspectiveSchema, safeguardSchema } from "../studio/conce
 const IMAGE_PATH = /^images\/([0-9a-f]{64}\.(?:png|webp|jpg))$/;
 export const IMAGE_NAME = /^[0-9a-f]{64}\.(png|webp|jpg)$/;
 
-const imageSchema = z.object({ path: z.string().regex(IMAGE_PATH), caption: z.string(), alt_text: z.string() });
+/** The database writes the label into every caption. A caption without it would still get it here. */
+const captionSchema = z.string().transform((c) => (c.startsWith(FICTION_LABEL) ? c : `${FICTION_LABEL}. ${c}`));
+const imageSchema = z.object({ path: z.string().regex(IMAGE_PATH), caption: captionSchema, alt_text: z.string() });
 export type PublishedImage = z.infer<typeof imageSchema>;
 
 const elementSchema = z.object({

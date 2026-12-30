@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brand, ClassificationTierChip, ContentNote, FictionBanner, formatLongDate } from "@platform/ui";
+import { brand, ClassificationTierChip, ContentNote, FICTION_LABEL, FictionBanner, formatLongDate } from "@platform/ui";
 import {
   conceptCardAlt,
   conceptCardPath,
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!c) return { title: "Concept not found" };
   return pageMetadata({
     title: `${c.code_name}: a fictional concept`,
-    description: `Speculative concept, fictional. ${shorten(plainPremise(c.premise), 180)}`,
+    description: `${FICTION_LABEL}. ${shorten(plainPremise(c.premise), 180)}`,
     path: conceptPath(c.slug),
     siteName: brand.productName,
     type: "article",

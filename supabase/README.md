@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (41 files, 952 assertions) |
+| `tests/*.sql` | pgTAP suites (41 files, 954 assertions) |
 
 ## What is implemented
 
@@ -203,7 +203,8 @@ Migration `20270116000001_concept_publishing.sql` (no new table) adds `speculati
 - **Withdrawing:** `studio_withdraw_concept(concept, reason)`, a senior editor, at any time while a copy is public.
 - **Images:** a Storage policy lets visitors read a file while `concept_image_is_public(path)` is true.
 - "The first concepts", which need an external review, are now counted from what was ever published.
-- 28 assertions in `tests/040_concept_publishing.sql`.
+- A concept never appears among the robots or their changes, although both keep their versions in `editorial.profile_versions` (DNM-12).
+- 30 assertions in `tests/040_concept_publishing.sql`.
 
 ## Concept images (STU-10)
 
