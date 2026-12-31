@@ -9,11 +9,12 @@ export const metadata: Metadata = { title: "Privacy notice" };
 export default function PrivacyPage() {
   return (
     <TrustPage
+      policy="privacy"
       title="Privacy notice"
       intro={
         <p>
-          A plain-language summary of what {brand.productName} will collect and why. The full
-          notice will be completed and reviewed before launch.
+          A plain-language summary of what {brand.productName} collects and why. It is not complete yet: the legal
+          details, how long we keep each kind of data and the companies that process it for us are still being added.
         </p>
       }
       sections={[
@@ -27,7 +28,17 @@ export default function PrivacyPage() {
                 third-party tracking scripts.
               </p>
               <p>
-                For an account we will need only an email address, used to send sign-in links.
+                For an account we need only an email address, used to send sign-in codes and links. If we invite you to
+                open an account, we keep the address we invited until you use the invitation or we withdraw it.
+              </p>
+              <p>
+                When you sign in, use the date-of-birth screen or send a form, our server counts attempts from your
+                network address to stop repeated ones. The address is held in memory only, is never saved by the site, and
+                is gone when the server restarts at the latest.
+              </p>
+              <p>
+                What is kept in your browser is listed under{" "}
+                <Link href="/cookies">cookies and browser storage</Link>.
               </p>
             </>
           ),
@@ -92,9 +103,7 @@ export default function PrivacyPage() {
               </p>
               <p>
                 When statistics collection starts, a simple, free opt-out will be available here,
-                and we will honour the Global Privacy Control signal from your browser. This
-                section will then also list what is stored in your browser and the processors we
-                use.
+                and we will honour the Global Privacy Control signal from your browser.
               </p>
             </>
           ),
@@ -111,8 +120,7 @@ export default function PrivacyPage() {
                 within one month, and signing in does not cancel it.
               </p>
               <p>
-                You can also make a complaint below if you are unhappy with how we handle your data. The full notice,
-                including how to ask for erasure or correction in other ways, will be completed before launch.
+                You can also make a complaint below if you are unhappy with how we handle your data.
               </p>
             </>
           ),

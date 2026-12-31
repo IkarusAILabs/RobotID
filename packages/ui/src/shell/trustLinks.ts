@@ -9,5 +9,7 @@ export const trustLinks: readonly NavItem[] = [
   { href: "/accessibility", label: "Accessibility statement" },
   { href: "/licences", label: "Licences and attributions" },
   { href: "/privacy", label: "Privacy notice" },
+  { href: "/cookies", label: "Cookies and browser storage" },
   { href: "/terms", label: "Terms (adults only, 18+)" },
+  { href: "/acceptable-use", label: "Acceptable use" },
 ];

@@ -14,6 +14,7 @@ export default async function LicencesPage() {
   const models = await loadLiveModels();
   return (
     <TrustPage
+      policy="licences"
       title="Licences and attributions"
       intro={<p>Licences for images, 3D models and open-source software used on this site.</p>}
       sections={[

@@ -49,7 +49,9 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/licences", changeFrequency: "monthly", priority: 0.2 },
   { path: "/licences/open-source", changeFrequency: "monthly", priority: 0.1 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/cookies", changeFrequency: "monthly", priority: 0.2 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.2 },
+  { path: "/acceptable-use", changeFrequency: "monthly", priority: 0.2 },
 ];
 
 /** Areas search engines must not index: accounts, sign-in and the staff Studio. */

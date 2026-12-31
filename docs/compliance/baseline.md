@@ -1,0 +1,102 @@
+# Compliance baseline
+
+Where RobotID stood on 31 December 2026, at the start of the legal and regulatory readiness work, and the plan. It describes the software. It is **not legal advice, not an approval, and not a statement that any law is met**.
+
+Assessments that weigh legal risk, name clearance or supplier contracts belong in the private repository, because this one is public.
+
+## What the system is
+
+| Part | What it does |
+|---|---|
+| `apps/web` | The website and the staff Studio. Next.js on Hostinger, built from `main` |
+| `supabase` | Postgres and sign-in. Tables sit in private schemas; browsers reach them only through views and functions |
+| `packages`, `tools` | Shared interface, schemas, scoring, and checks that run on every pull request |
+
+Database: 68 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging` and `ops`. `account.registration_invites` is new in this change.
+
+## Sign-up and the age screen
+
+1. The visitor enters a date of birth. The database works out the outcome and stores only that, the screen version and the time. No column holds a date of birth, and a test checks this.
+2. The visitor gives an email address and agrees to the terms. Supabase sends a six-digit code. There are no passwords on the site.
+3. A trigger on the sign-in table creates the account in the same transaction. It refuses without a passed, unused screen less than 30 minutes old.
+
+The screen is a self-declaration, so an under-18 can pass it by giving a false date. After a refusal, a 24-hour cookie discourages trying again; clearing cookies removes it. The checks on the outcome are made in the database, so calling the sign-in service directly does not avoid them.
+
+## Personal data (first inventory; the full one is phase 1.1)
+
+| Data | Where | Who can read it | Deleted |
+|---|---|---|---|
+| Email address, sign-in records | `auth.users` | Admins, through Studio functions | With the account |
+| Account, settings, consents, age-screen outcome | `account.*` | The owner; admins, except consents | With the account |
+| Answers, results, progress, badges | `learning.*` | The owner | With the account |
+| Reflections on case studies | `learning.case_reflections` | The owner, through functions; staff have no screen or function | With the account, or by the owner |
+| Complaints and rights requests | `account.data_subject_requests` | The owner's own; admins | Kept, unlinked from the account. No automatic end date yet |
+| Error reports | `editorial.error_reports` | Editors | Kept, unlinked from the account. No automatic end date yet. **See gap 1** |
+| Invited addresses | `account.registration_invites` | Admins | When used or withdrawn |
+| Failed age screens (no identifier) | `account.age_screen_records` | Admins | No automatic end date yet |
+| Network address | Memory of the web server; also the hosts' own logs | Nobody through the site | At restart; the hosts' log periods are not known here |
+
+What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inventory.ts`.
+
+## Already in place, with tests
+
+| Control | Evidence |
+|---|---|
+| One reader cannot see or change another's records | `supabase/tests/003`, `016`, `018`, `028`, `030` |
+| Reflections are private and can be exported and deleted | `030` |
+| Account deletion with a 14-day window, then erasure, including the sign-in record | `006`, `020` |
+| Data download, complaints without an account, 30-day and one-month deadlines | `017`, `019` |
+| Staff need a role and an authenticator app; role changes are logged | `010` |
+| Limits on repeated attempts | `044` |
+| Server logs remove addresses, codes, tokens and names | `apps/web/lib/ops/log.test.ts` |
+| Secret scan and dependency audit on every pull request | `.github/workflows/ci.yml` |
+| Quotes checked against the stored source, and review by a second person | `004`, `011` |
+
+## Gaps found
+
+| # | Gap | Phase | State |
+|---|---|---|---|
+| 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Open. The fix must also decide what happens to existing log rows |
+| 2 | Anyone who passed the age screen could open an account, although the closed-beta gates are open | 0 | Fixed by this change, once deployed |
+| 3 | Terms said the acceptable-use rules would come later; About and Privacy were out of date | 0 | Fixed by this change |
+| 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Open. Periods need the owner's approval first |
+| 5 | The privacy notice lacks the controller's details, lawful bases, retention and suppliers | 1, 7 | Open. Facts needed |
+| 6 | Sign-in cookies can be read by scripts on our own pages (the library's default), and last up to 400 days | 3, 11 | Open |
+| 7 | The content security policy allows inline scripts | 11 | Open; known since SEC-06 |
+| 8 | Supabase Auth offers password sign-up through its API, although the site has no passwords. Whether the live project allows it is not checked | 11 | Open. The new rule covers it too; what a password set that way can do needs a test |
+| 9 | No published claim has independent evidence | 4 | Open. Pages already say who made each claim |
+| 10 | No safety specialist has read the home-safety guide | 0 | Open. See [the claim record](safety-guide-claims.md) |
+| 11 | Restore drill, accessibility audit and hosted rate limits not done or not checked | 8, 11 | Open |
+
+## Policy pages
+
+All ten are `draft` in `apps/web/lib/policies.ts`, and say so at the top. A page becomes `published` only by pull request, with the approver's name and a date. `/acceptable-use` and `/cookies` are new. The "supplied legal-review drafts" mentioned in the brief were not supplied, so the new text describes what the software does.
+
+## Release gates
+
+This change closes no gate in `release/gates.json`. Open: EXT-07, TRU-07, BETA-NAME, DECISION-3, PLT-03, EXT-01, EXT-22, EXT-12, EXT-13, EXT-14, DOD-MAP, PRD-11. Closed earlier, with evidence: AUTH-01, AUTH-05, SEC-02. The richer gate model is phase 12.
+
+## Who can register
+
+`registration_mode` in `editorial.policy_parameters` is the one setting: `disabled`, `restricted` (the default) or `public`. The brief asked for `REGISTRATION_MODE=restricted`. It is a database setting rather than an environment variable because the database is the only place every sign-up passes through. An admin changes it at `/studio/admin/registration`, with a reason, and the change is logged.
+
+## Plan
+
+Each step is its own pull request, in this order, because several touch the same database functions.
+
+1. **Phase 0:** this change.
+2. **Phase 1a:** error-report log (gap 1), full data inventory, isolation tests for every personal table.
+3. **Phase 1b:** retention settings and clean-up job, switched off until the periods are approved; watch for failed deletions; deletion document.
+4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record.
+5. **Phase 2 and 3:** impact assessment, children's access assessment, age-screen tests, cookie assessment.
+6. **Phase 4 to 6:** wording checks, right of reply, asset register, fiction and AI labels.
+7. **Phase 7 and 12:** policy completeness check and the richer gate model.
+8. **Phase 8 to 11:** accessibility review, scope document, trade-mark pack, security work.
+
+## Facts needed from the owner
+
+- [NEEDS FACT] Company number, registered office and contact address of Ikarus Career Ltd.
+- [NEEDS FACT] Who is responsible for data protection.
+- [NEEDS FACT] Data processing terms accepted with Hostinger and Supabase, and the regions they confirm.
+- [NEEDS FACT] Approved retention periods, and Supabase's backup period on the current plan.
+- [NEEDS FACT] How long Hostinger and Supabase keep their own logs.

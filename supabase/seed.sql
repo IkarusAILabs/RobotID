@@ -22,6 +22,12 @@
 
 select pg_catalog.set_config('app.workflow_txn', 'on', false);
 
+-- Development and CI only: anyone can sign up here. Hosted projects never load this file and
+-- start with registration restricted to invited addresses (20270126000001_registration_mode.sql).
+update editorial.policy_parameters
+   set value_json = '"public"', rationale = 'Local development and CI seed.'
+ where key = 'registration_mode';
+
 -- ---------------------------------------------------------------------------
 -- Provenance: agent → activity → sources → snapshots
 -- ---------------------------------------------------------------------------

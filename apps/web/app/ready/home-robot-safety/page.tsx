@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
-import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION, HOME_SAFETY_SHORT_ANSWER } from "../../../lib/readiness/home-question";
+import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION, HOME_SAFETY_SHORT_ANSWER, homeSafetyDisclaimer } from "../../../lib/readiness/home-question";
 import {
   MARKS,
   SAFETY_CHECKS,
@@ -54,6 +54,10 @@ export default function HomeRobotSafetyPage() {
           <p className="ds-lede">{HOME_SAFETY_SHORT_ANSWER}</p>
         </div>
       </header>
+
+      <p className="max-w-prose rounded-lg border border-subtle bg-sunken p-4" data-testid="safety-disclaimer">
+        {homeSafetyDisclaimer(brand.productName)}
+      </p>
 
       <section aria-labelledby="checks-title">
         <h2 id="checks-title" className="ds-title text-2xl">
@@ -154,11 +158,12 @@ export default function HomeRobotSafetyPage() {
               rel="noopener noreferrer"
             >
               how to report a problem to Trading Standards
-            </a>
-            . Elsewhere, ask your national product safety authority.
+            </a>{" "}
+            in England, with links for the other UK nations. Elsewhere, ask your national product safety authority.
           </li>
           <li>
-            In the UK, makers of many connected products must publish how long they will provide security updates.{" "}
+            In the UK, makers of many connected products must publish the shortest time for which they will provide security
+            updates, and must not use easily guessed default passwords. Some products are not covered.{" "}
             <a href="https://www.gov.uk/guidance/regulations-consumer-connectable-product-security" rel="noopener noreferrer">
               GOV.UK explains the rules
             </a>
@@ -169,7 +174,8 @@ export default function HomeRobotSafetyPage() {
 
       <footer className="max-w-prose border-t border-subtle pt-4 text-sm text-ink-secondary">
         <p>
-          General information, not legal advice or a safety assessment of any product. Written on 31 December 2026.
+          General information, not legal advice or a safety assessment of any product. Written on 31 December 2026, and
+          not yet checked by a product-safety specialist.
           Marks, standards and rules change, so follow the links for the current position.
         </p>
       </footer>
