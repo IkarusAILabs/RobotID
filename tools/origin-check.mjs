@@ -37,6 +37,7 @@ const TEXT_HOSTS = new Set([
   "github.com", // library notes and error messages
   "tailwindcss.com", // licence comment in the stylesheet
   "docs.pmnd.rs", // react-three-fiber error message
+  "json-schema.org", // zod: the names of JSON Schema versions, never fetched
 ]);
 
 const TRACKER_PACKAGES = [
