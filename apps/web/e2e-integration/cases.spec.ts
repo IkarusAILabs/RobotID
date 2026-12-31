@@ -88,6 +88,28 @@ test("a case study is playable by anyone and scored for a signed-in reader", asy
   await reflection.getByRole("button", { name: "Delete my note" }).click();
   await expect(reflection).toContainText("Deleted.");
   await expect(reflection.getByRole("button", { name: "Delete my note" })).toHaveCount(0);
+
+  // PRF-03: with content notes folded, the case starts at once and each note is one line to open.
+  await page.goto("/profile");
+  const settings = page.getByTestId("display-preferences");
+  await expect(settings.getByRole("checkbox", { name: "Show content notes in full" })).toBeChecked();
+  await settings.getByRole("checkbox", { name: "Show content notes in full" }).uncheck();
+  await settings.getByRole("button", { name: "Save display settings" }).click();
+  await expect(page.getByTestId("preferences-status")).toContainText("Saved");
+  await page.goto("/case-studies/sample-case");
+  await expect(page.getByTestId("study-step")).toContainText("Sample decision 1");
+  await expect(page.getByTestId("study-note")).toHaveCount(0);
+  const line = page.getByTestId("content-note-line");
+  await line.getByText("Content note", { exact: true }).click();
+  await expect(line.getByText("Sample content note.")).toBeVisible();
+  await expectNoAxeViolations(page);
+  await decide(page, ["Good reason one"], "Carry on");
+  await line.getByText("Content note", { exact: true }).click();
+  await expect(line.getByText("Sample note on one stage.")).toBeVisible();
+  await line.getByRole("button", { name: "Skip to the debrief" }).click();
+  await expect(page.getByTestId("study-skipped")).toBeVisible();
+  await expect(page.getByTestId("support-note")).toBeVisible();
+
   await page.goto("/journey");
   await expect(page.getByTestId("rank-reached-robotics_explorer")).toContainText("your current level");
 });

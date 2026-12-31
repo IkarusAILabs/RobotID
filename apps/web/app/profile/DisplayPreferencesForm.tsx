@@ -9,7 +9,7 @@ import { savePreferences, type PreferencesResult } from "./actions";
 const initial: PreferencesResult = { status: "idle" };
 
 /**
- * PRF-03: reduced motion, prefer 2D, text size. Opening this page refreshes this device's copy
+ * PRF-03: reduced motion, prefer 2D, content notes, text size. Opening this page refreshes this device's copy
  * from the account; saving updates both and applies the change at once.
  */
 export function DisplayPreferencesForm({
@@ -83,6 +83,28 @@ export function DisplayPreferencesForm({
           <p id="pref-prefer-2d-hint" className="text-sm text-ink-secondary">
             Shows drawn views instead of starting 3D scenes. You can still switch to 3D in the
             explorer.
+          </p>
+        </div>
+      </div>
+      <div className="mb-4 flex items-start gap-3">
+        <input
+          id="pref-content-notes"
+          name="show_content_notes"
+          type="checkbox"
+          value="yes"
+          checked={prefs.showContentNotes}
+          onChange={(e) => setPrefs({ ...prefs, showContentNotes: e.target.checked })}
+          aria-describedby="pref-content-notes-hint"
+          className={box}
+        />
+        <div>
+          <label htmlFor="pref-content-notes" className="font-medium">
+            Show content notes in full
+          </label>
+          <p id="pref-content-notes-hint" className="text-sm text-ink-secondary">
+            A content note tells you about distressing material before you reach it, and lets you skip it. When not
+            ticked, robot pages and case studies start straight away, with the note folded to one line. Fictional
+            concepts always show theirs in full.
           </p>
         </div>
       </div>

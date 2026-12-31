@@ -812,6 +812,15 @@
   font-size: 125%;
 }
 
+/* PRF-03 content notes: in full, or folded to one line when the reader chose that. */
+.note-line,
+:root[data-content-notes="folded"] .note-full {
+  display: none;
+}
+:root[data-content-notes="folded"] .note-line {
+  display: block;
+}
+
 /* S-05 Compare (design_system.md §5.14): a real table with a sticky attribute column. */
 @layer components {
   .compare-table {
