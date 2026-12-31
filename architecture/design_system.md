@@ -723,7 +723,7 @@ Related notices in the same family: `PolicyLevelNotice` ("Policy-level entry. {p
 
 **Variants.** `gate` (full-width before stage 1 of Dragonfly), `viewSwitch` (shown when switching to the DRAGONFLY NIGHTMARE view: "Continue to Nightmare view" / "Stay on Dream view"), `inline` (incident material in A6, medical content), `persistentSupportLink` (case header on every stage).
 
-**States.** Acknowledged choices are remembered per item for the session only (no permanent "don't show again" for gates; [Proposal]).
+**States.** Acknowledged choices are remembered per item for the session only (no permanent "don't show again" for gates; [Proposal]). A signed-in reader can have the notes on robot pages and standard cases folded to one line that opens (PRF-03, 2026-12-31); concepts and `dn_seven_stage` cases always show theirs in full.
 
 **Accessibility.** Heading + regular text; buttons are equal in visual weight (Skip is not de-emphasised); focus lands on the note's heading; no timer.
 

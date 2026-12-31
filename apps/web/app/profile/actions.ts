@@ -81,7 +81,7 @@ export interface PreferencesResult extends ActionResult {
   preferences?: DisplayPreferences;
 }
 
-/** PRF-03: display and motion preferences. Returns the stored values so the page can apply them. */
+/** PRF-03: display, motion and content-note preferences. Returns the stored values so the page can apply them. */
 export async function savePreferences(_previous: PreferencesResult, formData: FormData): Promise<PreferencesResult> {
   const textSize = formData.get("text_size");
   if (!isTextSize(textSize)) return { status: "invalid", message: "Choose a text size." };
@@ -89,6 +89,7 @@ export async function savePreferences(_previous: PreferencesResult, formData: Fo
     p_reduced_motion: isTicked(formData.get("reduced_motion")),
     p_prefer_2d: isTicked(formData.get("prefer_2d")),
     p_text_size: textSize,
+    p_show_content_notes: isTicked(formData.get("show_content_notes")),
   };
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "error", message: SERVICE_ERROR_MESSAGE };
@@ -103,6 +104,11 @@ export async function savePreferences(_previous: PreferencesResult, formData: Fo
   return {
     status: "saved",
     message: "Saved. These settings now apply on this device, and on others after you open your profile there.",
-    preferences: { reducedMotion: row.reduced_motion, prefer2d: row.prefer_2d, textSize: row.text_size },
+    preferences: {
+      reducedMotion: row.reduced_motion,
+      prefer2d: row.prefer_2d,
+      textSize: row.text_size,
+      showContentNotes: row.show_content_notes,
+    },
   };
 }

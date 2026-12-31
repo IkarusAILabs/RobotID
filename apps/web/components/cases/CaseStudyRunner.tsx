@@ -2,9 +2,11 @@
 
 import { ContentNote, EvidenceClassChip } from "@platform/ui";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from "react";
 import { scoreCaseStudy } from "../../app/case-studies/actions";
 import type { CaseChoice, CaseEvidence, CaseStudy, CriterionFeedback, ScoreCaseResult } from "../../lib/cases/studies";
+import { foldsContentNotes } from "../../lib/preferences";
+import { ContentNoteLine } from "../ContentNoteLine";
 import { SupportNote } from "../SupportNote";
 import { CaseReflection } from "./CaseReflection";
 import { primaryButton, secondaryButton } from "../ui-classes";
@@ -18,6 +20,9 @@ const MESSAGES: Record<Exclude<ScoreCaseResult["status"], "scored" | "signed_out
   error: "We couldn't score your reasons just now. Please try again in a moment.",
 };
 
+// The setting changes on /profile only, so there is nothing to listen to here.
+const noChanges = () => () => {};
+
 type Stage = CaseStudy["definition"]["stages"][number];
 
 /**
@@ -26,7 +31,8 @@ type Stage = CaseStudy["definition"]["stages"][number];
  * server then replays the path, so nothing this component says is trusted.
  *
  * CSE-08: a content note is a real choice before the case or one stage of it. Skipping goes to the
- * takeaways, sends nothing and so costs nothing.
+ * takeaways, sends nothing and so costs nothing. A reader can have notes folded to one line
+ * (PRF-03), except in a Dreams & Nightmares case, where the choice always comes first.
  */
 export function CaseStudyRunner({
   study,
@@ -64,6 +70,8 @@ export function CaseStudyRunner({
     if (moved.current) stepRef.current?.focus();
   }, [stageId, started, noted]);
 
+  const foldable = definition.template === "standard";
+  const folded = useSyncExternalStore(noChanges, foldsContentNotes, () => false) && foldable;
   const byId = (wanted: string | null) => definition.stages.find((s) => s.id === wanted);
   const stage = byId(stageId);
   const hasNotes = Boolean(study.content_note) || definition.stages.some((s) => s.contentNote);
@@ -89,9 +97,9 @@ export function CaseStudyRunner({
     setDecided(false);
   }
 
-  if (!started && study.content_note) {
+  if (!started && study.content_note && !folded) {
     return (
-      <div data-testid="study-note">
+      <div data-testid="study-note" className={foldable ? "note-full" : undefined}>
         <ContentNote
           title="About this case"
           topic={study.content_note}
@@ -135,7 +143,7 @@ export function CaseStudyRunner({
     );
   }
 
-  if (stage?.contentNote && !noted.includes(stage.id)) {
+  if (stage?.contentNote && !noted.includes(stage.id) && !folded) {
     return (
       <div data-testid="study-stage-note">
         <h2 ref={stepRef} tabIndex={-1} className="mb-3 text-2xl font-semibold">
@@ -231,6 +239,27 @@ export function CaseStudyRunner({
       <h2 id={`${id}-step`} ref={stepRef} tabIndex={-1} className="mb-3 text-2xl font-semibold">
         {stage.title}
       </h2>
+      {folded && stage.id === definition.startStageId && study.content_note ? (
+        <ContentNoteLine>
+          <p>{study.content_note}</p>
+          {study.content_note_excludes ? <p>{study.content_note_excludes}</p> : null}
+        </ContentNoteLine>
+      ) : null}
+      {folded && stage.contentNote ? (
+        <ContentNoteLine>
+          <p>{stage.contentNote}</p>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              setSkipped(true);
+              goTo(null);
+            }}
+          >
+            Skip to the debrief
+          </button>
+        </ContentNoteLine>
+      ) : null}
       <div className="mb-4 space-y-2">
         {(stage.situation ?? []).map((p) => (
           <p key={p}>{p}</p>

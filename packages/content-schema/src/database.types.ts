@@ -202,8 +202,8 @@ isOneToOne: false
 { Args: { "p_opt_out": boolean }; Returns: boolean
                            },
 "set_my_preferences":
-{ Args: { "p_prefer_2d": boolean,"p_reduced_motion": boolean,"p_text_size": string }; Returns: {
-              "prefer_2d": boolean,"reduced_motion": boolean,"text_size": string
+{ Args: { "p_prefer_2d": boolean,"p_reduced_motion": boolean,"p_show_content_notes"?: boolean,"p_text_size": string }; Returns: {
+              "prefer_2d": boolean,"reduced_motion": boolean,"show_content_notes": boolean,"text_size": string
             }[]
                            },
 "staff_directory":

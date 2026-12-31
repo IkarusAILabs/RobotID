@@ -1,9 +1,9 @@
--- PRF-03: display and motion preferences. Defaults are off; a reader changes only their own row;
+-- PRF-03: display, motion and content-note preferences. Defaults are off; a reader changes only their own row;
 -- visitors cannot call it; bad values are refused. Readers: A ...2201, B ...2202.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(13);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -54,7 +54,7 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000002201');
 set local role authenticated;
 select results_eq($$select * from public.set_my_preferences(true, true, 'x_large')$$,
-  $$values (true, true, 'x_large'::text)$$, 'the stored values are returned');
+  $$values (true, true, 'x_large'::text, true)$$, 'the stored values are returned; content notes start on');
 select results_eq($$select reduced_motion, prefer_2d, text_size from public.my_settings$$,
   $$values (true, true, 'x_large'::text)$$, 'my_settings shows the new values');
 select throws_ok($$select * from public.set_my_preferences(true, true, 'huge')$$, '22023', null,
@@ -64,7 +64,19 @@ select throws_ok($$select * from public.set_my_preferences(null, true, 'large')$
 select pass('readers write preferences only through public.set_my_preferences');
 reset role;
 
--- 8-9: the other reader is untouched
+-- 8-10: content notes; leaving the choice out keeps it (a page opened before the setting existed)
+select pg_temp.act_as('00000000-0000-4000-8000-000000002201');
+set local role authenticated;
+select is((select show_content_notes from public.set_my_preferences(true, true, 'x_large', false)), false,
+  'a reader can fold content notes');
+select is((select show_content_notes from public.set_my_preferences(true, true, 'x_large')), false,
+  'saving without the choice keeps it');
+select is((select show_content_notes from public.my_settings), false, 'my_settings shows the choice');
+reset role;
+
+-- 11-13: the other reader is untouched
+select is((select show_content_notes from account.user_profiles
+            where user_id = '00000000-0000-4000-8000-000000002202'), true, 'another reader still gets notes in full');
 select results_eq(
   $$select reduced_motion, prefer_2d, text_size from account.user_profiles
      where user_id = '00000000-0000-4000-8000-000000002202'$$,

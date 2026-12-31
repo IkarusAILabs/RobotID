@@ -365,9 +365,10 @@ Migration `20261218000001_data_rights.sql`:
 ## Display preferences (PRF-03)
 
 Migration `20261223000001_display_preferences.sql` (no new tables: the columns already existed on `account.user_profiles` with privacy-protective defaults):
-- `account.set_my_preferences(p_reduced_motion, p_prefer_2d, p_text_size)` (`public` wrapper, authenticated, own row only): `text_size` is `default`, `large` or `x_large`; nulls are refused. Returns the stored values. `public.my_settings` already exposes them.
+- `account.set_my_preferences(p_reduced_motion, p_prefer_2d, p_text_size, p_show_content_notes default null)` (`public` wrapper, authenticated, own row only): `text_size` is `default`, `large` or `x_large`; nulls are refused. Returns the stored values. `public.my_settings` already exposes them.
 - The web app mirrors the values in the browser's `localStorage` and applies them before first paint; signing out clears that copy.
-- Tests: `tests/022_display_preferences.sql` (9 assertions); integration test in `e2e-integration/sign-in.spec.ts`.
+- `p_show_content_notes` (migration `20270125000001_content_note_preference.sql`): on by default; left out, it keeps the stored choice. Off folds the note on robot pages and case studies to one line that opens; nothing is removed, and Dreams & Nightmares concepts and cases always show theirs in full.
+- Tests: `tests/022_display_preferences.sql` (13 assertions); integration tests in `e2e-integration/sign-in.spec.ts` and `cases.spec.ts`.
 
 ## Re-verification schedule (EVD-04, POL-14, STU-13 first cut)
 
@@ -472,7 +473,7 @@ Each test file is self-contained:
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
 | `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
 | `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
-| `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change | 9 |
+| `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
 
 ## Deviations and simplifications in this slice
 

@@ -48,7 +48,7 @@ export default async function ProfilePage() {
   try {
     const { data } = await supabase
       .from("my_settings")
-      .select("analytics_opt_out, reduced_motion, prefer_2d, text_size")
+      .select("analytics_opt_out, reduced_motion, prefer_2d, text_size, show_content_notes")
       .maybeSingle();
     optOut = data?.analytics_opt_out === true;
     if (data) {
@@ -56,6 +56,7 @@ export default async function ProfilePage() {
         reducedMotion: data.reduced_motion === true,
         prefer2d: data.prefer_2d === true,
         textSize: isTextSize(data.text_size) ? data.text_size : "default",
+        showContentNotes: data.show_content_notes !== false,
       };
     }
   } catch {
@@ -112,7 +113,7 @@ export default async function ProfilePage() {
 
       <section aria-labelledby="display-title" className="mb-10">
         <h2 id="display-title" className="text-2xl font-semibold mb-2">
-          Display and motion
+          Display, motion and content notes
         </h2>
         <p className="mb-4">Saved to your account and kept on this device, so pages look right before you sign in.</p>
         <DisplayPreferencesForm initialPreferences={preferences} />
