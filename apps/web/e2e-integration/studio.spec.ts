@@ -98,7 +98,7 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   // Once it is filled in, it waits for a reviewer who did not write it.
   await record.getByText("Edit this record").click();
   await record.getByLabel("Licence", { exact: true }).selectOption("MIT");
-  await record.locator("input[type=file]").setInputFiles({ name: "LICENSE", mimeType: "text/plain", buffer: Buffer.from("A made-up licence text.\n") });
+  await record.locator("input[type=file]").setInputFiles({ name: "LICENSE", mimeType: "text/plain", buffer: Buffer.from("   A made-up licence text.\n\nSecond line.\n") });
   await record.locator("input[id^=licence-attribution-]").fill("Test Lab");
   await record.locator("textarea[id^=licence-changes-]").fill("Nothing: made up by the automated checks.");
   await record.locator("select[id^=licence-logos-]").selectOption("yes");
@@ -106,6 +106,17 @@ test("(d) editor at aal1 is sent to /studio/mfa, then reaches the Studio with a 
   await expect(finish).toHaveCount(0);
   await queue.getByText(/^Waiting for someone or something else/).click();
   await expect(queue.getByRole("link", { name: "Wait for the licence review: Test Lab" }).first()).toBeVisible();
+
+  // Editing it again without choosing the file keeps the text that matches the file's hash.
+  await page.goto("/studio/models/licences");
+  await record.locator("summary").first().click();
+  await expect(record).toContainText("The text matches the hash.");
+  await record.getByText("Edit this record").click();
+  await record.locator("textarea[id^=licence-trademarks-]").fill("No marks. Edited by the automated checks.");
+  await record.getByRole("button", { name: "Save licence record" }).click();
+  await expect(page).toHaveURL(/done=licence-saved/);
+  await expect(record).toContainText("No marks. Edited by the automated checks.");
+  await expect(record).toContainText("The text matches the hash.");
 
   // Editors are not admins: the roles page is not theirs.
   await page.goto("/studio/admin/roles");
