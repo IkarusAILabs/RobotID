@@ -169,8 +169,8 @@ export default function HomeRobotSafetyPage() {
 
       <footer className="max-w-prose border-t border-subtle pt-4 text-sm text-ink-secondary">
         <p>
-          General information, not legal advice or a safety assessment of any product. We last checked the linked pages on
-          31 December 2026.
+          General information, not legal advice or a safety assessment of any product. Written on 31 December 2026.
+          Marks, standards and rules change, so follow the links for the current position.
         </p>
       </footer>
     </article>
