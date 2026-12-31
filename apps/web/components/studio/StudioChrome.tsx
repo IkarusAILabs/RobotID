@@ -19,6 +19,7 @@ export type StudioPath =
   | "/studio/admin/roles"
   | "/studio/admin/accounts"
   | "/studio/admin/registration"
+  | "/studio/admin/retention"
   | "/studio/guide";
 
 /** Studio sub-navigation and identity line. Only links to pages that exist. */
@@ -52,6 +53,7 @@ export function StudioChrome({
           { href: "/studio/admin/roles" as const, label: "Staff roles" },
           { href: "/studio/admin/accounts" as const, label: "Accounts and data rights" },
           { href: "/studio/admin/registration" as const, label: "Registration" },
+          { href: "/studio/admin/retention" as const, label: "Data retention" },
         ]
       : []),
     { href: "/studio/guide", label: "Staff guide" },
