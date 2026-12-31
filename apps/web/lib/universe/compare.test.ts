@@ -93,6 +93,12 @@ describe("compare", () => {
     ]);
     expect(buildRows(resolveColumns([A, B], ["arm-a", "arm-b"])).some((r) => r.key === "autonomy")).toBe(false);
   });
+  it("leaves safety standards out, so a gap in our record never reads as a shortfall", () => {
+    const S = robot("arm-s", { claims: [claim("safety_standard", "The maker names a standard"), claim("mass_kg", "30")] });
+    const keys = buildRows(resolveColumns([A, S], ["arm-a", "arm-s"])).map((r) => r.key);
+    expect(keys).toContain("claim:mass_kg");
+    expect(keys).not.toContain("claim:safety_standard");
+  });
   it("has no total, score or ranking row", () => {
     const keys = buildRows(resolveColumns([A, B], ["arm-a", "arm-b"]))
       .map((r) => `${r.key} ${r.label}`)

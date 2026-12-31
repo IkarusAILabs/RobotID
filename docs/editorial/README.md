@@ -6,6 +6,7 @@
 |---|---|
 | [readiness-content-policy.md](readiness-content-policy.md) | The rules for readiness content (draft) |
 | [first-profile-spot.md](first-profile-spot.md) | The first profile, step by step, including the review and publishing steps every profile follows |
+| [safety-standard-drafts.md](safety-standard-drafts.md) | Draft safety-standard claims found on makers' pages, for editors to check and enter (unreviewed) |
 | [autonomy-drafts.md](autonomy-drafts.md) | Draft autonomy assessments for the 24 published profiles, for editors to check and enter (unreviewed) |
 
 ## Software stack (standard for every profile)
@@ -19,6 +20,20 @@ Every profile has a **Software stack** section. Fill it with claims whose proper
 - A published profile without software claims shows “No software stack is documented for this profile yet.”: add one at its next re-verification.
 
 All prepared profiles include at least one software claim; a test checks this.
+
+## Safety standards (a section on every profile)
+
+Every profile has a **Safety standards** section. Fill it with claims whose property is `safety_standard` (“Safety standard” in the Studio). We record what a public document says and who says it. We never decide whether a robot meets a standard.
+
+- Write the value as a statement with an owner: “The maker says it is designed to ISO 3691-4”. Never write “compliant”, “not compliant”, “safe”, “unsafe”, “passed” or “failed” in our own words.
+- Keep the source's strength. “Designed to comply with” is not “certified to”.
+- A maker's page, even one that names a certifier, is “Manufacturer documented”. Use “Independently verified” only when the certifier or an official body says it in its own document or register.
+- Give the edition, the exact model and what the standard covers, if the source does. Say so when it is about cyber security or cleaning performance rather than physical safety. A performance test standard is not a safety standard: leave it out.
+- If there is nothing to enter, leave the section empty. The page says it is a gap in our record. Never write a claim that says a maker has no certificate.
+- Compare leaves these claims out, because a gap in our record beside another robot's certificate would look like a finding.
+- When a maker sends a document through the report form, check it like any other source.
+
+The page also links to the guide for readers at `/ready/home-robot-safety`. Its text is in `apps/web/lib/readiness/home-safety.ts` and the page file. Check its links, and the date in its footer, at least every 6 months.
 
 ## Profile entry guides
 

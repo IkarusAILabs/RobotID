@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
 import { loadPublishedProfiles } from "../../lib/published-profiles";
+import { HomeSafetyQuestion } from "../../components/safety/HomeSafetyQuestion";
 import { pageMetadata } from "../../lib/seo/site";
 import { BAND_TEXT, BANDS, bandCounts } from "../../lib/readiness/bands";
 import { PATHWAYS } from "../../lib/readiness/pathways";
@@ -74,6 +75,8 @@ export default async function ReadyPage() {
           Start Demo or deployment?
         </Link>
       </section>
+
+      <HomeSafetyQuestion id="home-safety-question-title" eyebrow="Before you bring a robot home" />
 
       <section aria-labelledby="areas-title">
         <h2 id="areas-title" className="ds-title text-2xl">

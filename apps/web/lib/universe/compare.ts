@@ -3,6 +3,7 @@ import { findConflicts } from "../profile/conflicts";
 import { claimValueText } from "../profile/format";
 import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
+import { isSafetyStandardClaim } from "../profile/safety-standards";
 
 /**
  * CAT-06 / S-05 Compare: two or three published robots, attribute by attribute. Facts only:
@@ -103,7 +104,12 @@ export function buildRows(columns: readonly Column[]): Row[] {
     });
   }
   const props = new Set<string>();
-  for (const p of profiles) for (const c of p?.claims ?? []) props.add(c.property);
+  for (const p of profiles) {
+    for (const c of p?.claims ?? []) {
+      // Side by side, a gap in our record would read as a robot falling short of a standard.
+      if (!isSafetyStandardClaim(c)) props.add(c.property);
+    }
+  }
   const sorted = [...props].sort(
     (a, b) => (ORDER.get(a) ?? 99) - (ORDER.get(b) ?? 99) || a.localeCompare(b),
   );

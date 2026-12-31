@@ -24,6 +24,23 @@ test("home leads with readiness and is honest about what is published", async ({
   await expect(page.getByTestId("home-featured-case")).toHaveCount(0);
 });
 
+test("the home safety question leads to its guide from the main pages", async ({ page }) => {
+  const question = "How can I be sure that a robot is safe when bringing it into my home?";
+  for (const path of ["/", "/ready"]) {
+    await page.goto(path);
+    const card = page.getByTestId("home-safety-question");
+    await expect(card.getByRole("heading", { level: 2, name: question })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Five things to check first" })).toHaveAttribute("href", "/ready/home-robot-safety");
+  }
+  await page.goto("/universe/category/domestic");
+  await expect(page.getByRole("main")).toContainText(question);
+  await page.goto("/universe");
+  await page.getByRole("link", { name: question }).click();
+  await expect(page.getByRole("heading", { level: 1, name: question })).toBeVisible();
+  await expect(page.getByTestId("safety-checks").locator(":scope > li")).toHaveCount(5);
+  await expect(page.getByTestId("safety-record")).toContainText("We do not test robots, rate them or rank them by safety.");
+});
+
 test("the continue-learning card is only for a signed-in browser", async ({ page, context, baseURL }) => {
   await page.goto("/");
   await expect(page.getByTestId("home-dod")).toBeVisible();

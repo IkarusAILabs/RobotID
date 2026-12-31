@@ -206,7 +206,7 @@ export function CompareBody({
           </div>
           <p className="mt-3 text-sm text-ink-secondary">
             Values are what each published profile records, with its evidence class. Open a robot to
-            read the sources.
+            read the sources, and what is documented about its safety standards, which we do not compare.
           </p>
         </>
       )}

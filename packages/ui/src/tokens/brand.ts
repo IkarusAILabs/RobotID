@@ -38,6 +38,8 @@ export const brand = {
     "helping adults be ready for the changes robots and physical AI are bringing to their work, their homes and their society",
   endorsement: "an Ikarus AI Labs initiative",
   endorserName: "Ikarus AI Labs",
+  /** The wider mission of the endorser that this product belongs to. */
+  missionName: "SafeAI",
   /** The endorser's icon, served by the app from public/brand/. Also the site icon. */
   endorserIconPath: "/brand/ikarus-ai-labs.png",
   dnModuleName: "Dreams & Nightmares",

@@ -30,6 +30,10 @@ export default async function ReportErrorPage({ searchParams }: { searchParams: 
         Seen something wrong: a figure, a date, a quote, a broken page? Tell our editors. They check every report
         against the sources, and corrections are listed in the public <Link href="/corrections">corrections log</Link>.
       </p>
+      <p className="mb-3">
+        Do you make one of these robots, or know of a public safety certificate or declaration for it? Choose the robot and
+        give the address of the document. Our editors check it like any other source.
+      </p>
       <p className="mb-6 text-ink-secondary">
         Your report goes to our editors only and is never shown publicly. We don&apos;t ask for your name or email.
         If you are signed in, the report is linked to your account so we can see it came from you; we can&apos;t

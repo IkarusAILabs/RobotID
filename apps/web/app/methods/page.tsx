@@ -19,6 +19,7 @@ import { propertyLabel } from "../../lib/profile/properties";
 import { AUTONOMY_MODES } from "../../lib/profile/autonomy";
 import { CLAIM_LABELS, CONFIDENCE_BANDS, GLOSSARY, statusesFor } from "../../lib/profile/method-rules";
 import { SOURCE_TYPES, STATE_LINKED_ABOUT } from "../../lib/profile/source-types";
+import { HOME_SAFETY_PATH } from "../../lib/readiness/home-question";
 import { REVERIFY_DEFAULT_MONTHS, scheduleGroups } from "../../lib/profile/reverification";
 
 export const metadata: Metadata = { title: "Methods and evidence standards" };
@@ -157,6 +158,26 @@ export default function MethodsPage() {
               average them or pick a winner. Values that match after converting units are not marked as different. Two
               values can also differ because they were measured in different conditions, so read each quote.
             </p>
+          ),
+        },
+        {
+          id: "safety-standards",
+          heading: "Safety standards",
+          body: (
+            <>
+              <p>
+                Each robot page has a section for safety standards, certificates and declarations. We quote the public
+                document and say who made the statement: the maker, or a source independent of the maker.
+              </p>
+              <p>
+                We do not test robots, and we never call one compliant or not compliant. When we have recorded nothing, we
+                say that it is a gap in our record. For the same reason, we leave safety standards out of side-by-side
+                comparisons. Makers can send us the address of a public document, and it is checked like any other source.
+              </p>
+              <p>
+                <Link href={HOME_SAFETY_PATH}>What marks and standards can and cannot tell you</Link>
+              </p>
+            </>
           ),
         },
         {

@@ -48,7 +48,7 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
           title: "Test data sheet",
           tier: "T2",
           fetch_mode: "full",
-          text: "Test data sheet. Payload: 12 kg. Weight: 30 kg with battery.",
+          text: "Test data sheet. Payload: 12 kg. Weight: 30 kg with battery. Designed to the made-up standard TEST 100.",
         },
         {
           key: "brochure",
@@ -84,6 +84,13 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
           evidence_class: "MD",
           confidence: "medium",
           quotes: [{ source: "brochure", quote: "It carries 15 kg" }],
+        },
+        {
+          property: "safety_standard",
+          value: "Designed to the made-up standard TEST 100",
+          evidence_class: "MD",
+          confidence: "medium",
+          quotes: [{ source: "sheet", quote: "Designed to the made-up standard TEST 100" }],
         },
       ],
     });
@@ -137,10 +144,10 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await signInWithEmailCode(reviewer, ACCOUNTS.seniorEditor, new URL(profileUrl).pathname);
   await verifyTotp(reviewer, SEED_TOTP_SECRET);
   const approveAll = reviewer.getByTestId("approve-all-claims");
-  await approveAll.getByRole("button", { name: "Approve all 3 claims" }).click();
+  await approveAll.getByRole("button", { name: "Approve all 4 claims" }).click();
   await expect(approveAll.getByRole("alert")).toContainText("Confirm that you compared every quote");
   await approveAll.getByRole("checkbox", { name: /I compared every quote/ }).check();
-  await approveAll.getByRole("button", { name: "Approve all 3 claims" }).click();
+  await approveAll.getByRole("button", { name: "Approve all 4 claims" }).click();
   await expect(reviewer).toHaveURL(/\?done=claims-approved$/);
   await expect(reviewer.getByTestId("approve-all-claims")).toHaveCount(0);
   await expect(reviewer.getByTestId("review-claim")).toHaveCount(0);
@@ -219,7 +226,12 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(conflict.getByTestId("public-claim")).toHaveCount(2);
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "12 kg" })).toContainText("Test Maker, publication date not known");
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "15 kg" })).toContainText("Test Reseller, publication date not known");
-  await expect(reader.getByTestId("public-claim")).toHaveCount(3);
+  await expect(reader.getByTestId("public-claim")).toHaveCount(4);
+  // The safety statement is in its own section, with who made it and no verdict.
+  const safety = reader.getByTestId("profile-safety");
+  await expect(safety.getByTestId("public-claim")).toHaveCount(1);
+  await expect(safety).toContainText("Stated by the maker.");
+  await expect(safety.getByTestId("safety-empty")).toHaveCount(0);
   await expect(reader.getByTestId("conflict-summary").getByRole("link", { name: "Payload" })).toBeVisible();
   await expect(reader.getByTestId("profile-illustrative-model")).toContainText("Illustration: this is not");
   await expect(reader.getByTestId("profile-illustrative-model").locator("svg")).toBeVisible();

@@ -113,3 +113,16 @@ signed-in readers before the reviews in §7 are complete. Conditions:
 **Risk accepted by the owner:** signed-in readers can read text that counsel has not yet checked.
 Any account can sign up, so "signed-in" limits reach and search indexing; it is not a review.
 
+## 10. Home robot safety guide on the open site (owner decision, 2026-12-31)
+
+The owner decided to release the guide at `/ready/home-robot-safety` on the open site before the
+counsel review in §7 (EXT-23). This covers that guide only. Conditions:
+
+- It explains public marks and standards and what to ask a maker. It gives no verdict on any robot
+  and no legal advice, and says so on the page.
+- Every mark, standard and rule links to a page of the body behind it or of a recognised publisher.
+- Everything else in this policy still applies. Other Home and personal safety content still needs
+  the full review route in §7 before it is on the open site.
+
+**Risk accepted by the owner:** the public can read text that counsel has not checked. The review is
+still wanted; when it happens, record it here and correct the guide if needed.

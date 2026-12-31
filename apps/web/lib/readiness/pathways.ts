@@ -1,10 +1,12 @@
+import { HOME_SAFETY_PATH } from "./home-question";
+
 /**
  * The three readiness pathways (immersive_redesign.md §3), one per readiness area (#DL169).
  * Missions link only to activities that exist. Paths B and C stay in early access until their
  * policy review is finished (readiness content policy §9).
  */
 export type MissionKind =
-  "Challenge" | "Learning path" | "Decision scenario" | "Exploration" | "Early access";
+  "Challenge" | "Checklist" | "Learning path" | "Decision scenario" | "Exploration" | "Early access";
 
 export interface Mission {
   title: string;
@@ -97,6 +99,12 @@ export const PATHWAYS: readonly Pathway[] = [
     status: "early-access",
     href: "/ready/members",
     missions: [
+      {
+        title: "Is this robot safe for my home?",
+        href: HOME_SAFETY_PATH,
+        kind: "Checklist",
+        outcome: "Ask for the right evidence, and know what a safety mark does and does not tell you.",
+      },
       {
         title: "Explore a humanoid's sensors and connections",
         href: "/explore?model=humanoid",

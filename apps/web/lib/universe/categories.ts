@@ -1,4 +1,5 @@
 import type { ProfileSnapshot } from "../profile/snapshot";
+import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION } from "../readiness/home-question";
 import { isWorkTaskGroup, type WorkTaskGroup } from "../readiness/work";
 
 /**
@@ -96,9 +97,9 @@ export const CATEGORIES: readonly RobotCategory[] = [
     about:
       "Robot vacuums and mowers, cleaning machines for large buildings, and service robots in retail and hospitality. Many carry cameras, microphones and maps of the spaces they work in.",
     whereYouMeetThem: "Homes, gardens, supermarkets, hotels, airports and offices.",
-    readinessAngle: "What can this device see, hear and store about my home, and who can reach it?",
+    readinessAngle: `${HOME_SAFETY_QUESTION} And what can it see, hear and store?`,
     taskGroups: ["home_domestic", "cleaning_facilities", "retail_hospitality"],
-    readinessHref: "/ready",
+    readinessHref: HOME_SAFETY_PATH,
     policy2dOnly: false,
   },
   {
