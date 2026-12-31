@@ -409,7 +409,7 @@ Migration `20270126000001_registration_mode.sql`. A trigger on `auth.users` chec
 
 ## Data retention
 
-Migration `20270129000001_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
+Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
 
 - `retention` in `editorial.policy_parameters` holds the periods, who approved them and the switch. A CHECK refuses "on" without an approver and a date. Admins at `aal2` change it at `/studio/admin/retention`; new periods withdraw the approval and switch it off.
 - `ops.expired_ids(kind)` is the one definition of "past its period". `ops.purge_expired()` removes what it returns, at most 1,000 of a kind per run, and returns 0 while off.

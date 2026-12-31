@@ -1,5 +1,5 @@
 /**
- * Data retention in the Studio (supabase/migrations/20270129000001_retention.sql). The database
+ * Data retention in the Studio (supabase/migrations/20270128000002_retention.sql). The database
  * decides what may be set and removes the data; this file only reads and explains it. No zod: the
  * forms use it in the browser.
  */

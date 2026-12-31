@@ -64,7 +64,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Fixed for new rows by migration `20270127000001`. Earlier rows are redacted by `20270128000001`, once deployed; see [the inventory](data-inventory.md#the-permanent-change-log) |
 | 2 | Anyone who passed the age screen could open an account, although the closed-beta gates are open | 0 | Fixed by this change, once deployed |
 | 3 | Terms said the acceptable-use rules would come later; About and Privacy were out of date | 0 | Fixed by this change |
-| 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Partly closed: migration `20270129000001` adds the job, switched off. Open until the owner approves the periods. See [account deletion](account-deletion.md) |
+| 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Partly closed: migration `20270128000002` adds the job, switched off. Open until the owner approves the periods. See [account deletion](account-deletion.md) |
 | 5 | The privacy notice lacks the controller's details, lawful bases, retention and suppliers | 1, 7 | Open. Facts needed |
 | 6 | Sign-in cookies can be read by scripts on our own pages (the library's default), and last up to 400 days | 3, 11 | Open |
 | 7 | The content security policy allows inline scripts | 11 | Open; known since SEC-06 |
@@ -73,7 +73,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 10 | No safety specialist has read the home-safety guide | 0 | Open. See [the claim record](safety-guide-claims.md) |
 | 11 | Restore drill, accessibility audit and hosted rate limits not done or not checked | 8, 11 | Open |
 | 12 | The privacy page did not mention error reports, and three pages said that everything linked to a deleted account is erased, although reports and requests are kept | 1 | Fixed with gap 1 |
-| 13 | One account that could not be erased cancelled the daily erasure of all others, without a trace; accounts that once had a Studio role always failed this way | 1 | Fixed by migration `20270129000001`, once deployed |
+| 13 | One account that could not be erased cancelled the daily erasure of all others, without a trace; accounts that once had a Studio role always failed this way | 1 | Fixed by migration `20270128000002`, once deployed |
 | 14 | After restoring a backup, nothing lists the accounts erased since it was made | 1, 11 | Open. Needs a decision |
 
 ## Policy pages
