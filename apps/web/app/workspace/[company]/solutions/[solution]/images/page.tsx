@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AddImageForm } from "../../../../../../components/marketplace/AddImageForm";
 import { ConfirmAction } from "../../../../../../components/marketplace/ConfirmAction";
 import { SolutionFrame, SolutionTarget } from "../../../../../../components/marketplace/SolutionFrame";
 import { SolutionPicture } from "../../../../../../components/marketplace/SolutionView";
@@ -7,7 +8,7 @@ import { StudioForm } from "../../../../../../components/studio/StudioForm";
 import { CheckboxField, FileField, TextField } from "../../../../../../components/studio/fields";
 import { card, secondaryButton } from "../../../../../../components/ui-classes";
 import { imageLinks, requireSolution } from "../../../../../../lib/marketplace/session";
-import { addImage, removeImage, setMainImage } from "../../actions";
+import { removeImage, setMainImage } from "../../actions";
 
 export const metadata: Metadata = { title: "Solution images", robots: { index: false, follow: false } };
 
@@ -71,13 +72,14 @@ export default async function ImagesPage({
         {images.length >= MAX_IMAGES ? (
           <p>A solution can have {MAX_IMAGES} images. Remove one first.</p>
         ) : (
-          <StudioForm action={addImage} submitLabel="Add the image" testId="add-image">
+          // The key empties the form after each change: a description and a permission belong to one file.
+          <AddImageForm key={images.map((i) => i.id).join()}>
             {target}
             <FileField
               id="file"
               name="file"
               label="Image file"
-              hint="PNG, WebP or JPEG, up to 5 MB. We remove hidden data, such as the place a photo was taken, before we store it."
+              hint="PNG, WebP or JPEG, up to 5 MB, not animated. We remove hidden data, such as the place a photo was taken, before we store it."
               accept="image/png,image/webp,image/jpeg"
             />
             <TextField id="alt" name="alt" label="Describe the image" hint="For people who cannot see it. 10 to 300 characters." />
@@ -87,7 +89,7 @@ export default async function ImagesPage({
               label="We may publish this image, it shows the product as it is, and everyone who can be recognised in it has agreed"
               hint="If it is a drawing or a computer-made picture, say so in the description."
             />
-          </StudioForm>
+          </AddImageForm>
         )}
       </section>
     </SolutionFrame>

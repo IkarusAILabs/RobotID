@@ -49,10 +49,13 @@ export function SolutionView({
           {d.images.map((i) => (
             <li key={i.id}>
               <SolutionPicture image={i} url={links.get(i.path)} />
+              <p className="text-sm text-ink-secondary">{i.alt}</p>
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <p className="mb-6">Images: {MISSING.toLowerCase()}</p>
+      )}
       <dl>
         <Fact label="Summary">{t.summary}</Fact>
         <Fact label="Development stage">{d.stage ? STAGE_LABELS[d.stage] : ""}</Fact>
@@ -134,6 +137,6 @@ export function SolutionPicture({ image, url }: { image: { alt: string }; url: s
     // eslint-disable-next-line @next/next/no-img-element -- a signed link to a private file, valid for ten minutes
     <img src={url} alt={image.alt} className="max-h-80 w-full rounded border border-subtle object-contain" />
   ) : (
-    <p>The image could not be shown. Reload the page. Its description: {image.alt}</p>
+    <p>The image could not be shown. Reload the page.</p>
   );
 }

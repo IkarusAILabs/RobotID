@@ -15,8 +15,9 @@ const segment = (marker: number, data: string) => bytes([0xff, marker, (data.len
 const all = (...parts: Uint8Array[]) => Uint8Array.from(parts.flatMap((p) => [...p]));
 const START = bytes([0xff, 0xd8]);
 const END = bytes([0xff, 0xd9]);
-/** Picture data with an escaped FF and a restart marker, which are not the end. */
-const SCAN = all(segment(0xda, "scan"), bytes([1, 0xff, 0, 2, 0xff, 0xd3, 3]));
+/** Picture data with an escaped FF and restart markers, one after a fill byte. None is the end. */
+const SCAN = all(segment(0xda, "scan"), bytes([1, 0xff, 0, 2, 0xff, 0xd3, 3, 0xff, 0xff, 0xd4, 4]));
+const ADOBE = segment(0xee, "Adobe\0d\0\0\0\0\0");
 
 function cleaned(data: Uint8Array, kind: "jpg" | "png" | "webp"): string {
   const r = removeImageMetadata(data, kind);
@@ -34,6 +35,8 @@ describe("removing hidden data from images", () => {
       segment(0xe2, "ICC_PROFILE\0colours"),
       segment(0xe2, "MPF\0GPS-index"),
       segment(0xfe, "GPS comment"),
+      ADOBE,
+      segment(0xee, "Adobe and a hidden GPS position"),
       segment(0xdb, "table"),
       SCAN,
       segment(0xc4, "second table"),
@@ -41,7 +44,7 @@ describe("removing hidden data from images", () => {
       END,
       bytes("GPS in a second picture"),
     );
-    const kept = all(START, segment(0xe0, "JFIF\0rest"), segment(0xe2, "ICC_PROFILE\0colours"), segment(0xdb, "table"), SCAN, segment(0xc4, "second table"), SCAN, END);
+    const kept = all(START, segment(0xe0, "JFIF\0rest"), segment(0xe2, "ICC_PROFILE\0colours"), ADOBE, segment(0xdb, "table"), SCAN, segment(0xc4, "second table"), SCAN, END);
     expect(cleaned(jpeg, "jpg")).toBe(text(kept));
     expect(cleaned(kept, "jpg")).toBe(text(kept));
   });
@@ -69,7 +72,14 @@ describe("removing hidden data from images", () => {
     expect(cleaned(webp, "webp")).toBe(text(file(chunk("VP8X", [0x20, 0, 0, 0]), chunk("VP8 ", [1, 2, 3]))));
   });
 
-  it("refuses files that end too early", () => {
+  it("refuses animations", () => {
+    const png = bytes([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], be32(0), "acTL", [9, 9, 9, 9]);
+    expect(removeImageMetadata(png, "png")).toEqual({ ok: false, reason: "animated" });
+    expect(removeImageMetadata(bytes("RIFF", le32(12), "WEBP", "ANMF", le32(0)), "webp")).toEqual({ ok: false, reason: "animated" });
+  });
+
+  it("refuses files that end too early, and segments it does not know", () => {
+    expect(removeImageMetadata(all(START, segment(0xf0, "GPS"), SCAN, END), "jpg")).toEqual({ ok: false, reason: "damaged" });
     expect(removeImageMetadata(all(START, SCAN), "jpg")).toEqual({ ok: false, reason: "damaged" });
     expect(removeImageMetadata(bytes([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], be32(500), "IDAT"), "png")).toEqual({ ok: false, reason: "damaged" });
     expect(removeImageMetadata(bytes("RIFF", le32(999), "WEBP"), "webp")).toEqual({ ok: false, reason: "damaged" });

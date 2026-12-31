@@ -51,7 +51,7 @@ Free text can contain special category data if someone chooses to write it. Noth
 | `marketplace.companies` | Its members; marketplace moderators and evidence reviewers | Kept while other members remain. If the last owner goes, the company closes and its contact address is deleted. If the last member goes, it is deleted | — | Supabase |
 | `marketplace.company_members` | Members of the same company, who also see each other's sign-in address | Deleted | Until they leave or are removed | Supabase |
 | `marketplace.company_invites` | The company's admins and owners, or RobotID admins for a new company; the invited person | Deleted | 14 days. Deleted when answered or withdrawn, and expired ones the next night | Supabase |
-| `marketplace.solutions`, `solution_terms`, `solution_capabilities`, `solution_specifications`, `solution_media` | Members of the company, through functions. Staff cannot read drafts | Kept with the company, without a link to who wrote them. Deleted with it | Until a member deletes them | Supabase |
+| `marketplace.solutions`, `solution_terms`, `solution_capabilities`, `solution_specifications`, `solution_media` | Members of the company, through functions. Staff cannot read drafts | Kept with the company, without a link to who wrote them. Deleted with it | Until members change them, or an admin or owner of the company deletes the solution | Supabase |
 | Files in `marketplace-media` | Members of the company. Admins, once nothing uses a file | As above. Files of a deleted company stay in the store until an admin deletes them in the Studio | Unused files: no fixed period yet. An admin has to look | Supabase |
 | `ops.auth_user_deletions` | Nobody signed in | Removed when the sign-in record is gone | — | Supabase |
 | Attempts counted in memory | Nobody | — | Gone when the server restarts, at the latest | Hostinger |
@@ -88,4 +88,4 @@ Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] whi
 
 ## Not collected
 
-Names, photographs, phone numbers, location, contacts, payment details, advertising identifiers and page-view statistics. The database has no column for a date of birth, which `supabase/tests/001` checks.
+Readers' names, readers' photographs, phone numbers, location, contacts, payment details, advertising identifiers and page-view statistics. The database has no column for a date of birth, which `supabase/tests/001` checks. A company may upload pictures of its products, listed above. `marketplace.taxonomy_terms` holds only our own list of industries, problems and measures.

@@ -15,11 +15,12 @@
 - **One list of words**, `marketplace.taxonomy_terms`, holds industries, problems, robot types, capability topics and measures, with synonyms for search. RobotID maintains it in migrations.
 - **`marketplace.solution_gaps()`** says what is missing. The same list will decide whether a listing can be submitted.
 - **No direct reading.** These tables have no grants and no policies. Every access is a function that checks `util.has_company_role()`.
-- **Images** are in a private store, named by company and by the hash of the file. The website removes positions and other hidden data before it stores one. A company can delete a file once nothing uses it.
+- **Images** are in a private store, named by company and by the hash of the file. The website removes positions and other hidden data before it stores one, and refuses animations. A company can delete a file once nothing uses it.
 - **Files left behind** when a company or an account is deleted are listed for an admin, who deletes them in the Studio. The database cannot delete from the store, and ADR-016 rules out a program that holds a key that can.
 
 ## Consequences
 - **Positive:** a draft can change while a checked copy is public, and publishing is one insert.
+- **Switching off:** pages, functions and the store close at once, but a link to an image that was already issued does not. The site's links end after ten minutes. A member who calls the store directly can ask for a longer one, as they could also copy the file. Deleting the file ends every link.
 - **Negative:** deleting files left behind depends on a person. Two published versions are compared as documents, not in SQL.
 
 ## Alternatives considered

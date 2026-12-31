@@ -207,18 +207,37 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expectNoAxeViolations(member);
 
     await member.goto(`${solution}/specifications`);
-    await member.getByLabel("Measure 1", { exact: true }).selectOption("payload");
-    await member.getByLabel("Value 1", { exact: true }).fill("2.5");
-    await member.getByLabel("How 1 is known").selectOption("target");
-    await member.getByRole("button", { name: "Save the specifications" }).click();
-    await expect(member).toHaveURL(/done=saved$/);
+    const saveRows = async () => {
+      const revision = member.getByTestId("solution-specifications").locator("input[name=revision]");
+      const before = await revision.inputValue();
+      await member.getByRole("button", { name: "Save the specifications" }).click();
+      await expect(revision).not.toHaveValue(before);
+    };
+    for (const [n, measure, value, basis] of [[1, "reach", "900", "measured"], [2, "payload", "2.5", "target"]] as const) {
+      await member.getByLabel(`Measure ${n}`, { exact: true }).selectOption(measure);
+      await member.getByLabel(`Value ${n}`, { exact: true }).fill(value);
+      await member.getByLabel(`How ${n} is known`).selectOption(basis);
+    }
+    await saveRows();
+    // Clearing the first row moves the second up, on the screen as in the database.
+    await member.getByLabel("Measure 1", { exact: true }).selectOption("");
+    await member.getByLabel("Value 1", { exact: true }).fill("");
+    await member.getByLabel("How 1 is known").selectOption("");
+    await saveRows();
+    await expect(member.getByLabel("Measure 1", { exact: true })).toHaveValue("payload");
     await expect(member.getByLabel("Value 1", { exact: true })).toHaveValue("2.5");
+    await expect(member.getByLabel("How 1 is known")).toHaveValue("target");
+    await expect(member.getByLabel("Value 2", { exact: true })).toHaveValue("");
+    await saveRows();
     await expectNoAxeViolations(member);
 
     // ---- An image: described, allowed to be published, and without the place it was taken
     await member.goto(`${solution}/images`);
     await member.getByRole("button", { name: "Add the image" }).click();
     await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Confirm that you may publish");
+    await member.getByLabel("Image file").setInputFiles({ name: "big.png", mimeType: "image/png", buffer: Buffer.alloc(11 * 1024 * 1024) });
+    await member.getByRole("button", { name: "Add the image" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("over 5 MB");
     await member.getByLabel("Image file").setInputFiles({ name: "arm.png", mimeType: "image/png", buffer: pixelWithPosition() });
     await member.getByLabel("Describe the image").fill("One pixel, for the checks.");
     await member.getByLabel(/^We may publish this image/).check();
@@ -227,6 +246,9 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     const picture = member.getByRole("img", { name: "One pixel, for the checks." });
     await expect.poll(() => picture.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
     await expectNoAxeViolations(member);
+    // The next file needs its own description and permission.
+    await expect(member.getByLabel("Describe the image")).toHaveValue("");
+    await expect(member.getByLabel(/^We may publish this image/)).not.toBeChecked();
     const file = /marketplace-media\/([^?]+)/.exec((await picture.getAttribute("src")) ?? "")?.[1] ?? "";
     expect(file).toMatch(/^[0-9a-f-]{36}\/[0-9a-f]{64}\.png$/);
     const kept = await store(member, "GET", file);
@@ -237,6 +259,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     const view = member.getByTestId("solution-view");
     await expect(view).toContainText("2.5 kg");
     await expect(view).toContainText("Target, not measured");
+    await expect(view).not.toContainText("900");
     await expect(view).toContainText("Not disclosed");
     await expect(view).toContainText("Not provided");
     await expectNoAxeViolations(member);
@@ -248,6 +271,8 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     const other = file.replace(/[0-9a-f]{64}/, "0".repeat(64));
     expect((await store(rival, "POST", other, pixelWithPosition())).ok).toBe(false);
     await store(rival, "DELETE", file);
+    // Nor can a staff admin, while a solution uses the file.
+    expect((await store(admin, "GET", file)).ok).toBe(false);
     // Nor can a member delete a file that a solution still uses.
     await store(member, "DELETE", file);
     expect((await store(member, "GET", file)).ok).toBe(true);
@@ -277,7 +302,13 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(member).toHaveURL(/done=saved$/);
     await owner.getByLabel("Summary").fill("An older text.");
     await owner.getByRole("button", { name: "Save the profile" }).click();
-    await expect(owner.getByRole("alert", { name: "There is a problem" })).toContainText("Someone else changed this");
+    await expect(owner.getByRole("alert", { name: "There is a problem" })).toContainText("This was changed after you opened it");
+
+    // ---- Switched off, the store closes as well
+    await setMode(admin, /^Off/, "Integration test: the store closes");
+    expect((await store(member, "GET", file)).ok).toBe(false);
+    await setMode(admin, /^Preview/, "Integration test: preview again");
+    expect((await store(member, "GET", file)).ok).toBe(true);
 
     // ---- An owner deletes the solution, and its file goes with it
     await owner.goto(solution);

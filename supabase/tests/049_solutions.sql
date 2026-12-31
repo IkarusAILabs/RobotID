@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(95);
+select plan(96);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -166,11 +166,24 @@ select is(jsonb_array_length(public.solution_workspace((select v from t where k 
 
 -- Images
 reset role;
+-- The database job runs without the image store, so a stand-in for its list of files is made here.
+-- Its access rules are tested in apps/web/e2e-integration/marketplace.spec.ts.
+do $$
+begin
+  create schema if not exists storage;
+  create table if not exists storage.objects (bucket_id text, name text, created_at timestamptz default now());
+exception when insufficient_privilege then
+  raise notice '049: no list of files here, two tests are skipped';
+end
+$$;
 do $$
 begin
   if pg_catalog.to_regclass('storage.objects') is not null then
-    execute $q$insert into storage.objects (bucket_id, name)
-      select 'marketplace-media', '00000000-0000-4000-8000-000000004951/' || repeat(c, 64) || '.png' from unnest(array['a', 'b']) c$q$;
+    execute $q$insert into storage.objects (bucket_id, name, created_at)
+      select 'marketplace-media', '00000000-0000-4000-8000-000000004951/' || repeat(c, 64) || '.png', now() - interval '2 days'
+        from unnest(array['a', 'b', 'c']) c
+      union all select 'marketplace-media', '00000000-0000-4000-8000-000000004951/' || repeat('e', 64) || '.png', now()$q$;
+    insert into t values ('store', null);
   end if;
 end
 $$;
@@ -189,6 +202,8 @@ select throws_ok($$select public.add_solution_image((select v from t where k = '
 select lives_ok($$select public.add_solution_image((select v from t where k = 'arm'), '00000000-0000-4000-8000-000000004951/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png', 'A white arm above a tray', true)$$, 'a contributor adds an image');
 select throws_ok($$select public.add_solution_image((select v from t where k = 'arm'), '00000000-0000-4000-8000-000000004951/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png', 'A white arm above a tray', true)$$, 'P0001', null,
   'not the same one twice');
+select case when exists (select 1 from t where k = 'store') then throws_ok($$select public.add_solution_image((select v from t where k = 'arm'), '00000000-0000-4000-8000-000000004951/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.png', 'A white arm above a tray', true)$$, 'P0002', null, 'a file that is not in the store is refused')
+  else skip('no list of files here', 1) end;
 select lives_ok($$select public.add_solution_image((select v from t where k = 'arm'), '00000000-0000-4000-8000-000000004951/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png', 'A white arm above a tray', true)$$, 'and a second one');
 select is((select string_agg((x ->> 'main') || substr(x ->> 'path', 38, 1), ',') from jsonb_array_elements(public.solution_workspace((select v from t where k = 'arm')) -> 'document' -> 'images') x), 'truea,falseb',
   'the first is the main image');
@@ -253,8 +268,9 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000004906', 'aal2');
 set local role authenticated;
 select throws_ok($$select public.solution_workspace((select v from t where k = 'arm'))$$, '42501', $m$not_authorised: you cannot do this for that company$m$,
   'neither can a staff admin');
-select is(public.admin_unused_media(), '{}'::text[],
-  'who sees only files that nothing uses, after a day');
+select case when exists (select 1 from t where k = 'store') then is((select array_agg(x order by x) from unnest(public.admin_unused_media()) x), array['00000000-0000-4000-8000-000000004951/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png', '00000000-0000-4000-8000-000000004951/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.png'],
+  'who sees the files that nothing has used for a day, not one in use or a new one')
+  else skip('no list of files here', 1) end;
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000004906', 'aal1');
 set local role authenticated;

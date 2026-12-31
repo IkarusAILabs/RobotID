@@ -511,8 +511,7 @@ begin
   end if;
   select coalesce(pg_catalog.array_agg(distinct x.code), '{}'::text[]) into v_terms
     from pg_catalog.unnest(p_terms) as x(code);
-  if pg_catalog.cardinality(v_terms) > 25
-     or (select count(*) from marketplace.taxonomy_terms t
+  if (select count(*) from marketplace.taxonomy_terms t
           where t.code = any (v_terms) and t.kind in ('industry', 'problem', 'robot_type'))
         <> pg_catalog.cardinality(v_terms) then
     raise exception 'invalid_terms: choose from the lists' using errcode = '22023';

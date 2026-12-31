@@ -31,7 +31,7 @@ export default async function CapabilitiesPage({
         Describe what the version you offer does today. If you cannot say something, choose that you do not disclose it.
         Readers will see that answer.
       </p>
-      <StudioForm action={saveCapabilities} submitLabel="Save the capabilities" testId="solution-capabilities">
+      <StudioForm key={s.revision} action={saveCapabilities} submitLabel="Save the capabilities" testId="solution-capabilities">
         <SolutionTarget company={company.id} solution={s.id} revision={s.revision} />
         {s.options
           .filter((o) => o.kind === "capability")

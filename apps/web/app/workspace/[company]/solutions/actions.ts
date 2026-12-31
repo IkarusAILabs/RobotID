@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { isUuid } from "../../../../lib/auth/cookies";
 import type { ActionResult } from "../../../../lib/auth/form-state";
 import { BAD_FORM, idOf, run } from "../../../../lib/marketplace/action";
-import { removeImageMetadata } from "../../../../lib/marketplace/image-metadata";
+import { IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, removeImageMetadata, type ImageRefusal } from "../../../../lib/marketplace/image-metadata";
 import { MEDIA_BUCKET } from "../../../../lib/marketplace/session";
 import {
   MAX_SPECIFICATIONS,
@@ -23,7 +23,11 @@ import type { AppSupabaseClient } from "../../../../lib/supabase/types";
  * in a form only say what is meant.
  */
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const REFUSED: Record<ImageRefusal, string> = {
+  rotated: "This photo is stored on its side. Open it, turn it the right way up, save it and choose it again.",
+  animated: "Moving pictures cannot be used here. Save one picture from it, or link to a video.",
+  damaged: "This image is damaged, or of a kind we cannot read. Save it again and choose the new file.",
+};
 
 function done(path: string, code: string): never {
   revalidatePath("/workspace", "layout");
@@ -124,7 +128,7 @@ export async function addImage(_previous: ActionResult, formData: FormData): Pro
   const errors: Record<string, string> = input.ok ? {} : { ...input.fieldErrors };
   const chosen = formData.get("file");
   let bytes: Uint8Array | null = null;
-  if (chosen instanceof File && chosen.size > MAX_IMAGE_BYTES) errors.file = "The image is over 5 MB. Save a smaller copy.";
+  if (chosen instanceof File && chosen.size > MAX_IMAGE_BYTES) errors.file = IMAGE_TOO_LARGE;
   else if (chosen instanceof File && chosen.size > 0) bytes = new Uint8Array(await chosen.arrayBuffer());
   const kind = bytes ? imageKind(bytes) : null;
   if (!kind && !errors.file) errors.file = "Choose a PNG, WebP or JPEG image.";
@@ -132,11 +136,7 @@ export async function addImage(_previous: ActionResult, formData: FormData): Pro
   if (bytes && kind) {
     const r = removeImageMetadata(bytes, kind);
     if (r.ok) clean = r.bytes;
-    else
-      errors.file =
-        r.reason === "rotated"
-          ? "This photo is stored on its side. Open it, turn it the right way up, save it and choose it again."
-          : "This image is damaged or incomplete. Save it again and choose the new file.";
+    else errors.file = REFUSED[r.reason];
   }
   if (!input.ok || !clean || !kind || Object.keys(errors).length > 0) return { status: "invalid", fieldErrors: errors };
 
@@ -146,12 +146,15 @@ export async function addImage(_previous: ActionResult, formData: FormData): Pro
     const upload = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: IMAGE_CONTENT_TYPE[kind], upsert: false });
     // A file that is already there is the same file.
     if (upload.error && !/already exists/i.test(upload.error.message)) return { error: { message: "image_not_stored" } };
-    return db.rpc("add_solution_image", {
+    const answer = await db.rpc("add_solution_image", {
       p_solution_id: t.solution,
       p_path: path,
       p_alt_text: input.value,
       p_rights_confirmed: true,
     });
+    // Do not keep a file that was refused. The store keeps it if another solution uses it.
+    if (answer.error) await removeFiles(db, [path]);
+    return answer;
   });
   if (!r.ok) return r.result;
   done(`${t.path}/images`, "added");

@@ -38,7 +38,8 @@ export default async function SpecificationsPage({
         else, give your own name and unit. Clear a row to remove it. Save to get more empty rows, up to {MAX_SPECIFICATIONS}{" "}
         in all.
       </p>
-      <StudioForm action={saveSpecifications} submitLabel="Save the specifications" testId="solution-specifications">
+      {/* The key starts the form again after a save: rows move up when one is cleared. */}
+      <StudioForm key={s.revision} action={saveSpecifications} submitLabel="Save the specifications" testId="solution-specifications">
         <SolutionTarget company={company.id} solution={s.id} revision={s.revision} />
         {Array.from({ length: count }, (_, i) => {
           const row = saved[i];

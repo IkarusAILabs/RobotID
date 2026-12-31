@@ -273,7 +273,7 @@ export function companyErrorMessage(error: unknown): string {
   const known: readonly [string, string][] = [
     ["mfa_required", "Use your authenticator app first, then try again."],
     ["not_authenticated", "Your session has ended. Sign in again."],
-    ["not_authorised", "You are not allowed to do that. Your role may have changed: reload the page."],
+    ["not_authorised", "That is not possible. Your role may have changed, or it has been deleted: reload the page."],
     ["company_invite_required", "Setting up a company is by invitation, and you have none left."],
     ["too_many_companies", "One person can own five companies."],
     ["too_many_invites", "Twenty invitations are open already. Withdraw one first."],
@@ -288,7 +288,7 @@ export function companyErrorMessage(error: unknown): string {
     ["image_not_stored", "The image could not be stored. Reload the page and try again."],
     ["image_exists", "The solution already has this image."],
     ["image_not_found", "That image is gone. Reload the page."],
-    ["stale", "Someone else changed this after you opened it. Copy what you wrote, reload the page and add it again."],
+    ["stale", "This was changed after you opened it. Copy what you wrote, reload the page and add it again."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

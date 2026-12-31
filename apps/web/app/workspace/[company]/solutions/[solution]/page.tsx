@@ -39,7 +39,7 @@ export default async function SolutionDetailsPage({
 
   return (
     <SolutionFrame ctx={ctx} page="" title="Details" done={typeof query.done === "string" ? DONE[query.done] : undefined}>
-      <StudioForm action={saveDetails} submitLabel="Save the details" testId="solution-details">
+      <StudioForm key={s.revision} action={saveDetails} submitLabel="Save the details" testId="solution-details">
         {target}
         <Texts document={s.document} group="about" />
         <SelectField
