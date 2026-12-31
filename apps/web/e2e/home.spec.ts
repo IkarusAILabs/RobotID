@@ -249,7 +249,7 @@ test("connections links from the universe and shows its empty state without a da
 test("universe shows the category guide and an empty state without a data source", async ({ page }) => {
   await page.goto("/universe");
   await expect(page.getByTestId("universe-empty")).toBeVisible();
-  await expect(page.getByTestId("universe-categories").getByRole("listitem")).toHaveCount(9);
+  await expect(page.getByTestId("universe-categories").getByRole("listitem")).toHaveCount(12);
   await page.getByRole("link", { name: "Security and military systems" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Security and military systems" })).toBeVisible();
   await expect(page.getByTestId("policy-2d")).toContainText("Shown in 2D by policy");
@@ -296,6 +296,11 @@ for (const [id, radio, part, title] of [
   ["field-robot", "Field robot", "guidance", "Guidance: finding the row"],
   ["floor-cleaner", "Floor cleaner", "sensors", "Sensors: mapping your home"],
   ["field-implement", "Towed implement", "cameras", "Cameras: telling crop from weed"],
+  ["underwater-vehicle", "Underwater vehicle", "link", "Link: cable or no cable"],
+  ["planetary-rover", "Planetary rover", "antenna", "Antenna: the long call home"],
+  ["free-flyer", "Free flyer", "propulsion", "Propulsion: moving without weight"],
+  ["capsule-robot", "In-body capsule", "control", "Control: who is steering"],
+  ["personal-transporter", "Personal transporter", "stop", "Stop: the rider's control"],
 ] as const) {
   test(`the ${id} model opens from a shared link, in 3D and 2D`, async ({ page }) => {
     await page.goto(`/explore?model=${id}&part=${part}`);

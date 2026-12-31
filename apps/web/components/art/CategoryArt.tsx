@@ -79,6 +79,32 @@ const ART: Record<CategoryCode, ReactNode> = {
       <ellipse cx="110" cy="66" rx="12" ry="3" />
     </>
   ),
+  space: (
+    <>
+      <circle cx="80" cy="46" r="20" />
+      <ellipse cx="80" cy="46" rx="38" ry="10" transform="rotate(-18 80 46)" stroke="#5fd0c2" />
+      <circle cx="34" cy="22" r="1.5" />
+      <circle cx="126" cy="70" r="1.5" />
+      <circle cx="122" cy="18" r="1.5" />
+    </>
+  ),
+  ocean: (
+    <>
+      <path d="M32 20 Q44 12 56 20 Q68 28 80 20 Q92 12 104 20 Q116 28 128 20" strokeOpacity="0.5" />
+      <rect x="50" y="42" width="54" height="22" rx="11" />
+      <path d="M50 53 L38 44 V62 Z" />
+      <circle cx="94" cy="53" r="4" stroke="#5fd0c2" />
+      <path d="M108 50 L124 44 M108 56 L124 62" stroke="#f2c77a" />
+    </>
+  ),
+  microrobots: (
+    <>
+      <path d="M30 28 Q80 12 130 28 M30 74 Q80 58 130 74" strokeOpacity="0.5" />
+      <rect x="58" y="34" width="44" height="20" rx="10" transform="rotate(-12 80 44)" />
+      <line x1="78" y1="34" x2="82" y2="54" />
+      <circle cx="96" cy="41" r="3" stroke="#5fd0c2" />
+    </>
+  ),
   research: (
     <>
       <path d="M70 20 V44 L54 76 Q52 84 60 84 H100 Q108 84 106 76 L90 44 V20" />

@@ -10,7 +10,12 @@ export type ModelId =
   | "drone"
   | "field-robot"
   | "floor-cleaner"
-  | "field-implement";
+  | "field-implement"
+  | "underwater-vehicle"
+  | "planetary-rover"
+  | "free-flyer"
+  | "capsule-robot"
+  | "personal-transporter";
 
 export interface ModelProps {
   /** State per part id; parts not listed are at rest. */

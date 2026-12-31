@@ -15,6 +15,11 @@ export const FIGURE_VIEWBOX: Record<ModelId, { w: number; h: number }> = {
   "field-robot": { w: 480, h: 360 },
   "floor-cleaner": { w: 480, h: 320 },
   "field-implement": { w: 560, h: 360 },
+  "underwater-vehicle": { w: 520, h: 340 },
+  "planetary-rover": { w: 520, h: 380 },
+  "free-flyer": { w: 480, h: 400 },
+  "capsule-robot": { w: 520, h: 360 },
+  "personal-transporter": { w: 440, h: 460 },
 };
 
 export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> = {
@@ -82,6 +87,41 @@ export const FIGURE_CALLOUTS: Record<ModelId, Record<string, [number, number]>> 
     wheels: [90, 290],
     cameras: [372, 168],
     units: [250, 262],
+  },
+  "underwater-vehicle": {
+    hull: [260, 112],
+    thrusters: [112, 160],
+    sensors: [424, 160],
+    lights: [368, 118],
+    link: [160, 56],
+  },
+  "planetary-rover": {
+    wheels: [380, 306],
+    body: [200, 196],
+    mast: [348, 60],
+    arm: [456, 206],
+    antenna: [120, 118],
+  },
+  "free-flyer": {
+    body: [240, 58],
+    propulsion: [240, 170],
+    cameras: [318, 112],
+    gripper: [86, 190],
+    screen: [334, 214],
+  },
+  "capsule-robot": {
+    shell: [290, 96],
+    camera: [410, 150],
+    drive: [212, 96],
+    chamber: [150, 150],
+    control: [440, 254],
+  },
+  "personal-transporter": {
+    seat: [150, 150],
+    wheels: [150, 390],
+    sensors: [312, 330],
+    screen: [300, 176],
+    stop: [236, 222],
   },
 };
 
@@ -638,6 +678,181 @@ export function FieldImplementFigure({ selected = null, className }: { selected?
   );
 }
 
+export function UnderwaterVehicleFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 520 340" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="312" x2="510" y2="312" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "hull")}>
+        {[180, 330].map((x) => (
+          <rect key={x} x={x} y="200" width="16" height="112" fill={GRAPHITE} />
+        ))}
+        <rect x="100" y="100" width="330" height="120" rx="60" fill={SHELL} />
+        <rect x="190" y="100" width="14" height="120" fill="#3d6fae" />
+        <rect x="320" y="100" width="14" height="120" fill="#3d6fae" />
+      </g>
+      <g style={hl(selected, "thrusters")}>
+        <rect x="96" y="120" width="34" height="80" rx="10" fill={GRAPHITE} />
+        <rect x="106" y="128" width="14" height="64" rx="7" fill="#3d6fae" />
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <path d="M378 104 Q434 110 434 160 Q434 210 378 216 Q398 160 378 104 Z" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+        <rect x="340" y="218" width="56" height="16" rx="4" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "lights")}>
+        <rect x="346" y="108" width="40" height="20" rx="6" fill={GRAPHITE} />
+        <rect x="384" y="111" width="6" height="14" rx="3" fill={AMBER} />
+      </g>
+      <g style={hl(selected, "link")}>
+        <line x1="160" y1="102" x2="160" y2="62" stroke={GRAPHITE} strokeWidth="5" />
+        <circle cx="160" cy="56" r="7" fill={TEAL} />
+        <rect x="216" y="86" width="24" height="16" rx="4" fill={GRAPHITE} />
+      </g>
+    </svg>
+  );
+}
+
+export function PlanetaryRoverFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 520 380" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="352" x2="510" y2="352" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "wheels")}>
+        {[150, 370].map((x) => (
+          <g key={x}>
+            <line x1={x} y1="306" x2={x < 260 ? 200 : 320} y2="240" stroke={GRAPHITE} strokeWidth="10" />
+            <circle cx={x} cy="306" r="40" fill="none" stroke={GRAPHITE} strokeWidth="12" />
+            <path d={`M${x - 36} 306 H${x + 36} M${x} 270 V342`} stroke={JOINT} strokeWidth="6" />
+          </g>
+        ))}
+      </g>
+      <g style={hl(selected, "body")}>
+        <rect x="110" y="196" width="300" height="60" rx="12" fill={SHELL} />
+        <rect x="130" y="190" width="70" height="7" fill="#3d6fae" />
+        <rect x="210" y="190" width="70" height="7" fill="#3d6fae" />
+      </g>
+      <g style={hl(selected, "mast")}>
+        <rect x="342" y="84" width="12" height="112" fill={GRAPHITE} />
+        <rect x="322" y="46" width="60" height="38" rx="8" fill={SHELL} stroke={SHELL_SHADE} />
+        <circle cx="368" cy="65" r="9" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+      </g>
+      <g style={hl(selected, "arm")}>
+        <path d="M410 218 L456 192 L470 270" fill="none" stroke="#3d6fae" strokeWidth="12" strokeLinejoin="round" />
+        <circle cx="456" cy="194" r="9" fill={JOINT} />
+        <rect x="452" y="266" width="36" height="24" rx="6" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "antenna")}>
+        <line x1="134" y1="190" x2="134" y2="146" stroke={GRAPHITE} strokeWidth="6" />
+        <path d="M94 142 Q112 108 158 116 Z" fill={SHELL} stroke={SHELL_SHADE} />
+        <circle cx="112" cy="106" r="5" fill={TEAL} />
+      </g>
+    </svg>
+  );
+}
+
+export function FreeFlyerFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 480 400" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <g style={hl(selected, "body")}>
+        <rect x="170" y="352" width="140" height="22" rx="8" fill={GRAPHITE} />
+        <circle cx="240" cy="180" r="118" fill={SHELL} />
+        <circle cx="240" cy="180" r="118" fill="none" stroke="#3d6fae" strokeWidth="16" />
+      </g>
+      <g style={hl(selected, "propulsion")}>
+        <circle cx="240" cy="180" r="44" fill={GRAPHITE} />
+        {[218, 236, 254].map((x) => (
+          <rect key={x} x={x} y="152" width="8" height="56" rx="3" fill={JOINT} />
+        ))}
+      </g>
+      <g style={hl(selected, "cameras")}>
+        <rect x="300" y="96" width="34" height="34" rx="10" fill={GRAPHITE} />
+        <circle cx="318" cy="112" r="9" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+      </g>
+      <g style={hl(selected, "gripper")}>
+        <rect x="92" y="184" width="34" height="14" fill={JOINT} />
+        <path d="M94 180 H58 M94 202 H58" stroke="#3d6fae" strokeWidth="9" strokeLinecap="round" />
+      </g>
+      <g style={hl(selected, "screen")}>
+        <rect x="318" y="192" width="30" height="50" rx="6" fill={GRAPHITE} />
+        <rect x="328" y="200" width="6" height="34" rx="3" fill={TEAL} />
+      </g>
+    </svg>
+  );
+}
+
+export function CapsuleRobotFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 520 360" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="332" x2="510" y2="332" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "shell")}>
+        <rect x="256" y="200" width="14" height="124" fill={GRAPHITE} />
+        <rect x="206" y="320" width="114" height="12" rx="6" fill={GRAPHITE} />
+        <path d="M180 90 H340 V210 H180 A60 60 0 0 1 180 90 Z" fill={SHELL} />
+      </g>
+      <g style={hl(selected, "camera")}>
+        <path d="M340 90 A60 60 0 0 1 340 210 Z" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+        <circle cx="390" cy="150" r="10" fill={GRAPHITE} />
+        <circle cx="378" cy="118" r="5" fill={AMBER} />
+        <circle cx="378" cy="182" r="5" fill={AMBER} />
+      </g>
+      <g style={hl(selected, "drive")}>
+        <rect x="200" y="86" width="26" height="128" rx="4" fill="#3d6fae" />
+      </g>
+      <g style={hl(selected, "chamber")}>
+        <path d="M194 90 V210 H180 A60 60 0 0 1 180 90 Z" fill={GRAPHITE} />
+        <circle cx="150" cy="150" r="9" fill={TEAL} />
+      </g>
+      <g style={hl(selected, "control")}>
+        <rect x="380" y="282" width="80" height="50" fill={GRAPHITE} />
+        <rect x="360" y="268" width="120" height="18" rx="7" fill={SHELL} />
+        <rect x="372" y="264" width="42" height="5" rx="2" fill={BLUE} />
+        <line x1="440" y1="268" x2="440" y2="250" stroke={GRAPHITE} strokeWidth="6" />
+        <circle cx="440" cy="244" r="10" fill="#3d6fae" />
+      </g>
+    </svg>
+  );
+}
+
+export function PersonalTransporterFigure({ selected = null, className }: { selected?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 440 460" className={className} aria-hidden="true" focusable="false">
+      <defs>{GLOW_FILTER}</defs>
+      <line x1="10" y1="432" x2="430" y2="432" stroke={TEAL} strokeOpacity="0.3" />
+      <g style={hl(selected, "seat")}>
+        <rect x="112" y="308" width="200" height="54" rx="16" fill={SHELL} />
+        <rect x="186" y="272" width="36" height="38" fill={GRAPHITE} />
+        <rect x="124" y="240" width="172" height="34" rx="14" fill="#3d6fae" />
+        <rect x="106" y="80" width="34" height="180" rx="14" fill="#3d6fae" transform="rotate(-6 123 170)" />
+        <rect x="136" y="198" width="136" height="14" rx="6" fill={GRAPHITE} />
+        <path d="M306 350 L336 394 H396" fill="none" stroke={GRAPHITE} strokeWidth="10" />
+      </g>
+      <g style={hl(selected, "wheels")}>
+        <circle cx="150" cy="380" r="52" fill={JOINT} />
+        <circle cx="150" cy="380" r="22" fill={GRAPHITE} />
+        <circle cx="292" cy="400" r="32" fill={JOINT} />
+        <circle cx="292" cy="400" r="14" fill={GRAPHITE} />
+      </g>
+      <g style={hl(selected, "sensors")}>
+        <rect x="306" y="318" width="10" height="26" rx="4" fill="#05080e" stroke={BLUE} strokeWidth="2" />
+        <line x1="104" y1="90" x2="104" y2="46" stroke={GRAPHITE} strokeWidth="5" />
+        <rect x="86" y="30" width="36" height="18" rx="6" fill={GRAPHITE} />
+        <rect x="86" y="37" width="36" height="4" fill={BLUE} />
+      </g>
+      <g style={hl(selected, "screen")}>
+        <line x1="266" y1="200" x2="272" y2="172" stroke={GRAPHITE} strokeWidth="5" />
+        <rect x="256" y="126" width="16" height="52" rx="5" fill={GRAPHITE} transform="rotate(14 264 152)" />
+        <rect x="254" y="132" width="5" height="40" rx="2" fill={TEAL} transform="rotate(14 264 152)" />
+      </g>
+      <g style={hl(selected, "stop")}>
+        <rect x="206" y="190" width="30" height="8" rx="3" fill={SHELL} />
+        <rect x="211" y="178" width="20" height="13" rx="5" fill={AMBER} />
+      </g>
+    </svg>
+  );
+}
+
 export function ModelFigure({
   model,
   selected,
@@ -667,5 +882,15 @@ export function ModelFigure({
       return <FloorCleanerFigure {...props} />;
     case "field-implement":
       return <FieldImplementFigure {...props} />;
+    case "underwater-vehicle":
+      return <UnderwaterVehicleFigure {...props} />;
+    case "planetary-rover":
+      return <PlanetaryRoverFigure {...props} />;
+    case "free-flyer":
+      return <FreeFlyerFigure {...props} />;
+    case "capsule-robot":
+      return <CapsuleRobotFigure {...props} />;
+    case "personal-transporter":
+      return <PersonalTransporterFigure {...props} />;
   }
 }
