@@ -132,7 +132,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: diff
-        name: Pull requests touching data, sign-in, learning or the integration tests
+        name: Pull requests touching data, sign-in, learning, the catalogue pages or the integration tests
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
@@ -142,7 +142,7 @@ jobs:
           fi
           changed=$(git diff --name-only "$BASE"...HEAD)
           echo "$changed"
-          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|studio|profile|privacy)/|app/(auth|case-studies|profile|studio|academy|journey|corrections|observatory)/|playwright\.integration)|\.github/workflows/ci\.yml)'
+          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|studio|profile|privacy|universe)/|components/(universe|studio)/|app/(auth|case-studies|profile|studio|academy|journey|corrections|observatory|universe)/|app/page\.tsx|playwright\.integration)|\.github/workflows/ci\.yml)'
           if echo "$changed" | grep -Eq "$pattern"; then echo "backend=true"; else echo "backend=false"; fi >> "$GITHUB_OUTPUT"
 
   integration:

@@ -172,21 +172,24 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   await expectNoAxeViolations(reader);
 
   await reader.goto("/universe");
-  await expect(reader.getByRole("link", { name })).toBeVisible();
+  // A robot published just now is also under New robots, so the list is checked on its own.
+  await expect(reader.getByTestId("new-robots").getByRole("link", { name })).toBeVisible();
+  const listed = reader.getByRole("list", { name: "Published evidence profiles" }).getByRole("link", { name });
+  await expect(listed).toBeVisible();
   // CAT-01/CAT-02: search by maker, filter state kept in the URL, an honest empty result.
   const filters = reader.getByTestId("universe-filters");
-  await filters.getByLabel("Search by name or maker").fill("Test Maker");
-  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await filters.getByLabel("Search by name, maker or kind").fill("Test Maker");
+  await expect(listed).toBeVisible();
   await expect(reader).toHaveURL(/q=Test\+Maker/);
   await filters.getByLabel("Deployment status").selectOption("commercially_available");
-  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await expect(listed).toBeVisible();
   await reader.reload();
   await expect(filters.getByLabel("Deployment status")).toHaveValue("commercially_available");
-  await expect(filters.getByLabel("Search by name or maker")).toHaveValue("Test Maker");
-  await filters.getByLabel("Search by name or maker").fill("zz no such robot");
+  await expect(filters.getByLabel("Search by name, maker or kind")).toHaveValue("Test Maker");
+  await filters.getByLabel("Search by name, maker or kind").fill("zz no such robot");
   await expect(reader.getByTestId("universe-no-match")).toBeVisible();
   await filters.getByRole("button", { name: "Clear search and filters" }).click();
-  await expect(reader.getByRole("link", { name })).toBeVisible();
+  await expect(listed).toBeVisible();
   await expectNoAxeViolations(reader);
   // CAT-06: one published robot is not enough to compare; the profile links to Compare.
   await reader.goto(`/universe/${slug}`);
