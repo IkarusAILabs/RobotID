@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useMemo, useState, type ChangeEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { EvidenceClassChip, LastVerified, MaturityLabel } from "@platform/ui";
-import { claimValueText } from "../../lib/profile/format";
+import { DISPUTED_LABEL, claimValueText } from "../../lib/profile/format";
 import type { ProfileSnapshot } from "../../lib/profile/snapshot";
 import {
   buildRows,
@@ -183,11 +183,9 @@ export function CompareBody({
                             <ul className="grid gap-2">
                               {cell.claims.map((c) => (
                                 <li key={c.id}>
+                                  {c.disputed ? <span className="font-semibold">{DISPUTED_LABEL}: </span> : null}
                                   <span>{claimValueText(c)}</span>{" "}
                                   <EvidenceClassChip evidenceClass={c.evidenceClass} />
-                                  {c.disputed ? (
-                                    <span className="font-semibold"> Disputed</span>
-                                  ) : null}
                                 </li>
                               ))}
                             </ul>

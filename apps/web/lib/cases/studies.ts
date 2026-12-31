@@ -108,7 +108,8 @@ function parseEvidence(raw: unknown): CaseEvidence[] {
     const parsed = EvidenceSchema.safeParse(entry);
     // parseClaim drops a claim that has no source, so none is shown here either.
     const claim = parsed.success ? parseClaim(parsed.data.claim) : null;
-    if (!parsed.success || !claim) return [];
+    // A disputed allegation is not evidence for a lesson.
+    if (!parsed.success || !claim || claim.disputed) return [];
     const { stage_id, note, profile_slug, profile_name } = parsed.data;
     return [
       {

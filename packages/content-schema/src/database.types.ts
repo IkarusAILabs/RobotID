@@ -399,6 +399,9 @@ isOneToOne: false
 "studio_save_entity":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string
                            },
+"studio_set_claim_disputed":
+{ Args: { "p_claim_id": string,"p_disputed": boolean,"p_note"?: string }; Returns: undefined
+                           },
 "studio_set_claim_retired":
 { Args: { "p_claim_id": string,"p_reason"?: string,"p_retired": boolean }; Returns: undefined
                            },

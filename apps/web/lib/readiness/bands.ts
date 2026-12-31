@@ -74,6 +74,7 @@ export interface ExerciseItem {
 /**
  * Published robots with a clear band, by name, each with up to three use-related claims. A robot whose
  * page opens with a content note is left out: the question would show its quotes without the note.
+ * So is a disputed allegation, which readers see only beside what the other side says.
  */
 export function buildExerciseItems(profiles: readonly ProfileSnapshot[]): ExerciseItem[] {
   const items: ExerciseItem[] = [];
@@ -81,7 +82,7 @@ export function buildExerciseItems(profiles: readonly ProfileSnapshot[]): Exerci
     const band = deploymentBand(p.deploymentStatusCode);
     if (!band || p.maturity === "speculative" || p.contentNote) continue;
     const evidence = p.claims
-      .filter((c) => USE_PROPERTIES.includes(c.property))
+      .filter((c) => USE_PROPERTIES.includes(c.property) && !c.disputed)
       .sort((a, b) => USE_PROPERTIES.indexOf(a.property) - USE_PROPERTIES.indexOf(b.property))
       .slice(0, 3)
       .map((c): ExerciseEvidence => {

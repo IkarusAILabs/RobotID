@@ -7,3 +7,6 @@
 export function claimValueText(c: { value: string; unit: string | null }): string {
   return c.unit && !c.value.includes(c.unit) ? `${c.value} ${c.unit}` : c.value;
 }
+
+/** The label on a claim that someone contests (EVD-07). An allegation never reads as a fact. */
+export const DISPUTED_LABEL = "Allegation, disputed";

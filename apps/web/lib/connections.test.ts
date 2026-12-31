@@ -72,6 +72,10 @@ describe("connections", () => {
     });
   });
 
+  it("leaves out a disputed allegation (EVD-07)", () => {
+    expect(buildConnections([profile("go2", "Go2", [claim({ disputed: true })])]).total).toBe(0);
+  });
+
   it("leaves out claims with no source, no class or no status", () => {
     const data = buildConnections([
       profile("x", "X", [claim({ references: [] }), claim({ capabilityStatus: null })]),

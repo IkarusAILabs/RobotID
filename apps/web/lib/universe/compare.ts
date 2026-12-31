@@ -1,6 +1,6 @@
 import { autonomyText } from "../profile/autonomy";
 import { findConflicts } from "../profile/conflicts";
-import { claimValueText } from "../profile/format";
+import { DISPUTED_LABEL, claimValueText } from "../profile/format";
 import type { ProfileClaim, ProfileSnapshot } from "../profile/snapshot";
 import { propertyLabel, PROPERTY_OPTIONS } from "../profile/properties";
 import { isSafetyStandardClaim } from "../profile/safety-standards";
@@ -125,7 +125,7 @@ export function buildRows(columns: readonly Column[]): Row[] {
         // are different facts and must not hide under "differences only".
         return {
           text: claims
-            .map((c) => `${claimValueText(c)} [${c.evidenceClass}]`)
+            .map((c) => `${c.disputed ? `${DISPUTED_LABEL}: ` : ""}${claimValueText(c)} [${c.evidenceClass}]`)
             .sort()
             .join(" | "),
           claims,

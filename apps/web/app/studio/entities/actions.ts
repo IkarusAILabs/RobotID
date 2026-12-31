@@ -534,6 +534,33 @@ export async function setClaimRetired(_previous: ActionResult, formData: FormDat
   redirect(entityPage(id, retire ? "claim-retired" : "claim-kept"));
 }
 
+/** Marks a claim as a disputed allegation with the other side's answer, or removes the mark (EVD-07). */
+export async function setClaimDisputed(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = text(formData, "entityId");
+  const claimId = text(formData, "claimId");
+  if (!UUID_PATTERN.test(id) || !UUID_PATTERN.test(claimId)) {
+    return { status: "error", message: "The claim could not be found. Reload the page." };
+  }
+  const disputed = text(formData, "disputed") === "yes";
+  const note = text(formData, "note");
+  if (disputed && (note.length < 20 || note.length > 500)) {
+    return {
+      status: "invalid",
+      fieldErrors: { [`dispute-note-${claimId}`]: "Say who disputes it and what they say, in 20 to 500 characters." },
+    };
+  }
+  const supabase = await supabaseOrNull();
+  if (!supabase) return SESSION_ENDED;
+  const { error } = await supabase.rpc("studio_set_claim_disputed", {
+    p_claim_id: claimId,
+    p_disputed: disputed,
+    ...(disputed ? { p_note: note } : {}),
+  });
+  if (error) return { status: "error", message: studioErrorMessage(error) };
+  revalidatePath(entityPage(id));
+  redirect(entityPage(id, disputed ? "claim-disputed" : "claim-undisputed"));
+}
+
 /** Records that a published claim was re-checked against its source (profile reopened). */
 export async function reverifyClaim(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = text(formData, "entityId");

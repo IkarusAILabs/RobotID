@@ -20,6 +20,12 @@ export function ExternalReviews({ gate }: { gate: StudioEntity["gate"] }) {
             ? "Recorded for this version."
             : "Needed before this version can be approved. Any change to the profile makes a new version, which needs its own review."}
       </p>
+      {gate.disputed_claims.length > 0 ? (
+        <p className="mt-1 max-w-prose text-sm" data-testid="external-disputed">
+          {gate.disputed_claims.length === 1 ? "A claim is" : `${gate.disputed_claims.length} claims are`} marked as a disputed
+          allegation, so this review cannot be dropped. Ask someone who can judge the legal risk, such as a media lawyer.
+        </p>
+      ) : null}
       {gate.external_reviews.length > 0 ? (
         <ul className="mt-2 list-disc pl-6">
           {gate.external_reviews.map((r) => (
