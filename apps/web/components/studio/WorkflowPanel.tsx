@@ -69,7 +69,7 @@ export function WorkflowPanel({
   const canLoosen = e.created_by_me !== true && grants.some((g) => g.role === "senior_editor" || g.role === "admin");
   const others = [
     canReturn && next.code !== "changed" && next.code !== "external_failed" ? <ReturnToDraft key="return" entityId={e.id} /> : null,
-    !closed && (!data.gate.requires_external || canLoosen) ? (
+    !closed && data.gate.disputed_claims.length === 0 && (!data.gate.requires_external || canLoosen) ? (
       <ExternalRequirement key="external" entityId={e.id} required={data.gate.requires_external} />
     ) : null,
     e.status !== "withdrawn" && addable.length > 0 ? <ChangePolicyFlag key="flag-add" entity={e} codes={addable} set /> : null,

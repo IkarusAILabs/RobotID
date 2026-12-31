@@ -14,7 +14,7 @@ describe("safety standard statements", () => {
   it("say who stands behind them", () => {
     expect(safetyStatementSource({ evidenceClass: "MD", disputed: false })).toMatch(/^Stated by the maker/);
     expect(safetyStatementSource({ evidenceClass: "IV", disputed: false })).toMatch(/independent of the maker/);
-    expect(safetyStatementSource({ evidenceClass: "IV", disputed: true })).toMatch(/^Sources disagree/);
+    expect(safetyStatementSource({ evidenceClass: "IV", disputed: true })).toMatch(/^This is an allegation that someone disputes/);
     expect(new Set(CLASSES.map((c) => safetyStatementSource({ evidenceClass: c, disputed: false }))).size).toBe(5);
   });
 

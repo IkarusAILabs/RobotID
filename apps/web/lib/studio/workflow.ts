@@ -498,6 +498,8 @@ export const CLAIM_RESULTS: ReadonlySet<string> = new Set([
   "claim-retired",
   "claim-kept",
   "claim-reverified",
+  "claim-disputed",
+  "claim-undisputed",
   "capability-linked",
   "quote-added",
 ]);

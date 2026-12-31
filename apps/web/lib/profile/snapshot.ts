@@ -90,7 +90,10 @@ export interface ProfileClaim {
   evidenceClass: EvidenceClass;
   confidence: "high" | "medium" | "low" | null;
   unverified: boolean;
+  /** An allegation someone contests (EVD-07). Always shown with DISPUTED_LABEL, never as a fact. */
   disputed: boolean;
+  /** For a disputed claim: who disputes it and what they say. */
+  disputeNote?: string | null;
   inference: boolean;
   lastVerified: string | null;
   /** When the claim is next due for re-verification (POL-14), from the snapshot. */
@@ -176,6 +179,9 @@ export function parseClaim(raw: unknown): ProfileClaim | null {
     confidence,
     unverified: Boolean(c.data.show_unverified_label) || confidence === "low" || c.data.evidence_class === "UC",
     disputed: Boolean(c.data.is_allegation_disputed),
+    ...(c.data.is_allegation_disputed && typeof c.data.qualifiers_json?.dispute_note === "string"
+      ? { disputeNote: c.data.qualifiers_json.dispute_note }
+      : {}),
     inference: Boolean(c.data.inference),
     lastVerified: isoDay(c.data.last_verified_at),
     reverifyDue: isoDay(c.data.reverify_due_at),

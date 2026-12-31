@@ -72,6 +72,8 @@ describe("scored case studies", () => {
       expect.objectContaining({ href: "/universe/sample-arm#claim-c1", property: "Payload", value: "10 kg", evidenceClass: "MD" }),
     ]);
     expect(parseCaseStudy({ ...raw, evidence: [{ ...link, claim: { ...claim, references: [] } }] })?.evidence).toEqual([]);
+    // A disputed allegation is not evidence for a lesson (EVD-07).
+    expect(parseCaseStudy({ ...raw, evidence: [{ ...link, claim: { ...claim, is_allegation_disputed: true } }] })?.evidence).toEqual([]);
   });
 
   it("puts scores into words", () => {

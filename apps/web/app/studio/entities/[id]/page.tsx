@@ -15,6 +15,7 @@ import { requireStudio } from "../../../../lib/auth/studio";
 import { parseCapabilityClasses, parseCapabilityLinks, type CapabilityClass } from "../../../../lib/studio/capabilities";
 import { autonomyText, contextName, type AutonomyAssessment } from "../../../../lib/profile/autonomy";
 import { parseAutonomy } from "../../../../lib/profile/autonomy-parse";
+import { DISPUTED_LABEL } from "../../../../lib/profile/format";
 import { PROPERTY_OPTIONS, propertyLabel } from "../../../../lib/profile/properties";
 import { WORK_TASK_GROUPS, workTaskGroupName } from "../../../../lib/readiness/work";
 import {
@@ -58,6 +59,7 @@ import {
   deleteAutonomy,
   saveAutonomy,
   savePlacement,
+  setClaimDisputed,
   setClaimRetired,
   reverifyClaim,
 } from "../actions";
@@ -98,6 +100,10 @@ const DONE: Record<string, string> = {
   "claim-retired": "Claim retired from the next version. Readers still see it in the published version until then.",
   "claim-reverified": "Claim re-verified. Readers see the new date when the next version is reviewed and published.",
   "claim-kept": "Claim kept in the next version.",
+  "claim-disputed":
+    "Claim marked as a disputed allegation. The profile now needs a signed review by someone outside the team before it can be approved.",
+  "claim-undisputed":
+    "Disputed mark removed. The external review stays required until a senior editor drops it, with a reason, at the top of this page.",
   "model-dropped": "Draft 3D model dropped. The profile can be published without it.",
   withdrawn: "Withdrawn. The profile is no longer on the public site, and the withdrawal is in the public corrections log.",
   published: "Published. The public profile is live.",
@@ -267,6 +273,9 @@ export default async function EntityWorkspace({
               entityId={e.id}
               sources={sources}
               locked={locked}
+              disputed={data.gate.disputed_claims.includes(c.id)}
+              disputable={e.status === "draft"}
+              canClearDispute={canWithdraw}
               capabilityClasses={capabilityClasses}
               capabilityClass={capabilityLinks[c.id] ?? null}
             />
@@ -422,6 +431,9 @@ function ClaimCard({
   entityId,
   sources,
   locked,
+  disputed,
+  disputable,
+  canClearDispute,
   capabilityClasses,
   capabilityClass,
 }: {
@@ -429,6 +441,10 @@ function ClaimCard({
   entityId: string;
   sources: StudioSource[];
   locked: boolean;
+  disputed: boolean;
+  /** The mark changes the version, so it changes only while the profile is a draft. */
+  disputable: boolean;
+  canClearDispute: boolean;
   capabilityClasses: CapabilityClass[];
   capabilityClass: string | null;
 }) {
@@ -460,6 +476,15 @@ function ClaimCard({
           <span data-testid="claim-task-group">Kind of work: {workTaskGroupName(claim.qualifiers_json.task_group)}</span>
         ) : null}
       </p>
+
+      {disputed ? (
+        <p className="mb-2 max-w-prose" data-testid="claim-disputed">
+          <strong>{DISPUTED_LABEL}.</strong>{" "}
+          {typeof claim.qualifiers_json?.dispute_note === "string"
+            ? `Readers also see: ${claim.qualifiers_json.dispute_note}`
+            : "It has no note yet. Write what the other side says."}
+        </p>
+      ) : null}
 
       {claim.property === "capability" ? (
         <CapabilityClassControl
@@ -562,6 +587,10 @@ function ClaimCard({
         )
       ) : null}
 
+      {disputable && claim.rank !== "deprecated" && claim.status !== "superseded" ? (
+        <DisputeControl claim={claim} entityId={entityId} disputed={disputed} canClear={canClearDispute} />
+      ) : null}
+
       {editable ? (
         <details className="mt-2">
           <summary className="cursor-pointer font-medium">Delete this claim</summary>
@@ -573,6 +602,57 @@ function ClaimCard({
         </details>
       ) : null}
     </li>
+  );
+}
+
+/** EVD-07: an allegation that someone contests is published with that label and their answer. */
+function DisputeControl({
+  claim,
+  entityId,
+  disputed,
+  canClear,
+}: {
+  claim: StudioClaim;
+  entityId: string;
+  disputed: boolean;
+  canClear: boolean;
+}) {
+  const note = claim.qualifiers_json?.dispute_note;
+  return (
+    <>
+      <details className="mt-2" data-testid="dispute-claim">
+        <summary className="cursor-pointer font-medium">
+          {disputed ? "Change what the other side says" : "Mark as a disputed allegation"}
+        </summary>
+        <StudioForm action={setClaimDisputed} submitLabel={disputed ? "Save" : "Mark as disputed"}
+          submitClassName={secondaryButton} className="mt-2 max-w-2xl">
+          <input type="hidden" name="entityId" value={entityId} />
+          <input type="hidden" name="claimId" value={claim.id} />
+          <input type="hidden" name="disputed" value="yes" />
+          <p className="mb-2 text-sm">
+            For a claim that accuses someone or that someone contests. Readers see “{DISPUTED_LABEL}” above it. The profile
+            then needs a signed review by someone outside the team, such as a media lawyer, before it can be approved.
+          </p>
+          <TextArea id={`dispute-note-${claim.id}`} name="note" rows={3} label="Who disputes it, and what they say"
+            defaultValue={typeof note === "string" ? note : ""}
+            hint="Readers see this. If you asked and got no answer, say so and when. Name companies or roles, never private individuals. 20 to 500 characters." />
+        </StudioForm>
+      </details>
+      {disputed && canClear ? (
+        <details className="mt-2" data-testid="undispute-claim">
+          <summary className="cursor-pointer font-medium">Remove the disputed mark</summary>
+          <StudioForm action={setClaimDisputed} submitLabel="Remove the mark" submitClassName={secondaryButton} className="mt-2 max-w-2xl">
+            <input type="hidden" name="entityId" value={entityId} />
+            <input type="hidden" name="claimId" value={claim.id} />
+            <input type="hidden" name="disputed" value="no" />
+            <p className="text-sm">
+              Only when nobody contests the claim any more, or the mark was a mistake. Someone other than the claim&apos;s
+              writer must do this, and the claim is reviewed again.
+            </p>
+          </StudioForm>
+        </details>
+      ) : null}
+    </>
   );
 }
 

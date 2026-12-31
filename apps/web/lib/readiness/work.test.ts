@@ -34,6 +34,15 @@ describe("kinds of work", () => {
     expect(p.claims[0]?.taskGroup).toBe("manufacturing");
   });
 
+  it("leaves out a disputed allegation (EVD-07)", () => {
+    const groups = summariseWork([
+      robot("a", "pilot", [{ ...tagged("a1", "manufacturing"), is_allegation_disputed: true }]),
+    ]);
+    const factory = groups.find((g) => g.code === "manufacturing");
+    expect(factory?.evidence).toEqual([]);
+    expect(factory?.furthest).toBeNull();
+  });
+
   it("counts robots per band in each kind of work and keeps the furthest band", () => {
     const groups = summariseWork([
       robot("a", "commercially_available", [tagged("a1", "warehousing_logistics"), tagged("a2", "warehousing_logistics")]),

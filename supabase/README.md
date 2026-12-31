@@ -380,6 +380,16 @@ Migration `20261224000001_reverification_schedule.sql` (no new tables):
 - Not yet: the daily `ops.flag_due_for_reverification` job and source re-fetching (design §13); the queue is computed when it is opened. Concepts are not in the queue (no D&N concepts exist yet).
 - Tests: `tests/023_reverification_schedule.sql` (22 assertions); the Studio integration test checks the dashboard loads the queue.
 
+## Disputed claims (EVD-07)
+
+Migration `20270123000001_disputed_claims.sql` (no new tables: `content.claims.is_allegation_disputed` existed, and nothing in the Studio could set it):
+- `public.studio_set_claim_disputed(p_claim_id, p_disputed, p_note)`: any editor marks a claim of a draft profile, with who disputes it and what they say (20 to 500 characters, published). The note is `qualifiers_json ->> 'dispute_note'`. An unpublished claim goes back for review.
+- Marking also sets the `external_review_required` flag. `editorial.external_review_state` requires the review for as long as a claim of the next version is marked, even if the flag is dropped, and returns `disputed_claims`.
+- Removing the mark needs a senior editor who did not write the claim. The flag stays until it is dropped with a reason.
+- Readers see "Allegation, disputed" on the profile and in Compare. Lessons, the readiness pages, the daily question and Connections leave the claim out, because they show claims without the other side's answer.
+- The rules are a first version: the allegations procedure (POL-13) and its legal sign-off (EXT-11) are open.
+- Tests: `tests/043_disputed_claims.sql` (21 assertions); the import integration test marks, reviews and publishes one.
+
 ## Seed data
 
 ### Test accounts (local and CI only)

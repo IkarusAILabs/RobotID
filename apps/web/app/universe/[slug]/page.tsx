@@ -11,6 +11,7 @@ import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
 import { loadProfile } from "../../../lib/profile/load";
 import { cardAlt, cardPath, shareCard } from "../../../lib/profile/share-card";
+import { DISPUTED_LABEL } from "../../../lib/profile/format";
 import { claimValueText, evidenceMix, type ProfileSnapshot } from "../../../lib/profile/snapshot";
 import { ModelFigure } from "../../../components/art/ModelFigures";
 import { CorrectionsList } from "../../../components/CorrectionsList";
@@ -119,13 +120,28 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
         <div key={c.id} id={`claim-${c.id}`} className="scroll-mt-24 rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
           <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
           <dd>
+            {c.disputed ? (
+              <p className="mb-1 font-semibold" data-testid="claim-disputed">
+                <Link href="/methods#confidence">{DISPUTED_LABEL}</Link>
+              </p>
+            ) : null}
             <p className="mb-2 text-xl">{claimValueText(c)}</p>
+            {c.disputed ? (
+              <p className="mb-2 max-w-prose" data-testid="claim-dispute-note">
+                {c.disputeNote ? (
+                  <>
+                    <strong>The other side:</strong> {c.disputeNote}
+                  </>
+                ) : (
+                  "Someone contests this. We have not established whether it is true."
+                )}
+              </p>
+            ) : null}
             {sources}
             <p className="mb-2 flex flex-wrap items-center gap-3 text-sm">
               <EvidenceClassChip evidenceClass={c.evidenceClass} showName />
               {c.confidence ? <span>Confidence: {c.confidence}</span> : null}
               {c.unverified && c.evidenceClass !== "UC" ? <span className="font-semibold">Unverified</span> : null}
-              {c.disputed ? <span className="font-semibold">Disputed</span> : null}
               {c.inference ? <span>Editorial inference</span> : null}
               {c.capabilityStatus ? <span>{STATUS_LABEL[c.capabilityStatus]}</span> : null}
               {c.capabilityClass ? (

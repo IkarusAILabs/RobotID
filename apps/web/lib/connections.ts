@@ -39,7 +39,7 @@ export function buildConnections(profiles: readonly ProfileSnapshot[]): Connecti
   let total = 0;
   for (const p of profiles) {
     for (const c of p.claims) {
-      if (c.property !== "capability" || !c.capabilityClass || !c.capabilityStatus) continue;
+      if (c.property !== "capability" || !c.capabilityClass || !c.capabilityStatus || c.disputed) continue;
       const ref = c.references[0];
       if (!ref) continue;
       const cap = c.capabilityClass;

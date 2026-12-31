@@ -61,7 +61,8 @@ export interface WorkGroupSummary {
 
 /**
  * For each kind of work: the published robots with a claim tagged with it, their band, and
- * the tagged claims with quotes. Counts are robots, not claims; nothing is scored.
+ * the tagged claims with quotes. Counts are robots, not claims; nothing is scored. A disputed
+ * allegation is left out: it is shown only on the profile, beside what the other side says.
  */
 export function summariseWork(profiles: readonly ProfileSnapshot[]): WorkGroupSummary[] {
   return WORK_TASK_GROUPS.map((group) => {
@@ -70,7 +71,7 @@ export function summariseWork(profiles: readonly ProfileSnapshot[]): WorkGroupSu
     for (const p of profiles) {
       const band = deploymentBand(p.deploymentStatusCode);
       if (!band || p.maturity === "speculative") continue;
-      const tagged = p.claims.filter((c) => c.taskGroup === group.code);
+      const tagged = p.claims.filter((c) => c.taskGroup === group.code && !c.disputed);
       if (tagged.length === 0) continue;
       counts[band] += 1;
       for (const c of tagged) {

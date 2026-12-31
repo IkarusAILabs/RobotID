@@ -67,6 +67,13 @@ describe("buildExerciseItems", () => {
     expect(arm?.evidence[0]?.sourceUrl).toBe("https://example.test/spec");
   });
 
+  it("does not put a disputed allegation in the question (EVD-07)", () => {
+    const [arm] = buildExerciseItems([
+      profile("arm", "Arm", "commercially_available", "existing", [{ ...claims[1], is_allegation_disputed: true }, claims[2]]),
+    ]);
+    expect(arm?.evidence.map((e) => e.id)).toEqual(["d"]);
+  });
+
   it("leaves out a robot whose page opens with a content note", () => {
     const noted = { ...profile("noted", "Noted", "pilot"), contentNote: "This page mentions an injury at work." };
     expect(buildExerciseItems([noted, profile("plain", "Plain", "pilot")]).map((i) => i.slug)).toEqual(["plain"]);

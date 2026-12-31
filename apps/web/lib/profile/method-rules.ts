@@ -1,4 +1,5 @@
 import type { Maturity } from "@platform/ui";
+import { DISPUTED_LABEL } from "./format";
 
 /**
  * Rules the methods page explains (TRU-02). The database applies them; method-rules.test.ts checks
@@ -33,7 +34,11 @@ export const CONFIDENCE_BANDS = [
 
 export const CLAIM_LABELS = [
   { name: "Unverified", about: "We could not confirm the claim. Do not rely on it." },
-  { name: "Disputed", about: "The claim is an allegation, and someone contests it." },
+  {
+    name: DISPUTED_LABEL,
+    about:
+      "Someone says this and someone else contests it. We have not established whether it is true. We show what the other side says, and someone outside our team reviews the profile before it is published.",
+  },
   { name: "Editorial inference", about: "Our editors concluded it from the sources; no source says it outright." },
   { name: "Demonstrated", about: "A source shows the robot doing it." },
   { name: "Claimed", about: "A source, often the maker, says the robot can do it." },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evidenceMix, fetchModeLabel, parseProfileSnapshot } from "./snapshot";
+import { evidenceMix, fetchModeLabel, parseClaim, parseProfileSnapshot } from "./snapshot";
 import { propertyLabel } from "./properties";
 
 const ref = (quote: string, extra: Record<string, unknown> = {}) => ({
@@ -101,6 +101,21 @@ describe("evidenceMix and labels", () => {
       { evidenceClass: "IV", count: 1 },
       { evidenceClass: "MD", count: 1 },
     ]);
+  });
+
+  it("carries what the other side says only for a disputed claim (EVD-07)", () => {
+    const raw = {
+      id: "c9",
+      property: "limitation",
+      value_raw_text: "Stopped without warning",
+      evidence_class: "PR",
+      qualifiers_json: { dispute_note: "The maker denies this." },
+      references: [{ publisher: "News", title: "Report", url: "https://example.test/r", quote_verbatim: "stopped" }],
+    };
+    expect(parseClaim({ ...raw, is_allegation_disputed: true })).toMatchObject({ disputed: true, disputeNote: "The maker denies this." });
+    const plain = parseClaim({ ...raw, is_allegation_disputed: false });
+    expect(plain?.disputed).toBe(false);
+    expect(plain?.disputeNote).toBeUndefined();
   });
 
   it("words fetch modes and property names for readers", () => {

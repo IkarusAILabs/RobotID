@@ -13,7 +13,7 @@ export function isSafetyStandardClaim(claim: { property: string }): boolean {
 
 /** Who stands behind the statement, in words that neither endorse nor doubt it. */
 export function safetyStatementSource(claim: Pick<ProfileClaim, "evidenceClass" | "disputed">): string {
-  if (claim.disputed) return "Sources disagree about this. Read each quote below.";
+  if (claim.disputed) return "This is an allegation that someone disputes. We have not established whether it is true.";
   switch (claim.evidenceClass) {
     case "IV":
       return "Confirmed by a source independent of the maker.";

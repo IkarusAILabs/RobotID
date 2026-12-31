@@ -192,6 +192,27 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await requirement.getByLabel("Why it needs one").fill("The automated checks try this step.");
   await requirement.getByRole("button", { name: "Require it" }).click();
   await done(page, "external-required");
+
+  // EVD-07: the author marks one payload as disputed. The mark needs the other side's answer, sends
+  // the claim back for review, and the external review can no longer be dropped.
+  const contested = page.getByTestId("claim").filter({ hasText: "15 kg" });
+  await contested.getByText("Mark as a disputed allegation").click();
+  await contested.getByLabel("Who disputes it, and what they say").fill("Too short");
+  await contested.getByRole("button", { name: "Mark as disputed" }).click();
+  await expect(contested.getByText("Say who disputes it and what they say, in 20 to 500 characters.").first()).toBeVisible();
+  await contested.getByLabel("Who disputes it, and what they say").fill("The maker says this figure is wrong.");
+  await contested.getByRole("button", { name: "Mark as disputed" }).click();
+  await done(page, "claim-disputed");
+  await expect(contested.getByTestId("claim-disputed")).toContainText("The maker says this figure is wrong.");
+  await expect(contested.getByTestId("undispute-claim")).toHaveCount(0);
+  await expect(page.getByTestId("external-disputed")).toBeVisible();
+  await expect(page.getByTestId("external-requirement")).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  await reviewer.goto(profileUrl);
+  await expect(reviewer.getByTestId("undispute-claim")).toHaveCount(1);
+  await reviewer.getByTestId("review-claim").getByRole("button", { name: "Approve claim" }).click();
+  await done(reviewer, "claim-approved");
+  await page.goto(profileUrl);
   await page.getByTestId("workflow").getByRole("button", { name: "Submit for review" }).click();
   await done(page, "submitted");
   await reviewer.goto(profileUrl);
@@ -226,6 +247,10 @@ test("(i) an editor imports a profile file; a quote that is not word for word sa
   await expect(conflict.getByTestId("public-claim")).toHaveCount(2);
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "12 kg" })).toContainText("Test Maker, publication date not known");
   await expect(conflict.getByTestId("public-claim").filter({ hasText: "15 kg" })).toContainText("Test Reseller, publication date not known");
+  const disputed = conflict.getByTestId("public-claim").filter({ hasText: "15 kg" });
+  await expect(disputed.getByTestId("claim-disputed")).toHaveText("Allegation, disputed");
+  await expect(disputed.getByTestId("claim-dispute-note")).toContainText("The maker says this figure is wrong.");
+  await expect(reader.getByTestId("claim-disputed")).toHaveCount(1);
   await expect(reader.getByTestId("public-claim")).toHaveCount(4);
   // The safety statement is in its own section, with who made it and no verdict.
   const safety = reader.getByTestId("profile-safety");

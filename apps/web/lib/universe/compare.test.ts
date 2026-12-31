@@ -76,6 +76,12 @@ describe("compare", () => {
     expect(byKey["claim:limitation"]!.alwaysShow).toBe(true);
     expect(byKey["maker"]!.cells.map((c) => c?.text)).toEqual(["Maker", "Maker"]);
   });
+  it("does not hide a disputed value beside the same value nobody contests (EVD-07)", () => {
+    const D = robot("arm-d", { claims: [claim("payload_kg", "10", { unit: "kg", disputed: true })] });
+    const row = buildRows(resolveColumns([A, D], ["arm-a", "arm-d"])).find((r) => r.key === "claim:payload_kg");
+    expect(row?.cells[1]?.text).toBe("Allegation, disputed: 10 kg [MD]");
+    expect(row && differs(row)).toBe(true);
+  });
   it("shows autonomy per use, and only when a robot has been assessed", () => {
     const assessed = robot("arm-c", {
       autonomy: [

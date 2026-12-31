@@ -64,6 +64,8 @@ const gateSchema = z.object({
   second_ok: z.boolean(),
   // STU-14; the defaults cover a database that does not have external reviews yet.
   requires_external: z.boolean().default(false),
+  /** Claims marked as disputed allegations (EVD-07): they keep the external review compulsory. */
+  disputed_claims: z.array(z.string()).default([]),
   external_ok: z.boolean().default(false),
   external_failed: z.boolean().default(false),
   external_reviews: z
