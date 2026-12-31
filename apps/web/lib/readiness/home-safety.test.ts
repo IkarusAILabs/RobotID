@@ -1,12 +1,25 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PUBLIC_ROUTES } from "../seo/site";
-import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION, HOME_SAFETY_SHORT_ANSWER } from "./home-question";
+import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION, HOME_SAFETY_SHORT_ANSWER, homeSafetyDisclaimer } from "./home-question";
 import { MARKS, SAFETY_CHECKS, STANDARDS } from "./home-safety";
 
 describe("the home safety guide", () => {
   it("asks the question in full and never promises safety", () => {
     expect(HOME_SAFETY_QUESTION).toBe("How can I be sure that a robot is safe when bringing it into my home?");
     expect(HOME_SAFETY_SHORT_ANSWER).toMatch(/^Nobody can promise/);
+    expect(homeSafetyDisclaimer("X")).toContain("X does not test, certify or guarantee the safety or cybersecurity of any product.");
+  });
+
+  it("makes no absolute safety claim, and has every mark and standard in the evidence record", () => {
+    const text = [...SAFETY_CHECKS.flatMap((c) => [c.title, c.why, c.ask]), ...[...MARKS, ...STANDARDS].map((m) => m.about)].join(" ");
+    expect(text).not.toMatch(/completely safe|guaranteed|fully secure|proves? (that )?it is safe|safest/i);
+    const record = readFileSync(join(import.meta.dirname, "../../../../docs/compliance/safety-guide-claims.md"), "utf8");
+    for (const m of [...MARKS, ...STANDARDS]) {
+      expect(record, m.name).toContain(m.about);
+      expect(record, m.name).toContain(m.source.href);
+    }
   });
 
   it("is in the sitemap", () => {

@@ -38,6 +38,7 @@ test("the home safety question leads to its guide from the main pages", async ({
   await page.getByRole("link", { name: question }).click();
   await expect(page.getByRole("heading", { level: 1, name: question })).toBeVisible();
   await expect(page.getByTestId("safety-checks").locator(":scope > li")).toHaveCount(5);
+  await expect(page.getByTestId("safety-disclaimer")).toContainText("does not test, certify or guarantee");
   await expect(page.getByTestId("safety-record")).toContainText("We do not test robots, rate them or rank them by safety.");
 });
 
@@ -190,7 +191,9 @@ test("footer links to every trust page", async ({ page }) => {
     "/accessibility",
     "/licences",
     "/privacy",
+    "/cookies",
     "/terms",
+    "/acceptable-use",
   ]) {
     await expect(trust.locator(`a[href="${href}"]`)).toHaveCount(1);
   }

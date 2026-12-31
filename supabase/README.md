@@ -1,6 +1,6 @@
 # RobotID database (Supabase Postgres 17)
 
-[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 67 tables, 60 of the design's 107 and seven additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 68 tables, 60 of the design's 107 and eight additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
 
 ## Layout
 
@@ -118,7 +118,7 @@ Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
   - The trigger `tg_staff_roles__keep_one_admin` refuses any update or delete that would leave no active admin.
   - `authenticated` has no INSERT/UPDATE/DELETE grant on `editorial.staff_roles`.
   - The existing `tg_staff_roles__change_event` trigger writes every grant and revocation to `editorial.change_events`, with the calling admin as `actor_id`.
-- **First admin on a hosted project.** No admin exists yet, so nobody can call `grant_staff_role`. The project owner inserts the first row in the SQL editor, after that person has signed up through the app: `insert into editorial.staff_roles (user_id, role, granted_by) values ('<user id>', 'admin', '<user id>');`. Then they enrol TOTP in the app.
+- **First admin on a hosted project.** No admin exists yet, so nobody can call `grant_staff_role`. The project owner inserts the first row in the SQL editor, after that person has signed up through the app (invite their address first, see [Who can open an account](#who-can-open-an-account)): `insert into editorial.staff_roles (user_id, role, granted_by) values ('<user id>', 'admin', '<user id>');`. Then they enrol TOTP in the app.
 
 ## Review workflow and Studio content (slice 3; STU-01, STU-02, STU-04, STU-05)
 
@@ -391,6 +391,21 @@ Migration `20270123000001_disputed_claims.sql` (no new tables: `content.claims.i
 - The rules are a first version: the allegations procedure (POL-13) and its legal sign-off (EXT-11) are open.
 - Tests: `tests/043_disputed_claims.sql` (21 assertions); the import integration test marks, reviews and publishes one.
 
+## Who can open an account
+
+Migration `20270126000001_registration_mode.sql`. A trigger on `auth.users` checks every new account, including ones requested directly from Supabase Auth, against `registration_mode` in `editorial.policy_parameters`:
+
+| Mode | Who |
+|---|---|
+| `disabled` | Nobody |
+| `restricted` (default, and used if the setting is missing) | An address in `account.registration_invites` that has not expired (14 days) |
+| `public` | Any adult who passes the age screen |
+
+- Signing in to an existing account is never affected.
+- Admins at `aal2` use `admin_registration`, `admin_set_registration_mode` (needs a reason), `admin_invite_reader` and `admin_withdraw_invite`, at `/studio/admin/registration`. Every change to a policy parameter is now in `editorial.change_events`. Invitations are logged without the address.
+- An invitation is deleted when it is used or withdrawn. Nothing deletes expired ones yet.
+- `seed.sql` sets `public` for development and CI. **On a new hosted project, invite the first admin's address in the SQL editor** before they sign up: `insert into account.registration_invites (email) values ('…');`
+
 ## Limits on repeated attempts (SEC-11)
 
 Migration `20270124000001_rate_limits.sql` adds the last two. All of them count existing rows and raise `rate_limited` or `attempt_limit` (SQLSTATE 53400); `ops.rate_limits` is not built, because nothing needs token buckets yet.
@@ -451,7 +466,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 67 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 68 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -474,6 +489,7 @@ Each test file is self-contained:
 | `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
 | `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
+| `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
 
 ## Deviations and simplifications in this slice
 
@@ -506,7 +522,7 @@ Each test file is self-contained:
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the seven additions, 67 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
+`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the eight additions, 68 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 

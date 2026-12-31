@@ -9,6 +9,7 @@ import { HumanoidFigure } from "../art/ModelFigures";
 
 const HeroCanvas = dynamic(() => import("@platform/viewer3d/hero"), { ssr: false });
 
+/** Listed in lib/storage-inventory.ts, for /cookies. */
 const INTRO_KEY = "hero-intro-seen";
 const WIDE = "(min-width: 64rem)";
 

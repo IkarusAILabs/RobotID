@@ -53,7 +53,9 @@ describe("AppShell", () => {
       "/accessibility",
       "/licences",
       "/privacy",
+      "/cookies",
       "/terms",
+      "/acceptable-use",
     ]);
   });
 

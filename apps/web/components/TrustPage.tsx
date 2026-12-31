@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { POLICIES, policyNote, type PolicyKey } from "../lib/policies";
 
 export interface TrustSection {
   id?: string;
@@ -7,27 +8,31 @@ export interface TrustSection {
 }
 
 /**
- * Skeleton for trust pages (screen_map.md §4.8). Every page says plainly that it is a draft:
- * nothing here is final policy, and nothing is legal advice.
+ * Skeleton for trust pages (screen_map.md §4.8). Every page says at the top whether
+ * it is a draft, waiting for review, in force or archived (lib/policies.ts).
  */
 export function TrustPage({
+  policy,
   title,
   intro,
   sections,
 }: {
+  policy: PolicyKey;
   title: string;
   intro: ReactNode;
   sections: readonly TrustSection[];
 }) {
+  const record = POLICIES[policy];
+  const note = policyNote(record);
   return (
     <article className="max-w-prose">
       <h1 className="text-3xl font-semibold mb-4">{title}</h1>
       <p
         className="mb-6 rounded-lg border border-subtle bg-sunken p-3 text-sm"
-        data-testid="draft-note"
+        data-testid="policy-note"
+        data-status={record.status}
       >
-        <strong>Draft.</strong> This page is a placeholder written during the planning stage. Its
-        content has not been approved and will change before launch.
+        <strong>{note.label}</strong> {note.text} Version of {record.version}.
       </p>
       <div className="mb-8 text-lg">{intro}</div>
       {sections.map((section) => (

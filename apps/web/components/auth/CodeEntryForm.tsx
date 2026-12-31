@@ -16,11 +16,13 @@ export function CodeEntryForm({
   next,
   submitLabel,
   onChangeEmail,
+  byInvitation = false,
 }: {
   email: string;
   next: string;
   submitLabel: string;
   onChangeEmail: () => void;
+  byInvitation?: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(verifyEmailCode, initialVerifyCodeState);
   const [code, setCode] = useState("");
@@ -69,7 +71,16 @@ export function CodeEntryForm({
           6-digit code
         </label>
         <p id="otp-code-hint" className="text-ink-secondary text-sm mb-1">
-          We sent it to <strong>{email}</strong>. It works once and for a limited time.
+          {byInvitation ? (
+            <>
+              If <strong>{email}</strong> has been invited or already has an account, we have sent it a code.
+            </>
+          ) : (
+            <>
+              We sent it to <strong>{email}</strong>.
+            </>
+          )}{" "}
+          It works once and for a limited time.
         </p>
         {codeError ? <FieldError id="otp-code-error" message={codeError} /> : null}
         <input

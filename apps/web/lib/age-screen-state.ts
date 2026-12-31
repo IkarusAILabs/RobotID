@@ -33,4 +33,4 @@ export const AGE_SCREEN_HOLD_SECONDS = 60 * 60 * 24;
 
 /** Versions recorded with the outcome (database_design.md `record_age_screen`). */
 export const AGE_SCREEN_VERSION = "2026-12-10.1";
-export const TERMS_VERSION = "draft-2026-12-10";
+export const TERMS_VERSION = "draft-2026-12-31";

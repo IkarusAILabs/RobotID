@@ -92,11 +92,23 @@ isOneToOne: false
 "admin_erase_on_request":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
+"admin_invite_reader":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "admin_log_dp_request":
 { Args: { "p_account_email"?: string,"p_channel": string,"p_contact_email"?: string,"p_details"?: string,"p_kind": string,"p_received_on": string }; Returns: string
                            },
+"admin_registration":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_set_registration_mode":
+{ Args: { "p_mode": string,"p_reason": string }; Returns: string
+                           },
 "admin_update_dp_request":
 { Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"admin_withdraw_invite":
+{ Args: { "p_id": string }; Returns: boolean
                            },
 "assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -182,6 +194,9 @@ isOneToOne: false
                            },
 "record_review":
 { Args: { "p_checklist"?: Json,"p_decision": string,"p_id": string,"p_kind": string,"p_notes"?: string,"p_stage": string }; Returns: string
+                           },
+"registration_mode":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "remove_underage_account":
 { Args: { "p_reason_code": string,"p_user_id": string }; Returns: string

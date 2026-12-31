@@ -12,6 +12,7 @@ import {
 import { SIGN_UP_COOKIE, readAgeScreenId, signUpCookieOptions } from "../../../lib/auth/cookies";
 import { TOO_MANY_REQUESTS_MESSAGE } from "../../../lib/auth/form-state";
 import { takeAgeScreen } from "../../../lib/auth/limits";
+import { REGISTRATION_CLOSED_MESSAGE, loadRegistrationMode } from "../../../lib/auth/registration";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { knownVisitor } from "../../../lib/visitor-limit";
 
@@ -30,6 +31,13 @@ export async function submitAgeScreen(
   _previous: AgeScreenState,
   formData: FormData,
 ): Promise<AgeScreenState> {
+  const cookieStore = await cookies();
+  const supabase = await createSupabaseServerClient();
+  // No date of birth is processed while nobody can open an account.
+  if (supabase && (await loadRegistrationMode(supabase)) === "disabled") {
+    return { status: "error", formError: REGISTRATION_CLOSED_MESSAGE };
+  }
+
   const parsed = parseDobInput({
     day: formData.get("dob-day"),
     month: formData.get("dob-month"),
@@ -50,9 +58,6 @@ export async function submitAgeScreen(
       formError: "Enter a real date of birth. It cannot be in the future.",
     };
   }
-
-  const cookieStore = await cookies();
-  const supabase = await createSupabaseServerClient();
 
   let outcome: "adult" | "under18" = localOutcome;
   let ageScreenId: string | null = null;

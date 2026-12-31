@@ -15,7 +15,14 @@ const STEP_NUMBER: Record<SignUpStep, number> = { dob: 1, account: 2, code: 3 };
  * Focus moves to each new step's heading so screen-reader and keyboard users know the
  * page changed.
  */
-export function SignUpFlow({ initialStep }: { initialStep: "dob" | "account" }) {
+export function SignUpFlow({
+  initialStep,
+  byInvitation = false,
+}: {
+  initialStep: "dob" | "account";
+  /** Accounts are by invitation: the code step must not say whether an email was sent. */
+  byInvitation?: boolean;
+}) {
   const [step, setStep] = useState<SignUpStep>(initialStep);
   const [email, setEmail] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -53,7 +60,13 @@ export function SignUpFlow({ initialStep }: { initialStep: "dob" | "account" }) 
           <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold mb-4">
             Enter the code from your email
           </h2>
-          <CodeEntryForm email={email} next="/profile" submitLabel="Create account" onChangeEmail={onChangeEmail} />
+          <CodeEntryForm
+            email={email}
+            next="/profile"
+            submitLabel="Create account"
+            onChangeEmail={onChangeEmail}
+            byInvitation={byInvitation}
+          />
         </>
       )}
     </div>

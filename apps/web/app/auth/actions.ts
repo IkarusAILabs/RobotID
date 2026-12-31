@@ -22,6 +22,7 @@ import {
 } from "../../lib/auth/form-state";
 import { giveBackCodeEntry, giveBackCodeRequest, takeCodeEntry, takeCodeRequest } from "../../lib/auth/limits";
 import { sanitizeNextPath } from "../../lib/auth/redirect";
+import { REGISTRATION_CLOSED_MESSAGE, loadRegistrationMode } from "../../lib/auth/registration";
 import { afterSignIn, callbackUrl } from "../../lib/auth/session";
 import { buildSignUpMetadata, parseEmail, parseOtpCode, parseSignUpDetails } from "../../lib/auth/validation";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
@@ -59,6 +60,9 @@ export async function sendSignUpCode(_previous: SendCodeState, formData: FormDat
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "not_configured" };
+  // The database refuses the account whatever happens here; this only gives a clearer answer.
+  const mode = await loadRegistrationMode(supabase);
+  if (mode === "disabled") return { status: "error", formError: REGISTRATION_CLOSED_MESSAGE };
   const refusal = await codeRequestRefusal(parsed.email);
   if (refusal) return refusal;
 
@@ -73,8 +77,14 @@ export async function sendSignUpCode(_previous: SendCodeState, formData: FormDat
   });
 
   if (error) {
-    if (isRateLimited(error)) {
+    if (isRateLimited(error) && !(mode === "restricted" && isEmailCooldown(error))) {
       return { status: "rate_limited", email: parsed.email };
+    }
+    if (mode === "restricted") {
+      // By invitation, the answer is the same whether the address is invited, has an account or
+      // neither, so the form cannot be used to find out. The next step says so.
+      cookieStore.set(NEXT_COOKIE, "/profile", nextCookieOptions());
+      return { status: "sent", email: parsed.email };
     }
     // The database refuses sign-up when the age screen is missing, used or older than
     // 30 minutes. The visitor's only way forward is to start again.

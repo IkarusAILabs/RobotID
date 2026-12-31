@@ -6,7 +6,9 @@ import { NotAvailableMessage } from "../../../components/NotAvailableMessage";
 import { SignUpFlow } from "../../../components/auth/SignUpFlow";
 import { AGE_SCREEN_HOLD_COOKIE } from "../../../lib/age-screen-state";
 import { SIGN_UP_COOKIE, readAgeScreenId } from "../../../lib/auth/cookies";
+import { REGISTRATION_CLOSED_MESSAGE, loadRegistrationMode } from "../../../lib/auth/registration";
 import { isSupabaseConfigured } from "../../../lib/supabase/env";
+import { createSupabaseServerClient } from "../../../lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Create your account",
@@ -23,6 +25,8 @@ export default async function SignUpPage() {
   const cookieStore = await cookies();
   const onHold = cookieStore.get(AGE_SCREEN_HOLD_COOKIE)?.value === "1";
   const configured = isSupabaseConfigured();
+  const supabase = configured ? await createSupabaseServerClient() : null;
+  const mode = supabase ? await loadRegistrationMode(supabase) : "public";
   const passedScreen = configured && readAgeScreenId(cookieStore.get(SIGN_UP_COOKIE)?.value) !== null;
 
   return (
@@ -37,7 +41,22 @@ export default async function SignUpPage() {
         </p>
       ) : null}
 
-      {onHold ? <NotAvailableMessage /> : <SignUpFlow initialStep={passedScreen ? "account" : "dob"} />}
+      {mode === "restricted" && !onHold ? (
+        <p className="mb-6 rounded-lg border border-subtle bg-sunken p-3" data-testid="registration-restricted">
+          <strong>New accounts are by invitation for now.</strong> If we have invited you, use the email address we
+          invited. Everything public on this site can be read without an account.
+        </p>
+      ) : null}
+
+      {mode === "disabled" ? (
+        <p className="mb-6 rounded-lg border border-subtle bg-sunken p-3" data-testid="registration-closed">
+          {REGISTRATION_CLOSED_MESSAGE}
+        </p>
+      ) : onHold ? (
+        <NotAvailableMessage />
+      ) : (
+        <SignUpFlow initialStep={passedScreen ? "account" : "dob"} byInvitation={mode === "restricted"} />
+      )}
 
       <p className="mt-8 text-sm text-ink-secondary">
         Already have an account? <Link href="/auth/sign-in">Sign in</Link>.

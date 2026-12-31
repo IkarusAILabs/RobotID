@@ -10,6 +10,7 @@ export default function AboutPage() {
   return (
     <>
       <TrustPage
+        policy="about"
         title={`About ${brand.productName}`}
         intro={
           <p>
@@ -35,20 +36,26 @@ export default function AboutPage() {
             heading: "Where the project is now",
             body: (
               <p>
-                The project is in its early build stage. The first robot profiles are being
-                reviewed for publication; the readiness pages, case studies and learning paths
-                are not published yet. Its purpose is {brand.purpose}.
+                Robot profiles, readiness pages, case studies and learning paths are published and still growing.
+                Accounts are not open to everyone yet. Its purpose is {brand.purpose}.
               </p>
             ),
           },
           {
+            id: "independence",
             heading: "Editorial lead, funding and independence",
             body: (
-              <p>
-                The named editorial lead, the funding disclosure and the independence and
-                sponsorship policy will be published here before launch. They are not yet
-                final.
-              </p>
+              <>
+                <p>
+                  {brand.productName} is an independent educational publication operated by {brand.operatorName} We are
+                  not affiliated with, endorsed by or authorised by the manufacturers whose robots are featured, unless
+                  expressly stated. Company and product names are used for identification and editorial reference.
+                </p>
+                <p>
+                  The named editorial lead, the funding disclosure and the sponsorship policy are not final, so they are
+                  not here yet.
+                </p>
+              </>
             ),
           },
           {

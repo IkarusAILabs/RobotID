@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNTS, expectNoAxeViolations, signInWithEmailCode } from "./helpers";
+import { ACCOUNTS, expectNoAxeViolations, signInWithEmailCode, waitForEmailCooldown } from "./helpers";
 
 test("(c) learner signs in with an email code, sees the profile, is kept out of the Studio", async ({ page }) => {
   await page.goto("/auth/sign-in");
   await expectNoAxeViolations(page);
 
+  test.setTimeout(180_000);
+  await waitForEmailCooldown(ACCOUNTS.learner); // registration.spec.ts signs in with it too
   await signInWithEmailCode(page, ACCOUNTS.learner);
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByTestId("profile-email")).toHaveText(ACCOUNTS.learner);
