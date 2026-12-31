@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { brand } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
 
@@ -7,6 +8,7 @@ export const metadata: Metadata = { title: "Accessibility statement" };
 export default function AccessibilityPage() {
   return (
     <TrustPage
+      policy="accessibility"
       title="Accessibility statement"
       intro={
         <p>
@@ -27,13 +29,15 @@ export default function AccessibilityPage() {
         },
         {
           heading: "Known issues",
-          body: <p>None recorded yet. This list will be kept up to date.</p>,
+          body: <p>None recorded yet. Because no audit has been done, that does not mean there are none.</p>,
         },
         {
           heading: "Contact",
           body: (
             <p>
-              A contact route for accessibility problems will be added here before launch.
+              If something on the site is hard or impossible for you to use, tell us with{" "}
+              <Link href="/corrections/report">the report form</Link> and choose &ldquo;Something else on the
+              site&rdquo;. You do not need an account. We cannot reply through that form yet.
             </p>
           ),
         },

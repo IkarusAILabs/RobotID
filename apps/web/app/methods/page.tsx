@@ -27,6 +27,7 @@ export const metadata: Metadata = { title: "Methods and evidence standards" };
 export default function MethodsPage() {
   return (
     <TrustPage
+      policy="methods"
       title="Methods and evidence standards"
       intro={
         <p>

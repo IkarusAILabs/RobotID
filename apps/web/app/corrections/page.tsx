@@ -21,6 +21,7 @@ export default async function CorrectionsPage() {
   const entries = log.kind === "ok" ? log.entries : [];
   return (
     <TrustPage
+      policy="corrections"
       title="Corrections log and report an error"
       intro={<p>A public, dated log of corrections, and a way to tell us about an error.</p>}
       sections={[

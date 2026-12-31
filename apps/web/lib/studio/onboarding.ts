@@ -43,6 +43,7 @@ const STEPS: Record<string, GuideStep> = {
     where: "Sign up",
     whereHref: "/auth/sign-up",
     actions: [
+      "While accounts are by invitation, first ask an admin to invite your address.",
       "Sign up with the email address you will use for editing.",
       "Confirm you are 18 or over and accept the terms.",
       "Enter the 6-digit code from the email.",
@@ -288,6 +289,7 @@ const STEPS: Record<string, GuideStep> = {
     where: "Staff roles",
     whereHref: "/studio/admin/roles",
     actions: [
+      "While accounts are by invitation, invite each address under Registration.",
       "Ask each person to sign up on the site first.",
       "Find them by email, choose a role and \"Grant role\".",
       "Give the policy review capability to whoever will review sensitive profiles.",

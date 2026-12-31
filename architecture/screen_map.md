@@ -544,7 +544,7 @@ All are static, `anon+`, readable offline when cached, linked from the footer, w
 | S-32 | `/accessibility` | Accessibility statement | WCAG 2.2 AA + 2.3.3 conformance status, known issues, 2D mode, contact route | Static |
 | S-33 | `/licences` | Licences and attributions | Per-asset attribution and SPDX licence, open-source notices, non-affiliation and trademark notes | `asset_licences` (public fields), `assets_3d`, `assets_2d`, `concept_assets` |
 | S-34 | `/privacy` (anchors `#analytics`, `#complaint`) | Privacy notice, analytics opt-out and DP complaints | Data collected, lawful bases, no third-party ad SDKs, retention, rights, export/delete and explicit erasure (one month, #DL165). **`#analytics`** (#DL163): plain-language disclosure of the statistics-only purpose, what is stored in the browser, the processors used, and a **simple, free opt-out toggle** (honoured at once; Global Privacy Control respected); also discloses the age-screen retry token. **`#complaint`** (#DL164; DUAA s.103): electronic complaint form (what it is about, optional reply email; no account needed), reference shown on submit as the acknowledgement of receipt, "we will respond without undue delay", and how to escalate to the **Information Commission** (#DL167). The form is a client island posting to `account.submit_dp_complaint()`; the page itself stays static (no session read) | Static + `data_subject_requests` (insert only, via function) |
-| S-35 | `/terms` | Terms | Adults only (18+); acceptable use; no professional qualification; content disclaimers | Static |
+| S-35 | `/terms`, `/acceptable-use` (2026-12-31) | Terms and acceptable use | Adults only (18+); acceptable use; no professional qualification; content disclaimers | Static |
 
 ### 4.9 Proposed and system screens
 
@@ -612,7 +612,7 @@ All are static, `anon+`, readable offline when cached, linked from the footer, w
 | `/academy`, `/academy/paths/[slug]`, `/academy/quiz/[id]`, `/academy/achievements` | S-19, S-20, S-21, S-22 |
 | `/observatory` | S-23 |
 | `/profile` | S-24 |
-| `/about`, `/methods`, `/content-policy`, `/corrections`, `/accessibility`, `/licences`, `/privacy`, `/terms` | S-28 to S-35 |
+| `/about`, `/methods`, `/content-policy`, `/corrections`, `/accessibility`, `/licences`, `/privacy`, `/cookies`, `/terms`, `/acceptable-use` | S-28 to S-35 |
 | `/auth/sign-in`, `/auth/sign-up`, `/auth/callback` | S-25, S-26, S-27 |
 | `/studio/**` (queue, entities, claims, sources, assets, concepts, futures, cases, quizzes, badges, reviews, publication history, licences) | ST-01 to ST-14 |
 | Stage 1 additions to conventions | S-36, S-37, ST-15, ST-16 |

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TrustPage } from "../../components/TrustPage";
 
 export const metadata: Metadata = { title: "Content and information-hazard policy" };
@@ -6,6 +7,7 @@ export const metadata: Metadata = { title: "Content and information-hazard polic
 export default function ContentPolicyPage() {
   return (
     <TrustPage
+      policy="contentPolicy"
       title="Content and information-hazard policy"
       intro={<p>What we will and will not publish, and how sensitive material is reviewed.</p>}
       sections={[
@@ -55,7 +57,8 @@ export default function ContentPolicyPage() {
           body: (
             <p>
               Nothing is published without human approval. Sensitive material needs a second
-              approver. The full review procedure will be published here.
+              approver. How a profile is checked is explained under{" "}
+              <Link href="/methods">methods and evidence standards</Link>.
             </p>
           ),
         },
