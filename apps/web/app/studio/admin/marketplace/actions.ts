@@ -2,22 +2,26 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { ActionResult } from "../../../../lib/auth/form-state";
+import { isUuid } from "../../../../lib/auth/cookies";
+import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../../../lib/auth/form-state";
 import { getSessionContext } from "../../../../lib/auth/session";
+import { parseEmail } from "../../../../lib/auth/validation";
 import { modeErrorMessage, parseModeInput } from "../../../../lib/marketplace/mode";
+import { companyErrorMessage } from "../../../../lib/marketplace/workspace";
 
 /*
- * The marketplace switch. The database is the authority: it checks admin + aal2 and logs the
- * change. This action only validates input and translates errors.
+ * The marketplace switch, and inviting people to set up a company. The database is the authority: it
+ * checks admin + aal2 and logs each change. These actions only validate input and translate errors.
  */
 
 const PAGE = "/studio/admin/marketplace";
+const SIGNED_OUT: ActionResult = { status: "error", message: "Your session has ended. Sign in again." };
 
 export async function setMarketplaceMode(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const parsed = parseModeInput({ mode: formData.get("mode"), reason: formData.get("reason") });
   if (!parsed.ok) return { status: "invalid", fieldErrors: { ...parsed.fieldErrors } };
   const session = await getSessionContext();
-  if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
+  if (session.kind !== "signed_in") return SIGNED_OUT;
   const { error } = await session.supabase.rpc("admin_set_marketplace_mode", {
     p_mode: parsed.mode,
     p_reason: parsed.reason,
@@ -25,4 +29,26 @@ export async function setMarketplaceMode(_previous: ActionResult, formData: Form
   if (error) return { status: "error", message: modeErrorMessage(error) };
   revalidatePath(PAGE);
   redirect(`${PAGE}?done=mode`);
+}
+
+export async function inviteCompany(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const parsed = parseEmail(formData.get("email"));
+  if (!parsed.ok) return { status: "invalid", fieldErrors: { email: parsed.message } };
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SIGNED_OUT;
+  const { error } = await session.supabase.rpc("admin_invite_company", { p_email: parsed.email });
+  if (error) return { status: "error", message: companyErrorMessage(error) };
+  revalidatePath(PAGE);
+  redirect(`${PAGE}?done=invited`);
+}
+
+export async function withdrawCompanyInvite(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = formData.get("id");
+  if (!isUuid(id)) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SIGNED_OUT;
+  const { error } = await session.supabase.rpc("admin_withdraw_company_invite", { p_invite_id: id });
+  if (error) return { status: "error", message: companyErrorMessage(error) };
+  revalidatePath(PAGE);
+  redirect(`${PAGE}?done=withdrawn`);
 }

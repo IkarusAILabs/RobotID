@@ -6,6 +6,7 @@ import { notice } from "../../components/ui-classes";
 import { getSessionContext, loadStaffGrants } from "../../lib/auth/session";
 import { ROLE_LABELS, highestRole } from "../../lib/auth/staff";
 import { signInPathFor } from "../../lib/auth/redirect";
+import { loadWorkspace } from "../../lib/marketplace/session";
 import { DEFAULT_PREFERENCES, isTextSize, type DisplayPreferences } from "../../lib/preferences";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
 import { DisplayPreferencesForm } from "./DisplayPreferencesForm";
@@ -19,12 +20,24 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+/** Where the company workspace sends people who may no longer be able to open it. */
+const DONE: Record<string, string> = {
+  "company-left": "You have left the company.",
+  "company-deleted": "The company is deleted.",
+  "invitation-declined": "You declined the invitation, and your address is deleted from it.",
+};
+
 /**
  * S-24 Profile (minimal slice): signed-in email, analytics opt-out, sign out, privacy rights.
  * Private to its owner: there is no public profile, display name or username (AUTH-06).
  * Dynamic and never cached (proxy.ts sets Cache-Control: private, no-store).
  */
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   const session = await getSessionContext();
 
   if (session.kind === "not_configured") {
@@ -43,6 +56,11 @@ export default async function ProfilePage() {
   const { supabase, email } = session;
   // Staff only: readers without a role are never told the Studio exists.
   const staffRole = highestRole(await loadStaffGrants(supabase));
+  // Nothing while the marketplace is closed to this person (ADR-018).
+  const marketplace = await loadWorkspace(supabase);
+  const workspace = marketplace.kind === "open" ? marketplace.workspace : null;
+  const ownedAlone = workspace?.companies.filter((c) => c.active && c.onlyOwner) ?? [];
+  const done = typeof params.done === "string" ? DONE[params.done] : undefined;
   let optOut = false;
   let preferences: DisplayPreferences = DEFAULT_PREFERENCES;
   try {
@@ -69,6 +87,11 @@ export default async function ProfilePage() {
       <p className="mb-8 text-ink-secondary">
         Only you can see this page. There is no public profile, display name or username.
       </p>
+      {done ? (
+        <p role="status" className={notice} data-testid="profile-done">
+          {done}
+        </p>
+      ) : null}
 
       <section aria-labelledby="account-title" className="mb-10">
         <h2 id="account-title" className="text-2xl font-semibold mb-2">
@@ -97,6 +120,18 @@ export default async function ProfilePage() {
               <Link href="/studio">Open the Studio</Link>
             </li>
           </ul>
+        </section>
+      ) : null}
+
+      {workspace ? (
+        <section aria-labelledby="companies-title" className="mb-10" data-testid="profile-companies">
+          <h2 id="companies-title" className="text-2xl font-semibold mb-2">
+            Companies
+          </h2>
+          <p>
+            {workspace.invites.length > 0 ? "A company has invited you. " : ""}
+            <Link href="/workspace">Open the company workspace</Link>
+          </p>
         </section>
       ) : null}
 
@@ -136,6 +171,12 @@ export default async function ProfilePage() {
           reflections are erased {DELETION_GRACE_DAYS} days later. <Link href="/privacy#rights">What is kept</Link>.
           Changed your mind? Sign in again before then and the deletion is cancelled.
         </p>
+        {ownedAlone.length > 0 ? (
+          <p className={notice} data-testid="only-owner-warning">
+            You are the only owner of {ownedAlone.map((c) => c.name).join(", ")}. If your account is erased, a company
+            with other members closes, and one without is deleted. To keep it, make someone else an owner first.
+          </p>
+        ) : null}
         <DeleteMyAccount />
 
         <h3 className="mt-6 mb-1 text-lg font-semibold">Ask us to erase your data</h3>

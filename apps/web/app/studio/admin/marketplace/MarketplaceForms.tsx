@@ -4,10 +4,12 @@ import { ErrorSummary } from "@platform/ui";
 import { useActionState, useEffect, useRef } from "react";
 import { FieldError, summaryItems } from "../../../../components/auth/FieldError";
 import { ConfirmForm } from "../../../../components/studio/ConfirmForm";
-import { textInput } from "../../../../components/ui-classes";
+import { StudioForm } from "../../../../components/studio/StudioForm";
+import { TextField } from "../../../../components/studio/fields";
+import { secondaryButton, textInput } from "../../../../components/ui-classes";
 import { initialActionResult } from "../../../../lib/auth/form-state";
 import { CHOOSABLE_MODES, MODE_LABELS, REASON_MAX, type MarketplaceMode } from "../../../../lib/marketplace/mode";
-import { setMarketplaceMode } from "./actions";
+import { inviteCompany, setMarketplaceMode, withdrawCompanyInvite } from "./actions";
 
 function effect(mode: FormDataEntryValue | null): string {
   if (mode === "off") return "The marketplace closes for everyone at once, staff included. Nothing is deleted.";
@@ -77,5 +79,25 @@ export function MarketplaceModeForm({ current }: { current: MarketplaceMode }) {
         />
       </div>
     </ConfirmForm>
+  );
+}
+
+export function InviteCompanyForm() {
+  return (
+    <StudioForm action={inviteCompany} submitLabel="Invite this address" testId="invite-company-form">
+      <TextField id="email" name="email" type="email" label="Email address" />
+    </StudioForm>
+  );
+}
+
+export function WithdrawCompanyInvite({ id, email }: { id: string; email: string }) {
+  return (
+    <StudioForm
+      action={withdrawCompanyInvite}
+      submitLabel={`Withdraw the invitation for ${email}`}
+      submitClassName={secondaryButton}
+    >
+      <input type="hidden" name="id" value={id} />
+    </StudioForm>
   );
 }

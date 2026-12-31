@@ -178,7 +178,8 @@ select is((select array_agg(p.name order by p.name collate "C") from personal_ta
   'and can change rows directly in three only: answers, results and progress are not among them');
 select is((select array_agg(p.name order by p.name collate "C") from personal_tables p
             where not has_any_column_privilege('authenticated', p.oid, 'select')),
-  array['account.registration_invites', 'learning.case_reflections', 'ops.auth_user_deletions'],
+  array['account.registration_invites', 'learning.case_reflections', 'marketplace.company_invites',
+        'ops.auth_user_deletions'],
   'reflections, invited addresses and the deletion queue cannot be read directly by anyone signed in');
 select is((select array_agg(distinct p.schemaname || '.' || p.tablename || ':' || p.policyname)
              from pg_catalog.pg_policies p

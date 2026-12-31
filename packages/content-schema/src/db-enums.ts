@@ -297,6 +297,11 @@ export const STAFF_CAPABILITY_VALUES = ["policy_review", "asset_review", "creati
 export const StaffCapabilitySchema = z.enum(STAFF_CAPABILITY_VALUES);
 export type StaffCapability = (typeof STAFF_CAPABILITY_VALUES)[number];
 
+/** Postgres enum `company_role`. */
+export const COMPANY_ROLE_VALUES = ["contributor", "admin", "owner"] as const;
+export const CompanyRoleSchema = z.enum(COMPANY_ROLE_VALUES);
+export type CompanyRole = (typeof COMPANY_ROLE_VALUES)[number];
+
 /** Postgres enum `age_screen_outcome`. */
 export const AGE_SCREEN_OUTCOME_VALUES = ["passed", "not_passed"] as const;
 export const AgeScreenOutcomeSchema = z.enum(AGE_SCREEN_OUTCOME_VALUES);
@@ -378,6 +383,7 @@ export const DB_ENUMS = {
   framework_code: FRAMEWORK_CODE_VALUES,
   staff_role: STAFF_ROLE_VALUES,
   staff_capability: STAFF_CAPABILITY_VALUES,
+  company_role: COMPANY_ROLE_VALUES,
   age_screen_outcome: AGE_SCREEN_OUTCOME_VALUES,
   user_status: USER_STATUS_VALUES,
   dsr_kind: DSR_KIND_VALUES,
