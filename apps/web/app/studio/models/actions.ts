@@ -13,6 +13,7 @@ import {
   MAX_FALLBACK_BYTES,
   MAX_MODEL_BYTES,
 } from "../../../lib/models/glb";
+import { licenceTextFromForm } from "../../../lib/models/licence-text";
 import { SHA256_PATTERN, SPDX_ALLOWED, STORAGE_BUCKET } from "../../../lib/models/records";
 import { LICENCES_PATH, licenceRecordAnchor, modelAnchor, MODELS_PATH } from "../../../lib/studio/model-queue";
 import { studioErrorMessage } from "../../../lib/studio/vocab";
@@ -65,7 +66,7 @@ export async function saveLicence(_previous: ActionResult, formData: FormData): 
   const id = text(formData, "licenceId");
   const errors: FieldErrors = {};
   const spdx = text(formData, "spdx_id");
-  let licenceText = text(formData, "licence_text");
+  let licenceText = licenceTextFromForm(formData.get("licence_text"));
   let hash = text(formData, "licence_file_sha256").toLowerCase();
   const licenceFile = file(formData, "licence_file");
   const k = id || "new";
