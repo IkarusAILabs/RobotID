@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioForm } from "../../components/studio/StudioForm";
 import { SelectField, TextField } from "../../components/studio/fields";
+import { ConfirmAction } from "../../components/marketplace/ConfirmAction";
 import { WorkspaceChrome, WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChrome";
 import { card, secondaryButton } from "../../components/ui-classes";
 import { formatWhen } from "../../lib/learning/checks";
 import { countryOptions } from "../../lib/marketplace/countries";
 import { requireWorkspace } from "../../lib/marketplace/session";
 import { ROLE_HELP, ROLE_LABELS } from "../../lib/marketplace/workspace";
-import { answerInvite, createCompany } from "./actions";
+import { answerInvite, createCompany, removeMember } from "./actions";
 
 export const metadata: Metadata = { title: "Company workspace", robots: { index: false, follow: false } };
 
@@ -76,6 +77,21 @@ export default async function WorkspacePage() {
                   ? ROLE_LABELS[c.role]
                   : "Closed: its last owner deleted their account. Contact us if the company should continue."}
               </p>
+              {c.active ? null : (
+                <div className="mt-3">
+                  <ConfirmAction
+                    action={removeMember}
+                    title="Leave this company?"
+                    body="You cannot come back to it. If you are the last member, the company is deleted."
+                    confirmLabel="Yes, leave"
+                    submitLabel={`Leave ${c.name}`}
+                  >
+                    <input type="hidden" name="company" value={c.id} />
+                    <input type="hidden" name="member" value={ctx.userId} />
+                    <input type="hidden" name="leaving" value="yes" />
+                  </ConfirmAction>
+                </div>
+              )}
             </li>
           ))}
         </ul>

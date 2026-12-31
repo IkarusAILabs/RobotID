@@ -60,10 +60,10 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 72 tables across 73 migrations; 48 pgTAP files with 1,258 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 72 tables across 73 migrations; 48 pgTAP files with 1,267 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
-| Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |
+| Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |
 | Four-eyes publication, staff MFA | Migrations `editorial_core`, `editorial_publish`, `staff_mfa_guard`, `editorial_workflow` |
 | Quality gates | CI jobs: lint, typecheck, unit, schema lint, Deno type-check of the Edge Function, build, third-party origin check, JavaScript budget (170 KB gzip per page; no three.js or zod at start), Playwright + axe, LCP/CLS lab check, pgTAP, `db lint`, type-drift check, integration tests on a real Supabase (on `main`, on demand, and on pull requests touching data, sign-in, learning or Studio code), TruffleHog, `pnpm audit`, licence check. `live-site.yml` checks the deployed site every 6 hours (routes, `/health`, sign-in, signed-out redirects, build commit) |
 

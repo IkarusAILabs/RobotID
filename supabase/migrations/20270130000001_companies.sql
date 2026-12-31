@@ -6,8 +6,8 @@
 -- * Members are contributors, admins or owners, per company. What each may do is in ADR-019.
 -- * Every company keeps an owner. Whatever gives, changes or removes admin or owner rights, and
 --   deleting a company, needs an owner who has used the authenticator app (aal2).
--- * Invited addresses are deleted when used, declined or withdrawn, and expired ones with the next
---   invitation. The log says that it happened, never the address.
+-- * Invited addresses are deleted when used, declined or withdrawn, and expired ones every night,
+--   whatever the mode is. The log says that it happened, never the address.
 -- * No client role can write to these tables; every change is a function below.
 
 create type marketplace.company_role as enum ('contributor', 'admin', 'owner');
@@ -63,7 +63,7 @@ create table marketplace.company_invites (
   constraint ck_company_invites__expiry check (expires_at > created_at)
 );
 comment on table marketplace.company_invites is
-  'Invited addresses. Deleted when used, declined or withdrawn, and expired ones with the next invitation.';
+  'Invited addresses. Deleted when used, declined or withdrawn, and expired ones every night.';
 create index ix_company_invites__email on marketplace.company_invites (email);
 create index ix_company_invites__invited_by on marketplace.company_invites (invited_by);
 
@@ -134,6 +134,13 @@ create policy companies_select_marketplace_staff on marketplace.companies
   using (util.can_review_company(id, 'marketplace_moderation') or util.can_review_company(id, 'evidence_review'));
 create policy company_members_select_members on marketplace.company_members
   for select to authenticated using (util.has_company_role(company_id, 'contributor'));
+-- The log follows the same rule: nobody reads, as staff, the log of a company they belong to. Events
+-- without a company, such as the switch, need the capability only.
+drop policy audit_events_select_marketplace_staff on marketplace.audit_events;
+create policy audit_events_select_marketplace_staff on marketplace.audit_events
+  for select to authenticated
+  using (util.can_review_company(company_id, 'marketplace_moderation')
+      or util.can_review_company(company_id, 'evidence_review'));
 create policy audit_events_select_company_admins on marketplace.audit_events
   for select to authenticated using (company_id is not null and util.has_company_role(company_id, 'admin'));
 
@@ -159,10 +166,25 @@ begin
 end;
 $$;
 
--- Serialises every change to one company's members, then checks again: another owner may have just
--- changed the caller's role.
+-- One order for everybody: accounts first, then the company. Erasing an account locks its row and
+-- then its companies, and the log refers to accounts, so the other order could deadlock.
+create or replace function marketplace.lock_rows(p_company_id uuid, p_user_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform 1 from account.users u where u.id in (auth.uid(), p_user_id) order by u.id for key share;
+  perform 1 from marketplace.companies c where c.id = p_company_id for update;
+end;
+$$;
+
+-- Serialises every change to one company, then checks again: another owner may have just changed the
+-- caller's role. p_user_id is the member the change is about, if any.
 create or replace function marketplace.lock_company(
-  p_company_id uuid, p_min marketplace.company_role, p_mfa boolean)
+  p_company_id uuid, p_min marketplace.company_role, p_mfa boolean, p_user_id uuid default null)
 returns void
 language plpgsql
 volatile
@@ -171,7 +193,7 @@ set search_path = ''
 as $$
 begin
   perform marketplace.assert_company_role(p_company_id, p_min, p_mfa);
-  perform 1 from marketplace.companies c where c.id = p_company_id for update;
+  perform marketplace.lock_rows(p_company_id, p_user_id);
   perform marketplace.assert_company_role(p_company_id, p_min, p_mfa);
 end;
 $$;
@@ -459,7 +481,7 @@ declare
   v_town     text;
   v_revision int;
 begin
-  perform marketplace.assert_company_role(p_company_id, 'admin', false);
+  perform marketplace.lock_company(p_company_id, 'admin', false);
   v_name := marketplace.clean_name(p_name);
   v_legal := marketplace.clean_line(p_legal_name, 'legal_name', 200);
   v_number := marketplace.clean_line(p_registration_number, 'registration_number', 40);
@@ -544,13 +566,13 @@ begin
               where m.company_id = p_company_id and pg_catalog.lower(u.email) = v_email) then
     raise exception 'already_member: that person is a member already' using errcode = 'P0001';
   end if;
-  delete from marketplace.company_invites i where i.expires_at <= pg_catalog.now();
-  -- Inviting an address again starts its fourteen days afresh. Only an owner may replace an
-  -- invitation that an owner made for an admin.
+  delete from marketplace.company_invites i
+   where i.company_id = p_company_id and i.expires_at <= pg_catalog.now();
+  -- Inviting an address again starts its fourteen days afresh. Replacing an invitation for an admin
+  -- needs the same rights as making one.
   if exists (select 1 from marketplace.company_invites i
-              where i.company_id = p_company_id and i.email = v_email and i.role = 'admin')
-     and not util.has_company_role(p_company_id, 'owner') then
-    raise exception 'not_authorised: only an owner can change that invitation' using errcode = '42501';
+              where i.company_id = p_company_id and i.email = v_email and i.role = 'admin') then
+    perform marketplace.assert_company_role(p_company_id, 'owner', true);
   end if;
   if (select count(*) from marketplace.company_invites i
        where i.company_id = p_company_id and i.email <> v_email) >= 20 then
@@ -581,13 +603,21 @@ begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '42501';
   end if;
-  select i.company_id, i.role into v_company, v_role
+  select i.company_id into v_company
     from marketplace.company_invites i
-   where i.id = p_invite_id and util.has_company_role(i.company_id, 'admin');
+   where i.id = p_invite_id and i.company_id is not null and util.has_company_role(i.company_id, 'admin');
   if not found then
     return false;
   end if;
-  perform marketplace.assert_company_role(v_company, case when v_role = 'admin' then 'owner' else 'admin' end::marketplace.company_role, false);
+  perform marketplace.lock_company(v_company, 'admin', false);
+  -- Read again under the lock: an owner may have just turned it into an invitation for an admin.
+  select i.role into v_role from marketplace.company_invites i where i.id = p_invite_id;
+  if not found then
+    return false;
+  end if;
+  if v_role = 'admin' then
+    perform marketplace.assert_company_role(v_company, 'owner', true);
+  end if;
   delete from marketplace.company_invites i where i.id = p_invite_id;
   if not found then
     return false;
@@ -623,8 +653,8 @@ begin
   v_email := marketplace.my_email();
   select i.company_id into v_company
     from marketplace.company_invites i where i.id = p_invite_id and i.email = v_email;
-  -- The company first, then the invitation: the same order as every other function here.
-  perform 1 from marketplace.companies c where c.id = v_company for update;
+  -- The account, the company, then the invitation: the same order as every other function here.
+  perform marketplace.lock_rows(v_company, v_uid);
   delete from marketplace.company_invites i
    where i.id = p_invite_id and i.email = v_email and i.expires_at > pg_catalog.now()
      and (i.company_id is null
@@ -667,7 +697,7 @@ begin
     raise exception 'invalid_role: choose a role' using errcode = '22023';
   end if;
   v_new := p_role::marketplace.company_role;
-  perform marketplace.lock_company(p_company_id, 'owner', true);
+  perform marketplace.lock_company(p_company_id, 'owner', true, p_user_id);
   select m.role into v_old
     from marketplace.company_members m where m.company_id = p_company_id and m.user_id = p_user_id;
   if not found then
@@ -686,7 +716,8 @@ begin
 end;
 $$;
 
--- Removes someone, or lets the caller leave.
+-- Removes someone, or lets the caller leave. Leaving works in a closed company as well, which
+-- has_company_role() refuses, so that nobody is kept in one. The last to leave it deletes it.
 create or replace function public.remove_company_member(p_company_id uuid, p_user_id uuid)
 returns boolean
 language plpgsql
@@ -698,8 +729,16 @@ declare
   v_self boolean := coalesce(p_user_id = auth.uid(), false);
   v_role marketplace.company_role;
 begin
-  perform marketplace.lock_company(
-    p_company_id, case when v_self then 'contributor' else 'admin' end::marketplace.company_role, false);
+  if v_self then
+    if marketplace.mode() = 'off' or not util.is_active_learner()
+       or not exists (select 1 from marketplace.company_members m
+                       where m.company_id = p_company_id and m.user_id = p_user_id) then
+      raise exception 'not_authorised: you cannot do this for that company' using errcode = '42501';
+    end if;
+    perform marketplace.lock_rows(p_company_id, p_user_id);
+  else
+    perform marketplace.lock_company(p_company_id, 'admin', false, p_user_id);
+  end if;
   select m.role into v_role
     from marketplace.company_members m where m.company_id = p_company_id and m.user_id = p_user_id;
   if not found then
@@ -711,9 +750,17 @@ begin
   if v_role = 'owner' and not marketplace.has_other_owner(p_company_id, p_user_id) then
     raise exception 'last_owner: a company needs an owner' using errcode = 'P0001';
   end if;
+  -- Giving up one's own ownership needs the authenticator app too.
+  if v_role = 'owner' then
+    perform marketplace.assert_company_role(p_company_id, 'owner', true);
+  end if;
   delete from marketplace.company_members m where m.company_id = p_company_id and m.user_id = p_user_id;
   perform marketplace.record_event(
     case when v_self then 'member_left' else 'member_removed' end, p_company_id, p_user_id, v_role::text, null);
+  if not exists (select 1 from marketplace.company_members m where m.company_id = p_company_id) then
+    perform marketplace.record_event('company_deleted', p_company_id, null, null, null);
+    delete from marketplace.companies c where c.id = p_company_id;
+  end if;
   return true;
 end;
 $$;
@@ -760,7 +807,8 @@ begin
   if v_email is null then
     raise exception 'invalid_email: enter one email address' using errcode = '22023';
   end if;
-  delete from marketplace.company_invites i where i.expires_at <= pg_catalog.now();
+  delete from marketplace.company_invites i
+   where i.company_id is null and i.expires_at <= pg_catalog.now();
   insert into marketplace.company_invites (company_id, email, invited_by)
   values (null, v_email, auth.uid())
   on conflict (company_id, email) do update
@@ -791,7 +839,9 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- Erasure. Every way of erasing an account deletes its account.users row, so the rule sits there:
--- a company that loses its last owner closes, and one that loses its last member is deleted.
+-- a company that loses its last owner closes, and one that loses its last member is deleted. An owner
+-- who is suspended or waiting for deletion still counts here, because closing cannot be undone from
+-- the site: they may come back, and if they are erased the company closes then.
 -- ---------------------------------------------------------------------------
 create or replace function marketplace.release_companies()
 returns trigger
@@ -829,6 +879,68 @@ $$;
 create trigger tg_users__release_companies
   before delete on account.users
   for each row execute function marketplace.release_companies();
+
+-- ---------------------------------------------------------------------------
+-- Expired invitations go every night, even while the marketplace is off and nobody can withdraw one
+-- ---------------------------------------------------------------------------
+create or replace function marketplace.purge_expired_invites()
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_run   uuid;
+  v_count int;
+begin
+  insert into ops.job_runs (job_name) values ('purge_expired_invites') returning id into v_run;
+  -- Skipping locked rows: the next night takes them, and the job never waits for anyone.
+  delete from marketplace.company_invites i
+   where i.id in (select x.id from marketplace.company_invites x
+                   where x.expires_at <= pg_catalog.now() for update skip locked);
+  get diagnostics v_count = row_count;
+  update ops.job_runs
+     set status = 'succeeded', ended_at = pg_catalog.clock_timestamp(), rows_affected = v_count
+   where id = v_run;
+  return v_count;
+end;
+$$;
+
+-- As in 20261221000001_deletion_jobs.sql, with a third job.
+create or replace function ops.schedule_maintenance()
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_preload text := coalesce(pg_catalog.current_setting('shared_preload_libraries', true), '');
+begin
+  if not exists (select 1 from pg_catalog.pg_namespace n where n.nspname = 'cron')
+     or not exists (select 1 from pg_catalog.pg_extension e where e.extname = 'pg_cron') then
+    raise notice 'ops.schedule_maintenance: pg_cron is not installed here; enable it, then run this again';
+    return 0;
+  end if;
+  if v_preload not like '%pg_cron%' then
+    raise notice 'ops.schedule_maintenance: pg_cron is installed but not preloaded; the jobs would never run, so nothing was scheduled';
+    return 0;
+  end if;
+
+  -- Replacing rather than adding: re-running must not duplicate the jobs.
+  perform cron.unschedule(j.jobid) from cron.job j
+   where j.jobname in ('purge-pending-deletions', 'purge-auth-users', 'purge-expired-invites');
+
+  -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows. 04:17 UTC: expired
+  -- company invitations.
+  perform cron.schedule('purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
+  perform cron.schedule('purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
+  perform cron.schedule('purge-expired-invites', '17 4 * * *', 'select marketplace.purge_expired_invites()');
+  return 3;
+end;
+$$;
+select ops.schedule_maintenance();
 
 -- ---------------------------------------------------------------------------
 -- Export: the person's companies, invitations and entries in the log, whatever the mode is
@@ -877,7 +989,9 @@ revoke all on function
   util.has_company_role(uuid, marketplace.company_role),
   util.can_review_company(uuid, editorial.staff_capability),
   marketplace.assert_company_role(uuid, marketplace.company_role, boolean),
-  marketplace.lock_company(uuid, marketplace.company_role, boolean),
+  marketplace.lock_rows(uuid, uuid),
+  marketplace.lock_company(uuid, marketplace.company_role, boolean, uuid),
+  marketplace.purge_expired_invites(),
   marketplace.my_email(), marketplace.workspace_open(), marketplace.has_other_owner(uuid, uuid),
   marketplace.clean_line(text, text, int), marketplace.clean_email(text),
   marketplace.clean_name(text), marketplace.clean_country(text), marketplace.release_companies(),

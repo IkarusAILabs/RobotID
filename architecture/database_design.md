@@ -1352,7 +1352,7 @@ Runs in one transaction, `SET LOCAL app.workflow_txn = 'on'`, `SELECT … FOR UP
 | `ops.purge_expired()` | Daily: applies §12 retention |
 | `ops.purge_pending_deletions()` | Daily pg_cron job: erases every `account.users` row with `status = 'pending_deletion'` and `deletion_scheduled_for <= now()` using the `delete_my_account` erasure steps and queues the Auth user in `ops.auth_user_deletions` [#DL123]. Underage removals never wait for this job (#DL165) |
 | `ops.purge_auth_users()` | Daily pg_cron job, after the purge: deletes each queued `auth.users` row (`ops.delete_auth_user()`), retrying five times and logging to `ops.job_runs` (ADR-016). The immediate paths (erasure on request, underage removal) delete the Auth row in the same transaction instead of queueing it |
-| `ops.schedule_maintenance()` | Creates both schedules idempotently (`purge-pending-deletions` 03:17 UTC, `purge-auth-users` 03:47 UTC); no-op with a notice where pg_cron is absent. Re-run after a restore |
+| `ops.schedule_maintenance()` | Creates the schedules idempotently (`purge-pending-deletions` 03:17 UTC, `purge-auth-users` 03:47 UTC, `purge-expired-invites` 04:17 UTC); no-op with a notice where pg_cron is absent. Re-run after a restore |
 | `ops.flag_overdue_dp_requests()` | [Revision 2.6, #DL164, #DL165] Daily: raises admin alerts for complaints not acknowledged within 25 days of `requested_at` (deadline 30), and for erasure or other rights requests within 7 days of `due_by` / `extended_until` or past it; counts shown on ST-16 |
 | `ops.enqueue_discovery()` | pg_cron **enqueue-only** (≤ 8 concurrent jobs, each < 10 min) [TF] |
 | `ops.schedule_retention_checks()` | Creates optional `retention_30d` rows only for learners who opted in to reminders |

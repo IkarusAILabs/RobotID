@@ -49,7 +49,7 @@ Free text can contain special category data if someone chooses to write it. Noth
 | `account.registration_invites` | Admins | Already deleted when the invitation was used | Expired invitations: no job removes them yet | Supabase |
 | `marketplace.companies` | Its members; marketplace moderators and evidence reviewers | Kept while other members remain. If the last owner goes, the company closes and its contact address is deleted. If the last member goes, it is deleted | — | Supabase |
 | `marketplace.company_members` | Members of the same company, who also see each other's sign-in address | Deleted | Until they leave or are removed | Supabase |
-| `marketplace.company_invites` | The company's admins and owners, or RobotID admins for a new company; the invited person | Deleted | 14 days. Deleted when answered or withdrawn, and expired ones with the next invitation; no job removes them yet | Supabase |
+| `marketplace.company_invites` | The company's admins and owners, or RobotID admins for a new company; the invited person | Deleted | 14 days. Deleted when answered or withdrawn, and expired ones the next night | Supabase |
 | `ops.auth_user_deletions` | Nobody signed in | Removed when the sign-in record is gone | — | Supabase |
 | Attempts counted in memory | Nobody | — | Gone when the server restarts, at the latest | Hostinger |
 | Hosts' logs | Whoever has the hosting accounts | Not affected | 90 days proposed. [NEEDS FACT] what each host does | Hostinger, Supabase |

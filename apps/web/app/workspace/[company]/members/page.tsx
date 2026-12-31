@@ -44,7 +44,9 @@ export default async function CompanyMembersPage({
   const manages = data.role !== "contributor";
   // What gives or takes away admin and owner rights needs the authenticator app, in the database too.
   const owner = data.role === "owner" && ctx.aal === "aal2";
-  const onlyOwner = data.role === "owner" && data.members.filter((m) => m.role === "owner").length === 1;
+  // The database's answer: an owner who is suspended or leaving for good does not count.
+  const onlyOwner = link.onlyOwner;
+  const canLeave = !onlyOwner && (owner || data.role !== "owner");
   const canRemove = (m: CompanyMember) => !m.me && (owner || (manages && m.role === "contributor"));
 
   return (
@@ -64,7 +66,7 @@ export default async function CompanyMembersPage({
       ) : null}
       {data.role === "owner" && !owner ? (
         <p className={notice} data-testid="owner-mfa">
-          To change roles, invite admins or delete the company,{" "}
+          To change roles, manage admins, leave or delete the company,{" "}
           <Link href={workspaceMfaPathFor(path)}>use an authenticator app first</Link>.
         </p>
       ) : null}
@@ -120,7 +122,7 @@ export default async function CompanyMembersPage({
                   </ConfirmAction>
                 </div>
               ) : null}
-              {m.me && !onlyOwner ? (
+              {m.me && canLeave ? (
                 <div className="mt-3">
                   <ConfirmAction
                     action={removeMember}
@@ -140,7 +142,7 @@ export default async function CompanyMembersPage({
         </ul>
         {onlyOwner ? (
           <p className="mt-4 text-sm text-ink-secondary">
-            A company needs an owner. To hand it over, make someone else an owner, then change your own role.
+            A company needs an owner who can sign in, and you are the only one. To hand it over, make someone else an owner, then change your own role.
           </p>
         ) : null}
       </section>
@@ -180,7 +182,7 @@ export default async function CompanyMembersPage({
                 <p className="text-sm text-ink-secondary">
                   {ROLE_LABELS[i.role]}. {i.expired ? "Expired" : "Valid until"} {formatWhen(i.expiresAt)}
                 </p>
-                {data.role === "owner" || i.role === "contributor" ? (
+                {owner || i.role === "contributor" ? (
                   <StudioForm
                     action={withdrawInvite}
                     submitLabel={`Withdraw the invitation for ${i.email}`}

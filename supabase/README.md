@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (48 files, 1,258 assertions) |
+| `tests/*.sql` | pgTAP suites (48 files, 1,267 assertions) |
 
 ## What is implemented
 
@@ -336,7 +336,7 @@ Migration `20261221000001_deletion_jobs.sql`:
 - `ops.auth_user_deletions`: the Auth user ids still to remove. `account.erase_account()` enqueues every erasure, so the self-service purge, underage removal and erasure on request all pass through it. No grants, RLS forced, no policy: only the definer functions touch it.
 - `ops.delete_auth_user(uuid)`: deletes the `auth.users` row (GoTrue's identities, sessions, refresh tokens and MFA factors cascade) and the queue row. On failure it records only the SQLSTATE and leaves the row queued.
 - `ops.purge_auth_users()`: the daily drain. Gives up on a row after five attempts, logs to `ops.job_runs` (`rows_affected`, and a note when anything is stuck), and keeps no identifier once a row succeeds.
-- `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC) and `purge-auth-users` (03:47 UTC). Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
+- `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC), `purge-auth-users` (03:47 UTC) and, since the companies migration, `purge-expired-invites` (04:17 UTC). Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
 - The migration fails if the deploy role cannot delete from `auth.users`, rather than deploying a purge that would keep every deleted reader's email address.
 - **pg_cron.** The migration enables `pg_cron` where the deploy role may, and creates the schedules only when it is installed **and** preloaded (`shared_preload_libraries`). Otherwise it logs a notice and schedules nothing: enable pg_cron, then run `select ops.schedule_maintenance();`. Re-run that after a restore or on a new project.
 - Immediate paths skip the queue: `account.erase_on_request` and `ops.remove_underage_account` delete the Auth row in the same transaction.
@@ -421,12 +421,13 @@ Migrations `20270129000001_marketplace_capabilities.sql` and `20270129000002_mar
 
 Migration `20270130000001_companies.sql` ([ADR-019](../architecture/adr/ADR-019-marketplace-schema-and-company-roles.md), which has the table of roles). Works only while `marketplace_mode` is `preview` or `on`.
 
-- `util.has_company_role(company, minimum role)` is the only check of company rights. Row-level security and every function use it. `util.can_review_company(company, capability)` is the one for staff, and refuses a company they belong to.
+- `util.has_company_role(company, minimum role)` is the only check of company rights. Row-level security and every function use it. `util.can_review_company(company, capability)` is the one for staff, and refuses a company they belong to, its log included.
 - **Setting up a company:** an admin invites the address (`admin_invite_company`), and that person calls `create_company`. In `on`, no invitation is needed. One person can own five.
-- **Members:** `invite_company_member`, `withdraw_company_invite`, `answer_company_invite`, `change_company_role`, `remove_company_member` (also for leaving). They lock the company row first, so the last owner cannot be lost to two changes at once. An owner who is suspended or has asked for deletion does not count.
+- **Members:** `invite_company_member`, `withdraw_company_invite`, `answer_company_invite`, `change_company_role`, `remove_company_member` (also for leaving). They lock the accounts concerned and then the company (`marketplace.lock_rows`), the order erasure uses, so the last owner cannot be lost to two changes at once and erasure cannot deadlock. New functions have to use the same order. An owner who is suspended or has asked for deletion does not count.
 - **Profile:** `company_workspace` reads everything the caller may see; `update_company` needs the `revision` the form was loaded with and refuses an older one.
 - **Sending:** nothing is emailed. The person who invites has to tell the other, who also needs an account.
-- **Erasure:** a trigger on `account.users` closes a company that loses its last owner and deletes one that loses its last member. Only the database owner can give a closed company a new owner today.
+- **Erasure:** a trigger on `account.users` closes a company that loses its last owner and deletes one that loses its last member. A suspended owner still counts here, because closing cannot be undone from the site. Members can leave a closed company, and the last to leave deletes it. Only the database owner can give a closed company a new owner today.
+- **Expired invitations:** `marketplace.purge_expired_invites()` deletes them every night, also while the mode is `off`, and logs to `ops.job_runs`. If a company invitation was sent to an account that is deleted in the Supabase dashboard instead of by RobotID, this job removes the address too.
 - **Export:** `companies`, `company_invitations` and `company_activity`.
 
 ## Limits on repeated attempts (SEC-11)
@@ -515,7 +516,7 @@ Each test file is self-contained:
 | `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
 | `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account`, `learning` and `marketplace` table; redacting old entries keeps the event, touches nothing else and locks the log again | 33 |
 | `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 37 |
-| `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member | 130 |
+| `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member; leaving a closed company; the nightly purge of expired invitations | 139 |
 
 ## Deviations and simplifications in this slice
 
@@ -577,6 +578,6 @@ The workflow needs two secrets in the GitHub `staging` environment, set by the p
 
 1. Note the time, then in the Supabase dashboard restore production with point-in-time recovery into a **new** project (never over production).
 2. Point a local build at it (`NEXT_PUBLIC_SUPABASE_URL` and the publishable key of the restored project) and check: published profiles load, a test account can sign in, `/journey` shows that account's record.
-3. Run `select ops.schedule_maintenance();` and confirm `cron.job` lists both jobs.
+3. Run `select ops.schedule_maintenance();` and confirm `cron.job` lists all three jobs.
 4. Record the date, the restore point, the time it took and any problem in the operations log, then delete the restored project. Restored projects hold real personal data: never share their keys, and delete them the same day.
 

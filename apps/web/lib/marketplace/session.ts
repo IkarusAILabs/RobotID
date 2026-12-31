@@ -26,7 +26,7 @@ export async function loadWorkspace(supabase: AppSupabaseClient): Promise<Worksp
 export type WorkspaceContext =
   | { kind: "not_configured" }
   | { kind: "failed" }
-  | { kind: "ok"; supabase: AppSupabaseClient; email: string | null; workspace: Workspace; aal: Aal | null };
+  | { kind: "ok"; supabase: AppSupabaseClient; userId: string; email: string | null; workspace: Workspace; aal: Aal | null };
 
 /**
  * Page-level guard for /workspace/** (behind proxy.ts). While the marketplace is closed to this
@@ -42,6 +42,7 @@ export async function requireWorkspace(path: string): Promise<WorkspaceContext> 
   return {
     kind: "ok",
     supabase: session.supabase,
+    userId: session.userId,
     email: session.email,
     workspace: result.workspace,
     aal: await currentAal(session.supabase),

@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(130);
+select plan(139);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -275,6 +275,8 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000004805', 'aal2');
 set local role authenticated;
 select ok(not util.can_review_company((select v from t where k = 'a'), 'marketplace_moderation') and util.can_review_company((select v from t where k = 'b'), 'marketplace_moderation'),
   'but not one they belong to');
+select is((select count(*) from marketplace.audit_events where company_id = (select v from t where k = 'a')), 0::bigint,
+  'nor read its log');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000004805', 'aal1');
 set local role authenticated;
@@ -313,6 +315,11 @@ select ok(public.change_company_role((select v from t where k = 'a'), '00000000-
 select ok(not public.change_company_role((select v from t where k = 'a'), '00000000-0000-4000-8000-000000004802', 'owner'),
   'doing it again changes nothing');
 reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000004801', 'aal1');
+set local role authenticated;
+select throws_ok($$select public.remove_company_member((select v from t where k = 'a'), '00000000-0000-4000-8000-000000004801')$$, '42501', $m$mfa_required: use your authenticator app first$m$,
+  'an owner needs the authenticator app to leave');
+reset role;
 update account.users set status = 'suspended' where id = '00000000-0000-4000-8000-000000004802';
 select pg_temp.act_as('00000000-0000-4000-8000-000000004801', 'aal2');
 set local role authenticated;
@@ -341,7 +348,7 @@ select is(public.my_workspace() ->> 'open', 'false',
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000004802', 'aal2');
 set local role authenticated;
-select is((select h ->> 'subject' from jsonb_array_elements(public.company_workspace((select v from t where k = 'a')) -> 'history') h where h ->> 'event' = 'member_removed'), null::text,
+select is((select count(*) from jsonb_array_elements(public.company_workspace((select v from t where k = 'a')) -> 'history') h where h ->> 'event' = 'member_removed' and h ->> 'from' = 'contributor' and h ->> 'subject' is null), 1::bigint,
   'and is not named in the history');
 reset role;
 
@@ -369,6 +376,11 @@ select ok(public.withdraw_company_invite((select v from t where k = 'inv_o')),
 select public.invite_company_member((select v from t where k = 'a'), 'late4809@example.test', 'admin');
 reset role;
 insert into t select 'inv_m', id from marketplace.company_invites where email = 'late4809@example.test';
+select pg_temp.act_as('00000000-0000-4000-8000-000000004802', 'aal1');
+set local role authenticated;
+select throws_ok($$select public.withdraw_company_invite((select v from t where k = 'inv_m'))$$, '42501', $m$mfa_required: use your authenticator app first$m$,
+  'withdrawing an invitation for an admin needs the authenticator app');
+reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000004801', 'aal2');
 set local role authenticated;
 select throws_ok($$select public.withdraw_company_invite((select v from t where k = 'inv_m'))$$, '42501', $m$not_authorised: you cannot do this for that company$m$,
@@ -427,6 +439,17 @@ insert into x select public.export_my_data();
 select ok((select jsonb_array_length(d -> 'companies') = 1 and jsonb_array_length(d -> 'company_activity') = 1 and d::text !~ 'Example Robotics' from x),
   'an export holds the person''s own company and actions only');
 reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000004805', 'aal2');
+set local role authenticated;
+select ok((select count(*) from marketplace.companies) = 0 and (select count(*) from marketplace.audit_events) = 0,
+  'switched off, staff read nothing either');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.company_invites (company_id, email, role, created_at, expires_at) values ((select v from t where k = 'a'), 'old4899@example.test', 'contributor', now() - interval '15 days', now() - interval '1 day');
+select is(marketplace.purge_expired_invites(), 1,
+  'the nightly job deletes expired invitations while it is off');
+select is((select string_agg(email, ',') from marketplace.company_invites), 'unconfirmed4808@example.test',
+  'and leaves the others');
 
 -- Erasing accounts
 select set_config('request.jwt.claims', '', true);
@@ -445,6 +468,18 @@ select is(public.my_workspace() -> 'companies' -> 0 ->> 'status', 'no_owner',
 select throws_ok($$select public.company_workspace((select v from t where k = 'a'))$$, '42501', $m$not_authorised: you cannot do this for that company$m$,
   'and cannot use it');
 reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000004807', 'aal2');
+set local role authenticated;
+select throws_ok($$select public.remove_company_member((select v from t where k = 'a'), '00000000-0000-4000-8000-000000004807')$$, '42501', $m$not_authorised: you cannot do this for that company$m$,
+  'someone who does not belong to it cannot leave it');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000004801', 'aal2');
+set local role authenticated;
+select ok(public.remove_company_member((select v from t where k = 'a'), '00000000-0000-4000-8000-000000004801'),
+  'but can leave it');
+reset role;
+select is((select count(*) from marketplace.companies where id = (select v from t where k = 'a')), 0::bigint,
+  'and the last to leave deletes it');
 select set_config('request.jwt.claims', '', true);
 select ok(account.erase_account('00000000-0000-4000-8000-000000004804'),
   'the only member of a company can be erased');
