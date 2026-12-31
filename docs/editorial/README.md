@@ -56,10 +56,10 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Moxi (Diligent Robotics) | Studio import only | Ready; check the status and the autonomy claim |
 | TIAGo (PAL Robotics) | Studio import only | Ready to import |
 | TALOS (PAL Robotics) | Studio import only | Ready to import |
-| NEO (1X Technologies) | Studio import only | Ready; status “Announced” (orders with a deposit); check the remote-supervision claim against the rubric |
+| NEO (1X Technologies) | Studio import only | Ready; status “Pilot” (first deliveries to people close to the company); the maker's page changed in December 2026 |
 | Figure 03 (Figure AI) | Studio import only | Ready; status left as “Status unclear” (no sales or deployments on the page) |
 | R1 (Unitree Robotics) | Studio import only | Ready to import |
-| Walker S2 (UBTECH Robotics) | Studio import only | Ready; status left as “Status unclear” (no deliveries named) |
+| Walker S2 (UBTECH Robotics) | Studio import only | Ready; add the maker's delivery announcement named in the notes as the source for its status |
 | Elios 3 (Flyability) | Studio import only | Ready to import |
 | Saros Z70 (Roborock) | Studio import only | Ready to import |
 | LaserWeeder G2 (Carbon Robotics) | Studio import only | Ready to import |
@@ -78,11 +78,11 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Husky A300 (Clearpath Robotics) | Studio import only | Ready to import |
 | Jackal (Clearpath Robotics) | Studio import only | Ready to import |
 | FarmDroid FD20 (FarmDroid) | Studio import only | Ready to import |
-| BellaBot (Pudu Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
-| Furhat (Furhat Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| BellaBot (Pudu Robotics) | Studio import only | Ready; add the reseller page named in the notes as the source for its status |
+| Furhat (Furhat Robotics) | Studio import only | Ready; add the maker's sales page named in the notes as the source for its status |
 | Stretch 4 (Hello Robot) | Studio import only | Ready to import |
 | MiR250 (Mobile Industrial Robots) | Studio import only | Ready to import |
-| MiR1200 Pallet Jack (Mobile Industrial Robots) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
+| MiR1200 Pallet Jack (Mobile Industrial Robots) | Studio import only | Ready; add the distributor page named in the notes as the source for its status |
 | Reachy 2 (Pollen Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
 | Reachy Mini (Pollen Robotics) | Studio import only | Ready to import |
 | PUDU CC1 Pro (Pudu Robotics) | Studio import only | Ready; status left as “Status unclear” (no price, shop or quote request for the robot on the page) |
@@ -91,6 +91,21 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 | Tally (Simbe Robotics) | Studio import only | Ready; status “Operational” (the page names retailers using it) |
 | Autopicker (Brightpick) | Studio import only | Ready to import |
 | Atlas (Boston Dynamics) | Studio import only | Ready; status “Pilot” (field testing with a first customer) |
+| Perseverance (NASA) | Studio import only | Ready; NASA is the maker here, so its pages count as manufacturer documentation |
+| Ingenuity (NASA) | Studio import only | Ready; no longer flying, so status “Research concluded” |
+| Astrobee (NASA) | Studio import only | Ready to import |
+| Hydrus (Advanced Navigation) | Studio import only | Ready to import |
+| Sentry (Woods Hole Oceanographic Institution) | Studio import only | Ready; the page does not name its software |
+| Mesobot (Woods Hole Oceanographic Institution) | Studio import only | Ready; check it is still in use |
+| PillBot (Endiatx) | Studio import only | Ready; **not an approved medical device**: keep the limitation claim |
+| Magnetic microrobot (ETH Zurich) | Studio import only | Ready; laboratory research, not a product |
+| Symani Surgical System (MMI) | Studio import only | Ready; what it may be used for differs between countries |
+| WHILL Autonomous Service (WHILL) | Studio import only | Ready; check the autonomy claim against the rubric |
+| H2 (Unitree Robotics) | Studio import only | Ready to import |
+| A2 (Unitree Robotics) | Studio import only | Ready to import |
+| Digit 5 (Agility Robotics) | Studio import only | Ready; status “Announced”; the figures are estimates from pre-production robots |
+| Memo (Sunday) | Studio import only | Ready; status “Pilot” (a trial in family homes) |
+| Lely Astronaut A5 Next (Lely) | Studio import only | Ready to import |
 | Apollo 2 (Apptronik) | [profile-apptronik-apollo-2.md](profile-apptronik-apollo-2.md) | **On hold**: no source for its status |
 
 **Two sources, two values.** When sources give different values for one measurement (payload, mass, height, top speed, battery life, joints), add one claim per value, each with its own quote. Do not pick one or average them. The published profile shows the values side by side with their sources and dates. If the values describe different conditions, say so in each value, for example "14 kg, continuous" and "20 kg, peak". Retire a value only when it is wrong or its source has replaced it.
@@ -126,7 +141,6 @@ Each guide was prepared from the maker's own pages, with the date it was read. O
 Not prepared, and why (checked 2026-12-20):
 
 - Universal Robots UR5e: its official page has no specifications, and it is not in Universal Robots' current product lists.
-- Agility Digit: the maker's page features Digit 5, which it says is in development with specifications subject to change.
 - KUKA LBR iisy, OTTO and Locus: their pages cover families of models with different figures, not one robot. A profile per model needs that model's own page.
 - Hello Robot Stretch 3: the product address returned "page not found". Its successor, Stretch 4, is prepared.
 - Zipline: the page has no robot specifications.
@@ -140,5 +154,27 @@ Checked 2026-12-23, and not prepared:
 - AgileX, Burro and ElliQ: the sites refuse automatic copies.
 - Skydio X10 and Ghost Robotics: sold for defence and security use; they need a policy review before any profile.
 - Good next candidates, with specifications on the page: UR30, UFACTORY xArm 7, Clearpath Warthog and Dingo, MiR600 and MiR1350, PAL StockBot and ARI, Trossen ViperX 300 S, EngineAI PM01, Avidbots Neo.
+
+Checked 2026-12-31, and not prepared:
+
+- Canadarm2 and Dextre: the pages say nothing about their software. Canadarm3: the Canadian Space Agency intends to use its funding for another phase of lunar exploration, so its future is open.
+- Strutt, Honda UNI-ONE and the ReWalk exoskeleton: the pages could not be read. Ekso Indego Personal is readable, but an exoskeleton needs a body form of its own.
+- da Vinci 5, Ion, Versius, MIRA and LIBERTY (surgical robots): the makers' pages show nothing without a browser or refuse automatic copies.
+- MBARI's vehicles, Slocum and Wave Glider: same reason. Saildrone Surveyor and GITAI: sold largely for defence, so they need a policy review first.
+- Waymo and Zoox: good candidates, but a road vehicle needs a body form and an illustrative model first.
+
+### Corrections to published profiles (31 December 2026)
+
+Every quote on the 39 published profiles was compared with the maker's page: 260 of 267 still match. These need an editor. Reopen the profile, correct it, and have another editor review it:
+
+| Profile | What to correct |
+|---|---|
+| NEO | The maker's page changed. Three quotes about remote supervision and piloting are gone, and first deliveries have begun. Use the new prepared file; status “Pilot” |
+| Figure 03 | Published as “Commercially available”, which today's sources don't support. Use “Status unclear”, or “Pilot” with a source |
+| PUDU CC1 Pro | Published as “Commercially available”; we found its launch announcement but no page that sells it. Add one, or use “Status unclear” |
+| B2, Walker S2, Furhat, BellaBot, MiR1200 Pallet Jack | The status is right, but the profile has no source for it. Add the one named in the prepared file's notes |
+| ANYmal | Its site refuses automatic copies, so four quotes could not be checked. Open the page and check them by hand |
+| ANYmal, Stretch, Spot, Starship robot | No software claim is published. Add the one in the prepared file |
+| BlueROV2 | Add the category “Ocean and underwater robots” and the body form “Underwater vehicle” |
 
 The "Studio import only" entries were prepared directly as import data (`apps/web/lib/studio/prepared-profiles.ts`). Every quote was checked against the Studio's own copy of the live page on the date given, and the import page shows each claim, its quote and the notes for editors.

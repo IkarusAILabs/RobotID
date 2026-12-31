@@ -712,13 +712,13 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-20",
     notes: [
-      "The B2 page shows no price or way to buy (only the site-wide store link), so the status is “Status unclear”. If Unitree's store sells the B2, change the status on the draft before submitting and add the store page as a source.",
+      "The B2 page itself shows no price. Checked 2026-12-31: Unitree's shop has a B2 page (shop.unitree.com/products/unitree-b2, not readable automatically) and a UK reseller lists it with a price and a delivery time (scan.co.uk). Add the shop page as a source.",
       "The page's application sections (power inspection, emergency rescue, industrial inspection) are what it is designed for, not named deployments, so they are not entered.",
     ],
     entity: {
       canonical_name: "B2",
       slug: "unitree-b2",
-      deployment_status_code: "status_unclear",
+      deployment_status_code: "commercially_available",
       summary: "B2 is an industrial four-legged robot made by Unitree Robotics.",
       non_affiliation_name: "Unitree Robotics",
       categories: ["industrial"],
@@ -1574,17 +1574,17 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
   },
   {
     format: "profile-draft-v1",
-    prepared_on: "2026-12-20",
+    prepared_on: "2026-12-31",
     notes: [
-      "Status: the page takes orders with a $200 deposit and describes “Early Access”. Keep “Announced” unless a source shows NEO being delivered to homes.",
+      "Status: the page's FAQ says US deliveries began in 2026 with friends and family of the 1X team, that developers follow from 2027, and then everyone. “Pilot” fits these first deliveries; orders still take a $200 deposit. Open the FAQ answer to check it: it is hidden until you click.",
       "The page gives height in feet and inches with curly quote marks, so height is left out. Weights are in pounds; the values give kilograms too.",
-      "The autonomy claim matters for readers: tasks NEO doesn't know are done under remote supervision by 1X staff. Apply the autonomy rubric.",
+      "The page changed in December 2026. It no longer describes supervision by 1X experts, and its release notes say VR control is for users only, not remote operators. Don't carry the old wording over. Apply the autonomy rubric.",
     ],
     entity: {
       canonical_name: "NEO",
       slug: "1x-neo",
-      deployment_status_code: "announced",
-      summary: "NEO is a humanoid home robot made by 1X Technologies, sold for household chores. Tasks it cannot yet do alone can be done under remote supervision by 1X staff.",
+      deployment_status_code: "pilot",
+      summary: "NEO is a humanoid home robot made by 1X Technologies, meant for household chores. The first robots went to people close to the company in 2026.",
       non_affiliation_name: "1X Technologies",
       categories: ["humanoid", "domestic"],
       body_form: "humanoid",
@@ -1597,7 +1597,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
         title: "NEO Home Robot",
         tier: "T2",
         fetch_mode: "full",
-        what_to_copy: "The Utility and Intelligence sections, “Scheduled Expert Mode”, and the Hardware list (Weight, Lift, Carry, Speed, Battery).",
+        what_to_copy: "The Utility and Intelligence sections, the Hardware list (Weight, Lift, Carry, Speed, Battery), and the release notes on remote control.",
       },
     ],
     claims: [
@@ -1671,7 +1671,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
       {
         property: "autonomy",
-        value: "Basic autonomy at first; for tasks it doesn't know, a 1X expert can supervise it remotely at scheduled times. Owners can also control it remotely.",
+        value: "Basic autonomy at first, meant to grow with use. Owners can also control it directly, with a gamepad, keyboard or VR headset",
         evidence_class: "MD",
         confidence: "medium",
         quotes: [
@@ -1681,11 +1681,11 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
           },
           {
             source: "neo-page",
-            quote: "an Expert from 1X can remotely supervise its actions at scheduled times",
+            quote: "Direct remote control interface supporting gamepad and keyboard driving",
           },
           {
             source: "neo-page",
-            quote: "Pilot your NEO from anywhere in the world",
+            quote: "Available for users only (not remote operators)",
           },
         ],
       },
@@ -1721,7 +1721,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       },
       {
         property: "software",
-        value: "Redwood AI, 1X's generalist AI model, for learning tasks; a built-in large language model for conversation; phone app and remote piloting",
+        value: "Redwood AI, 1X's generalist AI model, for learning tasks; a built-in large language model for conversation; a phone app and remote control by the owner",
         evidence_class: "MD",
         confidence: "medium",
         quotes: [
@@ -1735,7 +1735,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
           },
           {
             source: "neo-page",
-            quote: "Pilot your NEO from anywhere in the world through your Mobile App & VR device.",
+            quote: "Full immersive teleoperation integration using Meta Quest 3 hardware",
           },
         ],
       },
@@ -1745,7 +1745,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-20",
     notes: [
-      "Status: the page says Figure 03 is “now moving into the home” but does not say it can be bought or where it works. “Status unclear” until a source shows deployments or sales.",
+      "Status: checked 2026-12-31. The maker's production update (figure.ai/news/ramping-figure-03-production) says its robots go to its own research, data collection and commercial development; it does not offer them for sale. Trade press reports trials at a customer's plant: if you confirm one, use “Pilot”. Never “Commercially available” on today's sources.",
       "The figures on the page are in capitals (20KG, 1.2M/S). The quotes keep them as written.",
       "“All autonomously” is the maker's claim. Apply the autonomy rubric before approving it.",
     ],
@@ -1982,13 +1982,13 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-20",
     notes: [
-      "Status: a section is headed “Mass Production and Delivery” but the page names no customers or numbers, and the specification table is an image. “Status unclear” until a source shows deliveries.",
+      "Status: the maker's announcement of 17 November 2025 (on prnewswire.com) says mass production and delivery have begun and names orders. Checked 2026-12-31. Add it as a source (T3). The specification table on the product page is an image.",
       "“World's first” claims on the page are left out: they are the maker's marketing and cannot be checked here.",
     ],
     entity: {
       canonical_name: "Walker S2",
       slug: "ubtech-walker-s2",
-      deployment_status_code: "status_unclear",
+      deployment_status_code: "commercially_available",
       summary: "Walker S2 is an industrial humanoid robot made by UBTECH Robotics for factory work, able to swap its own battery.",
       non_affiliation_name: "UBTECH Robotics",
       categories: ["humanoid", "industrial"],
@@ -4544,12 +4544,12 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-23",
     notes: [
-      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+      "The maker's page offers a demo but shows no price. Checked 2026-12-31: a US reseller (robotlab.com/store/bellabot) sells and leases it with a price. Add that page as a source.",
     ],
     entity: {
       canonical_name: "BellaBot",
       slug: "pudu-bellabot",
-      deployment_status_code: "status_unclear",
+      deployment_status_code: "commercially_available",
       summary:
         "BellaBot is a wheeled delivery robot with a cat-like face, made by Pudu Robotics. It carries dishes on trays in restaurants.",
       non_affiliation_name: "Pudu Robotics",
@@ -4696,12 +4696,12 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-23",
     notes: [
-      "The page's shop link is about hardware accessories, so it does not show that the robot itself is on sale; the status is left as unclear.",
+      "Checked 2026-12-31: the maker sells robot packages, with prices and a quote form, at furhatrobotics.com/get-furhat. Add that page as a source.",
     ],
     entity: {
       canonical_name: "Furhat",
       slug: "furhat-robot",
-      deployment_status_code: "status_unclear",
+      deployment_status_code: "commercially_available",
       summary:
         "Furhat is a tabletop social robot made by Furhat Robotics: a head that turns, with a face projected onto a mask from inside. It is used to study and design conversations between people and robots.",
       non_affiliation_name: "Furhat Robotics",
@@ -5107,12 +5107,12 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-23",
     notes: [
-      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+      "The maker's page shows no price. Checked 2026-12-31: a US distributor (airhydropower.com/mir1200-pallet-jack.html) offers quotes for it. Add that page as a source.",
     ],
     entity: {
       canonical_name: "MiR1200 Pallet Jack",
       slug: "mir-1200-pallet-jack",
-      deployment_status_code: "status_unclear",
+      deployment_status_code: "commercially_available",
       summary:
         "MiR1200 Pallet Jack is a self-driving pallet truck made by Mobile Industrial Robots. It finds, lifts and delivers pallets in warehouses and factories.",
       non_affiliation_name: "Mobile Industrial Robots",
@@ -5493,7 +5493,7 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
     format: "profile-draft-v1",
     prepared_on: "2026-12-23",
     notes: [
-      "The page shows no price, shop or quote request for this robot, so its status is left as unclear. If you find the maker's sales page, add it as a source and change the status.",
+      "The maker's page shows no price, shop or quote request. Checked 2026-12-31: the maker announced its launch in May 2025, but we have not found a page that sells it, so the status stays unclear until you add one.",
     ],
     entity: {
       canonical_name: "PUDU CC1 Pro",
@@ -5646,8 +5646,8 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
       summary:
         "BlueROV2 is an underwater vehicle made by Blue Robotics for inspection, research and exploration. A pilot controls it from the surface through a cable.",
       non_affiliation_name: "Blue Robotics",
-      categories: ["industrial", "research"],
-      body_form: "other",
+      categories: ["ocean", "industrial", "research"],
+      body_form: "underwater_vehicle",
     },
     sources: [
       {
@@ -6302,6 +6302,1394 @@ export const PREPARED_PROFILES: readonly ProfileFile[] = [
             source: "boston-dynamics-atlas-page",
             quote: "your tool to connect Atlas to MES, WMS, and other systems of record",
           },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "NASA is the maker here, so its own pages count as manufacturer documentation, not independent evidence.",
+    ],
+    entity: {
+      canonical_name: "Perseverance",
+      slug: "nasa-perseverance",
+      deployment_status_code: "operational",
+      summary: "Perseverance is a six-wheeled rover built by NASA's Jet Propulsion Laboratory. It studies rocks on Mars and collects samples, commanded by a team on Earth.",
+      non_affiliation_name: "NASA",
+      categories: ["space", "research"],
+      body_form: "planetary_rover",
+    },
+    sources: [
+      {
+        key: "rover-components",
+        url: "https://science.nasa.gov/mission/mars-2020-perseverance/rover-components/",
+        publisher: "NASA",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Body, Brains, Wheels and Navigation Cameras sections, each with its Tech Specs.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "1,025 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "2,260 pounds / 1,025 kilograms" },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "2.2 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "Height 7 feet (2.2 meters)" },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "Just under 0.1 mph on flat, hard ground (152 metres per hour)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "Its top speed on flat, hard ground is just under 0.1 mph (152 meters per hour)" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Drives over knee-high rocks, up to 40 cm",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          { source: "rover-components", quote: "Enable the rover to drive over knee-high rocks up to 15.75 inches (40 centimeters)" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "The team on Earth commands it to drive, take pictures and use its instruments; it also navigates by itself for part of its driving",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "The flight team on Earth commands the rover to take pictures, drive, and operate the instruments." },
+          { source: "rover-components", quote: "particularly when the rover navigates autonomously" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "The surface of Mars",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "soon after the rover landed, to expose it to the Martian atmosphere" },
+        ],
+      },
+      {
+        property: "software",
+        value: "Two identical onboard computers, one of them a spare, with a radiation-hardened PowerPC 750 processor. The page does not name the flight software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "rover-components", quote: "has two identical RCEs so there is always a spare" },
+          { source: "rover-components", quote: "Radiation-hardened central processor with PowerPC 750 Architecture" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The helicopter has flown for the last time, so its status is “Research concluded”. Keep the past tense in the summary.",
+      "Its two rotors sit one above the other. The illustrative drone on the profile has four, so it explains rotor aircraft in general, not this one.",
+    ],
+    entity: {
+      canonical_name: "Ingenuity",
+      slug: "nasa-ingenuity",
+      deployment_status_code: "research_concluded",
+      summary: "Ingenuity was a small helicopter built by NASA's Jet Propulsion Laboratory. It travelled to Mars with the Perseverance rover and made the first powered flight on another planet.",
+      non_affiliation_name: "NASA",
+      categories: ["space", "drones", "research"],
+      body_form: "multirotor",
+    },
+    sources: [
+      {
+        key: "mission-page",
+        url: "https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/",
+        publisher: "NASA",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, Key Facts, and the table with Mass, Weight and Width.",
+      },
+      {
+        key: "f-prime-article",
+        url: "https://www.nasa.gov/solar-system/meet-the-open-source-software-powering-nasas-ingenuity-mars-helicopter/",
+        publisher: "NASA",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The first paragraphs, about the F Prime flight software.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "1.8 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mission-page", quote: "Mass 3.97 pounds (1.8 kilograms)" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Completed 72 flights in almost three years, after being designed for at most five",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          { source: "mission-page", quote: "the helicopter eventually completed 72 flights across nearly three years" },
+          { source: "mission-page", quote: "would make no more than five test flights in 30 days" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Flew as high as 24 m and covered 17 km in total",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          { source: "mission-page", quote: "covering 10.5 miles (17.0 kilometers), and reaching altitudes as high as 78.7 feet (24.0 meters)" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Mars; it no longer flies",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mission-page", quote: "the first powered flight on another planet" },
+          { source: "mission-page", quote: "Ingenuity flew for the last time on" },
+        ],
+      },
+      {
+        property: "software",
+        value: "F Prime, open-source flight software created at NASA's Jet Propulsion Laboratory",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "f-prime-article", quote: "the open-source flight software called F Prime" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    entity: {
+      canonical_name: "Astrobee",
+      slug: "nasa-astrobee",
+      deployment_status_code: "operational",
+      summary: "Astrobee is a set of three cube-shaped robots made by NASA that fly inside the International Space Station, helping with routine tasks and carrying experiments.",
+      non_affiliation_name: "NASA",
+      categories: ["space", "research"],
+      body_form: "free_flyer",
+    },
+    sources: [
+      {
+        key: "astrobee-page",
+        url: "https://www.nasa.gov/ames/astrobee/",
+        publisher: "NASA",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, Milestones and Fast Facts.",
+      },
+      {
+        key: "astrobee-software",
+        url: "https://github.com/nasa/astrobee",
+        publisher: "NASA",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The About section of the README.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Takes inventory, films experiments and works with the other robots to move cargo",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          { source: "astrobee-page", quote: "the robots are designed to complete tasks such as taking inventory, documenting experiments" },
+          { source: "astrobee-page", quote: "or working together to move cargo throughout the station" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Holds on to handrails with a small arm, to save energy or to help astronauts",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          { source: "astrobee-page", quote: "allows it to grasp station handrails in order to conserve energy or to assist astronauts" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Works by itself, or by remote control from astronauts, flight controllers or researchers on the ground",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astrobee-page", quote: "Working autonomously or via remote control by astronauts, flight controllers or researchers on the ground" },
+        ],
+      },
+      {
+        property: "width_m",
+        value: "32 cm (12.5 in)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astrobee-page", quote: "The robots are shaped like cubes 12.5 inches wide." },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Inside the International Space Station, since 2019",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astrobee-software", quote: "robots have been operating inside the International Space Station (ISS) since 2019" },
+        ],
+      },
+      {
+        property: "software",
+        value: "Open-source Astrobee Robot Software, mostly in C++, built on the Robot Operating System (ROS), with a simulator that uses Gazebo",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astrobee-software", quote: "uses the open-source Robot Operating System (ROS) framework as message-passing middleware" },
+          { source: "astrobee-software", quote: "primarily written in C++" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The page also lists intelligence, surveillance and reconnaissance among possible uses. We don't enter it as a use; raise it with a senior editor if you think the category should change.",
+    ],
+    entity: {
+      canonical_name: "Hydrus",
+      slug: "advanced-navigation-hydrus",
+      deployment_status_code: "commercially_available",
+      summary: "Hydrus is a small underwater vehicle made by Advanced Navigation. It surveys and films the seabed, reefs and underwater structures without a cable to the surface.",
+      non_affiliation_name: "Advanced Navigation",
+      categories: ["ocean", "industrial", "research"],
+      body_form: "underwater_vehicle",
+    },
+    sources: [
+      {
+        key: "hydrus-page",
+        url: "https://www.advancednavigation.com/robotics/micro-auv/hydrus/",
+        publisher: "Advanced Navigation",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "Key Numbers, Open Platform, and the Specifications table.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "7.1 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Weight 7.1 kg" },
+        ],
+      },
+      {
+        property: "maximum_depth_m",
+        value: "300 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Depth Rating 300 m" },
+        ],
+      },
+      {
+        property: "top_speed_m_s",
+        value: "1.5 knots (about 0.8 m/s)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Transit Speed 1.5 knots" },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "2 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "2hrs Endurance" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Films in 4K and places the footage on a map",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          { source: "hydrus-page", quote: "delivers high quality georeferenced footage" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Carries out planned missions by itself, without a cable",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Hydrus can be operated untethered, autonomously without the need for large vessels or expert crews." },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Offered for reef and habitat monitoring, site investigation, and inspection of cables and pipelines",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Inspection of subsea cables" },
+        ],
+      },
+      {
+        property: "software",
+        value: "Mission planning software for saving and repeating missions; an open platform that runs custom software on board",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "hydrus-page", quote: "Using the mission planning software, Hydrus missions can be saved and repeated as often as needed" },
+          { source: "hydrus-page", quote: "allowing users to run custom software directly onboard" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "Woods Hole Oceanographic Institution both developed and runs this vehicle, so its page counts as manufacturer documentation.",
+    ],
+    entity: {
+      canonical_name: "Sentry",
+      slug: "whoi-sentry",
+      deployment_status_code: "operational",
+      summary: "Sentry is an underwater vehicle operated by Woods Hole Oceanographic Institution. It maps and photographs the deep seafloor for scientists, without a cable or a crew on board.",
+      non_affiliation_name: "Woods Hole Oceanographic Institution",
+      categories: ["ocean", "research"],
+      body_form: "underwater_vehicle",
+    },
+    sources: [
+      {
+        key: "sentry-page",
+        url: "https://www.whoi.edu/what-we-do/explore/underwater-vehicles/auvs/sentry/",
+        publisher: "Woods Hole Oceanographic Institution",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, down to the paragraph on the navigation system.",
+      },
+    ],
+    claims: [
+      {
+        property: "maximum_depth_m",
+        value: "6,000 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "sentry-page", quote: "capable of exploring the ocean down to 6,000 meters" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Maps the seafloor with sonar and magnetic sensors, and takes photographs of it",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          { source: "sentry-page", quote: "Sentry produces bathymetric, sidescan, subbottom, and magnetic maps of the seafloor" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Works by itself; people on the ship can check on it and give it a new task while it is on the bottom",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "sentry-page", quote: "is a fully autonomous underwater vehicle" },
+          { source: "sentry-page", quote: "to retask the vehicle while on the bottom" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Deep-sea research, as part of the National Deep Submergence Facility",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "sentry-page", quote: "is part of the National Deep Submergence Facility" },
+        ],
+      },
+      {
+        property: "software",
+        value: "A navigation system that combines a Doppler velocity log, inertial navigation and acoustic positioning. The page does not name its software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "sentry-page", quote: "navigation system uses a doppler velocity log and inertial navigation system" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The page gives no date for its latest expedition. If you find it has been retired, change the status before submitting.",
+    ],
+    entity: {
+      canonical_name: "Mesobot",
+      slug: "whoi-mesobot",
+      deployment_status_code: "operational",
+      summary: "Mesobot is an underwater robot designed by Woods Hole Oceanographic Institution to follow and film animals in the dim middle depths of the ocean.",
+      non_affiliation_name: "Woods Hole Oceanographic Institution",
+      categories: ["ocean", "research"],
+      body_form: "underwater_vehicle",
+    },
+    sources: [
+      {
+        key: "mesobot-page",
+        url: "https://www.whoi.edu/what-we-do/explore/underwater-vehicles/hybrid-vehicles/mesobot/",
+        publisher: "Woods Hole Oceanographic Institution",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction and the table of specifications.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "250 kg",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "weight 250kg" },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "1.5 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "1.5m high" },
+        ],
+      },
+      {
+        property: "maximum_depth_m",
+        value: "1,000 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "Maximum depth 1000m" },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "More than 24 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "greater than 24 hours using lithium-ion batteries" },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "Up to 20 kg of extra samplers and sensors",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "up to 20kg for added samplers and sensors" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Follows slow-moving animals automatically",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          { source: "mesobot-page", quote: "Mesobot can follow slow-moving animals automatically" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "People can pilot it through a light cable, or it can run by itself without one",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "it can be controlled either by human pilots through a lightweight tether or it can run autonomously with no tether" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Research in the ocean twilight zone",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "specifically to study life in the ocean twilight zone" },
+        ],
+      },
+      {
+        property: "software",
+        value: "Tracking that uses its cameras and lights to follow single animals. The page does not name its software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "mesobot-page", quote: "using its cameras and lights to slowly follow individual animals" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "This is not an approved medical device. Never describe it as a treatment or a test people can ask for, and keep the limitation claim on the profile.",
+    ],
+    entity: {
+      canonical_name: "PillBot",
+      slug: "endiatx-pillbot",
+      deployment_status_code: "prototype",
+      summary: "PillBot is a robotic capsule being developed by Endiatx. A patient would swallow it, and a doctor would steer it inside the stomach while watching live video.",
+      non_affiliation_name: "Endiatx",
+      categories: ["microrobots", "healthcare"],
+      body_form: "capsule",
+    },
+    sources: [
+      {
+        key: "endiatx-home",
+        url: "https://endiatx.com/",
+        publisher: "Endiatx",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The PillBot section and the notice that the devices are investigational.",
+      },
+      {
+        key: "endiatx-technology",
+        url: "https://endiatx.com/technology/",
+        publisher: "Endiatx",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, and the passage about software and spatial information.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Designed to show live video from inside the stomach while a doctor steers it",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          { source: "endiatx-home", quote: "combining physician-controlled navigation and real-time video in a device small enough to swallow" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Steered by a doctor",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "endiatx-home", quote: "Navigable: Physician-controlled movement" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Investigational: no regulator has cleared or approved it, and it is not available for sale or clinical use",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "endiatx-home", quote: "are not available for commercial sale or clinical use" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "In development; not used in care",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "endiatx-home", quote: "PillBot is an investigational swallowable robotic capsule" },
+        ],
+      },
+      {
+        property: "software",
+        value: "The maker says it is developing software that brings video and position together",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "endiatx-technology", quote: "developing software to bring visual and spatial information together" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "This is a research result, not a product. The article is from November 2025: look for newer news from the same laboratory before submitting.",
+    ],
+    entity: {
+      canonical_name: "Magnetic microrobot (ETH Zurich)",
+      slug: "eth-zurich-magnetic-microrobot",
+      deployment_status_code: "research",
+      summary: "A tiny dissolving capsule developed by researchers at ETH Zurich. Magnets outside the body guide it through blood vessels to deliver a medicine where it is needed.",
+      non_affiliation_name: "ETH Zurich",
+      categories: ["microrobots", "healthcare", "research"],
+      body_form: "capsule",
+    },
+    sources: [
+      {
+        key: "eth-news",
+        url: "https://ethz.ch/en/news-and-events/eth-news/news/2025/11/microrobots-finding-their-way.html",
+        publisher: "ETH Zurich",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction and the sections on the capsule, the navigation system and the trials.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Carries a medicine and releases it when a magnetic field dissolves the capsule",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "load-handling",
+        quotes: [
+          { source: "eth-news", quote: "released by a high-frequency magnetic field that heats the magnetic nanoparticles, dissolving the gel shell" },
+        ],
+      },
+      {
+        property: "moving_speed_m_s",
+        value: "4 mm per second when rolling along a vessel wall",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "eth-news", quote: "at a speed of 4 millimetres per second" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Steered from outside the body with magnetic fields; it does not steer itself",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "eth-news", quote: "control with magnets and guide through the body to its destination" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Tested in models and in animals. Human trials had not begun when the article was published",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "eth-news", quote: "The next goal is to begin human clinical trials as quickly as possible." },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Laboratory research",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "eth-news", quote: "they were able to demonstrate in pigs that all three navigation methods work" },
+        ],
+      },
+      {
+        property: "software",
+        value: "The capsule has no computer described: an electromagnetic navigation system outside the body steers it. The article does not name its software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "eth-news", quote: "developed a modular electromagnetic navigation system suitable for use in the operating theatre" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "What it may be used for differs between countries. Don't list conditions it treats, and don't repeat the page's outcome figures without the studies behind them.",
+    ],
+    entity: {
+      canonical_name: "Symani Surgical System",
+      slug: "mmi-symani",
+      deployment_status_code: "commercially_available",
+      summary: "Symani is a surgical robot made by Medical Microinstruments (MMI). A surgeon controls its tiny instruments to join very small vessels.",
+      non_affiliation_name: "Medical Microinstruments (MMI)",
+      categories: ["microrobots", "healthcare"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "symani-page",
+        url: "https://www.mmimicro.com/symani/",
+        publisher: "Medical Microinstruments, Inc.",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction and the regulatory note at the foot of the page.",
+      },
+      {
+        key: "symani-how",
+        url: "https://www.mmimicro.com/symani/how-it-works/",
+        publisher: "Medical Microinstruments, Inc.",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The Key Features section: tremor reduction and motion scaling.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Scales a surgeon's hand movements down to very small instruments",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          { source: "symani-how", quote: "Motion scaling translates natural, macro surgeon movements to NanoWrist micro instruments" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Reduces the effect of hand tremor",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          { source: "symani-how", quote: "Tremor reduction enables precise movements" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Controlled by a surgeon",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "symani-how", quote: "translates natural, macro surgeon movements" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Microsurgery, in places where it is authorised, including the United States",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "symani-page", quote: "authorized for use in the U.S. by the FDA and is a CE marked medical device" },
+          { source: "symani-page", quote: "Clinical indications vary by geography." },
+        ],
+      },
+      {
+        property: "software",
+        value: "Motion scaling and tremor reduction between the surgeon's hands and the instruments. The page does not name the software",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "symani-how", quote: "tremor-reducing and motion-scaling technologies" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The service page still says close to 1,000,000 rides; the newer announcement says more than 1 million. We use the newer one.",
+      "The page states a safety record. That is the maker's own statement, so it is left out.",
+    ],
+    entity: {
+      canonical_name: "WHILL Autonomous Service",
+      slug: "whill-autonomous-service",
+      deployment_status_code: "operational",
+      summary: "A self-driving chair and service from WHILL. It carries one person at a time through airports and other large buildings, then returns to its base by itself.",
+      non_affiliation_name: "WHILL",
+      categories: ["mobility", "healthcare"],
+      body_form: "personal_transporter",
+    },
+    sources: [
+      {
+        key: "service-page",
+        url: "https://whill.inc/us/autonomous-service/",
+        publisher: "WHILL",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, the device features, and the fleet management section.",
+      },
+      {
+        key: "heathrow-news",
+        url: "https://whill.inc/us/whill-autonomous-service-wins-two-heathrow-supplier-awards-2026/",
+        publisher: "WHILL",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The paragraphs on how the service works and where it runs.",
+      },
+    ],
+    claims: [
+      {
+        property: "top_speed_m_s",
+        value: "Up to 2.2 mph (about 1 m/s)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "service-page", quote: "Max speed: up to 2.2 mph" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Brakes by itself when its sensors detect an obstacle",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-navigation",
+        quotes: [
+          { source: "service-page", quote: "device auto-brakes when an obstacle is detected" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Returns to its base by itself after each trip",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          { source: "heathrow-news", quote: "the device returns to its base on its own after each trip" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "The passenger chooses a destination on a screen and the device drives there; staff follow the fleet remotely",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "heathrow-news", quote: "Passengers choose a destination on a touchscreen" },
+          { source: "service-page", quote: "our proprietary system for remotely monitoring device performance" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Airports and hospitals, including London Heathrow; more than 1 million rides",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "heathrow-news", quote: "has completed more than 1 million autonomous rides" },
+          { source: "heathrow-news", quote: "launched at Heathrow Terminal 3 in spring 2026" },
+        ],
+      },
+      {
+        property: "software",
+        value: "A remote monitoring system for the fleet, linked to the software airports use to assign assistance requests",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "service-page", quote: "WHILL is fully integrated with AvTech PRM management software" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    entity: {
+      canonical_name: "H2",
+      slug: "unitree-h2",
+      deployment_status_code: "commercially_available",
+      summary: "H2 is a full-size humanoid robot made by Unitree Robotics.",
+      non_affiliation_name: "Unitree Robotics",
+      categories: ["humanoid", "research"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "h2-page",
+        url: "https://www.unitree.com/H2/",
+        publisher: "Unitree Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The parameter table, with price, dimensions, joints, payload and battery life.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "About 70 kg with battery",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "Weight (With Battery) Approx. 70kg" },
+        ],
+      },
+      {
+        property: "height_m",
+        value: "1.82 m",
+        unit: "m",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "1820 x 456 x 218mm" },
+        ],
+      },
+      {
+        property: "degrees_of_freedom",
+        value: "31",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "31 degrees of freedom" },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "About 7 kg per arm; about 15 kg at peak",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "Peak: ~15 kg; Rated: ~7 kg" },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "About 3 hours",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "Battery Life Approx. 3h" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Sold by the maker, from $29,900 before tax and shipping",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "H2 $29,900" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "The maker asks people to keep a safe distance and advises individual buyers to understand the limits of humanoid robots first",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "Individual users are strongly advised to thoroughly understand the limitations of humanoid robots before making a purchase." },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Can be programmed by its owner in the EDU version",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "programmable-control",
+        quotes: [
+          { source: "h2-page", quote: "Secondary Development / YES" },
+        ],
+      },
+      {
+        property: "software",
+        value: "Motion control updated over the internet; a developer interface on the EDU version",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "h2-page", quote: "Algorithms evolve continuously via OTA." },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    entity: {
+      canonical_name: "A2",
+      slug: "unitree-a2",
+      deployment_status_code: "commercially_available",
+      summary: "A2 is a four-legged robot made by Unitree Robotics for industrial work such as inspection.",
+      non_affiliation_name: "Unitree Robotics",
+      categories: ["industrial"],
+      body_form: "quadruped",
+    },
+    sources: [
+      {
+        key: "a2-page",
+        url: "https://www.unitree.com/A2/",
+        publisher: "Unitree Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction and the parameter table.",
+      },
+    ],
+    claims: [
+      {
+        property: "mass_kg",
+        value: "About 42 kg with battery",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: "Weighs around 42kg" },
+        ],
+      },
+      {
+        property: "payload_kg",
+        value: "About 25 kg while walking; about 100 kg standing still",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: "Continuous Walking Load Approx. 25kg" },
+          { source: "a2-page", quote: "Max Standing Load Approx. 100kg" },
+        ],
+      },
+      {
+        property: "battery_life_h",
+        value: "More than 5 hours without a load; more than 3 hours with 25 kg",
+        unit: "h",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: ">5 hours continuous walking" },
+          { source: "a2-page", quote: ">3 hours continuous walking" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Climbs steps up to 30 cm high",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "legged-locomotion",
+        quotes: [
+          { source: "a2-page", quote: "Max Step Height: 30cm" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Senses its surroundings with lidar and a camera",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "sensing-inspection",
+        quotes: [
+          { source: "a2-page", quote: "HD camera + front light to detect the environment ahead" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Sold through the maker's sales team",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: "please contact sales before purchasing" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "The maker says users must keep a safe distance at all times",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: "Users must keep a safe distance from the robot at all times." },
+        ],
+      },
+      {
+        property: "software",
+        value: "Updates over the internet; owners can develop their own software on a second onboard computer",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "a2-page", quote: "Continuous OTA Software Upgrade and Update" },
+          { source: "a2-page", quote: "Intel Core i7 (user development)" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The page describes what Digit 5 will do. Earlier generations of Digit work at customer sites: don't use those deployments for this robot.",
+      "Reach on the page has no definition (floor to hand, or arm length). Keep the maker's wording if you change it.",
+    ],
+    entity: {
+      canonical_name: "Digit 5",
+      slug: "agility-digit-5",
+      deployment_status_code: "announced",
+      summary: "Digit 5 is the fifth generation of the humanoid robot made by Agility Robotics for moving goods in warehouses and factories.",
+      non_affiliation_name: "Agility Robotics",
+      categories: ["humanoid", "industrial"],
+      body_form: "humanoid",
+    },
+    sources: [
+      {
+        key: "digit-5-page",
+        url: "https://www.agilityrobotics.com/solutions/digit-5",
+        publisher: "Agility Robotics",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The figures (payload, reach, run-to-charge ratio), the Integrated and Cooperative Safety passages, and the footnote.",
+      },
+    ],
+    claims: [
+      {
+        property: "payload_kg",
+        value: "23 kg (preliminary)",
+        unit: "kg",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "digit-5-page", quote: "23kg/50lbs" },
+        ],
+      },
+      {
+        property: "reach_mm",
+        value: "2,200 mm (preliminary)",
+        unit: "mm",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "digit-5-page", quote: "2.2m/7.2ft" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Designed to work without barriers around it, using software that detects people",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "autonomous-operation",
+        quotes: [
+          { source: "digit-5-page", quote: "Proprietary human detection software and functional safety behaviors are designed to render external barriers unnecessary" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "The figures are estimates from pre-production robots",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "digit-5-page", quote: "Product specifications are preliminary estimates based on internal testing and benchmarking of pre-production hardware" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "The maker says its safety features do not remove every risk",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "digit-5-page", quote: "Safety features do not eliminate all operational risk." },
+        ],
+      },
+      {
+        property: "software",
+        value: "Fleet management software that connects to warehouse systems",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "digit-5-page", quote: "Digit will ship with fleet management software designed for intuitive integration" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The videos on the page are sped up (4 or 5 times). If you describe one, say so.",
+    ],
+    entity: {
+      canonical_name: "Memo",
+      slug: "sunday-memo",
+      deployment_status_code: "pilot",
+      summary: "Memo is a wheeled home robot with two arms, made by Sunday. It is being tried in family homes and is not on general sale.",
+      non_affiliation_name: "Sunday",
+      categories: ["domestic"],
+      body_form: "mobile_manipulator",
+    },
+    sources: [
+      {
+        key: "memo-page",
+        url: "https://www.sunday.ai/",
+        publisher: "Sunday",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction and the questions about buying Memo, its size, its speed and its stability.",
+      },
+    ],
+    claims: [
+      {
+        property: "height_m",
+        value: "About 4 ft (1.2 m) for most tasks; its arms reach up to 7 ft (2.1 m)",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "memo-page", quote: "or reach as tall as 7 feet with its arms" },
+          { source: "memo-page", quote: "Memo rests at 4 feet" },
+        ],
+      },
+      {
+        property: "capability",
+        value: "Folded and sorted laundry in homes it had not seen before",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "manipulation",
+        quotes: [
+          { source: "memo-page", quote: "Memo focused on one chore, which was laundry" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "The maker says it works by itself and does not need people to operate it remotely in the home",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "memo-page", quote: "does not need to learn through human tele-operation in your home" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "In the homes of families who joined a trial, since autumn 2026",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "memo-page", quote: "Memo has been in homes since Fall 2026 through our Founding Family Beta" },
+        ],
+      },
+      {
+        property: "limitation",
+        value: "Not on general sale",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "memo-page", quote: "Memo will go on general sale once what he learns in beta is built into production" },
+        ],
+      },
+      {
+        property: "software",
+        value: "The maker's own AI, trained on movements recorded with a glove; software limits its speed",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "memo-page", quote: "the software sets hard limits on Memo" },
+          { source: "memo-page", quote: "to distill millions of human movements into its onboard AI" },
+        ],
+      },
+    ],
+  },
+  {
+    format: "profile-draft-v1",
+    prepared_on: "2026-12-31",
+    notes: [
+      "The 50,000 figure covers the maker's robots in general, not this model.",
+    ],
+    entity: {
+      canonical_name: "Lely Astronaut A5 Next",
+      slug: "lely-astronaut-a5-next",
+      deployment_status_code: "commercially_available",
+      summary: "Astronaut A5 Next is a milking robot made by Lely. Cows walk in when they choose, and an arm attaches the milking cups.",
+      non_affiliation_name: "Lely",
+      categories: ["agricultural"],
+      body_form: "robot_arm",
+    },
+    sources: [
+      {
+        key: "astronaut-page",
+        url: "https://www.lely.com/solutions/milking/astronaut/",
+        publisher: "Lely",
+        tier: "T2",
+        fetch_mode: "full",
+        what_to_copy: "The introduction, and the sections on the operating system, teat detection and price.",
+      },
+    ],
+    claims: [
+      {
+        property: "capability",
+        value: "Finds the teats with a laser and a camera to attach the milking cups",
+        evidence_class: "MD",
+        confidence: "medium",
+        capability_status: "claimed",
+        capability_class: "farm-work",
+        quotes: [
+          { source: "astronaut-page", quote: "combining the focus of the laser with the wide view of the camera" },
+        ],
+      },
+      {
+        property: "autonomy",
+        value: "Cows decide when to be milked; the farmer follows the herd in an app",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astronaut-page", quote: "letting them decide when to eat, drink, relax, or be milked" },
+          { source: "astronaut-page", quote: "Stay in control of your herd with the Lely Horizon farm management application" },
+        ],
+      },
+      {
+        property: "deployment",
+        value: "Dairy farms; the maker counts over 50,000 installed robots, not only this model",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astronaut-page", quote: "over 50,000 installed robots" },
+        ],
+      },
+      {
+        property: "software",
+        value: "AOS-2, its own operating system, and the Lely Horizon farm management app",
+        evidence_class: "MD",
+        confidence: "medium",
+        quotes: [
+          { source: "astronaut-page", quote: "comes with a completely new operating system (AOS-2)" },
+          { source: "astronaut-page", quote: "Lely Horizon farm management application" },
         ],
       },
     ],
