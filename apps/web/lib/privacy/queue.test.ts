@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUnderageReason, nextStatuses, parseQueue, queueErrorMessage, queueTab, rowFlags, validateLog } from "./queue";
+import { historyText, isUnderageReason, nextStatuses, parseQueue, queueErrorMessage, queueTab, rowFlags, validateLog } from "./queue";
 
 const row = {
   id: "r1",
@@ -18,6 +18,12 @@ const row = {
   contact_email: null,
   details: "Text",
   outcome_note: null,
+  identity_status: "not_checked" as const,
+  identity_method: null,
+  response_channel: null,
+  owner_email: null,
+  mine: false,
+  history: [],
   has_account: false,
   account_pending_deletion: false,
   ack_overdue: false,
@@ -34,7 +40,9 @@ describe("data-rights queue", () => {
 
   it("parses rows and refuses malformed ones", () => {
     expect(parseQueue([row])).toHaveLength(1);
-    expect(parseQueue([{ ...row, status: "lost" }])).toEqual([]);
+    expect(parseQueue([])).toEqual([]);
+    expect(parseQueue([{ ...row, status: "lost" }])).toBeNull();
+    expect(parseQueue(null)).toBeNull();
   });
 
   it("only offers forward moves", () => {
@@ -46,6 +54,17 @@ describe("data-rights queue", () => {
     expect(rowFlags(row)).toEqual([]);
     expect(rowFlags({ ...row, ack_overdue: true, overdue: true })).toEqual(["Acknowledgement overdue", "Response overdue"]);
     expect(rowFlags({ ...row, due_soon: true })).toEqual(["Due within 7 days"]);
+    expect(rowFlags({ ...row, kind: "access" })).toEqual(["Identity not confirmed"]);
+    expect(rowFlags({ ...row, kind: "access", identity_status: "confirmed" })).toEqual([]);
+  });
+
+  it("tells the history in words", () => {
+    const step = { at: "2026-12-31T12:00:00Z", by: null, status: "received", status_before: "received", identity: "asked",
+      identity_before: "not_checked", owner_changed: true, extended: false };
+    expect(historyText(step)).toBe("identity: we have asked for more; owner changed");
+    expect(historyText({ ...step, status: "responded", identity_before: "asked", owner_changed: false })).toBe("moved to responded");
+    expect(historyText({ ...step, status_before: null, identity: "not_checked", identity_before: null, owner_changed: false })).toBe("logged");
+    expect(historyText({ ...step, identity: null, identity_before: null, owner_changed: false })).toBe("details updated");
   });
 
   it("validates logged requests", () => {
@@ -53,7 +72,9 @@ describe("data-rights queue", () => {
     expect(validateLog(base, "2026-12-14")).toEqual({});
     expect(validateLog({ ...base, receivedOn: "2026-12-20" }, "2026-12-14")).toHaveProperty("log-received");
     expect(validateLog({ ...base, kind: "erasure" }, "2026-12-14")).toHaveProperty("log-details");
-    expect(validateLog({ ...base, kind: "erasure", details: "", contactEmail: "a@b.co" }, "2026-12-14")).toHaveProperty("log-contact");
+    expect(validateLog({ ...base, kind: "erasure", details: "", contactEmail: "a@b.co" }, "2026-12-14")).toEqual({});
+    expect(validateLog({ ...base, kind: "objection" }, "2026-12-14")).toEqual({});
+    expect(validateLog({ ...base, kind: "export" }, "2026-12-14")).toHaveProperty("log-kind");
     expect(validateLog({ ...base, accountEmail: "nope" }, "2026-12-14")).toHaveProperty("log-account");
   });
 

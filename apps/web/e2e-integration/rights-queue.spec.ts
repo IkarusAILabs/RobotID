@@ -25,6 +25,15 @@ test("(r) an admin works the complaints and erasure queues", async ({ browser })
   await visitor.getByRole("button", { name: "Send my complaint" }).click();
   const complaintRef = (await visitor.getByTestId("complaint-reference").textContent())?.trim() ?? "";
   expect(complaintRef).toMatch(/^DP-[0-9A-F]{12}$/);
+  // ---- and asks for a copy of their data
+  await visitor.goto("/privacy#request");
+  await visitor.getByLabel("What would you like us to do?").selectOption("access");
+  await visitor.getByRole("button", { name: "Send my request" }).click();
+  await expect(visitor.getByRole("link", { name: /Give an email address for our answer/ })).toBeVisible();
+  await visitor.getByLabel("Where should we send our answer?").fill("visitor-access@example.test");
+  await visitor.getByRole("button", { name: "Send my request" }).click();
+  const accessRef = (await visitor.getByTestId("rights-reference").textContent())?.trim() ?? "";
+  expect(accessRef).toMatch(/^DP-[0-9A-F]{12}$/);
   await visitor.close();
 
   // ---- A reader asks for erasure
@@ -58,12 +67,33 @@ test("(r) an admin works the complaints and erasure queues", async ({ browser })
   const complaint = admin.getByTestId(`dp-${complaintRef}`);
   await expect(complaint.getByTestId("dp-details")).toContainText("Queue test: I was not told");
   await complaint.getByLabel("Status").selectOption("acknowledged");
-  await complaint.getByRole("button", { name: "Save" }).click();
+  await complaint.getByRole("button", { name: "Save", exact: true }).click();
   await expect(admin).toHaveURL(/done=updated/);
   await expect(admin.getByTestId(`dp-${complaintRef}`)).toContainText("Acknowledged");
   await expectNoAxeViolations(admin);
 
   await admin.goto("/studio/admin/accounts?tab=requests");
+  const access = admin.getByTestId(`dp-${accessRef}`);
+  await expect(access.getByTestId("dp-flags")).toContainText("Identity not confirmed");
+  await access.getByLabel("Status").selectOption("closed");
+  await access.getByLabel(/^Outcome/).fill("Integration test: we hold nothing about them.");
+  await access.getByLabel(/^How the answer was sent/).selectOption("contact_address");
+  await access.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(access.getByText("Record the identity check first.")).toBeVisible();
+  await access.getByLabel("Who deals with it").selectOption("me");
+  await access.getByLabel("Identity check").selectOption("confirmed");
+  await access.getByLabel("How it was confirmed").selectOption("other");
+  await access.getByRole("button", { name: "Save owner and identity" }).click();
+  await expect(access.getByTestId("dp-owner")).toHaveText("You");
+  await expect(access.getByTestId("dp-identity")).toContainText("Confirmed");
+  await expectNoAxeViolations(admin);
+  await admin.goto("/studio/admin/accounts?tab=requests");
+  await access.getByLabel("Status").selectOption("closed");
+  await access.getByLabel(/^Outcome/).fill("Integration test: we hold nothing about them.");
+  await access.getByLabel(/^How the answer was sent/).selectOption("contact_address");
+  await access.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(access).toHaveCount(0);
+
   const request = admin.getByTestId(`dp-${erasureRef}`);
   await expect(request).toContainText("Erasure request");
   await request.getByRole("button", { name: "Erase the account now" }).click();

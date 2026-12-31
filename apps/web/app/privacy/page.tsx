@@ -3,6 +3,7 @@ import { brand } from "@platform/ui";
 import Link from "next/link";
 import { TrustPage } from "../../components/TrustPage";
 import { ComplaintForm } from "./ComplaintForm";
+import { RightsRequestForm } from "./RightsRequestForm";
 
 export const metadata: Metadata = { title: "Privacy notice" };
 
@@ -136,8 +137,22 @@ export default function PrivacyPage() {
                 backups expire.
               </p>
               <p>
-                You can also make a complaint below if you are unhappy with how we handle your data.
+                For anything else, use the form below. You can also make a complaint if you are unhappy with how we handle
+                your data.
               </p>
+            </>
+          ),
+        },
+        {
+          id: "request",
+          heading: "Ask about your data",
+          body: (
+            <>
+              <p>
+                You do not need an account. If you have one, sign in first: then we know it is you. Otherwise we may have
+                to ask a question to check, before we send, change or erase anything. We aim to answer within one month.
+              </p>
+              <RightsRequestForm />
             </>
           ),
         },
