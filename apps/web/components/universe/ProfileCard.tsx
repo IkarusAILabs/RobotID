@@ -12,9 +12,12 @@ import { bodyFormByCode } from "../../lib/universe/body-forms";
 export function ProfileCard({
   profile: p,
   headingLevel = 3,
+  note,
 }: {
   profile: ProfileSnapshot;
   headingLevel?: 2 | 3;
+  /** One extra line, e.g. "Added 30 December 2026" on lists of new robots. */
+  note?: string;
 }) {
   const categories = categoriesForProfile(p);
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -45,6 +48,7 @@ export function ProfileCard({
         {" · "}
         {p.claims.length} reviewed {p.claims.length === 1 ? "claim" : "claims"}
       </p>
+      {note ? <p className="text-sm text-ink-secondary">{note}</p> : null}
       {p.lastVerified ? <LastVerified date={p.lastVerified} /> : null}
     </article>
   );

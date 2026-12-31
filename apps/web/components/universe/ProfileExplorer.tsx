@@ -51,7 +51,7 @@ export function ProfileExplorer({ profiles }: { profiles: ProfileSnapshot[] }) {
         data-testid="universe-filters"
       >
         <label className={`${field} lg:col-span-2`} htmlFor={`${id}-q`}>
-          Search by name or maker
+          Search by name, maker or kind
           <input
             id={`${id}-q`}
             className={control}

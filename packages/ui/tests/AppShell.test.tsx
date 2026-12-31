@@ -128,6 +128,24 @@ describe("AppShell", () => {
     expect(document.getElementById("primary-nav-list")?.getAttribute("data-collapsed")).toBeNull();
   });
 
+  it("offers a Search button that shows its panel only while open", () => {
+    const shell = (open: boolean) => (
+      <AppShell navItems={nav} search={{ open, onToggle: () => undefined, panel: <p>Search panel</p> }}>
+        <p>Body</p>
+      </AppShell>
+    );
+    const { rerender } = render(shell(false));
+    const button = screen.getByRole("button", { name: "Search" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.getAttribute("aria-controls")).toBe("site-search");
+    expect(document.getElementById("site-search")?.hidden).toBe(true);
+    expect(screen.queryByText("Search panel")).toBeNull();
+    rerender(shell(true));
+    expect(screen.getByRole("button", { name: "Search" }).getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById("site-search")?.hidden).toBe(false);
+    expect(screen.getByText("Search panel")).toBeTruthy();
+  });
+
   it("renders account actions after the destinations and marks the current one", () => {
     render(
       <AppShell navItems={nav} actionItems={[{ href: "/auth/sign-in", label: "Sign in" }]} currentPath="/auth/sign-in">

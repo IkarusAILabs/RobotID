@@ -6,9 +6,11 @@ import { ContinueLearning } from "../components/home/ContinueLearning";
 import { HeroStage } from "../components/home/HeroStage";
 import { HomeSafetyQuestion } from "../components/safety/HomeSafetyQuestion";
 import { ProfileCard } from "../components/universe/ProfileCard";
+import { RobotSearch } from "../components/universe/RobotSearch";
+import { NewRobots, WhatsChanging } from "../components/universe/WhatsNew";
 import { loadFeaturedCase } from "../lib/cases/featured";
 import { DECISION_TYPE_TEXT, type FeaturedCase } from "../lib/cases/studies";
-import { formatDay, loadCorrections } from "../lib/corrections";
+import { loadCorrections } from "../lib/corrections";
 import { recentUpkeep } from "../lib/observatory";
 import { loadPublishedChanges } from "../lib/published-changes";
 import { loadPublishedProfiles } from "../lib/published-profiles";
@@ -16,6 +18,7 @@ import { BAND_TEXT, BANDS, buildExerciseItems, itemOfTheDay, type ExerciseItem }
 import { allMissions, PATHWAYS } from "../lib/readiness/pathways";
 import { siteUrl } from "../lib/seo/site";
 import { CATEGORIES } from "../lib/universe/categories";
+import { newestRobots } from "../lib/universe/newest";
 
 const HOME_TITLE = `${brand.productName}: ${brand.tagline}`;
 const HOME_DESCRIPTION = `${brand.tagline} ${brand.productName} helps adults get ready for the changes robots and physical AI are bringing to their work, their homes and their safety. Every claim is sourced, dated and checked by a second editor.`;
@@ -87,7 +90,9 @@ export default async function HomePage() {
   const daily = loaded.kind === "ok" ? itemOfTheDay(buildExerciseItems(loaded.profiles), today) : null;
   // Shown only when both lists loaded, so a failure never reads as "no corrections".
   const upkeep = changes && log.kind === "ok" ? recentUpkeep(changes, log.entries, 4) : [];
-  const featured = loaded.kind === "ok" ? loaded.profiles.slice(0, 3) : [];
+  const fresh = loaded.kind === "ok" ? newestRobots(loaded.profiles, changes, 3) : [];
+  // If the publication dates cannot be read, show real robots without calling them new.
+  const featured = loaded.kind === "ok" && fresh.length === 0 ? loaded.profiles.slice(0, 3) : [];
   const missions = allMissions();
 
   return (
@@ -123,6 +128,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="mt-12">
+        <RobotSearch className="max-w-2xl" />
+      </div>
 
       {/* Signed-in readers only, added in the browser: this page is cached for everyone. */}
       <ContinueLearning />
@@ -169,13 +178,23 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* 3. Featured robots */}
+      {/* 3. New robots, and what changed */}
       <section aria-labelledby="featured-title" className="ds-section ds-section--rule" data-testid="home-featured">
         <p className="ds-eyebrow">Real robots, real evidence</p>
         <h2 id="featured-title" className="ds-title">
-          Featured robots
+          {featured.length > 0 ? "Featured robots" : "New robots"}
         </h2>
-        {featured.length > 0 ? (
+        {fresh.length > 0 ? (
+          <>
+            <p className="ds-lede">The robots we added most recently. New here does not always mean newly launched.</p>
+            <NewRobots robots={fresh} />
+            <p className="mt-6">
+              <Link href="/universe#profiles-title" className="ds-btn ds-btn--ghost">
+                See every robot
+              </Link>
+            </p>
+          </>
+        ) : featured.length > 0 ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((p) => (
               <li key={p.slug}>
@@ -201,6 +220,7 @@ export default async function HomePage() {
             </div>
           </div>
         )}
+        {upkeep.length > 0 ? <WhatsChanging entries={upkeep} testId="home-upkeep" /> : null}
       </section>
 
       {/* 4. Understand what robots can really do */}
@@ -328,24 +348,6 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
-        {upkeep.length > 0 ? (
-          <div className="mt-8 max-w-3xl" data-testid="home-upkeep">
-            <h3 className="mb-2 text-xl font-semibold">Recently updated or corrected</h3>
-            <ul className="space-y-2">
-              {upkeep.map((u) => (
-                <li key={u.key} className="border-b border-subtle pb-2">
-                  <span className="font-semibold">
-                    {u.slug ? <Link href={`/universe/${u.slug}`}>{u.name}</Link> : u.name}
-                  </span>
-                  , {formatDay(u.day)}. {u.text}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3">
-              <Link href="/observatory">Everything that changed</Link>
-            </p>
-          </div>
-        ) : null}
         <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/methods">How we label maturity, evidence and fiction</Link>
           <Link href="/corrections">Corrections log</Link>
