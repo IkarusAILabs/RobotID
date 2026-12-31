@@ -4,6 +4,7 @@ import { brand, EvidenceClassChip, evidenceClassText, FICTION_LABEL } from "@pla
 import { CategoryArt } from "../components/art/CategoryArt";
 import { ContinueLearning } from "../components/home/ContinueLearning";
 import { HeroStage } from "../components/home/HeroStage";
+import { HomeSafetyQuestion } from "../components/safety/HomeSafetyQuestion";
 import { ProfileCard } from "../components/universe/ProfileCard";
 import { loadFeaturedCase } from "../lib/cases/featured";
 import { DECISION_TYPE_TEXT, type FeaturedCase } from "../lib/cases/studies";
@@ -125,6 +126,10 @@ export default async function HomePage() {
 
       {/* Signed-in readers only, added in the browser: this page is cached for everyone. */}
       <ContinueLearning />
+
+      <div className="mt-12">
+        <HomeSafetyQuestion id="home-safety-question-title" />
+      </div>
 
       {/* 2. Discover the Robotics Universe */}
       <section aria-labelledby="discover-title" className="ds-section">

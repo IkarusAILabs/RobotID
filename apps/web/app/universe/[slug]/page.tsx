@@ -5,6 +5,7 @@ import { cache, type ReactNode } from "react";
 import { brand, EvidenceClassChip, evidenceClassText, formatLongDate, LastVerified, MaturityLabel } from "@platform/ui";
 import { findConflicts } from "../../../lib/profile/conflicts";
 import { isSoftwareClaim, propertyLabel } from "../../../lib/profile/properties";
+import { isSafetyStandardClaim } from "../../../lib/profile/safety-standards";
 import { isDueForReverification, todayIso } from "../../../lib/profile/reverification";
 import { compareHref } from "../../../lib/universe/compare";
 import { STATUS_LABEL } from "../../../lib/connections";
@@ -17,6 +18,7 @@ import { AutonomySection } from "../../../components/universe/AutonomySection";
 import { ClaimConflicts } from "../../../components/universe/ClaimConflicts";
 import { OriginalSources } from "../../../components/universe/OriginalSources";
 import { ProfileContentNote } from "../../../components/universe/ProfileContentNote";
+import { SafetyStandards } from "../../../components/universe/SafetyStandards";
 import { VersionHistory } from "../../../components/universe/VersionHistory";
 import { parseHistory, type ProfileVersion } from "../../../lib/profile/history";
 import { makerPage, originalSources, type OriginalSource } from "../../../lib/profile/original-sources";
@@ -107,11 +109,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
   const today = todayIso();
 
   const softwareClaims = p.claims.filter(isSoftwareClaim);
+  const safetyClaims = p.claims.filter(isSafetyStandardClaim);
   const sources = originalSources(p.claims, sourceTypes);
   const maker = makerPage(sources, p.nonAffiliationName);
   const conflicts = findConflicts(p.claims);
   const conflicting = new Set(conflicts.flatMap((c) => c.claims));
-  const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c) && !conflicting.has(c));
+  const otherClaims = p.claims.filter((c) => !isSoftwareClaim(c) && !isSafetyStandardClaim(c) && !conflicting.has(c));
   const claimCard = (c: ProfileSnapshot["claims"][number], sources: ReactNode = null) => (
         <div key={c.id} id={`claim-${c.id}`} className="scroll-mt-24 rounded-lg border border-subtle bg-surface p-4" data-testid="public-claim">
           <dt className="text-lg font-semibold">{propertyLabel(c.property)}</dt>
@@ -285,6 +288,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ slug: 
       </section>
 
       <AutonomySection assessments={p.autonomy} claims={p.claims} />
+
+      <SafetyStandards
+        name={p.name}
+        slug={p.slug}
+        forHomes={categories.some((c) => c.code === "domestic")}
+        claims={safetyClaims}
+        renderClaim={claimCard}
+      />
 
       <section aria-labelledby="software-title" className="mb-8" data-testid="profile-software">
         <h2 id="software-title" className="mb-2 text-2xl font-semibold">

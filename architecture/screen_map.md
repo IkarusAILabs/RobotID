@@ -608,6 +608,7 @@ All are static, `anon+`, readable offline when cached, linked from the footer, w
 | `/dreams-nightmares/dreams`, `/nightmares`, `/dual-use`, `/case-studies`, `/foundations`, `/safeguards` | S-08, S-09, S-10, S-11, S-12, S-13 (read as children of `/dreams-nightmares`; decision UJ-1) |
 | `/dreams-nightmares/concepts/[slug]`, `/dreams-nightmares/concepts/[slug]/challenge` | S-14 (+S-15 state), S-16 |
 | `/case-studies`, `/case-studies/[slug]` | S-17, S-18 |
+| `/ready/home-robot-safety` | Home robot safety guide (EP-34; readiness policy §7) |
 | `/academy`, `/academy/paths/[slug]`, `/academy/quiz/[id]`, `/academy/achievements` | S-19, S-20, S-21, S-22 |
 | `/observatory` | S-23 |
 | `/profile` | S-24 |

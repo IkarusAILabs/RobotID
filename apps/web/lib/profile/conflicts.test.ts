@@ -56,7 +56,7 @@ describe("findConflicts (CAT-05)", () => {
   });
 
   it("never treats two capabilities, uses or limitations as a disagreement", () => {
-    for (const property of ["capability", "deployment", "limitation", "software", "developer"]) {
+    for (const property of ["capability", "deployment", "limitation", "software", "safety_standard", "developer"]) {
       expect(conflicting(property, ["Lifts 10 kg", "Lifts 20 kg"], "kg")).toBe(false);
     }
   });

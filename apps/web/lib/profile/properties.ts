@@ -16,6 +16,7 @@ export const PROPERTY_OPTIONS = [
   { value: "developer", label: "Developer" },
   { value: "first_shown", label: "First shown" },
   { value: "software", label: "Software stack" },
+  { value: "safety_standard", label: "Safety standard" },
 ] as const;
 
 const LABELS = new Map<string, string>(PROPERTY_OPTIONS.map((o) => [o.value, o.label]));

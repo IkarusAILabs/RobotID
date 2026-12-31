@@ -329,6 +329,7 @@ test("(g) an editor writes a profile, another editor reviews it, and it is publi
   // ---- Readers see version 2 and the correction
   await reader.goto(`/universe/${slug}`);
   await expect(reader.getByTestId("public-claim")).toHaveCount(1);
+  await expect(reader.getByTestId("safety-empty")).toContainText("This is a gap in our record.");
   await expect(reader.getByTestId("public-claim")).toContainText("16 kg");
   await expect(reader.getByTestId("profile-corrections")).toContainText(correction);
   // The replaced value stays in the history with its dates (EVD-03); the editors' note does not.

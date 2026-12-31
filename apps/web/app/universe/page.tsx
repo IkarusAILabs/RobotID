@@ -6,6 +6,7 @@ import { CategoryArt } from "../../components/art/CategoryArt";
 import { ProfileExplorer, ProfileList } from "../../components/universe/ProfileExplorer";
 import { loadPublishedProfiles } from "../../lib/published-profiles";
 import { toBrowserProfile } from "../../lib/profile/snapshot";
+import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION } from "../../lib/readiness/home-question";
 import { pageMetadata } from "../../lib/seo/site";
 import { CATEGORIES, profilesInCategory } from "../../lib/universe/categories";
 
@@ -84,6 +85,9 @@ export default async function UniversePage() {
         </p>
         <p className="mb-4">
           <Link href="/observatory">See what changed, and what we have not covered</Link>
+        </p>
+        <p className="mb-4">
+          <Link href={HOME_SAFETY_PATH}>{HOME_SAFETY_QUESTION}</Link>
         </p>
 
         {result.kind === "not_configured" ? (

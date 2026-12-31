@@ -15,6 +15,7 @@ export const ROUTES = [
   "/ready",
   "/academy",
   "/ready/demo-or-deployment",
+  "/ready/home-robot-safety",
   "/ready/work",
   "/ready/work/path",
   "/ready/cases",

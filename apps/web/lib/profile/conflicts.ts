@@ -36,6 +36,7 @@ const STATEMENTS = new Set([
   "developer",
   "first_shown",
   "software",
+  "safety_standard",
 ]);
 
 type Kind = "mass" | "length" | "speed" | "time";

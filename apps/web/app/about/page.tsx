@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { brand, EndorsementLockup } from "@platform/ui";
 import { TrustPage } from "../../components/TrustPage";
+import { HOME_SAFETY_PATH, HOME_SAFETY_QUESTION } from "../../lib/readiness/home-question";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -16,6 +18,19 @@ export default function AboutPage() {
           </p>
         }
         sections={[
+          {
+            heading: "The question we start from",
+            body: (
+              <>
+                <p className="text-xl font-semibold">{HOME_SAFETY_QUESTION}</p>
+                <p>
+                  {brand.productName} is part of the {brand.missionName} mission of {brand.endorserName}. We want people to
+                  be able to answer that question with evidence, so we show what is documented about each robot, who says
+                  it, and what is still unknown. <Link href={HOME_SAFETY_PATH}>Start with five things to check</Link>.
+                </p>
+              </>
+            ),
+          },
           {
             heading: "Where the project is now",
             body: (
