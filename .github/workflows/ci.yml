@@ -106,7 +106,7 @@ jobs:
       - name: Run pgTAP tests
         run: supabase test db
       - name: Lint database functions
-        run: supabase db lint --level warning --fail-on error -s account,content,editorial,learning,ops,public,staging,util
+        run: supabase db lint --level warning --fail-on error -s account,content,editorial,learning,marketplace,ops,public,staging,util
       - name: Check generated database types are up to date
         run: |
           supabase gen types typescript --local --schema public > "$RUNNER_TEMP/database.types.ts"
@@ -142,7 +142,7 @@ jobs:
           fi
           changed=$(git diff --name-only "$BASE"...HEAD)
           echo "$changed"
-          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|studio|profile|privacy|universe)/|components/(universe|studio)/|app/(auth|case-studies|profile|studio|academy|journey|corrections|observatory|universe)/|app/page\.tsx|playwright\.integration)|\.github/workflows/ci\.yml)'
+          pattern='^(supabase/|packages/(scoring|case-engine|content-schema)/|apps/web/(e2e-integration/|lib/(supabase|auth|cases|learning|journey|marketplace|studio|profile|privacy|universe)/|components/(marketplace|universe|studio)/|app/(auth|case-studies|profile|studio|academy|journey|corrections|observatory|universe|workspace)/|app/page\.tsx|playwright\.integration)|\.github/workflows/ci\.yml)'
           if echo "$changed" | grep -Eq "$pattern"; then echo "backend=true"; else echo "backend=false"; fi >> "$GITHUB_OUTPUT"
 
   integration:

@@ -2,9 +2,9 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(38);
 
--- 1–6: the six RobotID data schemas exist
+-- 1–6 (and marketplace, at the end): the seven RobotID data schemas exist
 select has_schema('account',   'schema account exists');
 select has_schema('content',   'schema content exists');
 select has_schema('learning',  'schema learning exists');
@@ -12,41 +12,41 @@ select has_schema('editorial', 'schema editorial exists');
 select has_schema('staging',   'schema staging exists');
 select has_schema('ops',       'schema ops exists');
 
--- 7: RLS enabled on every table in the six schemas
+-- 7: RLS enabled on every table in the seven schemas
 select is(
   (select count(*)
      from pg_catalog.pg_class c
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops')
+    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace')
       and c.relkind in ('r', 'p')
       and not c.relrowsecurity),
   0::bigint,
-  'RLS is enabled on every table in account, content, learning, editorial, staging and ops');
+  'RLS is enabled on every table in account, content, learning, editorial, staging, ops and marketplace');
 
 -- 8: RLS forced (applied whenever the table owner bypasses RLS, see migration 0012)
 select ok(
   (select coalesce(bool_and(c.relforcerowsecurity), true)
      from pg_catalog.pg_class c
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops')
+    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace')
       and c.relkind in ('r', 'p'))
   or not (select r.rolsuper or r.rolbypassrls
             from pg_catalog.pg_roles r
            where r.oid = (select c.relowner from pg_catalog.pg_class c where c.oid = 'content.entities'::regclass)),
   'RLS is forced on every RobotID table');
 
--- 9: the slice has exactly the 68 tables it documents
+-- 9: the schema has exactly the tables it documents
 select is(
   (select count(*)
      from pg_catalog.pg_class c
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops')
+    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace')
       and c.relkind in ('r', 'p')),
-  68::bigint,
-  'the schema has the 68 documented tables (26 in slice 1, plus editorial.corrections, error_reports, '
+  69::bigint,
+  'the schema has the 69 documented tables (26 in slice 1, plus editorial.corrections, error_reports, '
   || 'source_read_confirmations, the two connections tables and '
   || 'member_documents, the six practice-quiz tables, the five assessed-check tables, the auth-user '
-  || 'deletion queue, the six badge tables, content.assets_2d, the five case-study tables, the two autonomy tables, content.speculative_concepts, the three concept-element tables, content.concept_perspectives, content.futures_mitigations, content.concept_panels, content.concept_assets, content.concept_evidence_flags and account.registration_invites)');
+  || 'deletion queue, the six badge tables, content.assets_2d, the five case-study tables, the two autonomy tables, content.speculative_concepts, the three concept-element tables, content.concept_perspectives, content.futures_mitigations, content.concept_panels, content.concept_assets, content.concept_evidence_flags, account.registration_invites and marketplace.audit_events)');
 
 -- 10: public holds no tables (views and RPC wrappers only)
 select is(
@@ -63,7 +63,7 @@ select hasnt_column('account', 'age_screen_records', 'dob', 'age_screen_records 
 select is(
   (select count(*)
      from information_schema.columns
-    where table_schema in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'public')
+    where table_schema in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace', 'public')
       and (column_name ilike '%birth%' or column_name ilike 'dob%' or column_name ilike '%\_dob' escape '\')),
   0::bigint,
   'no column anywhere stores a date of birth');
@@ -81,7 +81,7 @@ select is(
 select is(
   (select count(*)
      from information_schema.columns
-    where table_schema in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'public')
+    where table_schema in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace', 'public')
       and column_name ~ '(threat|danger|risk_score|rank_score|leaderboard)'),
   0::bigint,
   'no threat, danger, risk-score, rank-score or leaderboard column exists (I3)');
@@ -126,7 +126,7 @@ select is(
   (select count(*)
      from pg_catalog.pg_proc p
      join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'util')
+    where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace', 'util')
       and p.prosecdef
       and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) cfg where cfg like 'search_path=%')),
   0::bigint,
@@ -143,6 +143,10 @@ select ok(not has_function_privilege('authenticated', 'account.erase_account(uui
   'authenticated may not call the internal erasure function');
 select ok(has_function_privilege('ops_job', 'ops.purge_pending_deletions()', 'execute'),
   'ops_job may run purge_pending_deletions');
+
+-- 37–38: the marketplace schema (ADR-019)
+select has_schema('marketplace', 'schema marketplace exists');
+select ok(not has_schema_privilege('anon', 'marketplace', 'usage'), 'anon has no USAGE on marketplace');
 
 select * from finish();
 rollback;

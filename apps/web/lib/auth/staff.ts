@@ -12,6 +12,8 @@ export const STAFF_CAPABILITIES = [
   "asset_review",
   "learning_design",
   "artefact_review",
+  "marketplace_moderation",
+  "evidence_review",
 ] as const;
 export type StaffCapability = (typeof STAFF_CAPABILITIES)[number];
 
@@ -27,6 +29,8 @@ export const CAPABILITY_LABELS: Record<StaffCapability, string> = {
   asset_review: "Asset review",
   learning_design: "Learning design",
   artefact_review: "Artefact review",
+  marketplace_moderation: "Marketplace moderation",
+  evidence_review: "Supplier evidence review",
 };
 
 export interface StaffGrant {

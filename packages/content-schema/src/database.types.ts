@@ -98,8 +98,14 @@ isOneToOne: false
 "admin_log_dp_request":
 { Args: { "p_account_email"?: string,"p_channel": string,"p_contact_email"?: string,"p_details"?: string,"p_kind": string,"p_received_on": string }; Returns: string
                            },
+"admin_marketplace":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_registration":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_set_marketplace_mode":
+{ Args: { "p_mode": string,"p_reason": string }; Returns: string
                            },
 "admin_set_registration_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string

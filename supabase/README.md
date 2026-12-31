@@ -1,6 +1,6 @@
 # RobotID database (Supabase Postgres 17)
 
-[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 68 tables, 60 of the design's 107 and eight additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 69 tables, 60 of the design's 107 and nine additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
 
 ## Layout
 
@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (46 files, 1,089 assertions) |
+| `tests/*.sql` | pgTAP suites (47 files, 1,127 assertions) |
 
 ## What is implemented
 
@@ -407,6 +407,16 @@ Migration `20270126000001_registration_mode.sql`. A trigger on `auth.users` chec
 - An invitation is deleted when it is used or withdrawn. Nothing deletes expired ones yet.
 - `seed.sql` sets `public` for development and CI. **On a new hosted project, invite the first admin's address in the SQL editor** before they sign up: `insert into account.registration_invites (email) values ('…');`
 
+## Marketplace switch and log
+
+Migrations `20270129000001_marketplace_capabilities.sql` and `20270129000002_marketplace_foundation.sql` ([ADR-018](../architecture/adr/ADR-018-marketplace-scope-and-switch.md), [ADR-019](../architecture/adr/ADR-019-marketplace-schema-and-company-roles.md)). Nothing in the marketplace is reachable while `marketplace_mode` in `editorial.policy_parameters` is `off`, which is the default on every project.
+
+- `marketplace.mode()` returns `off`, `preview` or `on`, and `off` when the setting is missing. Every marketplace function has to go through it.
+- Admins at `aal2` use `admin_marketplace` and `admin_set_marketplace_mode` (needs a reason) at `/studio/admin/marketplace`. The function refuses `on` until a later migration allows it.
+- `util.has_marketplace_capability(capability)` is the staff check: a staff role, the `marketplace_moderation` or `evidence_review` capability, **and** `aal2`. Do not use `util.has_capability()` for this: it does not look at `aal2`.
+- `marketplace.audit_events` is written by `marketplace.record_event()` only. To log a new kind of event, extend `ck_audit_events__event` in a migration. Never add a column for text, names or addresses.
+- Do not attach `util.record_change_event()` to a `marketplace` table: it copies whole rows into a log that cannot be edited. `tests/046` fails if someone does.
+
 ## Limits on repeated attempts (SEC-11)
 
 Migration `20270124000001_rate_limits.sql` adds the last two. All of them count existing rows and raise `rate_limited` or `attempt_limit` (SQLSTATE 53400); `ops.rate_limits` is not built, because nothing needs token buckets yet.
@@ -467,7 +477,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the six schemas; 68 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 36 |
+| `001_structure.sql` | RLS enabled/forced on every table in the seven schemas; 69 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 38 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -491,7 +501,8 @@ Each test file is self-contained:
 | `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
 | `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
-| `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account` and `learning` table; redacting old entries keeps the event, touches nothing else and locks the log again | 33 |
+| `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account`, `learning` and `marketplace` table; redacting old entries keeps the event, touches nothing else and locks the log again | 33 |
+| `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 36 |
 
 ## Deviations and simplifications in this slice
 
@@ -524,7 +535,7 @@ Each test file is self-contained:
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the eight additions, 68 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
+`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the nine additions, 69 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 

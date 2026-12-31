@@ -1,6 +1,6 @@
 # ADR-011: No user-to-user features, leaderboards or AI chat in the MVP, enforced architecturally
 
-**Date:** 2026-12-10 · **Status:** Accepted · Stage 1 — approved 2026-12-10 (revision 2.5); **scope record added 2026-12-10 (revision 2.6, #DL166)**
+**Date:** 2026-12-10 · **Status:** Accepted · Stage 1 — approved 2026-12-10 (revision 2.5); **scope record added 2026-12-10 (revision 2.6, #DL166)** · **replaced in part by [ADR-018](ADR-018-marketplace-scope-and-switch.md) on 2026-12-31**: company listings and enquiries may be built, switched off. Everything else below stands
 **Related:** [architecture_overview.md](../architecture_overview.md) §8.4, §9.3 · ADR-004, ADR-015
 
 ## Context
