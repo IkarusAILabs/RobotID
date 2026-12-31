@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(37);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text)
 returns void
@@ -106,7 +106,7 @@ select is((select from_code || ' to ' || to_code from marketplace.audit_events w
 select is((select actor_id from marketplace.audit_events where event = 'mode_changed'),
   '00000000-0000-4000-8000-000000004701'::uuid, 'and who changed it');
 
--- 23-29: the staff check needs the capability and the authenticator app
+-- 23-30: the staff check needs the capability and the authenticator app
 select pg_temp.act_as('00000000-0000-4000-8000-000000004703');
 set local role authenticated;
 select ok(util.has_marketplace_capability('marketplace_moderation'), 'a moderator passes the check');
@@ -127,8 +127,14 @@ set local role authenticated;
 select ok(not util.has_marketplace_capability('policy_review')
           and (select count(*) from marketplace.audit_events) = 0, 'another capability gives nothing here');
 reset role;
+update editorial.policy_parameters set value_json = '"off"' where key = 'marketplace_mode';
+select pg_temp.act_as('00000000-0000-4000-8000-000000004703');
+set local role authenticated;
+select ok(not util.has_marketplace_capability('marketplace_moderation')
+          and (select count(*) from marketplace.audit_events) = 0, 'switched off, it is closed to a moderator too');
+reset role;
 
--- 30-36: the log
+-- 31-37: the log
 select set_config('request.jwt.claims', '', true);
 select throws_ok($$update marketplace.audit_events set to_code = 'off'$$, 'P0001', null, 'an event cannot be changed');
 select throws_ok($$delete from marketplace.audit_events$$, 'P0001', null, 'or removed');
