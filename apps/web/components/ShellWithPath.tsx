@@ -1,10 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppShell, brand, type NavItem, type ShellLinkProps } from "@platform/ui";
 import { accountActions, hasSessionCookie, parseAccountStatus, type AccountStatus } from "../lib/auth/account-nav";
+
+// Loaded when the reader opens the search, so it adds nothing to the first load of any page.
+const RobotSearch = dynamic(() => import("./universe/RobotSearch").then((m) => m.RobotSearch), {
+  ssr: false,
+  loading: () => <p>Opening the search…</p>,
+});
 
 /**
  * Primary destinations (immersive_redesign.md §3). Only places that exist; account actions are
@@ -91,9 +98,27 @@ export function ShellWithPath({ children }: { children: ReactNode }) {
   // Rendered collapsed from the server so the page does not jump when JavaScript arrives
   // (PERF-01 CLS). With JavaScript off, CSS (@media (scripting: none)) shows the full list.
   const navMenu = { open, onToggle: () => setOpenOn(open ? null : pathname) };
+  const [searchOn, setSearchOn] = useState<string | null>(null);
+  const searchOpen = searchOn === pathname;
+  const search = {
+    open: searchOpen,
+    onToggle: () => setSearchOn(searchOpen ? null : pathname),
+    panel: (
+      <RobotSearch
+        label="Search robots"
+        autoFocus
+        className="max-w-2xl"
+        onDone={(reason) => {
+          setSearchOn(null);
+          // The text box is about to go: put the focus back on the button that opened it.
+          if (reason === "escape") document.getElementById("site-search-toggle")?.focus();
+        }}
+      />
+    ),
+  };
   const actionItems = useAccountActions(pathname);
   return (
-    <AppShell navItems={NAV_ITEMS} actionItems={actionItems} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu}>
+    <AppShell navItems={NAV_ITEMS} actionItems={actionItems} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu} search={search}>
       {children}
     </AppShell>
   );

@@ -1,6 +1,7 @@
 import { EVIDENCE_CLASSES, MATURITY_LEVELS, type EvidenceClass, type Maturity } from "@platform/ui";
 import type { ProfileSnapshot } from "../profile/snapshot";
 import { categoriesForProfile, isCategoryCode, type CategoryCode } from "./categories";
+import { searchScore, toSearchRobot } from "./search";
 
 /**
  * CAT-01 search and CAT-02 filters for /universe. Pure, so the page can stay static and filter
@@ -23,18 +24,8 @@ export const EMPTY_FILTER: UniverseFilter = {
   evidence: null,
 };
 
-const norm = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-
 export function matches(p: ProfileSnapshot, f: UniverseFilter): boolean {
-  if (f.q) {
-    const hay = norm([p.name, p.modelLine ?? "", p.nonAffiliationName ?? ""].join(" "));
-    if (
-      !norm(f.q)
-        .split(/\s+/)
-        .every((term) => hay.includes(term))
-    )
-      return false;
-  }
+  if (f.q.trim() && searchScore(toSearchRobot(p), f.q) === null) return false;
   if (f.category && !categoriesForProfile(p).some((c) => c.code === f.category)) return false;
   if (f.maturity && p.maturity !== f.maturity) return false;
   if (f.status && p.deploymentStatusCode !== f.status) return false;

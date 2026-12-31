@@ -24,6 +24,8 @@ export interface AppShellProps {
    * menu is always reachable without JavaScript.
    */
   navMenu?: { open: boolean; onToggle: () => void };
+  /** A Search button in the header. The panel under the header is rendered only while it is open. */
+  search?: { open: boolean; onToggle: () => void; panel: ReactNode };
 }
 
 function matches(href: string, currentPath: string | undefined): boolean {
@@ -54,6 +56,7 @@ export function AppShell({
   linkAs,
   mainId = "main-content",
   navMenu,
+  search,
 }: AppShellProps) {
   const Link = linkAs ?? Anchor;
   const current = currentHref([...navItems, ...actionItems], currentPath);
@@ -65,6 +68,22 @@ export function AppShell({
       <header className="ds-header">
         <div className="ds-header__inner">
           <Wordmark linkAs={Link} />
+          {search ? (
+            <button
+              type="button"
+              id="site-search-toggle"
+              className="ds-search-toggle"
+              aria-expanded={search.open}
+              aria-controls="site-search"
+              onClick={search.onToggle}
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="8.5" cy="8.5" r="5.5" />
+                <path d="m13 13 4.5 4.5" />
+              </svg>
+              Search
+            </button>
+          ) : null}
           {navItems.length > 0 && navMenu ? (
             <button
               type="button"
@@ -113,6 +132,11 @@ export function AppShell({
             </nav>
           ) : null}
         </div>
+        {search ? (
+          <div id="site-search" className="ds-search-panel" hidden={!search.open}>
+            {search.open ? search.panel : null}
+          </div>
+        ) : null}
       </header>
       <main id={mainId} className="ds-shell__main" tabIndex={-1}>
         {children}
