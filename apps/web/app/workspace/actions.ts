@@ -3,16 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isUuid } from "../../lib/auth/cookies";
-import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../lib/auth/form-state";
-import { getSessionContext } from "../../lib/auth/session";
+import type { ActionResult } from "../../lib/auth/form-state";
 import { parseEmail } from "../../lib/auth/validation";
-import {
-  COMPANY_ROLES,
-  companyErrorMessage,
-  parseNewCompany,
-  parseProfile,
-} from "../../lib/marketplace/workspace";
-import type { AppSupabaseClient } from "../../lib/supabase/types";
+import { BAD_FORM, idOf, run } from "../../lib/marketplace/action";
+import { COMPANY_ROLES, parseNewCompany, parseProfile } from "../../lib/marketplace/workspace";
 
 /*
  * Companies and their members. The database is the authority: every function checks the switch, the
@@ -20,35 +14,10 @@ import type { AppSupabaseClient } from "../../lib/supabase/types";
  * form only says which company is meant; it gives no rights.
  */
 
-const SIGNED_OUT: ActionResult = { status: "error", message: "Your session has ended. Sign in again." };
-const BAD_FORM: ActionResult = { status: "error", message: SERVICE_ERROR_MESSAGE };
-
-type Answer = { error: unknown; data?: unknown };
-
-/** Runs one database function as the signed-in person. Returns its data, or what to tell them. */
-async function run(
-  call: (supabase: AppSupabaseClient) => PromiseLike<Answer>,
-): Promise<{ ok: true; data: unknown } | { ok: false; result: ActionResult }> {
-  const session = await getSessionContext();
-  if (session.kind !== "signed_in") return { ok: false, result: SIGNED_OUT };
-  try {
-    const { data, error } = await call(session.supabase);
-    if (error) return { ok: false, result: { status: "error", message: companyErrorMessage(error) } };
-    return { ok: true, data };
-  } catch {
-    return { ok: false, result: BAD_FORM };
-  }
-}
-
 function done(path: string, code: string): never {
   revalidatePath("/workspace", "layout");
   redirect(`${path}?done=${code}`);
 }
-
-const idOf = (formData: FormData, name: string): string | null => {
-  const value = formData.get(name);
-  return isUuid(value) ? value : null;
-};
 
 export async function createCompany(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const input = parseNewCompany((name) => formData.get(name));

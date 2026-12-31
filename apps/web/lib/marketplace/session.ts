@@ -1,10 +1,12 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import type { Aal } from "../auth/gate";
+import { isUuid } from "../auth/cookies";
 import { signInPathFor } from "../auth/redirect";
 import { currentAal, getSessionContext } from "../auth/session";
 import type { AppSupabaseClient } from "../supabase/types";
-import { parseCompanyWorkspace, parseWorkspace, type CompanyWorkspace, type Workspace } from "./workspace";
+import { parseSolutionWorkspace, type SolutionWorkspace } from "./solutions";
+import { parseCompanyWorkspace, parseWorkspace, type CompanyLink, type CompanyWorkspace, type Workspace } from "./workspace";
 
 export type WorkspaceResult = { kind: "open"; workspace: Workspace } | { kind: "closed" } | { kind: "failed" };
 
@@ -57,4 +59,56 @@ export async function loadCompany(supabase: AppSupabaseClient, id: string): Prom
   } catch {
     return null;
   }
+}
+
+export type SolutionContext =
+  | { kind: "not_configured" }
+  | { kind: "failed" }
+  | {
+      kind: "ok";
+      supabase: AppSupabaseClient;
+      email: string | null;
+      companies: CompanyLink[];
+      company: CompanyLink;
+      solution: SolutionWorkspace;
+    };
+
+/**
+ * Guard for the pages of one solution. One that is gone, or belongs to a company the person is not
+ * in, does not exist for them.
+ */
+export async function requireSolution(params: Promise<{ company: string; solution: string }>, page: string): Promise<SolutionContext> {
+  const { company: companyId, solution: id } = await params;
+  const path = `/workspace/${encodeURIComponent(companyId)}/solutions/${encodeURIComponent(id)}${page ? `/${page}` : ""}`;
+  const ctx = await requireWorkspace(path);
+  if (ctx.kind !== "ok") return ctx;
+  const company = ctx.workspace.companies.find((c) => c.id === companyId && c.active);
+  if (!company || !isUuid(id)) notFound();
+  let solution: SolutionWorkspace | null = null;
+  let refused = false;
+  try {
+    const { data, error } = await ctx.supabase.rpc("solution_workspace", { p_solution_id: id });
+    refused = error?.code === "42501";
+    solution = error ? null : parseSolutionWorkspace(data);
+  } catch {
+    solution = null;
+  }
+  if (refused || (solution && solution.companyId !== companyId)) notFound();
+  if (!solution) return { kind: "failed" };
+  return { kind: "ok", supabase: ctx.supabase, email: ctx.email, companies: ctx.workspace.companies, company, solution };
+}
+
+/** The private store for images. A link to a file works for ten minutes. */
+export const MEDIA_BUCKET = "marketplace-media";
+
+export async function imageLinks(supabase: AppSupabaseClient, paths: string[]): Promise<Map<string, string>> {
+  const links = new Map<string, string>();
+  if (paths.length === 0) return links;
+  try {
+    const { data } = await supabase.storage.from(MEDIA_BUCKET).createSignedUrls(paths, 600);
+    for (const s of data ?? []) if (s.path && s.signedUrl) links.set(s.path, s.signedUrl);
+  } catch {
+    // The page says that the image could not be shown.
+  }
+  return links;
 }

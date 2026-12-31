@@ -5,7 +5,7 @@ import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
 import { MODE_LABELS, parseMarketplaceAdmin, type MarketplaceAdmin } from "../../../../lib/marketplace/mode";
 import { parseCompanyInvitesAdmin, type CompanyInvitesAdmin } from "../../../../lib/marketplace/workspace";
-import { InviteCompanyForm, MarketplaceModeForm, WithdrawCompanyInvite } from "./MarketplaceForms";
+import { DeleteUnusedMedia, InviteCompanyForm, MarketplaceModeForm, WithdrawCompanyInvite } from "./MarketplaceForms";
 
 export const metadata: Metadata = { title: "Marketplace · Studio", robots: { index: false, follow: false } };
 
@@ -13,6 +13,7 @@ const DONE: Record<string, string> = {
   mode: "Saved. The new setting applies now.",
   invited: "Invited. The site does not write to them, so tell them yourself. They have 14 days, and need an account with that email address.",
   withdrawn: "The invitation is withdrawn and the address is deleted.",
+  media: "The unused files are deleted.",
 };
 
 /**
@@ -41,6 +42,13 @@ export default async function MarketplaceAdminPage({
     if (!error) companies = parseCompanyInvitesAdmin(data);
   } catch {
     companies = null;
+  }
+  let unused: string[] | null = null;
+  try {
+    const { data, error } = await ctx.supabase.rpc("admin_unused_media");
+    if (!error) unused = data;
+  } catch {
+    unused = null;
   }
   const done = typeof params.done === "string" ? DONE[params.done] : undefined;
 
@@ -100,6 +108,18 @@ export default async function MarketplaceAdminPage({
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+      {unused ? (
+        <section aria-labelledby="media-title" className="mt-10 max-w-prose" data-testid="unused-media">
+          <h2 id="media-title" className="mb-2 text-2xl font-semibold">
+            Files left behind
+          </h2>
+          <p className="mb-4">
+            When a company or an account is deleted, its images stay in the store until you delete them here. Files that
+            nothing has used for a day: {unused.length === 100 ? "100 or more" : unused.length}.
+          </p>
+          {unused.length > 0 ? <DeleteUnusedMedia /> : null}
         </section>
       ) : null}
     </StudioChrome>

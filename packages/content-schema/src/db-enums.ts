@@ -302,6 +302,16 @@ export const COMPANY_ROLE_VALUES = ["contributor", "admin", "owner"] as const;
 export const CompanyRoleSchema = z.enum(COMPANY_ROLE_VALUES);
 export type CompanyRole = (typeof COMPANY_ROLE_VALUES)[number];
 
+/** Postgres enum `solution_stage`. */
+export const SOLUTION_STAGE_VALUES = ["concept", "prototype", "pilot", "commercially_available", "production", "discontinued"] as const;
+export const SolutionStageSchema = z.enum(SOLUTION_STAGE_VALUES);
+export type SolutionStage = (typeof SOLUTION_STAGE_VALUES)[number];
+
+/** Postgres enum `capability_answer`. */
+export const CAPABILITY_ANSWER_VALUES = ["stated", "not_disclosed", "not_applicable"] as const;
+export const CapabilityAnswerSchema = z.enum(CAPABILITY_ANSWER_VALUES);
+export type CapabilityAnswer = (typeof CAPABILITY_ANSWER_VALUES)[number];
+
 /** Postgres enum `age_screen_outcome`. */
 export const AGE_SCREEN_OUTCOME_VALUES = ["passed", "not_passed"] as const;
 export const AgeScreenOutcomeSchema = z.enum(AGE_SCREEN_OUTCOME_VALUES);
@@ -384,6 +394,8 @@ export const DB_ENUMS = {
   staff_role: STAFF_ROLE_VALUES,
   staff_capability: STAFF_CAPABILITY_VALUES,
   company_role: COMPANY_ROLE_VALUES,
+  solution_stage: SOLUTION_STAGE_VALUES,
+  capability_answer: CAPABILITY_ANSWER_VALUES,
   age_screen_outcome: AGE_SCREEN_OUTCOME_VALUES,
   user_status: USER_STATUS_VALUES,
   dsr_kind: DSR_KIND_VALUES,

@@ -27,6 +27,7 @@ What personal data the site holds, taken from the database and the code on 31 De
 | Company details. Personal data when the company is a sole trader or the contact address is a person's | `marketplace.companies` | When a member writes them. Only while the marketplace is switched on | Presenting the company | Contract |
 | Which companies a person belongs to, and their role | `marketplace.company_members` | When they set up a company or accept an invitation | Deciding what they may do | Contract |
 | Address invited to a company, and who invited it | `marketplace.company_invites` | When an admin or a company member invites someone | Joining by invitation | Legitimate interests |
+| What a company writes about its solutions, and images of them. Not meant to hold personal data, but free text, or a person in a picture, can be. The website removes positions and camera details from images | `marketplace.solutions`, `marketplace.solution_terms`, `marketplace.solution_capabilities`, `marketplace.solution_specifications`, `marketplace.solution_media`; files in the private store `marketplace-media` | When a member writes or adds them. Only while the marketplace is switched on | Presenting the solution | Contract |
 | Accounts waiting for their sign-in record to be removed: account ID only | `ops.auth_user_deletions` | During erasure | Finishing the erasure | Legal obligation |
 | Network address, to count attempts | Memory of the web server | On sign-in, age screen and forms | Stopping abuse | Legitimate interests |
 | Network address and request details | Logs of Hostinger and Supabase | On every request | Running and securing the service | Legitimate interests |
@@ -50,6 +51,8 @@ Free text can contain special category data if someone chooses to write it. Noth
 | `marketplace.companies` | Its members; marketplace moderators and evidence reviewers | Kept while other members remain. If the last owner goes, the company closes and its contact address is deleted. If the last member goes, it is deleted | — | Supabase |
 | `marketplace.company_members` | Members of the same company, who also see each other's sign-in address | Deleted | Until they leave or are removed | Supabase |
 | `marketplace.company_invites` | The company's admins and owners, or RobotID admins for a new company; the invited person | Deleted | 14 days. Deleted when answered or withdrawn, and expired ones the next night | Supabase |
+| `marketplace.solutions`, `solution_terms`, `solution_capabilities`, `solution_specifications`, `solution_media` | Members of the company, through functions. Staff cannot read drafts | Kept with the company, without a link to who wrote them. Deleted with it | Until a member deletes them | Supabase |
+| Files in `marketplace-media` | Members of the company. Admins, once nothing uses a file | As above. Files of a deleted company stay in the store until an admin deletes them in the Studio | Unused files: no fixed period yet. An admin has to look | Supabase |
 | `ops.auth_user_deletions` | Nobody signed in | Removed when the sign-in record is gone | — | Supabase |
 | Attempts counted in memory | Nobody | — | Gone when the server restarts, at the latest | Hostinger |
 | Hosts' logs | Whoever has the hosting accounts | Not affected | 90 days proposed. [NEEDS FACT] what each host does | Hostinger, Supabase |
@@ -65,7 +68,7 @@ Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] whi
 |---|---|---|---|---|
 | Roles, and who gave or removed them | `editorial.staff_roles` | Access control | The person; admins | As a record; the account cannot be erased while it exists |
 | Who wrote, reviewed, published or changed something | `created_by`, `updated_by`, `reviewer_id` and similar columns; `editorial.reviews`, `editorial.publication_events`, `editorial.source_read_confirmations`, `staging.agents` | Accountability for what is published | Editors | With the published record |
-| Marketplace actions: account ID of whoever acted and whoever it was about, with a fixed code | `marketplace.audit_events` | Showing who did what in the marketplace. Holds no name, address or text | Marketplace moderators and evidence reviewers; a company's admins and owners for their own company | As a record. The account ID is removed when the account is erased |
+| Marketplace actions: account ID of whoever acted and whoever it was about, with a fixed code | `marketplace.audit_events` | Showing who did what in the marketplace, to which company or solution. Holds no name, address or text | Marketplace moderators and evidence reviewers; a company's admins and owners for their own company | As a record. The account ID is removed when the account is erased |
 | Admin who removed an under-18 account | `ops.underage_account_removals` | Showing how it was handled. It never names the reader | Nobody through the site | No end date |
 | Who reviewed a child-use signal | `ops.child_use_signals` | Following up counts, which name no reader | Nobody through the site | No end date |
 

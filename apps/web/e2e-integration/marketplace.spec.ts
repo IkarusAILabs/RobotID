@@ -12,8 +12,44 @@ import {
   waitForOtp,
 } from "./helpers";
 
+const API = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
+const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+/** The person's own access token, as a script of theirs could use it. */
+async function tokenOf(page: Page): Promise<string> {
+  const parts = (await page.context().cookies())
+    .filter((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const value = parts.map((c) => c.value).join("");
+  const json = value.startsWith("base64-") ? Buffer.from(value.slice(7), "base64url").toString() : decodeURIComponent(value);
+  return (JSON.parse(json) as { access_token: string }).access_token;
+}
+
+/** Calls the image store directly, past the website. */
+async function store(page: Page, method: "GET" | "POST" | "DELETE", path: string, body?: Buffer<ArrayBuffer>): Promise<Response> {
+  const kind = method === "GET" ? "object/authenticated" : "object";
+  return fetch(`${API}/storage/v1/${kind}/marketplace-media/${path}`, {
+    method,
+    headers: { apikey: KEY, authorization: `Bearer ${await tokenOf(page)}`, ...(body ? { "content-type": "image/png" } : {}) },
+    ...(body ? { body } : {}),
+  });
+}
+
+/** One pixel, with a made-up position hidden in a text block before the end. */
+function pixelWithPosition(): Buffer<ArrayBuffer> {
+  const pixel = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const text = Buffer.from("Location\0MADE-UP-PLACE");
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(text.length);
+  const end = pixel.length - 12;
+  return Buffer.concat([pixel.subarray(0, end), length, Buffer.from("tEXt"), text, Buffer.alloc(4), pixel.subarray(end)]);
+}
+
 /*
- * Companies (ADR-018, ADR-019): closed until an admin opens the preview; set up by invitation; what
+ * Companies and their solutions (ADR-018, ADR-019, ADR-021): closed until an admin opens the preview; set up by invitation; what
  * members may do; another company sees nothing. The Studio spec expects the marketplace to be off,
  * so this one always switches it off again.
  */
@@ -66,7 +102,7 @@ async function expectClosed(page: Page, path: string): Promise<void> {
 test("companies: closed, then by invitation, with roles that hold and nothing shared between companies", async ({
   browser,
 }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(600_000);
   const stamp = Date.now().toString(36);
   const [ownerEmail, memberEmail, rivalEmail] = [uniqueEmail("owner"), uniqueEmail("member"), uniqueEmail("rival")];
   const owner = await signUp(browser, ownerEmail);
@@ -136,6 +172,86 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expectClosed(rival, path);
     await expectClosed(rival, `${path}/members`);
 
+    // ---- The contributor writes a solution; what is missing stays visible
+    await member.goto(`${path}/solutions`);
+    await expectNoAxeViolations(member);
+    await member.getByLabel("Name of the solution").fill("Bench Arm");
+    await member.getByRole("button", { name: "Add it" }).click();
+    await expect(member).toHaveURL(/\/solutions\/[0-9a-f-]{36}\?done=created$/);
+    const solution = new URL(member.url()).pathname;
+    const gaps = member.getByTestId("solution-gaps");
+    await expect(gaps).toContainText("the problem it solves");
+    await expect(member.getByTestId("delete-solution")).toHaveCount(0);
+    await member.getByLabel("Demonstration video").fill("http://example.test/video");
+    await member.getByRole("button", { name: "Save the details" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("https://");
+    await member.getByLabel("Demonstration video").fill("https://example.test/video");
+    await member.getByLabel("The problem", { exact: true }).fill("Small parts are sorted by hand.");
+    await member.getByLabel("Development stage").selectOption("prototype");
+    await member.getByLabel("Manufacturing", { exact: true }).check();
+    await member.getByRole("button", { name: "Save the details" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await expect(gaps).not.toContainText("the problem it solves");
+    await expect(gaps).toContainText("a summary");
+    await expect(member.getByLabel("Manufacturing", { exact: true })).toBeChecked();
+    await expectNoAxeViolations(member);
+
+    await member.goto(`${solution}/capabilities`);
+    await member.getByLabel("Autonomy: your answer").selectOption("stated");
+    await member.getByRole("button", { name: "Save the capabilities" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Describe what it can do");
+    await member.getByLabel("Autonomy: description").fill("Sorts alone. A person refills it.");
+    await member.getByLabel("Use of AI: your answer").selectOption("not_disclosed");
+    await member.getByRole("button", { name: "Save the capabilities" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await expectNoAxeViolations(member);
+
+    await member.goto(`${solution}/specifications`);
+    await member.getByLabel("Measure 1", { exact: true }).selectOption("payload");
+    await member.getByLabel("Value 1", { exact: true }).fill("2.5");
+    await member.getByLabel("How 1 is known").selectOption("target");
+    await member.getByRole("button", { name: "Save the specifications" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await expect(member.getByLabel("Value 1", { exact: true })).toHaveValue("2.5");
+    await expectNoAxeViolations(member);
+
+    // ---- An image: described, allowed to be published, and without the place it was taken
+    await member.goto(`${solution}/images`);
+    await member.getByRole("button", { name: "Add the image" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Confirm that you may publish");
+    await member.getByLabel("Image file").setInputFiles({ name: "arm.png", mimeType: "image/png", buffer: pixelWithPosition() });
+    await member.getByLabel("Describe the image").fill("One pixel, for the checks.");
+    await member.getByLabel(/^We may publish this image/).check();
+    await member.getByRole("button", { name: "Add the image" }).click();
+    await expect(member).toHaveURL(/done=added$/);
+    const picture = member.getByRole("img", { name: "One pixel, for the checks." });
+    await expect.poll(() => picture.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
+    await expectNoAxeViolations(member);
+    const file = /marketplace-media\/([^?]+)/.exec((await picture.getAttribute("src")) ?? "")?.[1] ?? "";
+    expect(file).toMatch(/^[0-9a-f-]{36}\/[0-9a-f]{64}\.png$/);
+    const kept = await store(member, "GET", file);
+    expect(kept.ok).toBe(true);
+    expect(Buffer.from(await kept.arrayBuffer()).toString("latin1")).not.toContain("MADE-UP-PLACE");
+
+    await member.goto(`${solution}/preview`);
+    const view = member.getByTestId("solution-view");
+    await expect(view).toContainText("2.5 kg");
+    await expect(view).toContainText("Target, not measured");
+    await expect(view).toContainText("Not disclosed");
+    await expect(view).toContainText("Not provided");
+    await expectNoAxeViolations(member);
+
+    // ---- The other company cannot open it, or reach the store past the website
+    for (const p of [`${path}/solutions`, solution, `${solution}/images`, `${solution}/preview`]) await expectClosed(rival, p);
+    await expectClosed(rival, `${rivalPath}/solutions/${solution.split("/").pop()}`);
+    expect((await store(rival, "GET", file)).ok).toBe(false);
+    const other = file.replace(/[0-9a-f]{64}/, "0".repeat(64));
+    expect((await store(rival, "POST", other, pixelWithPosition())).ok).toBe(false);
+    await store(rival, "DELETE", file);
+    // Nor can a member delete a file that a solution still uses.
+    await store(member, "DELETE", file);
+    expect((await store(member, "GET", file)).ok).toBe(true);
+
     // ---- Roles need the authenticator app
     await owner.goto(`${path}/members`);
     await expect(owner.getByRole("button", { name: "Change role" })).toHaveCount(0);
@@ -162,6 +278,15 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await owner.getByLabel("Summary").fill("An older text.");
     await owner.getByRole("button", { name: "Save the profile" }).click();
     await expect(owner.getByRole("alert", { name: "There is a problem" })).toContainText("Someone else changed this");
+
+    // ---- An owner deletes the solution, and its file goes with it
+    await owner.goto(solution);
+    await owner.getByLabel("Type the name of the solution to confirm").fill("Bench Arm");
+    await owner.getByTestId("delete-solution").getByRole("button", { name: "Delete the solution", exact: true }).click();
+    await owner.getByRole("dialog").getByRole("button", { name: "Yes, delete it" }).click();
+    await expect(owner).toHaveURL(/\/solutions\?done=deleted$/);
+    await expectNoAxeViolations(owner);
+    expect((await store(owner, "GET", file)).ok).toBe(false);
 
     // ---- Leaving, the warning before deleting an account, and deleting the company
     await member.goto(`${path}/members`);
