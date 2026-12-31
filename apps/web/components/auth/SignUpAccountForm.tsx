@@ -53,7 +53,7 @@ export function SignUpAccountForm({ onSent }: { onSent: (email: string) => void 
   const fieldErrors = state.fieldErrors;
   const hasErrors = state.status === "invalid" || state.status === "error" || state.status === "rate_limited";
   const formError =
-    state.status === "rate_limited" ? RATE_LIMIT_MESSAGE : state.status === "error" ? state.formError : undefined;
+    state.status === "rate_limited" ? (state.formError ?? RATE_LIMIT_MESSAGE) : state.status === "error" ? state.formError : undefined;
 
   return (
     <>

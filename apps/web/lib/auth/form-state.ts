@@ -45,7 +45,10 @@ export const initialActionResult: ActionResult = { status: "idle" };
 export const NEUTRAL_SENT_MESSAGE =
   "If an account exists for that address, we have sent it a 6-digit code and a sign-in link.";
 export const RATE_LIMIT_MESSAGE =
-  "We have sent a code to that address recently. Wait a minute, then ask for a new one.";
+  "You asked for a code for that address recently. Wait a minute, then ask for a new one.";
+export const TOO_MANY_REQUESTS_MESSAGE =
+  "There have been too many attempts from your network just now. Wait ten minutes, then try again.";
+export const TOO_MANY_CODES_MESSAGE = "Too many codes did not work. Wait ten minutes, then try again.";
 export const CODE_FAILED_MESSAGE =
   "That code did not work. It may be mistyped, used already or expired. Check it, or ask for a new code.";
 export const SERVICE_ERROR_MESSAGE = "We couldn't continue just now. Please try again later.";

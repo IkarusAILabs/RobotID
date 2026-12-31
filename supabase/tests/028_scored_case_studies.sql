@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(41);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -227,6 +227,25 @@ select ok(public.case_study('test-case-028') is null, 'a withdrawn case is off t
 select ok(public.featured_case_study() is null, 'and is no longer featured');
 select public.studio_import_case_studies((select v from t where k = 'import'));
 select ok(public.featured_case_study() is null, 'importing it again does not feature it again');
+reset role;
+
+-- 41: ten scored cases in 24 hours (SEC-11)
+select set_config('request.jwt.claims', '', true);
+select pg_temp.mk_user('00000000-0000-4000-8000-000000002805');
+select pg_temp.act_as('00000000-0000-4000-8000-000000002805');
+set local role authenticated;
+do $$
+begin
+  for i in 1..10 loop
+    perform public.submit_case_attempt('test-case-028',
+      (public.case_study('test-case-028') -> 'definition' ->> 'version')::int,
+      jsonb_build_array(pg_temp.answer('s1', 'o1')));
+  end loop;
+end;
+$$;
+select throws_ok($$select public.submit_case_attempt('test-case-028',
+    (public.case_study('test-case-028') -> 'definition' ->> 'version')::int,
+    jsonb_build_array(pg_temp.answer('s1', 'o1')))$$, '53400', null, 'the eleventh case in 24 hours is refused');
 reset role;
 
 select * from finish();

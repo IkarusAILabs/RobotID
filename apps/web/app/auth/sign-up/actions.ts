@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { computeAgeOutcome, parseDobInput, toIsoDate, todayInLondon } from "../../../lib/age-screen";
 import {
   AGE_SCREEN_HOLD_COOKIE,
@@ -10,7 +10,10 @@ import {
   type AgeScreenState,
 } from "../../../lib/age-screen-state";
 import { SIGN_UP_COOKIE, readAgeScreenId, signUpCookieOptions } from "../../../lib/auth/cookies";
+import { TOO_MANY_REQUESTS_MESSAGE } from "../../../lib/auth/form-state";
+import { takeAgeScreen } from "../../../lib/auth/limits";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { knownVisitor } from "../../../lib/visitor-limit";
 
 /**
  * Age-screen server action (ADR-015).
@@ -55,6 +58,7 @@ export async function submitAgeScreen(
   let ageScreenId: string | null = null;
 
   if (supabase) {
+    if (!takeAgeScreen(knownVisitor(await headers()))) return { status: "error", formError: TOO_MANY_REQUESTS_MESSAGE };
     const { data, error } = await supabase.rpc("record_age_screen", {
       p_date_of_birth: toIsoDate(parsed.date),
       p_screen_version: AGE_SCREEN_VERSION,

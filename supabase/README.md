@@ -390,6 +390,23 @@ Migration `20270123000001_disputed_claims.sql` (no new tables: `content.claims.i
 - The rules are a first version: the allegations procedure (POL-13) and its legal sign-off (EXT-11) are open.
 - Tests: `tests/043_disputed_claims.sql` (21 assertions); the import integration test marks, reviews and publishes one.
 
+## Limits on repeated attempts (SEC-11)
+
+Migration `20270124000001_rate_limits.sql` adds the last two. All of them count existing rows and raise `rate_limited` or `attempt_limit` (SQLSTATE 53400); `ops.rate_limits` is not built, because nothing needs token buckets yet.
+
+| What | Limit in the database | Tests |
+|---|---|---|
+| Age screen | 1,000 an hour for the whole site (no identifier is stored) | 044 |
+| Consent changes | 60 an hour per account | 044 |
+| Error reports | 10 a day per account; 60 an hour without an account | 014 |
+| Privacy complaints | 5 a day per account; 60 an hour without an account | 017 |
+| Data export | 1 an hour per account | 017 |
+| Practice checks | 30 an hour per account | 016 |
+| Assessed checks (held-out questions) | attempts per period, set per check | 018 |
+| Scored cases | 10 in 24 hours per account | 028 |
+
+In front of these, the web app limits each visitor, in memory only (`apps/web/README.md`). Sign-in codes are limited by Supabase Auth too: `max_frequency` in `config.toml` locally. **Hosted projects:** the values are in the dashboard under Authentication → Rate Limits. The website calls Supabase from one server, so limits per IP address are shared by every visitor; set them with that in mind.
+
 ## Seed data
 
 ### Test accounts (local and CI only)
@@ -467,7 +484,7 @@ Each test file is self-contained:
 - **`publish_entity` scope.** It supports `p_kind = 'entity'` only. Approved claims are published together with the profile. External reviews are enforced by a trigger on the status (below). Red-team and the category-based second-approval triggers wait for their tables.
 - **`auth.users` deletion.** Erasure removes every RobotID row and queues the Auth user in `ops.auth_user_deletions`; `ops.purge_auth_users()` deletes `auth.users` as the migration owner, so no `service_role` key is needed in any runtime ([ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md)). `account.revoke_sessions` deletes `auth.sessions` rows on a best-effort basis.
 - **Badges (increment 5).** One award per badge (a badge's stage comes from its criteria, so there is no second stage row), no OB 3.0 columns yet, and no Studio badge editing: the eight badges and their competencies are seeded from database_design.md §15. Criteria thresholds (Apply in the named competencies) are placeholders pending calibration, and special achievements are catalogue-only until the Dreams & Nightmares challenge engine exists.
-- **Not yet built.** Rate limiting (`ops.rate_limits`), complaint acknowledgement emails, and the re-verification and retention jobs. `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, `transition_status` and the two deletion jobs exist.
+- **Not yet built.** Complaint acknowledgement emails, and the re-verification and retention jobs. `export_my_data`, `request_erasure`, `log_dp_request` / `update_dp_request`, `transition_status` and the two deletion jobs exist.
 - **`staff_roles` writes (slice 2).** §9.2 gives admins `S I U` on `editorial.staff_roles` through RLS. Here admins write only through `grant_staff_role` / `revoke_staff_role`. That is how no-self-elevation, MFA and serialisation are enforced.
 - **Sign-up metadata stays in `auth.users` (slice 2).** `raw_user_meta_data` keeps `age_screen_id` and `consents` after sign-up, so they also appear in the JWT's `user_metadata`. Neither is personal data, but the app must not treat `user_metadata` as the consent record: `account.consent_records` is.
 - **`staging.sources` and snapshots.** The brief called the sources table `content.sources`. The design's names are `staging.sources` + `staging.source_snapshots`, and those are used here.

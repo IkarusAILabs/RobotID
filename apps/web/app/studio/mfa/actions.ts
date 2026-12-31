@@ -3,9 +3,11 @@
 import {
   CODE_FAILED_MESSAGE,
   SERVICE_ERROR_MESSAGE,
+  TOO_MANY_CODES_MESSAGE,
   type MfaEnrolState,
   type VerifyCodeState,
 } from "../../../lib/auth/form-state";
+import { giveBackAuthenticatorCode, takeAuthenticatorCode } from "../../../lib/auth/limits";
 import { formatTotpSecret, qrCodeToDataUri, summariseFactors } from "../../../lib/auth/mfa";
 import { sanitizeNextPath } from "../../../lib/auth/redirect";
 import { getSessionContext, loadStaffGrants } from "../../../lib/auth/session";
@@ -73,6 +75,7 @@ export async function verifyTotp(_previous: VerifyCodeState, formData: FormData)
 
   const session = await staffSession();
   if (!session) return { status: "error", formError: "Sign in with a staff account first." };
+  if (!takeAuthenticatorCode(session.userId)) return { status: "error", formError: TOO_MANY_CODES_MESSAGE };
 
   let failed = false;
   try {
@@ -82,6 +85,7 @@ export async function verifyTotp(_previous: VerifyCodeState, formData: FormData)
     return { status: "error", formError: SERVICE_ERROR_MESSAGE };
   }
   if (failed) return { status: "invalid", fieldErrors: { code: CODE_FAILED_MESSAGE } };
+  giveBackAuthenticatorCode(session.userId);
 
   // Full page load on the client (see VerifyCodeState), so proxy.ts re-checks the new aal2 session.
   return { status: "signed_in", to: sanitizeNextPath(formData.get("next"), "/studio") };
