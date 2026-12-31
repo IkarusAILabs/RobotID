@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(33);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -92,7 +92,54 @@ select is((select count(*) from report_log), 2::bigint, 'unlinking the report wr
 select is((select count(*) from editorial.change_events c where to_jsonb(c)::text ~ '00000000-0000-4000-8000-000000004601'),
   0::bigint, 'the erased account appears nowhere in the log');
 
--- 13: whole rows are copied into the log only for these tables. Before adding one, check that it
+-- ---------------------------------------------------------------------------
+-- 13-21: redacting entries written before 20270127000001
+-- ---------------------------------------------------------------------------
+insert into editorial.change_events (occurred_at, event_source, schema_name, table_name, row_id, operation,
+                                     changed_columns, old_values_json, new_values_json, actor_id, actor_role) values
+  ('2026-12-20 10:00+00', 'db_trigger', 'editorial', 'error_reports', '00000000-0000-4000-8000-000000004690', 'insert', null, null,
+   '{"id": "00000000-0000-4000-8000-000000004690", "body": "Walrus text", "page_path": "/walrus", "status": "new",
+     "reporter_user_id": "00000000-0000-4000-8000-000000004602", "created_by": "00000000-0000-4000-8000-000000004602"}',
+   '00000000-0000-4000-8000-000000004602', 'authenticated'),
+  ('2026-12-21 10:00+00', 'db_trigger', 'editorial', 'error_reports', '00000000-0000-4000-8000-000000004690', 'status_change',
+   array['handled_note', 'status'],
+   '{"body": "Walrus text", "status": "new", "reporter_user_id": "00000000-0000-4000-8000-000000004602"}',
+   '{"body": "Walrus text", "status": "actioned", "handled_note": "Walrus note",
+     "handled_by": "00000000-0000-4000-8000-000000004603", "reporter_user_id": "00000000-0000-4000-8000-000000004602"}',
+   '00000000-0000-4000-8000-000000004603', 'authenticated'),
+  ('2026-12-22 10:00+00', 'db_trigger', 'editorial', 'error_reports', '00000000-0000-4000-8000-000000004690', 'update',
+   array['reporter_user_id'],
+   '{"body": "Walrus text", "status": "actioned", "reporter_user_id": "00000000-0000-4000-8000-000000004602"}',
+   '{"body": "Walrus text", "status": "actioned", "reporter_user_id": null}', null, 'postgres'),
+  ('2026-12-23 10:00+00', 'db_trigger', 'content', 'entities', '00000000-0000-4000-8000-000000004691', 'update',
+   array['summary'], '{"summary": "Walrus robot"}', '{"summary": "Walrus robot, second"}',
+   '00000000-0000-4000-8000-000000004603', 'authenticated');
+
+select is(editorial.redact_error_report_log(), 3, 'only the three old-style entries are redacted');
+select is((select count(*) from editorial.change_events c
+            where c.table_name = 'error_reports' and to_jsonb(c)::text ~* 'walrus|000000004602'), 0::bigint,
+  'their text, page, note and reporter are gone');
+select is((select array_agg(c.operation || ' ' || (c.occurred_at at time zone 'UTC')::date order by c.occurred_at)
+             from editorial.change_events c where c.row_id = '00000000-0000-4000-8000-000000004690'),
+  array['insert 2026-12-20', 'status_change 2026-12-21', 'update 2026-12-22'], 'every entry and its date stay');
+select is((select c.actor_id::text || ' ' || (c.old_values_json ->> 'status') || ' ' || (c.new_values_json ->> 'status')
+             from editorial.change_events c
+            where c.row_id = '00000000-0000-4000-8000-000000004690' and c.operation = 'status_change'),
+  '00000000-0000-4000-8000-000000004603 new actioned', 'so do the staff member and the status');
+select is((select c.new_values_json ->> 'summary' from editorial.change_events c
+            where c.row_id = '00000000-0000-4000-8000-000000004691'), 'Walrus robot, second', 'other entries are untouched');
+select is((select count(*) from editorial.change_events c
+            where c.table_name = 'change_events' and c.diff_summary like 'Redacted 3 entries%'), 1::bigint,
+  'the log records the redaction');
+select is(editorial.redact_error_report_log(), 0, 'running it again changes nothing');
+select throws_ok($$update editorial.change_events set diff_summary = 'x'
+    where row_id = '00000000-0000-4000-8000-000000004690'$$, 'P0001', null, 'the log is locked again');
+select ok(not has_function_privilege('anon', 'editorial.redact_error_report_log()', 'execute')
+          and not has_function_privilege('authenticated', 'editorial.redact_error_report_log()', 'execute')
+          and not has_function_privilege('service_role', 'editorial.redact_error_report_log()', 'execute'),
+  'no visitor, reader, member of staff or service can run it');
+
+-- 22: whole rows are copied into the log only for these tables. Before adding one, check that it
 -- cannot hold a reader's personal data: the log cannot be edited and outlives accounts.
 select is(
   (select array_agg(t.tgrelid::regclass::text order by t.tgrelid::regclass::text collate "C")
@@ -106,7 +153,7 @@ select is(
   'only editorial tables copy whole rows into the permanent log');
 
 -- ---------------------------------------------------------------------------
--- 14-20: who can reach readers' tables (every table in account and learning)
+-- 23-29: who can reach readers' tables (every table in account and learning)
 -- ---------------------------------------------------------------------------
 create temp view personal_tables as
   select c.oid, n.nspname || '.' || c.relname as name
@@ -156,7 +203,7 @@ select is((select array_agg(c.conrelid::regclass::text order by c.conrelid::regc
   'deleting an account deletes the rest; these two are unlinked (erase_account removes the age-screen record)');
 
 -- ---------------------------------------------------------------------------
--- 21-24: the same, tried
+-- 30-33: the same, tried
 -- ---------------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-4000-8000-000000004602');
 set local role authenticated;

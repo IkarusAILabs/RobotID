@@ -72,13 +72,9 @@ Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] whi
 | Rights requests | Status and dates. Not the text, address or account |
 | Invitations | That one was made or withdrawn, and by which admin. Not the address |
 | Policy settings | The setting, the reason and the admin |
-| Error reports, from migration `20270127000001` | Status, target, and the staff member's action. Not the text, page, note or reporter |
+| Error reports | Status, target, and the staff member's action. Not the text, page, note or reporter |
 
-**Open: rows written before that migration.** They still hold the full text of each earlier error report, and the account ID if the reporter was signed in, also for accounts deleted since. Nothing was changed, because removing them is the owner's decision:
-
-1. **Redact (suggested).** One reviewed migration lifts the lock for these rows only, removes the text, page and account ID, keeps the event and its date, and logs that it was done.
-2. **Delete the rows.** Simpler, but the history of how those reports were handled goes too.
-3. **Leave them** until retention periods are approved. The gap stays open.
+**Rows written before that migration** held the full text of each earlier error report, and the account ID if the reporter was signed in. The owner chose on 31 December 2026 to redact them. Migration `20270128000001` removes the text, page, note and reporter, keeps each event, its date, the status and the staff member, and logs that it was done. It cannot be undone. Database backups made earlier keep the old rows until they expire.
 
 ## Not collected
 

@@ -45,7 +45,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | Control | Evidence |
 |---|---|
 | One reader cannot see or change another's records; signed-out visitors reach none; what admins can reach is listed | `supabase/tests/003`, `016`, `018`, `021`, `028`, `030`, `046` |
-| Readers' personal data stays out of the permanent change log, for new rows | `019`, `045`, `046` |
+| Readers' personal data stays out of the permanent change log | `019`, `045`, `046` |
 | Every table that can hold personal data is in the inventory | `tools/test/data-inventory.test.mjs` |
 | Reflections are private and can be exported and deleted | `030` |
 | Account deletion with a 14-day window, then erasure, including the sign-in record | `006`, `020` |
@@ -60,7 +60,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 
 | # | Gap | Phase | State |
 |---|---|---|---|
-| 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Fixed for new rows by migration `20270127000001`, once deployed. **Open for rows written before it:** the owner decides, see [the options](data-inventory.md#the-permanent-change-log) |
+| 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Fixed for new rows by migration `20270127000001`. Earlier rows are redacted by `20270128000001`, once deployed; see [the inventory](data-inventory.md#the-permanent-change-log) |
 | 2 | Anyone who passed the age screen could open an account, although the closed-beta gates are open | 0 | Fixed by this change, once deployed |
 | 3 | Terms said the acceptable-use rules would come later; About and Privacy were out of date | 0 | Fixed by this change |
 | 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Open. Periods need the owner's approval first |
@@ -90,7 +90,7 @@ This change closes no gate in `release/gates.json`. Open: EXT-07, TRU-07, BETA-N
 Each step is its own pull request, in this order, because several touch the same database functions.
 
 1. **Phase 0:** merged on 31 December 2026.
-2. **Phase 1a** (in progress): error-report log (gap 1), full data inventory, isolation tests for every personal table.
+2. **Phase 1a:** error-report log (gap 1), full data inventory, isolation tests for every personal table.
 3. **Phase 1b:** retention settings and clean-up job, switched off until the periods are approved; watch for failed deletions; deletion document.
 4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record.
 5. **Phase 2 and 3:** impact assessment, children's access assessment, age-screen tests, cookie assessment.
