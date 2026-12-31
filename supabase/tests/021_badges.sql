@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -142,6 +142,8 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000002102');
 set local role authenticated;
 select is((select count(*) from learning.user_badges), 0::bigint, 'another reader sees no badges');
+select is((select count(*) from learning.user_unlocks) + (select count(*) from learning.user_progress), 0::bigint,
+  'nor the lenses or levels behind them');
 select is((select count(*) from jsonb_array_elements(public.my_achievements() -> 'badges') b
             where (b ->> 'met')::boolean), 0::bigint, 'another reader has earned nothing');
 reset role;

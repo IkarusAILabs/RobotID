@@ -93,6 +93,17 @@ export default function PrivacyPage() {
           ),
         },
         {
+          id: "reports",
+          heading: "Error reports",
+          body: (
+            <p>
+              If you report an error, we store what you wrote, the page it is about and the time. If you are signed in, we
+              also store which account sent it. Only our editors can read reports. A report is kept after your account is
+              deleted, so please leave personal details out of it.
+            </p>
+          ),
+        },
+        {
           id: "analytics",
           heading: "Statistics and your opt-out",
           body: (
@@ -115,9 +126,14 @@ export default function PrivacyPage() {
             <>
               <p>
                 Signed in, you can download everything your account holds, or delete your account, from{" "}
-                <Link href="/profile">your profile</Link>. A deleted account is erased for good 14 days later; signing
+                <Link href="/profile">your profile</Link>. A deleted account is erased 14 days later; signing
                 in before then cancels the deletion. You can also make a formal erasure request there: we complete it
                 within one month, and signing in does not cancel it.
+              </p>
+              <p>
+                Some things are kept after an account is erased: error reports, and rights requests and complaints with
+                what you wrote in them. How long is not decided yet. Copies in our database backups stay until those
+                backups expire.
               </p>
               <p>
                 You can also make a complaint below if you are unhappy with how we handle your data.

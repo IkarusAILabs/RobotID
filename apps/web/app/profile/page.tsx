@@ -132,15 +132,15 @@ export default async function ProfilePage() {
 
         <h3 className="mt-6 mb-1 text-lg font-semibold">Delete your account</h3>
         <p className="mb-2">
-          You are signed out everywhere at once. Your account and everything linked to it, including your saved
-          answers, are erased for good {DELETION_GRACE_DAYS} days later. Changed your mind? Sign in again before then
-          and the deletion is cancelled.
+          You are signed out everywhere at once. Your account, your saved answers, your progress and your
+          reflections are erased {DELETION_GRACE_DAYS} days later. <Link href="/privacy#rights">What is kept</Link>.
+          Changed your mind? Sign in again before then and the deletion is cancelled.
         </p>
         <DeleteMyAccount />
 
         <h3 className="mt-6 mb-1 text-lg font-semibold">Ask us to erase your data</h3>
         <p className="mb-2">
-          A formal request under data-protection law. We erase your account and everything linked to it within one
+          A formal request under data-protection law. We erase your account, answers, progress and reflections within one
           month and tell you when it is done. Signing in again does not cancel it.
         </p>
         <RequestErasure />

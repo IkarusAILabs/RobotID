@@ -12,7 +12,7 @@ Assessments that weigh legal risk, name clearance or supplier contracts belong i
 | `supabase` | Postgres and sign-in. Tables sit in private schemas; browsers reach them only through views and functions |
 | `packages`, `tools` | Shared interface, schemas, scoring, and checks that run on every pull request |
 
-Database: 68 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging` and `ops`. `account.registration_invites` is new in this change.
+Database: 68 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging` and `ops`. `account.registration_invites` came with phase 0.
 
 ## Sign-up and the age screen
 
@@ -22,7 +22,9 @@ Database: 68 tables, all with row-level security: `account` (6), `learning` (10)
 
 The screen is a self-declaration, so an under-18 can pass it by giving a false date. After a refusal, a 24-hour cookie discourages trying again; clearing cookies removes it. The checks on the outcome are made in the database, so calling the sign-in service directly does not avoid them.
 
-## Personal data (first inventory; the full one is phase 1.1)
+## Personal data
+
+A summary. The full record is the [data inventory](data-inventory.md).
 
 | Data | Where | Who can read it | Deleted |
 |---|---|---|---|
@@ -42,7 +44,9 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 
 | Control | Evidence |
 |---|---|
-| One reader cannot see or change another's records | `supabase/tests/003`, `016`, `018`, `028`, `030` |
+| One reader cannot see or change another's records; signed-out visitors reach none; what admins can reach is listed | `supabase/tests/003`, `016`, `018`, `021`, `028`, `030`, `046` |
+| Readers' personal data stays out of the permanent change log, for new rows | `019`, `045`, `046` |
+| Every table that can hold personal data is in the inventory | `tools/test/data-inventory.test.mjs` |
 | Reflections are private and can be exported and deleted | `030` |
 | Account deletion with a 14-day window, then erasure, including the sign-in record | `006`, `020` |
 | Data download, complaints without an account, 30-day and one-month deadlines | `017`, `019` |
@@ -56,7 +60,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 
 | # | Gap | Phase | State |
 |---|---|---|---|
-| 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Open. The fix must also decide what happens to existing log rows |
+| 1 | The permanent change log copies the whole error report, including its text and the reporter's account ID, so they outlive the account | 1 | Fixed for new rows by migration `20270127000001`, once deployed. **Open for rows written before it:** the owner decides, see [the options](data-inventory.md#the-permanent-change-log) |
 | 2 | Anyone who passed the age screen could open an account, although the closed-beta gates are open | 0 | Fixed by this change, once deployed |
 | 3 | Terms said the acceptable-use rules would come later; About and Privacy were out of date | 0 | Fixed by this change |
 | 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Open. Periods need the owner's approval first |
@@ -67,6 +71,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 9 | No published claim has independent evidence | 4 | Open. Pages already say who made each claim |
 | 10 | No safety specialist has read the home-safety guide | 0 | Open. See [the claim record](safety-guide-claims.md) |
 | 11 | Restore drill, accessibility audit and hosted rate limits not done or not checked | 8, 11 | Open |
+| 12 | The privacy page did not mention error reports, and three pages said that everything linked to a deleted account is erased, although reports and requests are kept | 1 | Fixed with gap 1 |
 
 ## Policy pages
 
@@ -84,8 +89,8 @@ This change closes no gate in `release/gates.json`. Open: EXT-07, TRU-07, BETA-N
 
 Each step is its own pull request, in this order, because several touch the same database functions.
 
-1. **Phase 0:** this change.
-2. **Phase 1a:** error-report log (gap 1), full data inventory, isolation tests for every personal table.
+1. **Phase 0:** merged on 31 December 2026.
+2. **Phase 1a** (in progress): error-report log (gap 1), full data inventory, isolation tests for every personal table.
 3. **Phase 1b:** retention settings and clean-up job, switched off until the periods are approved; watch for failed deletions; deletion document.
 4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record.
 5. **Phase 2 and 3:** impact assessment, children's access assessment, age-screen tests, cookie assessment.
