@@ -76,7 +76,7 @@ export function SignInFlow({ next }: { next: string }) {
       {hasErrors ? (
         <ErrorSummary
           ref={summaryRef}
-          message={state.status === "rate_limited" ? RATE_LIMIT_MESSAGE : undefined}
+          message={state.status === "rate_limited" ? (state.formError ?? RATE_LIMIT_MESSAGE) : undefined}
           errors={summaryItems(fieldErrors, ["email"], "signin-")}
         />
       ) : null}

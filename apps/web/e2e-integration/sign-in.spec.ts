@@ -70,11 +70,18 @@ test("(c) learner signs in with an email code, sees the profile, is kept out of 
 
 test("(c) sign-in does not reveal whether an address has an account", async ({ page }) => {
   await page.goto("/auth/sign-in");
-  await page.getByLabel("Email address").fill(`nobody-${Date.now()}@robotid.test`);
+  const nobody = `nobody-${Date.now()}@robotid.test`;
+  await page.getByLabel("Email address").fill(nobody);
   await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByTestId("signin-sent")).toHaveText(
     "If an account exists for that address, we have sent it a 6-digit code and a sign-in link.",
   );
+
+  // Asking again at once is refused here too: a wait only for real accounts would give them away.
+  await page.goto("/auth/sign-in");
+  await page.getByLabel("Email address").fill(nobody);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("You asked for a code for that address recently");
 });
 
 test("signed-out visitors are sent to sign-in with a safe next parameter", async ({ page }) => {

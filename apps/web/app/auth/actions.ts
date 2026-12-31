@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   AUTH_COOKIE_PATH,
@@ -10,23 +10,39 @@ import {
   nextCookieOptions,
   readAgeScreenId,
 } from "../../lib/auth/cookies";
-import { isRateLimited } from "../../lib/auth/errors";
+import { isEmailCooldown, isRateLimited } from "../../lib/auth/errors";
 import {
   CODE_FAILED_MESSAGE,
+  RATE_LIMIT_MESSAGE,
   SERVICE_ERROR_MESSAGE,
+  TOO_MANY_CODES_MESSAGE,
+  TOO_MANY_REQUESTS_MESSAGE,
   type SendCodeState,
   type VerifyCodeState,
 } from "../../lib/auth/form-state";
+import { giveBackCodeEntry, giveBackCodeRequest, takeCodeEntry, takeCodeRequest } from "../../lib/auth/limits";
 import { sanitizeNextPath } from "../../lib/auth/redirect";
 import { afterSignIn, callbackUrl } from "../../lib/auth/session";
 import { buildSignUpMetadata, parseEmail, parseOtpCode, parseSignUpDetails } from "../../lib/auth/validation";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { knownVisitor } from "../../lib/visitor-limit";
 
 /*
  * Email one-time-code actions (#DL98: no passwords). Supabase sends one email with both a
  * 6-digit code and a magic link; the forms use the code, /auth/callback handles the link.
  * Nothing here logs an email address, a code or a Supabase error payload.
  */
+
+/** SEC-11: what to tell a visitor who asks for codes too often, or null when they may go on. */
+async function codeRequestRefusal(email: string): Promise<SendCodeState | null> {
+  const taken = takeCodeRequest(knownVisitor(await headers()), email);
+  if (taken === "ok") return null;
+  return {
+    status: "rate_limited",
+    email,
+    formError: taken === "too_many" ? TOO_MANY_REQUESTS_MESSAGE : RATE_LIMIT_MESSAGE,
+  };
+}
 
 /** Sign-up step 2: email + required terms/privacy agreement → code sent. */
 export async function sendSignUpCode(_previous: SendCodeState, formData: FormData): Promise<SendCodeState> {
@@ -43,6 +59,8 @@ export async function sendSignUpCode(_previous: SendCodeState, formData: FormDat
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "not_configured" };
+  const refusal = await codeRequestRefusal(parsed.email);
+  if (refusal) return refusal;
 
   const emailRedirectTo = await callbackUrl();
   const { error } = await supabase.auth.signInWithOtp({
@@ -60,6 +78,7 @@ export async function sendSignUpCode(_previous: SendCodeState, formData: FormDat
     }
     // The database refuses sign-up when the age screen is missing, used or older than
     // 30 minutes. The visitor's only way forward is to start again.
+    giveBackCodeRequest(knownVisitor(await headers()), parsed.email);
     cookieStore.set(SIGN_UP_COOKIE, "", expiredCookieOptions());
     return { status: "expired" };
   }
@@ -78,6 +97,8 @@ export async function sendSignInCode(_previous: SendCodeState, formData: FormDat
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "not_configured" };
+  const refusal = await codeRequestRefusal(email.email);
+  if (refusal) return refusal;
 
   const next = sanitizeNextPath(formData.get("next"));
   const emailRedirectTo = await callbackUrl();
@@ -89,10 +110,10 @@ export async function sendSignInCode(_previous: SendCodeState, formData: FormDat
     },
   });
 
-  if (error && isRateLimited(error)) {
-    return { status: "rate_limited", email: email.email };
+  if (error && isRateLimited(error) && !isEmailCooldown(error)) {
+    return { status: "rate_limited", email: email.email, formError: TOO_MANY_REQUESTS_MESSAGE };
   }
-  // Any other error (including "no such user") gets the neutral "sent" response so the form
+  // Any other error (including "no such user" and "an email was just sent") gets the neutral "sent" response so the form
   // never reveals whether an address has an account.
   const cookieStore = await cookies();
   cookieStore.set(NEXT_COOKIE, next, nextCookieOptions());
@@ -112,6 +133,8 @@ export async function verifyEmailCode(_previous: VerifyCodeState, formData: Form
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { status: "not_configured" };
+  const visitor = knownVisitor(await headers());
+  if (!takeCodeEntry(visitor)) return { status: "error", formError: TOO_MANY_CODES_MESSAGE };
 
   let failed = false;
   try {
@@ -122,11 +145,14 @@ export async function verifyEmailCode(_previous: VerifyCodeState, formData: Form
     });
     failed = Boolean(error) || !data?.session;
   } catch {
+    giveBackCodeEntry(visitor);
     return { status: "error", formError: SERVICE_ERROR_MESSAGE };
   }
   if (failed) {
     return { status: "invalid", fieldErrors: { code: CODE_FAILED_MESSAGE } };
   }
+
+  giveBackCodeEntry(visitor);
 
   await afterSignIn(supabase);
 

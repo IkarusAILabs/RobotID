@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(29);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -194,6 +194,20 @@ select is((select q.item_version from content.questions q join content.quizzes z
 
 -- 28: the Edge Function's connection role can switch to scoring_service
 select ok(pg_has_role('postgres', 'scoring_service', 'member'), 'postgres can act as scoring_service');
+
+-- 29: thirty saved attempts an hour (SEC-11)
+select pg_temp.act_as('00000000-0000-4000-8000-000000001604');
+set local role authenticated;
+do $$
+begin
+  for i in 1..30 loop
+    perform public.start_practice_attempt('test-quiz-016', repeat('a', 64));
+  end loop;
+end;
+$$;
+select throws_ok($$select public.start_practice_attempt('test-quiz-016', repeat('a', 64))$$, '53400', null,
+  'the thirty-first attempt in an hour is refused');
+reset role;
 
 select * from finish();
 rollback;
