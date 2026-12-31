@@ -135,7 +135,7 @@ a follow-up (§5).
 ```
 Home  /
 ├─ Robotics Universe  /universe            category guide + published profiles
-│   ├─ /universe/category/[code]            category view, nine static pages (screen_map S-02 state)
+│   ├─ /universe/category/[code]            category view, twelve static pages (screen_map S-02 state)
 │   └─ /universe/[slug]                     evidence profile, with media region (2D, or 3D when a published asset exists)
 ├─ Explore  /explore                        interactive 3D explorer (illustrative models), 2D fallback
 ├─ Readiness Academy  /ready                three pathways, missions, rank catalogue

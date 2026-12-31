@@ -20,6 +20,9 @@ export const CATEGORY_CODES = [
   "mobility",
   "agricultural",
   "drones",
+  "space",
+  "ocean",
+  "microrobots",
   "research",
   "security",
 ] as const;
@@ -104,12 +107,12 @@ export const CATEGORIES: readonly RobotCategory[] = [
   },
   {
     code: "mobility",
-    name: "Autonomous vehicles and delivery robots",
+    name: "Vehicles, personal transporters and delivery robots",
     tagline: "Moving people and parcels with less or no human driving.",
     about:
-      "Robotaxis, automated trucks and shuttles, and small delivery robots on pavements. How much they drive themselves, and where, varies widely between services and cities.",
+      "Robotaxis, automated trucks and shuttles, self-driving chairs that carry one person, and small delivery robots on pavements. How much they drive themselves, and where, varies widely between services and cities.",
     whereYouMeetThem:
-      "Some city streets and campuses, motorways in trials, and pavements in delivery zones.",
+      "Some city streets and campuses, airports and hospitals, motorways in trials, and pavements in delivery zones.",
     readinessAngle:
       "Where is this service actually operating without a safety driver, and under what rules?",
     taskGroups: ["delivery_driving"],
@@ -140,6 +143,45 @@ export const CATEGORIES: readonly RobotCategory[] = [
       "What are the rules where I live, and what can I do if a drone invades my privacy?",
     taskGroups: [],
     readinessHref: "/ready",
+    policy2dOnly: false,
+  },
+  {
+    code: "space",
+    name: "Space robots",
+    tagline: "Working where people can't easily go, or stay.",
+    about:
+      "Rovers on other planets, robot arms and free-flying helpers on space stations, and aircraft built for thin air. Signals take minutes to reach Mars, so these robots follow plans from Earth and handle some steps by themselves.",
+    whereYouMeetThem:
+      "On Mars and on the International Space Station, and here on Earth in mission pages, museums and open data anyone can explore.",
+    readinessAngle: "Which decisions does the robot make by itself, and which does the team on Earth make?",
+    taskGroups: [],
+    readinessHref: "/ready/demo-or-deployment",
+    policy2dOnly: false,
+  },
+  {
+    code: "ocean",
+    name: "Ocean and underwater robots",
+    tagline: "Mapping, filming and inspecting below the surface.",
+    about:
+      "Vehicles a pilot steers through a cable, and vehicles that follow a planned route without one. Radio hardly works under water, so contact with a robot that has no cable is slow and limited.",
+    whereYouMeetThem:
+      "Research ships, harbours, fish farms, offshore energy sites, and films of the deep sea.",
+    readinessAngle: "Is a person steering it through a cable, or is it working by itself out of contact?",
+    taskGroups: [],
+    readinessHref: "/ready/work",
+    policy2dOnly: false,
+  },
+  {
+    code: "microrobots",
+    name: "In-body and micro robots",
+    tagline: "Tiny machines and instruments for work inside the body.",
+    about:
+      "Capsules meant to be swallowed, particles steered with magnets, and surgical robots that move very small instruments for a surgeon. Many are still research: being shown in a laboratory or in animals is not the same as being approved for patients.",
+    whereYouMeetThem:
+      "Mostly in research news. A few surgical systems are used in hospitals, by trained surgeons.",
+    readinessAngle: "Is this approved for patients where I live, in a trial, or still laboratory research?",
+    taskGroups: [],
+    readinessHref: "/ready/demo-or-deployment",
     policy2dOnly: false,
   },
   {

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@platform/ui";
 import { Explorer } from "../../components/explore/Explorer";
+import { EXPLORER_MODELS } from "../../lib/explore/models";
 import { pageMetadata } from "../../lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Explore robots in 3D",
   description:
-    "Rotate, zoom and inspect illustrative robots: a humanoid, an industrial arm, a four-legged robot, a mobile robot with an arm and a delivery robot. Open each part to learn what it does and how to judge the claims made about it.",
+    "Rotate, zoom and inspect illustrative robots: from humanoids, robot arms and drones to a planetary rover, an underwater vehicle and an in-body capsule. Open each part to learn what it does and how to judge the claims made about it.",
   path: "/explore",
   siteName: brand.productName,
 });
@@ -27,7 +28,7 @@ export default function ExplorePage() {
           </p>
         </div>
       </header>
-      <Explorer />
+      <Explorer models={EXPLORER_MODELS} />
       <section aria-labelledby="next-title" className="mt-12 grid gap-4 md:grid-cols-2">
         <h2 id="next-title" className="ds-sr-only">
           What next

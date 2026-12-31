@@ -4,7 +4,8 @@ import type { ModelId } from "@platform/viewer3d";
  * A robot's general body plan, set on its profile in the Studio (content.entities.body_form;
  * util.body_form_codes() in migration 20261228000001 refuses any other code). It places
  * humanoids in their category and picks the ORIGINAL illustrative 3D model that explains this
- * kind of body (migration 20261230000001 adds floor_cleaner and towed_implement). That model is never presented as the product: a model of the robot itself needs
+ * kind of body (20261230000001 adds floor_cleaner and towed_implement; 20270122000001 adds the
+ * underwater, space, in-body and personal transport forms). That model is never presented as the product: a model of the robot itself needs
  * a licence and content checks (content.assets_3d).
  */
 export const BODY_FORM_CODES = [
@@ -17,6 +18,11 @@ export const BODY_FORM_CODES = [
   "multirotor",
   "floor_cleaner",
   "towed_implement",
+  "underwater_vehicle",
+  "planetary_rover",
+  "free_flyer",
+  "capsule",
+  "personal_transporter",
   "other",
 ] as const;
 export type BodyFormCode = (typeof BODY_FORM_CODES)[number];
@@ -85,6 +91,36 @@ export const BODY_FORMS: readonly BodyForm[] = [
     name: "Towed field implement",
     explorerModel: "field-implement",
     modelPhrase: "an illustrative towed field implement",
+  },
+  {
+    code: "underwater_vehicle",
+    name: "Underwater vehicle",
+    explorerModel: "underwater-vehicle",
+    modelPhrase: "an illustrative underwater vehicle",
+  },
+  {
+    code: "planetary_rover",
+    name: "Planetary rover",
+    explorerModel: "planetary-rover",
+    modelPhrase: "an illustrative planetary rover",
+  },
+  {
+    code: "free_flyer",
+    name: "Free-flying space robot",
+    explorerModel: "free-flyer",
+    modelPhrase: "an illustrative free-flying space robot",
+  },
+  {
+    code: "capsule",
+    name: "In-body capsule or microrobot",
+    explorerModel: "capsule-robot",
+    modelPhrase: "an illustrative in-body capsule robot",
+  },
+  {
+    code: "personal_transporter",
+    name: "Self-driving chair for one person",
+    explorerModel: "personal-transporter",
+    modelPhrase: "an illustrative self-driving chair",
   },
   { code: "other", name: "Other", explorerModel: null, modelPhrase: null },
 ];

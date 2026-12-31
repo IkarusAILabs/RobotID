@@ -16,6 +16,11 @@ import { FieldRobot } from "./models/FieldRobot";
 import { FloorCleaner } from "./models/FloorCleaner";
 import { MobileManipulator } from "./models/MobileManipulator";
 import { Quadruped } from "./models/Quadruped";
+import { UnderwaterVehicle } from "./models/UnderwaterVehicle";
+import { PlanetaryRover } from "./models/PlanetaryRover";
+import { FreeFlyer } from "./models/FreeFlyer";
+import { CapsuleRobot } from "./models/CapsuleRobot";
+import { PersonalTransporter } from "./models/PersonalTransporter";
 import type { ModelId, ModelProps } from "./models/types";
 import { configureRenderer, DPR_RANGE, rendererOptions } from "./renderer";
 import { MODEL_SCENES } from "./scenes";
@@ -118,5 +123,15 @@ function ModelBody({ model, ...props }: { model: ModelId } & ModelProps) {
       return <FloorCleaner {...props} />;
     case "field-implement":
       return <FieldImplement {...props} />;
+    case "underwater-vehicle":
+      return <UnderwaterVehicle {...props} />;
+    case "planetary-rover":
+      return <PlanetaryRover {...props} />;
+    case "free-flyer":
+      return <FreeFlyer {...props} />;
+    case "capsule-robot":
+      return <CapsuleRobot {...props} />;
+    case "personal-transporter":
+      return <PersonalTransporter {...props} />;
   }
 }

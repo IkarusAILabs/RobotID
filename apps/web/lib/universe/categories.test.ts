@@ -36,8 +36,9 @@ function robot(slug: string, claims: unknown[], placement: object = {}): Profile
 }
 
 describe("robot categories", () => {
-  it("has nine categories with unique codes", () => {
+  it("has twelve categories with unique codes", () => {
     expect(CATEGORIES.map((c) => c.code)).toEqual([...CATEGORY_CODES]);
+    expect(new Set(CATEGORY_CODES).size).toBe(12);
     expect(isCategoryCode("drones")).toBe(true);
     expect(isCategoryCode("weapons")).toBe(false);
   });
@@ -62,7 +63,7 @@ describe("robot categories", () => {
   });
 
   it("has no kind-of-work tag for form-factor categories", () => {
-    for (const code of ["humanoid", "drones"] as const) {
+    for (const code of ["humanoid", "drones", "space", "ocean", "microrobots"] as const) {
       expect(CATEGORIES.find((c) => c.code === code)?.taskGroups).toEqual([]);
     }
   });

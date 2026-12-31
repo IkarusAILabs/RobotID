@@ -2,14 +2,19 @@ import type { RigConfig } from "./views";
 import type { ModelId } from "./models/types";
 import {
   ARM_PARTS,
+  CAPSULE_ROBOT_PARTS,
   DELIVERY_ROBOT_PARTS,
   DRONE_PARTS,
   FIELD_IMPLEMENT_PARTS,
   FIELD_ROBOT_PARTS,
   FLOOR_CLEANER_PARTS,
+  FREE_FLYER_PARTS,
   HUMANOID_PARTS,
   MOBILE_MANIPULATOR_PARTS,
+  PERSONAL_TRANSPORTER_PARTS,
+  PLANETARY_ROVER_PARTS,
   QUADRUPED_PARTS,
+  UNDERWATER_VEHICLE_PARTS,
 } from "./parts";
 
 /** Camera framing and the part ids each illustrative model offers for hotspots. */
@@ -76,5 +81,40 @@ export const MODEL_SCENES: Record<ModelId, RigConfig & { parts: readonly string[
     minDistance: 1.3,
     maxDistance: 6.5,
     parts: FIELD_IMPLEMENT_PARTS,
+  },
+  "underwater-vehicle": {
+    target: [0, 0.42, 0],
+    distance: 2.3,
+    minDistance: 0.9,
+    maxDistance: 5,
+    parts: UNDERWATER_VEHICLE_PARTS,
+  },
+  "planetary-rover": {
+    target: [0.05, 0.42, 0],
+    distance: 2.4,
+    minDistance: 0.9,
+    maxDistance: 5,
+    parts: PLANETARY_ROVER_PARTS,
+  },
+  "free-flyer": {
+    target: [0, 0.5, 0],
+    distance: 2.1,
+    minDistance: 0.8,
+    maxDistance: 4.5,
+    parts: FREE_FLYER_PARTS,
+  },
+  "capsule-robot": {
+    target: [-0.05, 0.36, 0.2],
+    distance: 2,
+    minDistance: 0.7,
+    maxDistance: 4.5,
+    parts: CAPSULE_ROBOT_PARTS,
+  },
+  "personal-transporter": {
+    target: [0, 0.52, 0],
+    distance: 2.9,
+    minDistance: 1.1,
+    maxDistance: 5.5,
+    parts: PERSONAL_TRANSPORTER_PARTS,
   },
 };

@@ -27,11 +27,10 @@ import {
 import {
   EVIDENCE_KEY_NAME,
   EVIDENCE_KEYS,
-  EXPLORER_MODELS,
   FIDELITY_LABEL,
   FIDELITY_NOTE,
   type ExplorerModel,
-} from "../../lib/explore/models";
+} from "../../lib/explore/format";
 import { FIGURE_CALLOUTS, FIGURE_VIEWBOX, ModelFigure } from "../art/ModelFigures";
 
 const ExplorerCanvas = dynamic(() => import("@platform/viewer3d/explorer"), {
@@ -54,7 +53,14 @@ type Mode = "3d" | "2d";
  * hotspot is a real button mirrored in the list, the 2D view carries the same callouts, and
  * the information panel is plain HTML. No auto-rotate; camera moves cut under reduced motion.
  */
-export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId }) {
+export function Explorer({
+  models,
+  initialModel = "humanoid",
+}: {
+  /** The texts come from the server page, so they are not part of the page's JavaScript. */
+  models: readonly ExplorerModel[];
+  initialModel?: ModelId;
+}) {
   // Device capability, reader preferences and a deep link (?model=&part=) decide the start;
   // the reader's own choices (the "picked" state) then take over.
   const hydrated = useClientValue(() => true, false);
@@ -73,8 +79,8 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
 
   const [pickedModel, setPickedModel] = useState<ModelId | null>(null);
   const modelId =
-    pickedModel ?? EXPLORER_MODELS.find((x) => x.id === linkModel)?.id ?? initialModel;
-  const model = EXPLORER_MODELS.find((m) => m.id === modelId) as ExplorerModel;
+    pickedModel ?? models.find((x) => x.id === linkModel)?.id ?? initialModel;
+  const model = models.find((m) => m.id === modelId) as ExplorerModel;
   const [pickedMode, setPickedMode] = useState<Mode | null>(null);
   // PRF-03: the reader asked for 2D views; 3D stays one click away.
   const mode: Mode = pickedMode ?? (!webgl2 || wants2d ? "2d" : "3d");
@@ -140,7 +146,7 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
     setPickedPart(null);
     setHovered(null);
     markers.current.clear();
-    const m = EXPLORER_MODELS.find((x) => x.id === id);
+    const m = models.find((x) => x.id === id);
     if (m) setAnnouncement(`${m.kind} loaded, ${m.hotspots.length} hotspots`);
   };
 
@@ -196,7 +202,7 @@ export function Explorer({ initialModel = "humanoid" }: { initialModel?: ModelId
     <div ref={rootRef} className="explorer" data-fullscreen={fullscreen ? "true" : "false"}>
       <div className="explorer__toolbar">
         <div role="radiogroup" aria-label="Model" className="explorer__segmented">
-          {EXPLORER_MODELS.map((m) => (
+          {models.map((m) => (
             <button
               key={m.id}
               type="button"

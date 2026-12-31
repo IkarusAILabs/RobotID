@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MODEL_SCENES } from "@platform/viewer3d";
 import { FIGURE_CALLOUTS } from "../../components/art/ModelFigures";
 import { isKnownRoute } from "../testing/routes";
-import { EVIDENCE_KEYS, EXPLORER_MODELS, explorerModel } from "./models";
+import { EVIDENCE_KEYS } from "./format";
+import { EXPLORER_MODELS, explorerModel } from "./models";
 
 describe("explorer models", () => {
   it("offers a hotspot for exactly the parts each 3D model draws, in the same order", () => {

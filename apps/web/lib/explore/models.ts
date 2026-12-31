@@ -1,4 +1,4 @@
-import type { ModelId } from "@platform/viewer3d";
+import type { ExplorerModel } from "./format";
 
 /**
  * Explorer content for the ORIGINAL illustrative models in packages/viewer3d (CC-BY-4.0, like
@@ -7,46 +7,6 @@ import type { ModelId } from "@platform/viewer3d";
  * hotspot teaches what each evidence class looks like for that part, so readers can judge the
  * claims they meet on real profiles (design_system.md §5.13.2: real-robot hotspots need a claim).
  */
-
-export type EvidenceKey = "IV" | "MD" | "RD" | "PR" | "ND";
-
-export const EVIDENCE_KEYS: readonly EvidenceKey[] = ["IV", "MD", "RD", "PR", "ND"];
-
-export const EVIDENCE_KEY_NAME: Record<EvidenceKey, string> = {
-  IV: "Independently verified",
-  MD: "Manufacturer documented",
-  RD: "Research demonstrated",
-  PR: "Publicly reported",
-  ND: "Not publicly documented",
-};
-
-export interface ExplorerHotspot {
-  part: string;
-  title: string;
-  /** One line, used in the marker's accessible name and the hotspot list. */
-  short: string;
-  whatItDoes: string;
-  typically: readonly string[];
-  /** What each kind of evidence looks like for this part. */
-  evidence: Record<EvidenceKey, string>;
-  /** A question to ask of any claim about this part. */
-  askThis: string;
-  learn: { href: string; label: string };
-}
-
-export interface ExplorerModel {
-  id: ModelId;
-  name: string;
-  kind: string;
-  intro: string;
-  /** Text alternative for the canvas (aria-describedby). */
-  description: string;
-  hotspots: readonly ExplorerHotspot[];
-}
-
-export const FIDELITY_LABEL = "Illustrative model: not a real product";
-export const FIDELITY_NOTE =
-  "An original model drawn for this site to explain how this kind of robot is put together. It does not show any manufacturer's design, and nothing here is a claim about a specific robot.";
 
 export const EXPLORER_MODELS: readonly ExplorerModel[] = [
   {
@@ -1179,6 +1139,626 @@ export const EXPLORER_MODELS: readonly ExplorerModel[] = [
         learn: {
           href: "/ready",
           label: "Readiness Academy",
+        },
+      },
+    ],
+  },
+  {
+    id: "underwater-vehicle",
+    name: "Underwater vehicle",
+    kind: "Illustrative underwater vehicle",
+    intro: "Under water, radio hardly works and pressure grows with depth. Explore how a vehicle copes with both, then how to judge the claims made about it.",
+    description: "An illustrative underwater vehicle on a stand, out of the water: a long white hull with rounded ends and two blue bands, a ringed propeller on each side at the back, a dark glass nose with a sonar block below it, two lights with amber fronts, and a thin mast with a teal tip beside a cable socket. Five hotspots: hull, thrusters, sensors, lights and link.",
+    hotspots: [
+      {
+        part: "hull",
+        title: "Hull: keeping the water out",
+        short: "A sealed body that resists pressure",
+        whatItDoes: "The hull protects the electronics and batteries from water and pressure. Foam or ballast is set so the vehicle neither sinks nor floats up on its own.",
+        typically: [
+          "A sealed tube or sphere for the electronics",
+          "Foam and weights that balance it",
+          "A rounded shape that moves easily through water",
+        ],
+        evidence: {
+          IV: "A pressure test or certificate from an independent body.",
+          MD: "The maker's depth rating, which holds for the hull and seals it was tested with.",
+          RD: "Papers on new materials or shapes for great depths.",
+          PR: "Reports from expeditions of a vehicle that flooded or was lost.",
+          ND: "Often missing: how many dives the seals last before they need service.",
+        },
+        askThis: "Is the depth a tested rating, or the deepest it has ever been?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "thrusters",
+        title: "Thrusters: moving and holding still",
+        short: "Propellers that push and steer",
+        whatItDoes: "Small propellers push the vehicle forward and turn it. Several pointing in different directions let it hover, which matters for filming or working close to something.",
+        typically: [
+          "Electric thrusters in rings or ducts",
+          "Several directions of thrust for hovering",
+          "Fins or wings on vehicles made for distance",
+        ],
+        evidence: {
+          IV: "Independent trials of how well it holds its place in a current.",
+          MD: "The maker's top speed and the strongest current it is made for.",
+          RD: "Studies on quiet thrusters that disturb animals less.",
+          PR: "Accounts from crews of work stopped by strong currents.",
+          ND: "Often missing: how speed and currents shorten the time on one charge.",
+        },
+        askThis: "In how strong a current was it tested?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
+        },
+      },
+      {
+        part: "sensors",
+        title: "Sensors: seeing in the dark",
+        short: "Sonar, cameras and depth sensing",
+        whatItDoes: "Light fades quickly in water, so sound does much of the seeing. Sonar measures distance and shape, and cameras add detail close up.",
+        typically: [
+          "Sonar facing down, forward or sideways",
+          "Cameras behind a clear dome",
+          "Depth, speed and motion sensors for finding its way",
+        ],
+        evidence: {
+          IV: "Maps from the robot compared with a survey made another way.",
+          MD: "The maker's list of sensors and the resolution it gives for them.",
+          RD: "Research on finding the way without satellite positioning.",
+          PR: "Journalists' accounts of what an expedition found and how.",
+          ND: "Often missing: how far its idea of its own position drifts during a long dive.",
+        },
+        askThis: "How does it know where it is, and how far off can it be?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "lights",
+        title: "Lights: filming without disturbing",
+        short: "Lamps for cameras in dark water",
+        whatItDoes: "Lamps make colour and detail visible to the cameras. Bright light can also scare or attract animals, so some vehicles use dim or red light.",
+        typically: [
+          "Lamps with adjustable brightness",
+          "Lights set apart from the camera to avoid glare",
+          "Red light for watching animals",
+        ],
+        evidence: {
+          IV: "Independent studies comparing what animals do with and without the lights.",
+          MD: "The maker's figures for brightness and beam.",
+          RD: "Research on how deep-sea animals react to light.",
+          PR: "Film crews' notes on how a scene was lit.",
+          ND: "Often missing: whether the animals were disturbed while being filmed.",
+        },
+        askThis: "Could the lights have changed what the animals were doing?",
+        learn: {
+          href: "/ready/cases",
+          label: "Case: decide with incomplete information",
+        },
+      },
+      {
+        part: "link",
+        title: "Link: cable or no cable",
+        short: "How people stay in contact",
+        whatItDoes: "A cable carries power, video and commands, so a pilot can steer. Without one, the vehicle follows a plan and can send only short messages by sound until it surfaces.",
+        typically: [
+          "A thin cable to a boat, or none",
+          "Sound messages while under water",
+          "Radio or satellite contact at the surface",
+        ],
+        evidence: {
+          IV: "An independent account of who controlled the vehicle during a mission.",
+          MD: "The maker's description of modes with and without a cable.",
+          RD: "Research on vehicles that change their own plan during a dive.",
+          PR: "Reports naming the pilots and support ship behind a mission.",
+          ND: "Often missing: how much of a dive ran without anyone able to step in.",
+        },
+        askThis: "Was a pilot steering, or was it alone with its plan?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
+        },
+      },
+    ],
+  },
+  {
+    id: "planetary-rover",
+    name: "Planetary rover",
+    kind: "Illustrative planetary rover",
+    intro: "A rover works where nobody can repair it and every message takes minutes to arrive. Explore how that shapes each part, then how to judge claims about it.",
+    description: "An illustrative planetary rover: a flat white body with blue solar cells on top, four open metal wheels on angled legs, a thin mast with a white camera head and two dark lenses, a short blue arm with a round tool at the front, and a small white dish at the back. Five hotspots: wheels, body, mast, arm and antenna.",
+    hotspots: [
+      {
+        part: "wheels",
+        title: "Wheels: grip without a road",
+        short: "Wheels and legs for rocks and sand",
+        whatItDoes: "Wide metal wheels spread the weight on soft ground, and the legs let each wheel climb a rock while the body stays level. Driving is slow, because getting stuck can end a mission.",
+        typically: [
+          "Metal wheels with treads",
+          "A suspension that keeps all wheels on the ground",
+          "A motor in each wheel",
+        ],
+        evidence: {
+          IV: "Images and tracks, open to anyone, that show where it drove.",
+          MD: "The space agency's figures for speed and the slopes it may drive on.",
+          RD: "Papers on wheel wear and driving in sand.",
+          PR: "News of a rover stuck, damaged or freed.",
+          ND: "Often missing in headlines: how much of a drive was planned by people.",
+        },
+        askThis: "Is that the top speed, or how far it really goes in a day?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "body",
+        title: "Body: warmth, power and computers",
+        short: "What keeps the rover alive",
+        whatItDoes: "The body keeps electronics warm through very cold nights and holds the computers and batteries. Power comes from sunlight or from the heat of a radioactive material.",
+        typically: [
+          "Insulation and heaters",
+          "Solar cells or a nuclear power source",
+          "Computers built to survive radiation, often with a spare",
+        ],
+        evidence: {
+          IV: "Reviews of the mission's design by an outside board.",
+          MD: "The agency's technical pages on power, mass and computers.",
+          RD: "Papers on how solar cells lose power to dust.",
+          PR: "Reports of a rover going silent in a dust storm.",
+          ND: "Often missing in headlines: the computers are far slower than a phone, by design.",
+        },
+        askThis: "What happens to it at night, or in a dust storm?",
+        learn: {
+          href: "/ready",
+          label: "Readiness Academy",
+        },
+      },
+      {
+        part: "mast",
+        title: "Mast: the view ahead",
+        short: "Cameras at about eye height",
+        whatItDoes: "Cameras on a mast look for safe paths and interesting rocks. Pairs of cameras measure distance, so the rover can build a map and pick its way around hazards.",
+        typically: [
+          "Pairs of cameras for depth",
+          "Zoom and colour cameras for science",
+          "Software that marks rocks and slopes to avoid",
+        ],
+        evidence: {
+          IV: "Raw images published for anyone to check.",
+          MD: "The agency's description of each camera and its job.",
+          RD: "Papers on how the rover chooses its own path.",
+          PR: "Articles that explain, or misread, a striking photo.",
+          ND: "Often missing in shared pictures: whether the colours were adjusted.",
+        },
+        askThis: "Is this the original picture, and were its colours changed?",
+        learn: {
+          href: "/ready/cases",
+          label: "Case: decide with incomplete information",
+        },
+      },
+      {
+        part: "arm",
+        title: "Arm: touching the ground",
+        short: "Tools for drilling and close study",
+        whatItDoes: "The arm holds tools against rocks to clean, drill or measure them. The team on Earth plans each movement and often tests it on a twin rover first.",
+        typically: [
+          "Several joints like a human arm",
+          "Drills, brushes and close-up cameras",
+          "Places to store samples",
+        ],
+        evidence: {
+          IV: "Results repeated by scientists outside the mission team.",
+          MD: "The agency's list of tools and what each can measure.",
+          RD: "Papers reporting what the measurements mean, with their limits.",
+          PR: "News that turns a careful finding into a big claim.",
+          ND: "Often missing in headlines: the other explanations scientists still consider.",
+        },
+        askThis: "What did it measure, and what is an interpretation?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "antenna",
+        title: "Antenna: the long call home",
+        short: "Messages that take minutes",
+        whatItDoes: "Signals to another planet take minutes each way, so nobody can steer with a joystick. The team sends a plan, and the rover carries it out and reports back.",
+        typically: [
+          "A dish that points at Earth",
+          "Relay through spacecraft in orbit",
+          "Plans sent about once a day",
+        ],
+        evidence: {
+          IV: "Independent tracking of signals by other ground stations.",
+          MD: "The agency's explanation of who decides what, and when.",
+          RD: "Research on letting rovers choose their own targets.",
+          PR: "Stories that say a rover decided something: check how.",
+          ND: "Often missing: which steps were its own and which were in the plan.",
+        },
+        askThis: "Which part did the robot decide, and which did people?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
+        },
+      },
+    ],
+  },
+  {
+    id: "free-flyer",
+    name: "Free flyer",
+    kind: "Illustrative free-flying space robot",
+    intro: "Inside a space station a robot can float beside the crew. Explore how it moves and works there, then how to judge the claims made about it.",
+    description: "An illustrative free-flying robot floating above a round dark dock: a white ball with a blue padded ring around it, a dark round air vent on each side, two cameras near the top, a small screen with a teal line below them, and a short gripper with two blue fingers at the back. Five hotspots: body, propulsion, cameras, gripper and screen.",
+    hotspots: [
+      {
+        part: "body",
+        title: "Body: safe to bump into",
+        short: "Soft edges for a small space",
+        whatItDoes: "The body has no sharp edges and is padded, because it shares tight rooms with people. Being weightless does not remove its mass: a moving robot can still push.",
+        typically: [
+          "Rounded or padded edges",
+          "Low speed near people",
+          "A dock where it charges",
+        ],
+        evidence: {
+          IV: "The space station's own safety review, done by people outside the project.",
+          MD: "The agency's page on its size, speed limits and padding.",
+          RD: "Papers on how robots should move near a crew.",
+          PR: "Astronauts' accounts of working beside one.",
+          ND: "Often missing: how often a person had to catch it or move it.",
+        },
+        askThis: "Who checked that it is safe around people, and how?",
+        learn: {
+          href: "/ready",
+          label: "Readiness Academy",
+        },
+      },
+      {
+        part: "propulsion",
+        title: "Propulsion: moving without weight",
+        short: "Fans that push air",
+        whatItDoes: "With no floor to push on, the robot blows air in one direction to move in the other. Small changes on each side turn it. This works only where there is air.",
+        typically: [
+          "Quiet fans with several outlets",
+          "Sensors that measure turning",
+          "Very gentle pushes",
+        ],
+        evidence: {
+          IV: "Flight records compared with the path that was planned.",
+          MD: "The maker's description of the fans and their noise.",
+          RD: "Experiments on new ways to steer in weightlessness.",
+          PR: "Videos of it flying, sometimes sped up.",
+          ND: "Often missing: how noise and air flow affect the crew.",
+        },
+        askThis: "Is the video at real speed?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
+        },
+      },
+      {
+        part: "cameras",
+        title: "Cameras: finding its place",
+        short: "Vision instead of satellite signals",
+        whatItDoes: "Satellite positioning does not work indoors, so the robot compares what it sees with a stored map. When things move, it can lose its place.",
+        typically: [
+          "Cameras for finding its way",
+          "Depth sensors for obstacles",
+          "A map of the rooms, updated often",
+        ],
+        evidence: {
+          IV: "Outside researchers measuring how often it loses its place.",
+          MD: "Published software and documentation that anyone can read.",
+          RD: "Papers comparing ways to find a position from pictures.",
+          PR: "Reports on what a first test did and did not show.",
+          ND: "Often missing: how many tries a successful flight took.",
+        },
+        askThis: "How many attempts were made, and how many worked?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "gripper",
+        title: "Gripper: holding on",
+        short: "A small hand for rails and objects",
+        whatItDoes: "A small gripper holds a handrail, so the robot can stop its fans and save power. It can also hold light objects.",
+        typically: [
+          "A simple gripper with few joints",
+          "Grips shaped for handrails",
+          "Low force, for safety",
+        ],
+        evidence: {
+          IV: "Test results from researchers who did not build it.",
+          MD: "The agency's description of what it may hold.",
+          RD: "Experiments with new grippers fitted to the robot.",
+          PR: "Stories that call it an astronaut's helper: check the task.",
+          ND: "Often missing: how much crew time setting up each task takes.",
+        },
+        askThis: "Did it save the crew time, once setup is counted?",
+        learn: {
+          href: "/ready/work",
+          label: "See kinds of work robots have reached",
+        },
+      },
+      {
+        part: "screen",
+        title: "Screen: telling people what it does",
+        short: "Lights and a display for the crew",
+        whatItDoes: "A display, lights and sounds tell nearby people what the robot is doing and when it is recording. People on the ground can also be watching or steering.",
+        typically: [
+          "Lights that show recording",
+          "A screen with its current task",
+          "A button to stop it",
+        ],
+        evidence: {
+          IV: "A privacy or safety review that is open to read.",
+          MD: "The agency's explanation of who can see its video.",
+          RD: "Studies of which signals people understand quickly.",
+          PR: "Crew interviews about living with a camera that flies.",
+          ND: "Often missing: who is watching on the ground at a given moment.",
+        },
+        askThis: "How do people nearby know when it is recording?",
+        learn: {
+          href: "/ready/cases",
+          label: "Case: decide with incomplete information",
+        },
+      },
+    ],
+  },
+  {
+    id: "capsule-robot",
+    name: "In-body capsule",
+    kind: "Illustrative in-body capsule robot",
+    intro: "Some robots are meant to work inside the body. Most are still being studied. Explore the parts of a capsule, then how to tell a laboratory result from approved care.",
+    description: "An illustrative in-body capsule robot, shown many times larger than life on a stand: a white capsule with a dark glass end that has a lens and two amber lights, a blue band around the middle, and a dark chamber with a teal dot at the other end. A separate control unit with a small joystick stands beside it. Five hotspots: shell, camera, drive, chamber and control.",
+    hotspots: [
+      {
+        part: "shell",
+        title: "Shell: safe inside the body",
+        short: "A smooth case that must come out again, or dissolve",
+        whatItDoes: "The case must be small and smooth, and harmless to the body. It either passes through and leaves, or is made to dissolve.",
+        typically: [
+          "Materials the body tolerates",
+          "A smooth, rounded shape",
+          "A plan for how it leaves the body",
+        ],
+        evidence: {
+          IV: "A decision by a medicines or devices regulator, with its conditions.",
+          MD: "The maker's statement of whether it is approved, and where.",
+          RD: "Laboratory and animal studies, which come before human trials.",
+          PR: "News that calls it a breakthrough: check the stage of testing.",
+          ND: "Often missing: what happens if it gets stuck.",
+        },
+        askThis: "Has a regulator approved it, and for what use?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "camera",
+        title: "Camera: a view from inside",
+        short: "Pictures sent out while it moves",
+        whatItDoes: "A tiny camera and lights send pictures to a screen outside. A trained person has to read them, and the camera can miss what it does not face.",
+        typically: [
+          "A small wide-angle camera",
+          "Lights that brighten the view",
+          "Wireless transmission to a receiver",
+        ],
+        evidence: {
+          IV: "Trials comparing what it finds with an established examination.",
+          MD: "The maker's description of the picture and how long it runs.",
+          RD: "Early studies with few people or with models.",
+          PR: "Articles showing sample pictures picked for a story.",
+          ND: "Often missing: how often it misses something.",
+        },
+        askThis: "How does it compare with the examination used today?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "drive",
+        title: "Drive: how it moves",
+        short: "Magnets, tiny motors or the body itself",
+        whatItDoes: "Some capsules drift along with the body. Others are pulled or rolled by magnets outside, or carry tiny pumps. Steering against flowing blood is much harder than in a stomach.",
+        typically: [
+          "Magnets steered from outside",
+          "Tiny pumps or propellers",
+          "Drifting, with no steering",
+        ],
+        evidence: {
+          IV: "Results repeated by a second laboratory or hospital.",
+          MD: "The developer's account of how it is moved and tracked.",
+          RD: "Papers with speeds measured in models or animals.",
+          PR: "Videos that may show a model and not a living body.",
+          ND: "Often missing: how well it works in bodies of different sizes.",
+        },
+        askThis: "Was this shown in a model, an animal or a person?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
+        },
+      },
+      {
+        part: "chamber",
+        title: "Chamber: carrying something",
+        short: "Space for a medicine or a sample",
+        whatItDoes: "Some designs carry a medicine and release it in one place, or collect a sample. This is among the least proven parts of the field.",
+        typically: [
+          "A small store for a medicine",
+          "A trigger such as heat or a magnetic field",
+          "Room for a tiny sample in some designs",
+        ],
+        evidence: {
+          IV: "Human trials, registered in advance, with published results.",
+          MD: "The developer's stated aim, which is not a result.",
+          RD: "Animal studies measuring where the medicine ended up.",
+          PR: "Headlines about targeted cures: look for the word trial.",
+          ND: "Often missing: how the dose compares with ordinary treatment.",
+        },
+        askThis: "Has it been tested in people, and are the results published?",
+        learn: {
+          href: "/ready/cases",
+          label: "Case: decide with incomplete information",
+        },
+      },
+      {
+        part: "control",
+        title: "Control: who is steering",
+        short: "A trained person outside the body",
+        whatItDoes: "A doctor or a researcher controls the robot from outside and decides what to do. Today, people make the medical decisions.",
+        typically: [
+          "A console or joystick",
+          "Pictures or scans that show where it is",
+          "A way to stop at any moment",
+        ],
+        evidence: {
+          IV: "An independent review of how safely people can use it.",
+          MD: "The maker's description of the operator's role and training.",
+          RD: "Research on letting software handle part of the steering.",
+          PR: "Interviews with doctors who took part in a study.",
+          ND: "Often missing: what happens if the connection is lost.",
+        },
+        askThis: "Who is in charge at each step, and what if contact is lost?",
+        learn: {
+          href: "/ready",
+          label: "Readiness Academy",
+        },
+      },
+    ],
+  },
+  {
+    id: "personal-transporter",
+    name: "Personal transporter",
+    kind: "Illustrative self-driving chair",
+    intro: "A self-driving chair carries one person through a busy building. Explore what keeps the rider and everyone else safe, then how to judge the claims made about it.",
+    description: "An illustrative self-driving chair: a blue padded seat and tall back on a white base, two large wheels at the back and two small ones at the front, a footrest, a dark sensor strip across the front, a round sensor on a pole behind the head, a small screen on one armrest and an amber button on the other. Five hotspots: seat, wheels, sensors, screen and stop.",
+    hotspots: [
+      {
+        part: "seat",
+        title: "Seat: made for the rider",
+        short: "Comfort, support and getting on and off",
+        whatItDoes: "The seat has to suit people of different sizes and strength, and getting on and off must be easy. Some riders need more support than a shared chair can give.",
+        typically: [
+          "Armrests and a footrest",
+          "A place for a bag",
+          "A brake that holds while someone sits down",
+        ],
+        evidence: {
+          IV: "Tests of stability and strength by an accredited laboratory.",
+          MD: "The maker's weight limit and the riders it is meant for.",
+          RD: "Studies with riders who have different needs.",
+          PR: "Riders' own accounts of a trip.",
+          ND: "Often missing: who it does not suit.",
+        },
+        askThis: "Who is it not suitable for, and what do they get instead?",
+        learn: {
+          href: "/ready",
+          label: "Readiness Academy",
+        },
+      },
+      {
+        part: "wheels",
+        title: "Wheels: stopping gently",
+        short: "Smooth moves on indoor floors",
+        whatItDoes: "The wheels must start, turn and stop without throwing the rider forward. Slopes, lifts and wet floors are harder than a flat hall.",
+        typically: [
+          "Electric motors with automatic brakes",
+          "Small front wheels for tight turns",
+          "A low top speed",
+        ],
+        evidence: {
+          IV: "Independent measurements of stopping distance with a rider on board.",
+          MD: "The maker's top speed and the slopes it allows.",
+          RD: "Research on comfortable braking and turning.",
+          PR: "Reports of chairs stuck at doors, lifts or crowds.",
+          ND: "Often missing: how it behaves on slopes and wet floors.",
+        },
+        askThis: "How quickly does it stop with a heavy rider?",
+        learn: {
+          href: "/ready/work/path/reading-a-claim",
+          label: "Lesson: reading a robot claim",
+        },
+      },
+      {
+        part: "sensors",
+        title: "Sensors: noticing people",
+        short: "Seeing in all directions, near the floor and above",
+        whatItDoes: "Sensors around the chair look for people, bags and glass doors. The chair slows or stops when something is in the way.",
+        typically: [
+          "Laser or depth sensors around the base",
+          "A sensor above the head of the rider",
+          "Rules that slow it down in crowds",
+        ],
+        evidence: {
+          IV: "Third-party trials with children, canes and glass doors.",
+          MD: "The maker's description of what the sensors cover.",
+          RD: "Papers on predicting where people will walk.",
+          PR: "Visitors' reports of near misses or long waits.",
+          ND: "Often missing: which obstacles it does not see.",
+        },
+        askThis: "What does it do when it meets something it has not seen before?",
+        learn: {
+          href: "/ready/cases",
+          label: "Case: decide with incomplete information",
+        },
+      },
+      {
+        part: "screen",
+        title: "Screen: choosing where to go",
+        short: "Picking a destination and following the trip",
+        whatItDoes: "The rider picks a place on a map and the chair drives there. Staff can often watch where all the chairs are, and help from a distance.",
+        typically: [
+          "A list or map of destinations",
+          "Spoken and written messages",
+          "A fleet screen for staff",
+        ],
+        evidence: {
+          IV: "An accessibility audit by people outside the company.",
+          MD: "The maker's account of what the rider and the staff control.",
+          RD: "Studies of screens that work for people with low vision.",
+          PR: "Reports on how many riders still ask staff for help.",
+          ND: "Often missing: what trip data is stored, and for how long.",
+        },
+        askThis: "Who can see where I am going, and is it stored?",
+        learn: {
+          href: "/ready/work",
+          label: "See kinds of work robots have reached",
+        },
+      },
+      {
+        part: "stop",
+        title: "Stop: the rider's control",
+        short: "A way to stop, and someone to call",
+        whatItDoes: "A button within reach stops the chair at once. A person nearby or on a call then helps the rider to carry on or get off safely.",
+        typically: [
+          "A large stop button within reach",
+          "A call button or phone link",
+          "Staff who can reach the chair",
+        ],
+        evidence: {
+          IV: "A published safety assessment that includes stopping and rescue.",
+          MD: "The maker's description of the stop button and support.",
+          RD: "Research on how people react when a robot stops suddenly.",
+          PR: "News reports of how staff handled a breakdown.",
+          ND: "Often missing: how long help takes to arrive.",
+        },
+        askThis: "If it stops halfway, who comes, and how soon?",
+        learn: {
+          href: "/ready/demo-or-deployment",
+          label: "Practise: demo or deployment?",
         },
       },
     ],
