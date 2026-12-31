@@ -9,8 +9,8 @@ export default function AccountDeletedPage() {
     <div className="max-w-prose" data-testid="account-deleted">
       <h1 className="mb-4 text-3xl font-semibold">Your account will be deleted</h1>
       <p className="mb-3">
-        You are signed out on every device. In 14 days your account and everything linked to it, including your saved
-        answers, will be erased for good.
+        You are signed out on every device. In 14 days your account, your saved answers, your progress and your
+        reflections will be erased. <Link href="/privacy#rights">What is kept</Link>.
       </p>
       <p className="mb-3">
         If you change your mind, <Link href="/auth/sign-in">sign in</Link> again before then and the deletion is

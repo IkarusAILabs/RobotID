@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -219,6 +219,11 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000001804');
 set local role authenticated;
 select is((select count(*) from learning.competency_evidence), 0::bigint, 'another reader sees no evidence');
+select is((select count(*) from learning.quiz_attempts) + (select count(*) from learning.quiz_answers)
+          + (select count(*) from learning.user_progress) + (select count(*) from learning.user_ranks), 0::bigint,
+  'nor any attempts, answers, progress or milestones');
+select throws_ok($$update learning.user_progress set partial_points = 1
+    where user_id = '00000000-0000-4000-8000-000000001802'$$, '42501', null, 'and cannot change the first reader''s progress');
 select throws_ok($$insert into learning.competency_evidence (user_id, competency_code, level_no, source_kind, source_id,
     is_held_out, scoring_rule_version_id) values (auth.uid(), 'critical_thinking', 1, 'quiz_answer', gen_random_uuid(),
     true, gen_random_uuid())$$, '42501', null, 'a reader cannot write evidence');

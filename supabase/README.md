@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (42 files, 985 assertions) |
+| `tests/*.sql` | pgTAP suites (46 files, 1,080 assertions) |
 
 ## What is implemented
 
@@ -146,6 +146,7 @@ Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
 - `public.report_error(p_body, p_slug, p_page_path)` is open to anyone (anon or signed in) and is the only way to write `editorial.error_reports` (28 tables in total). It asks for nothing about the reporter: a signed-in report keeps the account link (nulled on erasure by `on delete set null`), an anonymous one keeps none. A slug must name a live published profile; a report about the site has no target (a deliberate deviation from the design's NOT NULL target) and an optional page path.
 - Limits: 10 reports per account per day and 60 anonymous reports per hour across the site; the web server also allows 5 per visitor per 10 minutes (memory only, nothing stored).
 - Only editors can read reports (`studio_error_reports`), and they change only through `studio_set_error_report_status` (Done or No change needed need a note). Retention (24 months after closure, #DL118) is not automated yet.
+- `editorial.change_events` gets the status, target and staff member only (`editorial.record_error_report_change`, migration `20270127000001`). Rows written before it still hold whole reports; see `docs/compliance/data-inventory.md`. `util.record_change_event` copies whole rows, so never attach it to a table with readers' data.
 
 ## Practice quizzes and server-side scoring (Phase 4, increment 1; ADR-010)
 
@@ -483,13 +484,14 @@ Each test file is self-contained:
 | `015_member_documents.sql` | Early-access content: signed-in readers only, reviewers' notes stripped, import by a senior editor | 17 |
 | `016_practice_quizzes.sql` | Only a senior editor publishes checks; keys never reach readers; attempts are per reader; only `scoring_service` reads keys and writes results, once; each reader sees only their own record; changed questions get a new version | 28 |
 | `017_data_rights.sql` | The export contains only the caller's own data and no answer keys; it is logged and rate-limited; complaint limits | 14 |
-| `018_assessed_checks.sql` | Held-out banks and attempt limits; a first pass is provisional with a re-check; only confirmed evidence supports a level; ranks in order and never lowered; privacy and no client writes | 30 |
+| `018_assessed_checks.sql` | Held-out banks and attempt limits; a first pass is provisional with a re-check; only confirmed evidence supports a level; ranks in order and never lowered; privacy and no client writes | 32 |
 | `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
 | `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
-| `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 26 |
+| `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 32 |
 | `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
 | `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
+| `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account` and `learning` table | 24 |
 
 ## Deviations and simplifications in this slice
 

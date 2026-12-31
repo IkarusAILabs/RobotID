@@ -1,0 +1,85 @@
+# Personal data inventory
+
+What personal data the site holds, taken from the database and the code on 31 December 2026. **Status: draft for review.** It is not legal advice, and it does not show that any law is met.
+
+- **Lawful bases are proposals.** Nobody qualified has confirmed them.
+- **Retention periods are proposals.** No job applies them yet; that is phase 1b. Until then "kept" means kept with no end date.
+- [NEEDS FACT] marks what the owner has to supply.
+
+`tools/test/data-inventory.test.mjs` fails when a table that can hold a person's data is missing here.
+
+## Readers and visitors
+
+| Data | Where | Collected | Purpose | Proposed lawful basis |
+|---|---|---|---|---|
+| Email address and sign-in records | `auth.users` and related tables run by Supabase Auth | At sign-up and sign-in | Signing in; finding the account for a request | Contract |
+| Account: status, version of the terms accepted, day last active (never filled in today), deletion dates | `account.users` | At sign-up; when deletion is asked for | Running the account | Contract |
+| Settings: motion, 2D, text size, reminders, statistics opt-out, content notes | `account.user_profiles` | When changed in the profile | Accessibility and choice | Contract |
+| Consents and objections, with version and time | `account.consent_records` | At sign-up and in settings | Showing what was agreed | Legal obligation or legitimate interests |
+| Age screen: outcome, screen and terms version, time. **Never the date of birth.** A column for a hashed client hint exists; the website does not send one | `account.age_screen_records` | Before sign-up | Keeping the service for adults | Legitimate interests |
+| Quiz attempts and answers, results | `learning.quiz_attempts`, `learning.quiz_answers` | When a reader saves or takes a check | Showing the reader their result | Contract |
+| Case study choices and scores (no free text) | `learning.case_study_attempts`, `learning.rubric_scores` | When a reader asks for a score | Showing the reader their result | Contract |
+| Skill evidence, levels, milestones, badges, unlocked lenses | `learning.competency_evidence`, `learning.user_progress`, `learning.user_ranks`, `learning.user_badges`, `learning.user_unlocks` | Worked out from results | Showing progress. Not used to rank people | Contract |
+| Reflections: free text, which can contain anything the reader writes | `learning.case_reflections` | When a reader saves one | The reader's own notes | Contract |
+| Rights requests and complaints: free text, and a contact address for complaints | `account.data_subject_requests` | From the profile or the privacy page; logged by an admin when sent by email or post | Answering them and showing that deadlines were met | Legal obligation |
+| Error reports: free text, page, and the account if signed in | `editorial.error_reports` | From the report page | Correcting the site | Legitimate interests |
+| Invited address and who invited it | `account.registration_invites` | When an admin invites someone | Opening accounts by invitation | Legitimate interests |
+| Accounts waiting for their sign-in record to be removed: account ID only | `ops.auth_user_deletions` | During erasure | Finishing the erasure | Legal obligation |
+| Network address, to count attempts | Memory of the web server | On sign-in, age screen and forms | Stopping abuse | Legitimate interests |
+| Network address and request details | Logs of Hostinger and Supabase | On every request | Running and securing the service | Legitimate interests |
+| Items in the browser | Listed on `/cookies` | As listed there | As listed there | See the cookie assessment, phase 3 |
+
+Free text can contain special category data if someone chooses to write it. Nothing asks for it.
+
+## Who can read it, and when it goes
+
+| Data | Readable by | When the account is deleted | Otherwise (proposed) | Supplier |
+|---|---|---|---|---|
+| Email address and sign-in records | Admins, through Studio functions; whoever holds the database keys | Deleted, by the same action or the daily job | — | Supabase |
+| `account.users`, `account.user_profiles` | The reader; admins | Deleted | Inactive for 24 months: notice, then deletion. Needs the day last active, which is not recorded yet | Supabase |
+| `account.consent_records` | The reader | Deleted | — | Supabase |
+| `account.age_screen_records` | The reader; admins | Deleted | Refused screens: 30 days, then a daily count only | Supabase |
+| All `learning` tables except reflections | The reader. No staff rule exists | Deleted | — | Supabase |
+| `learning.case_reflections` | The reader, through functions. Nobody signed in can read the table, staff included | Deleted | The reader can delete it at any time | Supabase |
+| `account.data_subject_requests` | The reader, own only; admins | **Kept**, without the link to the account. The text and contact address stay | Text and address removed 12 months after closing (the brief) or 24 (the database design): the owner decides. The rest 6 years | Supabase |
+| `editorial.error_reports` | Editors | **Kept**, without the link to the account | 12 or 24 months after closing, as above | Supabase |
+| `account.registration_invites` | Admins | Already deleted when the invitation was used | Expired invitations: no job removes them yet | Supabase |
+| `ops.auth_user_deletions` | Nobody signed in | Removed when the sign-in record is gone | — | Supabase |
+| Attempts counted in memory | Nobody | — | Gone when the server restarts, at the latest | Hostinger |
+| Hosts' logs | Whoever has the hosting accounts | Not affected | 90 days proposed. [NEEDS FACT] what each host does | Hostinger, Supabase |
+| Backups | Whoever has the Supabase account | **Copies stay until backups expire** | 35 days proposed. [NEEDS FACT] the period on the current plan | Supabase |
+
+Self-service deletion happens after 14 days, a rights request is completed by an admin, and an under-18 account is erased at once.
+
+Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] which one the live project uses; it is a further supplier if it is not Supabase's own.
+
+## Staff
+
+| Data | Where | Purpose | Readable by | Kept |
+|---|---|---|---|---|
+| Roles, and who gave or removed them | `editorial.staff_roles` | Access control | The person; admins | As a record; the account cannot be erased while it exists |
+| Who wrote, reviewed, published or changed something | `created_by`, `updated_by`, `reviewer_id` and similar columns; `editorial.reviews`, `editorial.publication_events`, `editorial.source_read_confirmations`, `staging.agents` | Accountability for what is published | Editors | With the published record |
+| Admin who removed an under-18 account | `ops.underage_account_removals` | Showing how it was handled. It never names the reader | Nobody through the site | No end date |
+| Who reviewed a child-use signal | `ops.child_use_signals` | Following up counts, which name no reader | Nobody through the site | No end date |
+
+## The permanent change log
+
+`editorial.change_events` records changes. Rows cannot be edited or removed, and editors can read them, so readers' personal data must not enter it.
+
+| Source | What is logged |
+|---|---|
+| 15 editorial and content tables | Whole rows: published content and staff account IDs. `supabase/tests/046` holds the list, so adding a table needs a decision |
+| Rights requests | Status and dates. Not the text, address or account |
+| Invitations | That one was made or withdrawn, and by which admin. Not the address |
+| Policy settings | The setting, the reason and the admin |
+| Error reports, from migration `20270127000001` | Status, target, and the staff member's action. Not the text, page, note or reporter |
+
+**Open: rows written before that migration.** They still hold the full text of each earlier error report, and the account ID if the reporter was signed in, also for accounts deleted since. Nothing was changed, because removing them is the owner's decision:
+
+1. **Redact (suggested).** One reviewed migration lifts the lock for these rows only, removes the text, page and account ID, keeps the event and its date, and logs that it was done.
+2. **Delete the rows.** Simpler, but the history of how those reports were handled goes too.
+3. **Leave them** until retention periods are approved. The gap stays open.
+
+## Not collected
+
+Names, photographs, phone numbers, location, contacts, payment details, advertising identifiers and page-view statistics. The database has no column for a date of birth, which `supabase/tests/001` checks.
