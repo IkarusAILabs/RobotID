@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import { expectOwnOriginsOnly } from "../e2e/origins";
 
 export const MAILPIT_URL = (process.env.MAILPIT_URL ?? "http://127.0.0.1:54324").replace(/\/$/, "");
 
@@ -24,6 +25,7 @@ export function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${rand}@robotid.test`;
 }
 
+/** WCAG checks, and SEC-08: nothing on the page came from another site. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
   // Right after a server action Next briefly re-renders <head>; wait for the title to settle
   // (a page with no title still fails: this times out).
@@ -35,6 +37,7 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
     targets: v.nodes.map((n) => n.target.join(" ")),
   }));
   expect(summary).toEqual([]);
+  await expectOwnOriginsOnly(page);
 }
 
 // ---------------------------------------------------------------------------

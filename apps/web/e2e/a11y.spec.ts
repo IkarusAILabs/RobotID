@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { expectOwnOriginsOnly } from "./origins";
 import { ROUTES } from "./routes";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const route of ROUTES) {
-  test(`no axe violations (WCAG 2.2 AA tags) on ${route}`, async ({ page }) => {
+  test(`no axe violations (WCAG 2.2 AA tags) and no third-party requests on ${route}`, async ({ page }) => {
     await page.goto(route);
     await expect(page.locator("main#main-content")).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -15,6 +16,7 @@ for (const route of ROUTES) {
       targets: v.nodes.map((n) => n.target.join(" ")),
     }));
     expect(summary).toEqual([]);
+    await expectOwnOriginsOnly(page);
   });
 }
 
