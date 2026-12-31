@@ -18,6 +18,7 @@ describe("account deletion", () => {
 
   it("explains refusals", () => {
     expect(deleteFailureMessage({ message: "staff_accounts_are_offboarded_by_admins" })).toMatch(/admin/);
+    expect(deleteFailureMessage({ message: "former_staff_account: an admin" })).toMatch(/Ask us to erase/);
     expect(deleteFailureMessage({ message: "account_not_active" })).toMatch(/already being deleted/);
     expect(deleteFailureMessage(new Error("x"))).toMatch(/try again/);
   });

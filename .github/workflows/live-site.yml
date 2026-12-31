@@ -57,6 +57,11 @@ jobs:
           elif [ "$db" = "not_configured" ]; then echo "::warning::The live site has no database configured.";
           elif [ "$code" != "200" ] && [ "$code" != "404" ]; then echo "::error::/health returned $code."; fail=1;
           elif [ "$code" = "404" ]; then echo "::warning::/health not deployed yet."; fi
+          # Account deletions finish and the daily jobs run. The details are only in the Studio.
+          maintenance=$(echo "$json" | jq -r '.maintenance // "missing"' 2>/dev/null || echo "missing")
+          echo "maintenance: $maintenance"
+          if [ "$maintenance" = "attention" ]; then echo "::error::A deletion or a daily job is late. An admin can see which at /studio/admin/retention."; fail=1;
+          elif [ "$maintenance" != "ok" ]; then echo "::warning::Whether deletions finish could not be checked."; fi
           # Sign-in: the page renders its email form.
           if curl -s $RETRY --max-time 20 "$SITE/auth/sign-in" | grep -q 'name="email"'; then echo "sign-in form: ok";
           else echo "::error::The sign-in page has no email field."; fail=1; fi

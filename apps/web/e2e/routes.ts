@@ -50,6 +50,7 @@ export const ROUTES = [
   "/studio/admin/roles",
   "/studio/admin/accounts",
   "/studio/admin/registration",
+  "/studio/admin/retention",
   "/about",
   "/methods",
   "/privacy",
