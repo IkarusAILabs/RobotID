@@ -44,7 +44,7 @@ $$;
 
 -- ---------------------------------------------------------------------------
 -- Staff who moderate listings or review evidence. util.has_capability() looks at the flag only;
--- has_staff_role() adds the authenticator app (aal2).
+-- has_staff_role() adds the authenticator app (aal2). Off closes the marketplace to staff as well.
 -- ---------------------------------------------------------------------------
 create or replace function util.has_marketplace_capability(p_capability editorial.staff_capability)
 returns boolean
@@ -54,6 +54,7 @@ security definer
 set search_path = ''
 as $$
   select p_capability::text in ('marketplace_moderation', 'evidence_review')
+     and marketplace.mode() <> 'off'
      and util.has_staff_role('editor')
      and util.has_capability(auth.uid(), p_capability);
 $$;

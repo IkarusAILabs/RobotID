@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (47 files, 1,127 assertions) |
+| `tests/*.sql` | pgTAP suites (47 files, 1,128 assertions) |
 
 ## What is implemented
 
@@ -413,7 +413,7 @@ Migrations `20270129000001_marketplace_capabilities.sql` and `20270129000002_mar
 
 - `marketplace.mode()` returns `off`, `preview` or `on`, and `off` when the setting is missing. Every marketplace function has to go through it.
 - Admins at `aal2` use `admin_marketplace` and `admin_set_marketplace_mode` (needs a reason) at `/studio/admin/marketplace`. The function refuses `on` until a later migration allows it.
-- `util.has_marketplace_capability(capability)` is the staff check: a staff role, the `marketplace_moderation` or `evidence_review` capability, **and** `aal2`. Do not use `util.has_capability()` for this: it does not look at `aal2`.
+- `util.has_marketplace_capability(capability)` is the staff check: a staff role, the `marketplace_moderation` or `evidence_review` capability, `aal2`, **and** a mode other than `off`. Do not use `util.has_capability()` for this: it does not look at `aal2`.
 - `marketplace.audit_events` is written by `marketplace.record_event()` only. To log a new kind of event, extend `ck_audit_events__event` in a migration. Never add a column for text, names or addresses.
 - Do not attach `util.record_change_event()` to a `marketplace` table: it copies whole rows into a log that cannot be edited. `tests/046` fails if someone does.
 
@@ -502,7 +502,7 @@ Each test file is self-contained:
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
 | `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
 | `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account`, `learning` and `marketplace` table; redacting old entries keeps the event, touches nothing else and locks the log again | 33 |
-| `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 36 |
+| `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 37 |
 
 ## Deviations and simplifications in this slice
 
