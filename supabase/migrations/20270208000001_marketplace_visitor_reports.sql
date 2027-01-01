@@ -50,6 +50,13 @@ begin
     raise exception 'details_required: say what is wrong, in 10 to 2,000 characters' using errcode = '22023';
   end if;
 
+  -- First, so that what is refused does not hold up anybody who works on the company.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('robotid:marketplace.report:visitors'));
+  if (select count(*) from marketplace.content_reports r
+       where r.answer_key_hash is not null and r.created_at > pg_catalog.now() - interval '1 hour') >= 60 then
+    raise exception 'too_many_visitor_reports: sixty an hour at most, from everybody without an account' using errcode = '53400';
+  end if;
+
   select s.id, s.company_id into v_solution, v_company from marketplace.solutions s where s.slug = p_slug;
   perform marketplace.lock_rows(v_company, null);
   select v.id, v.company ->> 'name', v.solution ->> 'name' into v_version, v_name, v_listing
@@ -58,12 +65,6 @@ begin
    where v.solution_id = v_solution and v.state = 'published';
   if v_name is null then
     raise exception 'listing_not_found: it is no longer there' using errcode = 'P0002';
-  end if;
-
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('robotid:marketplace.report:visitors'));
-  if (select count(*) from marketplace.content_reports r
-       where r.answer_key_hash is not null and r.created_at > pg_catalog.now() - interval '1 hour') >= 60 then
-    raise exception 'too_many_visitor_reports: sixty an hour at most, from everybody without an account' using errcode = '53400';
   end if;
 
   -- 80 random bits: nobody can guess it.
@@ -97,6 +98,7 @@ end;
 $$;
 
 -- As in 20270206000001_marketplace_enquiries.sql. It also says whether a report was sent without an account.
+-- Those come last, and a hundred are shown at most, so that false ones cannot bury the others.
 create or replace function public.studio_reports()
 returns jsonb
 language plpgsql
@@ -122,8 +124,10 @@ begin
                  'visitor', r.answer_key_hash is not null,
                  -- The version to open, while it is still published.
                  'version_id', case when r.version_state = 'published' then r.version_id end)
-               order by r.created_at, r.id)
-          from mine r where r.status = 'open'), '[]'::jsonb),
+               order by r.answer_key_hash is not null, r.created_at, r.id)
+          from (select * from mine m where m.status = 'open'
+                 order by m.answer_key_hash is not null, m.created_at, m.id limit 100) r), '[]'::jsonb),
+      'open_total', (select count(*) from mine m where m.status = 'open'),
       'closed', coalesce((
         select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                  'id', c.id, 'at', c.decided_at, 'company', c.company_name, 'solution', c.solution_name,

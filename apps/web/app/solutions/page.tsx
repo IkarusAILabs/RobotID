@@ -91,9 +91,9 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
 
       <Results search={search} found={found} searching={searching} />
       {reports.length > 0 ? <MyReports reports={reports} /> : null}
-      {ctx.asVisitor ? (
+      {open ? (
         <p className="mt-10">
-          Have you reported a listing? <Link href="/solutions/reports">Read our answer</Link>
+          Have you reported a listing without an account? <Link href="/solutions/reports">Read our answer</Link>
         </p>
       ) : null}
     </div>

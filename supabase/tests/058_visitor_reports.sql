@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(36);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text)
 returns void
@@ -141,6 +141,15 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005802', 'aal1');
 set local role authenticated;
 select lives_ok($$select public.report_marketplace('open-one', null, 'harmful', 'It looks dangerous to me.')$$, 'somebody with an account can still report');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.content_reports (company_id, company_name, solution_name, reason, details, answer_key_hash, created_at)
+  select '00000000-0000-4000-8000-000000005851', 'Open Ltd', 'Arm One', 'other', 'One of many reports.', marketplace.answer_key_hash(lpad(g::text, 20, '0')), now() - interval '1 day' from generate_series(101, 200) g;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005803', 'aal2');
+set local role authenticated;
+select is(jsonb_array_length(public.studio_reports() -> 'open'), 100, 'a moderator gets a hundred at most');
+select ok((public.studio_reports() ->> 'open_total')::int > 150, 'and how many there are');
+select is((select bool_or((r ->> 'visitor')::boolean) from jsonb_array_elements(public.studio_reports() -> 'open') with ordinality as x(r, n) where n <= 1), false, 'those of people with an account come first, also when they are newer');
 reset role;
 select set_config('request.jwt.claims', '', true);
 update marketplace.content_reports set created_at = now() - interval '61 minutes' where answer_key_hash is not null;

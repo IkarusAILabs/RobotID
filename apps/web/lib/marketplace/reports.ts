@@ -125,9 +125,11 @@ export interface OpenReport extends Report {
 }
 
 /** The payload of studio_reports(), or null when it is not what we expect. */
-export function parseReports(data: unknown): { open: OpenReport[]; closed: Report[] } | null {
+export function parseReports(data: unknown): { open: OpenReport[]; openTotal: number; closed: Report[] } | null {
   if (!isRecord(data) || !Array.isArray(data.open) || !Array.isArray(data.closed)) return null;
   return {
+    // More than are shown, when there are very many.
+    openTotal: typeof data.open_total === "number" ? data.open_total : data.open.length,
     open: rows(data.open)
       .filter((r) => typeof r.id === "string")
       .map((r) => ({ ...report(r), details: str(r.details), visitor: r.visitor === true, readable: r.readable === true, versionId: str(r.version_id) || null })),

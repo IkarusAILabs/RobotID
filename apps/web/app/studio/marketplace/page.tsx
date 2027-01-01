@@ -82,13 +82,18 @@ export default async function ModerationPage({
           </p>
           <section aria-labelledby="reports-title" className="mb-10 max-w-prose" data-testid="reports">
             <h2 id="reports-title" className="mb-2 text-2xl font-semibold">
-              Reports{reports ? ` (${reports.open.length})` : ""}
+              Reports{reports ? ` (${reports.openTotal})` : ""}
             </h2>
             {!reports ? (
               <p role="alert">The reports could not be loaded. Reload the page to try again.</p>
             ) : (
               <>
                 {reports.open.length === 0 ? <p>Nothing is open.</p> : null}
+                {reports.openTotal > reports.open.length ? (
+                  <p className="mb-4">
+                    The first {reports.open.length} are shown. Those of people with an account come first, then the oldest.
+                  </p>
+                ) : null}
                 <ul className="grid gap-4">
                   {reports.open.map((r) => (
                     <li key={r.id} className={card}>

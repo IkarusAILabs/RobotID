@@ -23,8 +23,9 @@ export default async function VisitorAnswerPage() {
       </p>
       <h1 className="mb-4 text-3xl font-semibold">{TITLE}</h1>
       <p className="mb-4">
-        This is for reports that were sent without an account. If you were signed in when you sent yours, sign in and find the answer
-        under <Link href="/solutions">your reports</Link>.
+        This is for reports that were sent without an account. If you were signed in when you sent yours, our answer is at the end of
+        the page <Link href={ctx.signedIn ? "/solutions" : "/auth/sign-in?next=%2Fsolutions"}>Robotics solutions</Link>
+        {ctx.signedIn ? "." : ", once you have signed in."}
       </p>
       <VisitorAnswerForm />
       <p className="mt-6 text-sm text-ink-secondary">

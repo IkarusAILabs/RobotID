@@ -34,6 +34,7 @@ describe("reports", () => {
     expect(parseVisitorAnswer({ id: "a", status: "acted", answer: "Removed.", company: "A", solution: "Arm" })).toMatchObject({ id: "a", status: "acted", answer: "Removed." });
     for (const none of [null, {}, "x"]) expect(parseVisitorAnswer(none)).toBeNull();
     expect(parseReports({ open: [{ id: "a", visitor: true }, { id: "b" }], closed: [] })?.open.map((o) => o.visitor)).toEqual([true, false]);
+    expect([{}, { open_total: 300 }].map((more) => parseReports({ open: [{ id: "a" }], closed: [], ...more })?.openTotal)).toEqual([1, 300]);
   });
 
   it("reads the companies an admin can suspend", () => {
