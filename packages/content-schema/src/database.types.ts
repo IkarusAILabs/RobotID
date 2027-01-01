@@ -339,6 +339,9 @@ isOneToOne: false
 "set_claim_evidence":
 { Args: { "p_claim_id": string,"p_document_ids": (string)[] }; Returns: boolean
                            },
+"set_commercial_offer":
+{ Args: { "p_fields": Json,"p_last": number,"p_solution_id": string }; Returns: number
+                           },
 "set_main_solution_image":
 { Args: { "p_image_id": string }; Returns: boolean
                            },
@@ -346,6 +349,9 @@ isOneToOne: false
 { Args: { "p_prefer_2d": boolean,"p_reduced_motion": boolean,"p_show_content_notes"?: boolean,"p_text_size": string }; Returns: {
               "prefer_2d": boolean,"reduced_motion": boolean,"show_content_notes": boolean,"text_size": string
             }[]
+                           },
+"set_production":
+{ Args: { "p_fields": Json,"p_last": number,"p_solution_id": string }; Returns: number
                            },
 "solution_workspace":
 { Args: { "p_solution_id": string }; Returns: Json
@@ -654,11 +660,17 @@ isOneToOne: false
 "update_solution_capabilities":
 { Args: { "p_answers": Json,"p_revision": number,"p_solution_id": string }; Returns: number
                            },
+"update_solution_openness":
+{ Args: { "p_parts": Json,"p_revision": number,"p_solution_id": string }; Returns: number
+                           },
 "update_solution_security":
 { Args: { "p_answers": Json,"p_revision": number,"p_solution_id": string }; Returns: number
                            },
 "update_solution_specifications":
 { Args: { "p_revision": number,"p_rows": Json,"p_solution_id": string }; Returns: number
+                           },
+"update_solution_terms":
+{ Args: { "p_fields": Json,"p_regions": (string)[],"p_revision": number,"p_solution_id": string }; Returns: number
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean

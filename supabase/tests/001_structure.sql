@@ -42,11 +42,11 @@ select is(
      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
     where n.nspname in ('account', 'content', 'learning', 'editorial', 'staging', 'ops', 'marketplace')
       and c.relkind in ('r', 'p')),
-  89::bigint,
-  'the schema has the 89 documented tables (26 in slice 1, plus editorial.corrections, error_reports, '
+  92::bigint,
+  'the schema has the 92 documented tables (26 in slice 1, plus editorial.corrections, error_reports, '
   || 'source_read_confirmations, the two connections tables and '
   || 'member_documents, the six practice-quiz tables, the five assessed-check tables, the auth-user '
-  || 'deletion queue, the six badge tables, content.assets_2d, the five case-study tables, the two autonomy tables, content.speculative_concepts, the three concept-element tables, content.concept_perspectives, content.futures_mitigations, content.concept_panels, content.concept_assets, content.concept_evidence_flags, account.registration_invites, marketplace.audit_events, and marketplace.companies, company_members, company_invites, taxonomy_terms, solutions and the four solution tables, solution_versions, company_checks, preview_decisions, company_suspensions, content_reports and objections)');
+  || 'deletion queue, the six badge tables, content.assets_2d, the five case-study tables, the two autonomy tables, content.speculative_concepts, the three concept-element tables, content.concept_perspectives, content.futures_mitigations, content.concept_panels, content.concept_assets, content.concept_evidence_flags, account.registration_invites, marketplace.audit_events, and marketplace.companies, company_members, company_invites, taxonomy_terms, solutions and the four solution tables, solution_versions, company_checks, preview_decisions, company_suspensions, content_reports, objections, the five tables for evidence and the three for commercial terms and openness)');
 
 -- 10: public holds no tables (views and RPC wrappers only)
 select is(

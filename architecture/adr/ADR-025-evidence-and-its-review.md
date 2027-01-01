@@ -1,6 +1,6 @@
 # ADR-025: How evidence is supplied, reviewed and shown
 
-**Date:** 2027-01-01 · **Status:** Proposed. Takes effect when the owner merges it
+**Date:** 2027-01-01 · **Status:** Accepted with increment 4
 **Related:** [ADR-020](ADR-020-supplier-assurance-model.md), [ADR-021](ADR-021-solutions-drafts-and-locked-copies.md), [ADR-022](ADR-022-what-publishing-a-listing-means.md), [ADR-024](ADR-024-objecting-to-a-decision.md)
 
 ## Context

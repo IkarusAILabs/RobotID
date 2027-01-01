@@ -169,6 +169,10 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return "We restored the company";
     case "objection_raised":
       return `${who} objected to a decision of ours`;
+    case "offer_changed":
+      return `${who} changed or confirmed the price and delivery time of a solution`;
+    case "production_changed":
+      return `${who} changed or confirmed the output of a solution`;
     case "evidence_added":
       return `${who} added a document as evidence`;
     case "evidence_withdrawn":
@@ -386,6 +390,18 @@ export function companyErrorMessage(error: unknown): string {
     ["not_independent", "A document of this kind is not an independent assessment. Choose another answer."],
     ["checks_required", "Confirm each thing you checked."],
     ["second_reviewer", "You have given the first of two opinions. Another reviewer has to agree."],
+    ["too_many_changes", "These numbers were changed twenty times today. Please try again tomorrow."],
+    ["price_incomplete", "A price needs a currency, and how it is sold."],
+    ["invalid_price_covers", "“What the price covers” is too long or is not plain text."],
+    ["invalid_price", "Enter the price as a number, such as 12500."],
+    ["invalid_offer", "Check the price, the smallest order and the delivery time. One of the numbers is missing or too high."],
+    ["production_date", "What was reached is today or earlier, and a plan is later."],
+    ["invalid_production", "Check the number of units, the period and the dates."],
+    ["invalid_sales_regions", "Choose “Worldwide” alone, or the regions without it."],
+    ["open_incomplete", "“Open” needs the name of the licence and where the source is published."],
+    ["openness_detail", "Say which part is open, or why it does not apply."],
+    ["invalid_release_date", "Enter the day of the last release, not one in the future."],
+    ["invalid_openness", "Check the answers about openness. One is missing something."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

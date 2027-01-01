@@ -3,6 +3,7 @@
  * copy, never from a company's draft.
  */
 import { parseAssurance, type Assurance } from "./assurance";
+import { parseCommercial, type Commercial } from "./commercial";
 import { parseSolutionDocument, stageOf, type SolutionDocument, type Term } from "./solutions";
 import { parseCompanyDocument, type CompanyDocument } from "./submission";
 import type { SolutionStage } from "@platform/content-schema";
@@ -59,6 +60,8 @@ export interface PublishedListing {
   securityTopics: Topic[];
   /** How far each statement is checked today. Not part of the copy. */
   assurance: Assurance;
+  /** Price, delivery and output today. Not part of the copy either. */
+  commercial: Commercial;
 }
 
 /** The payload of marketplace_listing(): "none" when nothing was ever published there, null when unreadable. */
@@ -78,6 +81,7 @@ export function parseListing(data: unknown): PublishedListing | "withdrawn" | "n
     topics: parseTopics(data.topics),
     securityTopics: parseTopics(data.security_topics),
     assurance: parseAssurance(data.assurance),
+    commercial: parseCommercial(data.commercial),
   };
 }
 
@@ -144,6 +148,8 @@ export interface ModerationItem {
   securityTopics: Topic[];
   /** How far each statement is checked today. Not part of the copy. */
   assurance: Assurance;
+  /** Price, delivery and output today. Not part of the copy either. */
+  commercial: Commercial;
 }
 
 /** The payload of studio_listing(), or null when it is not what we expect. */
@@ -186,5 +192,6 @@ export function parseModerationItem(data: unknown): ModerationItem | null {
     topics: parseTopics(data.topics),
     securityTopics: parseTopics(data.security_topics),
     assurance: parseAssurance(data.assurance),
+    commercial: parseCommercial(data.commercial),
   };
 }

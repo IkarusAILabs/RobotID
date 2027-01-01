@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssuranceLabel } from "../../../../../../../components/marketplace/ClaimParts";
-import { Fact } from "../../../../../../../components/marketplace/SolutionView";
+import { Fact } from "../../../../../../../components/marketplace/Facts";
 import { StudioChrome, StudioNotConfigured } from "../../../../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../../../../components/studio/StudioForm";
 import { CheckboxField, RadioGroup, TextArea } from "../../../../../../../components/studio/fields";

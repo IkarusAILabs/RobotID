@@ -69,6 +69,7 @@ export default async function TrustPage() {
           We give no score. Products and uses differ too much, and a number would hide what is missing. Read what is stated, and what
           is not.
         </li>
+        <li>Price, delivery time, production capacity and openness have no label. They are what the company says, and nobody has checked them.</li>
         <li>We do not ask the issuer of every document whether it is genuine. A careful forgery could get past us.</li>
         <li>We do not decide which standards or laws apply to your use. Ask the company, and an adviser of your own.</li>
       </ul>

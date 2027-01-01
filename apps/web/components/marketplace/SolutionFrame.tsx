@@ -11,6 +11,8 @@ const PAGES = [
   { page: "specifications", label: "Specifications" },
   { page: "standards", label: "Standards" },
   { page: "security", label: "Cybersecurity" },
+  { page: "openness", label: "Openness" },
+  { page: "commercial", label: "Price and terms" },
   { page: "images", label: "Images" },
   { page: "preview", label: "Read it through" },
   { page: "publish", label: "Publish" },
@@ -51,6 +53,7 @@ export function SolutionFrame({
       <h1 className="mb-2 break-words text-3xl font-semibold">{solution.document.texts.name}</h1>
       <p className="mb-4 max-w-prose text-ink-secondary">
         A draft that only members of {company.name} can see. What is published is a copy, which we check first.
+        {page === "commercial" ? " Price, delivery time and production capacity are the exception: see below." : null}
       </p>
       <nav aria-label="This solution" className="mb-6">
         <ul className="flex flex-wrap gap-4">

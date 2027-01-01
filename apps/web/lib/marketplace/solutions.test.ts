@@ -49,7 +49,7 @@ describe("reading solutions", () => {
   });
 
   it("does not guess at another format", () => {
-    expect(parseSolutionWorkspace({ ...payload, document: { ...payload.document, format: 3 } })).toBeNull();
+    expect(parseSolutionWorkspace({ ...payload, document: { ...payload.document, format: 4 } })).toBeNull();
     for (const odd of [null, [], {}, { ...payload, revision: "4" }, { ...payload, listing: null }]) expect(parseSolutionWorkspace(odd)).toBeNull();
     expect(parseSolutionList({})).toBeNull();
     expect(parseSolutionList([{ id: "s", name: "Arm", stage: "odd", gaps: 2, published: true, answer: "yes" }, {}])).toEqual([
