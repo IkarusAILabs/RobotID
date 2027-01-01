@@ -35,7 +35,7 @@ export default async function ReadyPage() {
             Readiness Academy
           </h1>
           <p className="ds-lede">
-            {brand.tagline} Robots and physical AI are already changing work, homes and conflicts. Being ready starts with knowing
+            {brand.academyTagline} Robots and physical AI are already changing work, homes and conflicts. Being ready starts with knowing
             what is real today, then knowing what you can do about it. Choose a pathway.
           </p>
         </div>

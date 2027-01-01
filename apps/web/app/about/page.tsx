@@ -35,10 +35,21 @@ export default function AboutPage() {
           {
             heading: "Where the project is now",
             body: (
-              <p>
-                Robot profiles, readiness pages, case studies and learning paths are published and still growing.
-                Accounts are not open to everyone yet. Its purpose is {brand.purpose}.
-              </p>
+              <>
+                <p>
+                  Our purpose is {brand.purpose}. Robot profiles are published and still growing. The Readiness Academy,
+                  with its learning paths and case studies, is supporting content. Accounts are not open to everyone yet.
+                </p>
+                <p>
+                  We are also building a way for robotics companies to present their solutions and for customers to contact
+                  them. It is not open yet. The robot profiles are not company listings: our editors wrote them from public
+                  sources, and a profile does not mean that the maker takes part.
+                </p>
+                <p>
+                  We do not test or certify robots. A profile is not a safety guarantee or a recommendation, and nothing is
+                  sold here.
+                </p>
+              </>
             ),
           },
           {

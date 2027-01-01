@@ -6,7 +6,7 @@ import { ShellWithPath } from "../components/ShellWithPath";
 import { siteUrl } from "../lib/seo/site";
 import "./globals.css";
 
-const description = `${brand.tagline} ${brand.productName} helps adults get ready for the changes robots and physical AI are bringing to their work, their homes and their safety. Every claim is sourced, dated and checked by a second editor.`;
+const description = `${brand.tagline} ${brand.productName} ${brand.summary}`;
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),

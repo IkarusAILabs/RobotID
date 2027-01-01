@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
           <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: 4 }}>{brand.productName}</div>
           <div style={{ fontSize: 52, color: "#7fb0ee", marginTop: 16 }}>{brand.tagline}</div>
           <div style={{ fontSize: 32, color: "#c9cfd8", marginTop: 28, maxWidth: 940 }}>
-            For your work, your home and your safety. Every claim sourced and checked by a second editor.
+            Every claim sourced, dated and checked by a second editor.
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center" }}>

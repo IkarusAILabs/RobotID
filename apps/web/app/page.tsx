@@ -21,7 +21,7 @@ import { CATEGORIES } from "../lib/universe/categories";
 import { newestRobots } from "../lib/universe/newest";
 
 const HOME_TITLE = `${brand.productName}: ${brand.tagline}`;
-const HOME_DESCRIPTION = `${brand.tagline} ${brand.productName} helps adults get ready for the changes robots and physical AI are bringing to their work, their homes and their safety. Every claim is sourced, dated and checked by a second editor.`;
+const HOME_DESCRIPTION = `${brand.tagline} ${brand.productName} ${brand.summary}`;
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -105,21 +105,21 @@ export default async function HomePage() {
         <div className="ds-bleed__inner hero__inner">
           <div className="hero__copy">
             <p className="ds-eyebrow ds-rise">
-              {brand.productName} · {brand.tagline}
+              {brand.productName} · Evidence, not certification
             </p>
             <h1 id="hero-title" className="ds-display">
-              <span className="ds-display__line ds-rise ds-rise--visible ds-rise--2">The world is changing.</span>{" "}
-              <span className="ds-display__line ds-display__accent ds-rise ds-rise--visible ds-rise--3">Are you ready?</span>
+              <span className="ds-display__line ds-rise ds-rise--visible ds-rise--2">Discover robotics solutions.</span>{" "}
+              <span className="ds-display__line ds-display__accent ds-rise ds-rise--visible ds-rise--3">Understand their evidence.</span>
             </h1>
             <p className="ds-lede hero__lede ds-rise ds-rise--visible ds-rise--3">
-              Discover intelligent machines. Understand their impact. Prepare for tomorrow.
+              See what each robot can do, how far it has been deployed, and what evidence supports each claim.
             </p>
             <div className="hero__actions ds-rise ds-rise--4">
               <Link href="/universe" className="ds-btn ds-btn--primary">
                 Enter the Robotics Universe
               </Link>
-              <Link href="/ready" className="ds-btn ds-btn--ghost">
-                Start your readiness journey
+              <Link href="/universe/compare" className="ds-btn ds-btn--ghost">
+                Compare robots
               </Link>
             </div>
             <p className="hero__fidelity">
@@ -152,7 +152,7 @@ export default async function HomePage() {
               <li key={line}>{line}</li>
             ))}
             <li className="story__close">
-              Every person deserves to understand the world they are entering. {brand.productName} exists to make that possible.
+              Anyone choosing a robot, or working beside one, should be able to see the evidence. {brand.productName} exists to make that possible.
             </li>
           </ol>
         </div>
@@ -355,13 +355,13 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* 9. Start your journey */}
+      {/* 9. Start with the evidence */}
       <section aria-labelledby="start-title" className="ds-bleed start-band">
         <div className="ds-bleed__inner ds-section text-center">
           <h2 id="start-title" className="ds-title">
-            Start your journey
+            Start with the evidence
           </h2>
-          <p className="ds-lede mx-auto">{brand.tagline} Reading never needs an account.</p>
+          <p className="ds-lede mx-auto">Find a robot, read its claims and check the sources. Reading never needs an account.</p>
           <p className="flex flex-wrap justify-center gap-3">
             <Link href="/universe" className="ds-btn ds-btn--primary">
               Enter the Robotics Universe

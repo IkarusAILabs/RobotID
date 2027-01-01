@@ -15,7 +15,7 @@ export interface Policy {
 }
 
 export const POLICIES = {
-  about: { path: "/about", status: "draft", version: "2026-12-31" },
+  about: { path: "/about", status: "draft", version: "2027-01-01" },
   methods: { path: "/methods", status: "draft", version: "2026-12-31" },
   contentPolicy: { path: "/content-policy", status: "draft", version: "2026-12-31" },
   corrections: { path: "/corrections", status: "draft", version: "2026-12-31" },
