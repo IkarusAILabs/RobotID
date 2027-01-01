@@ -134,7 +134,7 @@ journey
 
 | # | User action | Screen / route | System behaviour |
 |---|---|---|---|
-| 1 | Arrives | S01 Home `/` | Static page (ISR). Hero: provisional descriptor "an evidence-based robotics and physical-AI learning platform" (DL02), one-line "what we are not" (no threat scores, no military simulations). No consent banner: analytics rely on the PECR Sch. A1 para. 5 statistical-purposes exception, disclosed in the privacy notice with a simple opt-out on `/privacy` (#DL163; counsel to confirm). The footer links to `/privacy` |
+| 1 | Arrives | S01 Home `/` | Static page (ISR). Hero: the product tagline "Discover robotics solutions. Understand their evidence." as the headline, an "Evidence, not certification" line, and one sentence on what a profile shows. Further down, the trust section says there are no threat scores and no rankings. No consent banner: analytics rely on the PECR Sch. A1 para. 5 statistical-purposes exception, disclosed in the privacy notice with a simple opt-out on `/privacy` (#DL163; counsel to confirm). The footer links to `/privacy` |
 | 2 | Scans | S01 | Modules: "Demo or deployment?" spotlight; recently verified profiles (with dates); latest D&N piece with fiction label; featured case study; "Every claim dated and re-verified on a published schedule" (DL20 wording) linked to `/methods` |
 | 3 | Opens spotlight | `/universe/[slug]#demo-or-deployment` | Jumps to the profile's capability section showing Demonstrated vs Claimed with context (lab / demo / pilot / deployment) |
 | 4 | Checks trust | `/methods`, `/about` | Editorial lead, funding disclosure, evidence classes legend, re-verification intervals (DL38) |

@@ -54,7 +54,7 @@ test("desktop shows the full menu and no Menu button", async ({ page }) => {
 test("home carries search and sharing metadata", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Be ready/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Understand their evidence/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href", /icon/);

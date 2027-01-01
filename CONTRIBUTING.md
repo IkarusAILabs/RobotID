@@ -1,13 +1,16 @@
 # Contributing to RobotID
 
-Thank you for helping. RobotID helps adults be ready for the changes robots and physical AI bring to their work, their homes and their society. It is only as good as its evidence and its care for readers, so there are many ways to contribute that need no code at all.
+Thank you for helping. RobotID makes robotics solutions easier to find, understand, compare and evaluate, and shows what evidence supports each claim. It is only as good as its evidence and its care for readers, so there are many ways to contribute that need no code at all.
+
+The robot profiles are online. The marketplace, where robotics companies will present their solutions, is still being built and is switched off. The Readiness Academy is supporting content: it helps people understand robots before they choose, use or work beside one.
 
 ## Ways to help
 
 | You are… | You could… |
 |---|---|
 | **Into robotics** | Suggest a robot to cover, point us to a better source (a datasheet, a paper, an independent test), or report a claim that is wrong or out of date. Use the issue forms: *Suggest a robot or source* and *Report a correction* |
-| **An expert on work, digital safety or civil protection** | Help shape the readiness areas: which tasks are really being automated, how people secure home devices and report misuse, what official guidance says |
+| **Someone who buys, installs or works with robots** | Tell us what you need to know before you choose one, and which facts are missing from a profile or from Compare |
+| **An expert on work, digital safety or civil protection** | Help shape the Readiness Academy: which tasks are really being automated, how people secure home devices and report misuse, what official guidance says |
 | **A developer** | Pick an issue labelled `good first issue` or `help wanted`, or improve tests, performance or tooling |
 | **An accessibility specialist** | Test with a screen reader, keyboard or zoom and tell us where it falls short. We aim for WCAG 2.2 AA |
 | **A designer or writer** | Improve how evidence is explained to non-experts: labels, notices, empty states, plain-language copy |
@@ -22,9 +25,14 @@ The same rules apply whether a claim comes from staff or from a contributor's su
 - **Say how strong it is.** "The maker says it lifts 20 kg" (manufacturer documented) is a different claim from "an independent lab measured 20 kg" (independently verified).
 - **Protective readiness only.** We explain how to understand, secure, document, report and plan. We never publish how to disable, jam, capture, hack or attack robots, drones or any other system, and conflict content stays at awareness level.
 - **No scores for people or jobs.** We show which kinds of task robots are deployed, piloted or only demonstrated for, with sources, never a risk score for a person or a job title.
+- **Evidence, not certification.** A maker's claim is not independent verification, and a standard a maker mentions is not proof of compliance. Never write that RobotID tests, certifies, verifies or recommends a robot or a company.
 - **No hype, no dunking.** Neutral wording, no marketing language, and no speculation in the evidence record. Speculation belongs in Dreams & Nightmares, where it is labelled as such.
 
 Publishing happens in the Studio, by staff, with four-eyes review. Suggestions from issues go through the same steps.
+
+### If you work for a robotics company
+
+You can point us to a better source or report an error in a profile, like anyone else. Say in the issue that you work for the company. A profile is written by our editors and is not a company listing, and a suggestion does not buy or promise coverage. Company listings are not open yet, so please do not send product listings as issues or pull requests.
 
 ## Code contributions
 

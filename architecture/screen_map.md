@@ -171,7 +171,7 @@ flowchart LR
 | Field | Specification |
 |---|---|
 | Purpose | Orientation: what RobotID is and is not; where to start; what changed recently (J01) |
-| Primary components | Hero with provisional descriptor and "what we are not" line; "Demo or deployment?" spotlight card; Recently verified profiles (each with `MaturityLabel`, `LastVerified`); Latest D&N feature (concept card with `FictionBadge` or article card with `ValenceLabel`); Featured case study; Continue learning card (learner only, client-side island); Start here links (Academy path 1, D&N hub, Methods) |
+| Primary components | Hero with the product tagline as its headline (design_system.md §2A.1), an "Evidence, not certification" line and links to the Robotics Universe and Compare; "Demo or deployment?" spotlight card; Recently verified profiles (each with `MaturityLabel`, `LastVerified`); Latest D&N feature (concept card with `FictionBadge` or article card with `ValenceLabel`); Featured case study; Continue learning card (learner only, client-side island); Start here links (Academy path 1, D&N hub, Methods) |
 | Data | `v_published_entities` (recent `publication_events`), `profile_versions`, `v_published_concepts`, `futures_articles` + `futures_labels`, `case_studies`; continue-learning: `case_study_attempts`, `user_progress`, `retrieval_schedule` (owner RLS) |
 | Rendering | Static/ISR shell; continue-learning island fetched client-side after session check (never in the cached HTML) |
 | Auth / role | `anon+`; learner island for `learner`/`guest` |
@@ -628,7 +628,7 @@ All are static, `anon+`, readable offline when cached, linked from the footer, w
 | RobotID  Home  Robotics Universe  Dreams & Nightmares  Case Studies         |
 |           Academy  Observatory                     [ Search robots... ] Sign in|
 +------------------------------------------------------------------------------+
-| An evidence-based robotics and physical-AI learning platform                 |
+| Discover robotics solutions. Understand their evidence.                      |
 | See what robots can really do, how we know, and when we last checked.        |
 | We do not rate threats or rank robots.  [How we verify ->]                   |
 |                                                                              |
