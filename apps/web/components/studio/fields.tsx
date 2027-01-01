@@ -31,6 +31,7 @@ export function TextField({
   type = "text",
   required,
   disabled,
+  autoComplete,
 }: {
   id: string;
   name: string;
@@ -40,6 +41,7 @@ export function TextField({
   type?: "text" | "url" | "date" | "email";
   required?: boolean;
   disabled?: boolean;
+  autoComplete?: string;
 }) {
   return (
     <Wrap id={id} label={label} hint={hint}>
@@ -49,6 +51,7 @@ export function TextField({
         type={type}
         defaultValue={defaultValue ?? ""}
         required={required}
+        autoComplete={autoComplete}
         disabled={disabled}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={textInput}

@@ -67,6 +67,8 @@ export interface Report {
   reason: string;
   status: string;
   answer: string;
+  /** It is about an enquiry that a company received. */
+  enquiry: boolean;
 }
 
 const report = (r: Record<string, unknown>): Report => ({
@@ -77,7 +79,12 @@ const report = (r: Record<string, unknown>): Report => ({
   reason: REPORT_REASONS[str(r.reason)] ?? "Something else",
   status: str(r.status) || "open",
   answer: str(r.answer),
+  enquiry: r.enquiry === true,
 });
+
+/** What a report is about, in a few words. */
+export const reportSubject = (r: Report): string =>
+  r.enquiry ? `An enquiry to ${r.company}` : r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`;
 
 /** The payload of my_marketplace_reports(), or null when it is not what we expect. */
 export function parseMyReports(data: unknown): Report[] | null {
@@ -86,6 +93,8 @@ export function parseMyReports(data: unknown): Report[] | null {
 
 export interface OpenReport extends Report {
   details: string;
+  /** The enquiry it is about can still be read. */
+  readable: boolean;
   /** The published version it is about, while it is still published. */
   versionId: string | null;
 }
@@ -96,7 +105,7 @@ export function parseReports(data: unknown): { open: OpenReport[]; closed: Repor
   return {
     open: rows(data.open)
       .filter((r) => typeof r.id === "string")
-      .map((r) => ({ ...report(r), details: str(r.details), versionId: str(r.version_id) || null })),
+      .map((r) => ({ ...report(r), details: str(r.details), readable: r.readable === true, versionId: str(r.version_id) || null })),
     closed: rows(data.closed).filter((r) => typeof r.id === "string").map(report),
   };
 }

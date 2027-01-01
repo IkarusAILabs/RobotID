@@ -6,7 +6,7 @@ import { notice } from "../../components/ui-classes";
 import { getSessionContext, loadStaffGrants } from "../../lib/auth/session";
 import { ROLE_LABELS, highestRole } from "../../lib/auth/staff";
 import { signInPathFor } from "../../lib/auth/redirect";
-import { loadWorkspace } from "../../lib/marketplace/session";
+import { hasEnquiries, loadWorkspace } from "../../lib/marketplace/session";
 import { DEFAULT_PREFERENCES, isTextSize, type DisplayPreferences } from "../../lib/preferences";
 import { AnalyticsOptOutForm } from "./AnalyticsOptOutForm";
 import { DisplayPreferencesForm } from "./DisplayPreferencesForm";
@@ -59,6 +59,7 @@ export default async function ProfilePage({
   // Nothing while the marketplace is closed to this person (ADR-018).
   const marketplace = await loadWorkspace(supabase);
   const workspace = marketplace.kind === "open" ? marketplace.workspace : null;
+  const enquiries = await hasEnquiries(supabase);
   const ownedAlone = workspace?.companies.filter((c) => c.active && c.onlyOwner) ?? [];
   const done = typeof params.done === "string" ? DONE[params.done] : undefined;
   let optOut = false;
@@ -135,6 +136,17 @@ export default async function ProfilePage({
         </section>
       ) : null}
 
+      {enquiries ? (
+        <section aria-labelledby="enquiries-title" className="mb-10" data-testid="profile-enquiries">
+          <h2 id="enquiries-title" className="text-2xl font-semibold mb-2">
+            Enquiries
+          </h2>
+          <p>
+            <Link href="/profile/enquiries">Read or take back what you wrote to companies</Link>
+          </p>
+        </section>
+      ) : null}
+
       <section aria-labelledby="statistics-title" className="mb-10">
         <h2 id="statistics-title" className="text-2xl font-semibold mb-2">
           Statistics
@@ -161,7 +173,7 @@ export default async function ProfilePage({
         <h3 className="mt-4 mb-1 text-lg font-semibold">Download your data</h3>
         <p className="mb-3">
           A file with everything your account holds: your account details, settings and choices, the lesson
-          answers you saved, your assessed checks, levels and milestones, your reports and requests{workspace ? ", the companies you belong to" : ""}. You can download it once an hour.
+          answers you saved, your assessed checks, levels and milestones, your reports and requests{workspace ? ", the companies you belong to" : ""}{enquiries ? ", what you wrote to companies" : ""}. You can download it once an hour.
         </p>
         <ExportMyData />
 

@@ -136,6 +136,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
   await expectClosed(owner, "/workspace");
   await expectClosed(owner, "/solutions");
   await expectClosed(owner, "/solutions/compare");
+  await expectClosed(owner, "/profile/enquiries");
   await owner.goto("/profile");
   await expect(owner.getByTestId("profile-companies")).toHaveCount(0);
 
@@ -869,6 +870,75 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await member.getByRole("button", { name: "Send the report" }).click();
     await expect(member.getByTestId("report-sent")).toBeVisible();
     await expectClosed(rival, `${path}/report`);
+
+    // ---- A buyer writes to the company. Its owner reads it, replies elsewhere and says so
+    await rival.goto(listing);
+    await rival.getByRole("link", { name: /^Write to / }).click();
+    await expect(rival).toHaveURL(/\/enquire$/);
+    await rival.getByLabel("What problem do you want to solve?").fill(`We sort parts by hand at night, ${stamp}.`);
+    await rival.getByLabel("Country where it will be used").selectOption("DE");
+    await rival.getByLabel("How many you expect to need (optional)").fill("3");
+    await rival.getByLabel("Budget up to (optional)").fill("25,000");
+    await rival.getByLabel("Your name").fill("Sam Example");
+    await rival.getByRole("button", { name: "Send the enquiry" }).click();
+    const wrong = rival.getByRole("alert", { name: "There is a problem" });
+    await expect(wrong).toContainText("Choose the currency of the budget");
+    await expect(wrong).toContainText("Agree that the company gets this");
+    await expectNoAxeViolations(rival);
+    await rival.getByLabel("Currency of the budget").selectOption("EUR");
+    await rival.getByRole("checkbox", { name: /^I agree that / }).check();
+    await rival.getByRole("button", { name: "Send the enquiry" }).click();
+    await expect(rival).toHaveURL(/\/profile\/enquiries\?done=sent$/);
+    await expect(rival.getByTestId("my-enquiries")).toContainText("The company has not said that it replied");
+    await rival.getByText("What you wrote", { exact: true }).click();
+    await expect(rival.getByTestId("enquiry-facts")).toContainText("Up to EUR 25,000");
+    await expect(rival.getByTestId("enquiry-facts")).toContainText("Not provided");
+    await expectNoAxeViolations(rival);
+    await expectClosed(rival, `${path}/enquiries`);
+    await owner.goto("/workspace");
+    await owner.getByRole("link", { name: "1 new enquiry" }).click();
+    await expect(owner.getByTestId("enquiries")).toContainText("Germany");
+    await expectNoAxeViolations(owner);
+    await owner.getByTestId("enquiries").getByRole("link", { name: /^Sam Example about / }).click();
+    await expect(owner.getByTestId("enquiry-address")).toHaveText(rivalEmail);
+    await expect(owner.getByTestId("enquiry-facts")).toContainText(stamp);
+    const received = new URL(owner.url()).pathname;
+    await owner.getByLabel("State", { exact: true }).selectOption("replied");
+    await owner.getByTestId("enquiry-state").getByRole("button", { name: "Save" }).click();
+    await expect(owner.getByTestId("enquiry-done")).toBeVisible();
+    await expectNoAxeViolations(owner);
+    await expectClosed(rival, received);
+    await rival.goto("/profile");
+    await rival.getByTestId("profile-enquiries").getByRole("link").click();
+    await expect(rival.getByTestId("my-enquiries")).toContainText("The company says that it has replied");
+
+    // ---- Our staff read an enquiry only once the company reports it, and without the address
+    await owner.getByText("If it is abusive, unlawful or unwanted advertising").click();
+    await owner.getByTestId("report-enquiry").getByLabel("What is wrong").selectOption("other");
+    await owner.getByTestId("report-enquiry").getByLabel("Describe the problem").fill(`Unwanted advertising, ${stamp}.`);
+    await owner.getByRole("button", { name: "Send the report" }).click();
+    await expect(owner.getByTestId("enquiries-done")).toBeVisible();
+    await moderator.goto("/studio/marketplace");
+    const advert = moderator.getByTestId("reports").getByRole("listitem").filter({ hasText: `Unwanted advertising, ${stamp}.` });
+    await expect(advert).toContainText("An enquiry to ");
+    await expect(advert).not.toContainText("We sort parts by hand");
+    await advert.getByRole("link", { name: /^Read the enquiry/ }).click();
+    await expect(moderator.getByTestId("enquiry-facts")).toContainText("We sort parts by hand");
+    await expect(moderator.locator("main")).not.toContainText(rivalEmail);
+    await expectNoAxeViolations(moderator);
+
+    // ---- The buyer takes it back: gone for the company at once
+    await rival.getByRole("button", { name: /^Take back the enquiry about / }).click();
+    await rival.getByRole("dialog").getByRole("button", { name: "Yes, take it back" }).click();
+    await expect(rival).toHaveURL(/done=taken-back$/);
+    await expect(rival.getByText("You have sent none.")).toBeVisible();
+    await expectNoAxeViolations(rival);
+    await expectClosed(owner, received);
+    await moderator.goto("/studio/marketplace");
+    await advert.getByLabel("Nothing had to change").check();
+    await advert.getByLabel("Answer to the person who reported").fill("It asks about your product, so we leave it.");
+    await advert.getByRole("button", { name: "Save the answer" }).click();
+    await expect(moderator).toHaveURL(/done=answered$/);
 
     // ---- An admin suspends the company: closed at once for members and readers, and back again
     await admin.goto("/studio/admin/marketplace");

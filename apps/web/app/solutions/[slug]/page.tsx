@@ -76,6 +76,15 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         </h2>
         <CompanyText company={company} assurance={listing.assurance} />
       </section>
+      <section aria-labelledby="enquire-title" className="mt-10 max-w-prose">
+        <h2 id="enquire-title" className="mb-2 text-2xl font-semibold">
+          Interested?
+        </h2>
+        <p>
+          <Link href={`/solutions/${slug}/enquire`}>Write to {company.name}</Link> about the problem you want to solve. It replies to you
+          by email.
+        </p>
+      </section>
       <p className="mt-10">
         <Link href={`/solutions?s=${encodeURIComponent(slug)}`}>Compare this with another solution</Link>
       </p>

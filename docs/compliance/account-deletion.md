@@ -60,6 +60,7 @@ An account that has, or once had, a Studio role cannot be erased: the role is pa
 | Marketplace: reports | 12 months after our answer | Open reports |
 | Marketplace: copies of listings, with our reasons and the objection | 24 months after we refused them, they stopped being published or we answered the objection | Copies that are waiting or published, and all of a solution with an objection that is open or that we answered within the period |
 | Marketplace: suspensions, with the objection | 24 months after they end | Present ones, and those with an open objection |
+| Marketplace: enquiries | 12 months after they were sent | Those with an open report |
 
 At most 1,000 records of each kind go in one run. The permanent log gets the number of each kind, and nothing about whose they were.
 

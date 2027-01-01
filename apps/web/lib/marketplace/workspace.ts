@@ -37,6 +37,8 @@ export interface CompanyLink {
   /** The suspension: the present one, or one that ended lately and that the company objected to. */
   suspension: { id: string; objection: Objection | null } | null;
   onlyOwner: boolean;
+  /** Enquiries nobody has replied to yet. Null for contributors, who may not read them. */
+  newEnquiries: number | null;
 }
 
 export interface CompanyInvitation {
@@ -69,6 +71,7 @@ export function parseWorkspace(data: unknown): Workspace | "closed" | null {
       suspended: c.status === "suspended" ? text(c.note) : null,
       suspension: isRecord(s) && typeof s.id === "string" ? { id: s.id, objection: parseObjection(s.objection) } : null,
       onlyOwner: c.only_owner === true,
+      newEnquiries: typeof c.new_enquiries === "number" ? c.new_enquiries : null,
     });
   }
   const invites: CompanyInvitation[] = [];
@@ -179,6 +182,10 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return `${who} withdrew a document`;
     case "evidence_reviewed":
       return "We reviewed a document";
+    case "enquiry_updated":
+      return `${who} changed the state of an enquiry`;
+    case "enquiry_opened":
+      return "We read an enquiry that the company reported";
     case "objection_answered":
       return "We answered an objection";
     case "member_invited":
@@ -402,6 +409,22 @@ export function companyErrorMessage(error: unknown): string {
     ["openness_detail", "Say which part is open, or why it does not apply."],
     ["invalid_release_date", "Enter the day of the last release, not one in the future."],
     ["invalid_openness", "Check the answers about openness. One is missing something."],
+    ["consent_required", "Agree that the company gets this, or do not send it."],
+    ["consent_company", "The listing names another company now. Go back to the listing and read it again."],
+    ["contact_name_required", "Enter your name."],
+    ["problem_required", "Describe the problem in 20 to 2,000 characters."],
+    ["invalid_quantity", "Enter how many as a whole number, up to 1,000,000."],
+    ["invalid_needed_by", "Enter a day from today on, within ten years."],
+    ["invalid_budget", "Check the budget: two amounts, the lower one first, and the currency."],
+    ["email_unconfirmed", "Your email address is not confirmed, so the company could not reply."],
+    ["listing_gone", "This listing is no longer published, so nothing was sent."],
+    ["own_company", "You belong to this company."],
+    ["already_sent", "You have written to the company about this already, and it has not said that it replied. You find it under your enquiries."],
+    ["enquiry_limit", "You can send five enquiries a day. Please try again tomorrow."],
+    ["enquiry_busy", "Too many enquiries were sent today. Nothing was sent. Please try again tomorrow."],
+    ["enquiry_not_found", "This enquiry is no longer there. Reload the page."],
+    ["enquiry_changed", "Somebody has changed it in the meantime, or the buyer took it back. Reload the page."],
+    ["enquiry_reported", "Your company has reported this enquiry already. We have not answered yet."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

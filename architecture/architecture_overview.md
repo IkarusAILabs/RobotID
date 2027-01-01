@@ -58,6 +58,7 @@ These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 appr
 | [ADR-025](adr/ADR-025-evidence-and-its-review.md) | What companies state about standards and cybersecurity, the documents for it, what a reviewer confirms, and labels worked out when a page is read |
 | [ADR-026](adr/ADR-026-commercial-terms-and-openness.md) | Price, delivery and output are dated numbers that a company changes without a new check; terms and openness are part of the locked copy |
 | [ADR-027](adr/ADR-027-search-and-comparison.md) | Search starts from the problem, filters tell "no" from "not stated", and a comparison has no scores |
+| [ADR-028](adr/ADR-028-enquiries.md) | A buyer writes to one company, whose owners and admins alone read it; staff read one only when it is reported |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -67,7 +68,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 92 tables across 83 migrations; 57 pgTAP files with 2,096 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 93 tables across 84 migrations; 58 pgTAP files with 2,215 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |
