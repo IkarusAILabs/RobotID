@@ -99,8 +99,8 @@ Three decisions are fixed:
 | **Built, switched off** | Solution drafts: the problems and industries they address, capabilities, specifications marked as *measured* or *target*, and images ([ADR-021](architecture/adr/ADR-021-solutions-drafts-and-locked-copies.md)) |
 | **Built, switched off** | Submission and review. A moderator looks the company up in a register and checks that the listing is complete and not misleading, then publishes a locked copy ([ADR-022](architecture/adr/ADR-022-what-publishing-a-listing-means.md)) |
 | **Built, switched off** | Safeguards: reporting a listing, suspending a company, a recorded decision before anyone outside the team is invited ([ADR-023](architecture/adr/ADR-023-marketplace-safeguards.md)), and a way for companies to object to a decision ([ADR-024](architecture/adr/ADR-024-objecting-to-a-decision.md)) |
+| **Built, switched off** | What a company states about standards and cybersecurity, the documents behind it, and labels for how far a document was checked and whether it is still current. Never a score or a certificate ([ADR-020](architecture/adr/ADR-020-supplier-assurance-model.md), [ADR-025](architecture/adr/ADR-025-evidence-and-its-review.md)) |
 | **Decided, not built** | Customer enquiries ([ADR-018](architecture/adr/ADR-018-marketplace-scope-and-switch.md)) |
-| **Decided, not built** | Labels for how far a company's documents were checked, and whether they are still current ([ADR-020](architecture/adr/ADR-020-supplier-assurance-model.md)) |
 | **Planned** | Finding solutions by problem, and comparing alternative solutions |
 | **Not offered** | Orders, payments, contracts, certification, or a "verified company" badge |
 
@@ -188,7 +188,7 @@ pnpm lint && pnpm typecheck && pnpm test
 | **3. Problem-led search and comparison** | Filters and Compare for robot profiles. A list of problems and industries, not yet searchable | Search for solutions by problem and industry | Comparing alternative solutions for one problem |
 | **4. Provider lead generation** | Nothing yet | Enquiries from a signed-in customer to one company, answered by email | To be decided after a pilot |
 | **5. Sector and application intelligence** | Twelve robot categories; the Observatory | Link solutions to sectors and applications | Sector and application overviews |
-| **6. Evidence-based standards and assurance** | What makers document about safety standards, on profiles | Labels that keep apart what a company states, what was checked and what is current | More standards and regulatory topics |
+| **6. Evidence-based standards and assurance** | What makers document about safety standards, on profiles. For company listings, switched off: labels that keep apart what a company states, what was checked and what is current | Advice on the wording of the labels, and a person confirming the list of standards | More standards and regulatory topics |
 | **7. Independent verification and partnerships** | An evidence class for independent verification. No published claim has it yet | Independent sources beside the makers' own claims | Partnerships with test laboratories, universities and standards experts |
 
 - **Supporting content:** calibration of pass marks, ranks and badges; more case studies; the two Academy areas that still need review; and *Dreams & Nightmares*, the beneficial and harmful futures worth preparing for, kept clearly apart from the evidence record.
