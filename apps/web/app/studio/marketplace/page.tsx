@@ -19,7 +19,7 @@ const DONE: Record<string, string> = {
   changes: "We have asked for changes. The company sees the reasons and your message in its workspace. The site does not write to it.",
   removed: "The listing is removed. The company sees the reasons and your message.",
   objection: "Your answer is saved. The company finds it on the page Publish of its solution.",
-  answered: "Your answer is saved. The person who reported finds it under their reports.",
+  answered: "Your answer is saved. The person who reported can read it on the site. The site does not write to them.",
 };
 
 /** /studio/marketplace: moderators see reports (ADR-023), objections (ADR-024), what companies have submitted and what is published (ADR-022). */
@@ -96,7 +96,7 @@ export default async function ModerationPage({
                         {reportSubject(r)}
                       </h3>
                       <p className="text-sm text-ink-secondary">
-                        {r.reason}. Sent {formatWhen(r.at)}.
+                        {r.reason}. Sent {formatWhen(r.at)}{r.visitor ? ", without an account" : ""}.
                       </p>
                       <p className="my-2 whitespace-pre-line break-words">{r.details}</p>
                       <p className="mb-2">

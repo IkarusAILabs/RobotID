@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MyReports, ReportForm } from "../../../../components/marketplace/ReportParts";
+import { MyReports, ReportForm, ReportWithoutAccount } from "../../../../components/marketplace/ReportParts";
 import { WorkspaceUnavailable } from "../../../../components/marketplace/WorkspaceChrome";
 import { notice } from "../../../../components/ui-classes";
 import { parseListing } from "../../../../lib/marketplace/listings";
-import { loadListings, loadMyReports } from "../../../../lib/marketplace/session";
+import { isOpenNow } from "../../../../lib/marketplace/open";
+import { closedMetadata, loadListings, loadMyReports } from "../../../../lib/marketplace/session";
 
-export const metadata: Metadata = { title: "Report a listing", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const title = "Report a listing";
+  return (await isOpenNow()) ? { title, robots: { index: false, follow: false } } : closedMetadata(title);
+}
 
-/** /solutions/[slug]/report: tells us that something is wrong with a listing (ADR-023). */
+/** /solutions/[slug]/report: tells us that something is wrong with a listing (ADR-023), with an account or without (ADR-030). */
 export default async function ReportListingPage({
   params,
   searchParams,
@@ -19,12 +23,12 @@ export default async function ReportListingPage({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/report`, (db) => db.rpc("marketplace_listing", { p_slug: slug }), { account: true });
+  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/report`, (db) => db.rpc("marketplace_listing", { p_slug: slug }));
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Report a listing" />;
   const listing = parseListing(ctx.data);
   if (listing === "none") notFound();
   if (!listing) return <WorkspaceUnavailable kind="failed" title="Report a listing" />;
-  const reports = await loadMyReports(ctx.supabase);
+  const reports = ctx.asVisitor ? [] : await loadMyReports(ctx.supabase);
   const sent = query.done === "sent";
   return (
     <div className="max-w-prose">
@@ -43,7 +47,7 @@ export default async function ReportListingPage({
           <p className="mb-4 break-words font-medium">
             {listing.solution.texts.name}, {listing.company.name}
           </p>
-          <ReportForm slug={slug} />
+          {ctx.asVisitor ? <ReportWithoutAccount slug={slug} /> : <ReportForm slug={slug} />}
         </>
       )}
       {reports.length > 0 ? <MyReports reports={reports} /> : null}

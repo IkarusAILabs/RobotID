@@ -12,13 +12,14 @@ import { pageMetadata } from "../../../../lib/seo/site";
 
 const CODE = /^[a-z][a-z0-9_]{1,40}$/;
 
-type Loaded = { kind: "ok"; industry: Choice; found: Found } | { kind: "not_configured" } | { kind: "failed" };
+type Loaded = { kind: "ok"; industry: Choice; found: Found } | { kind: "not_configured" } | { kind: "failed" } | { kind: "busy" };
 
 /** Read once for the page and its title. */
 const load = cache(async (code: string): Promise<Loaded> => {
   const known = CODE.test(code);
   const ctx = await loadListings(`/solutions/industries/${encodeURIComponent(code)}`, (db) =>
     db.rpc("search_solutions", { p_query: "", p_filters: known ? { industry: code } : {}, p_page: 1 }),
+    { search: true },
   );
   if (ctx.kind !== "ok") return ctx;
   const found = parseFound(ctx.data);
@@ -31,6 +32,8 @@ const load = cache(async (code: string): Promise<Loaded> => {
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params;
   const loaded = await load(code);
+  // Not "noindex": the page is only busy.
+  if (loaded.kind === "busy") return { title: "Robotics for an industry" };
   if (loaded.kind !== "ok" || !(await isOpenNow())) return { title: "Robotics for an industry", robots: { index: false, follow: false } };
   const { industry, found } = loaded;
   return {

@@ -47,6 +47,7 @@ export const ROUTES = [
   "/solutions/industries",
   "/solutions/industries/logistics",
   "/solutions/for-developers",
+  "/solutions/reports",
   "/profile/enquiries",
   "/trust",
   "/studio",

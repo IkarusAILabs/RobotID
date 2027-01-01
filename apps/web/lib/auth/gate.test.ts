@@ -18,10 +18,10 @@ describe("protectedAreaOf", () => {
     expect(protectedAreaOf("/workspace/mfa")).toBe("workspace");
     expect(protectedAreaOf("/workspaces")).toBeNull();
     // These decide for themselves, because visitors may read them once the marketplace is open.
-    for (const p of ["/solutions", "/solutions/an-arm", "/solutions/an-arm/card", "/solutions/industries", "/trust"]) expect(protectedAreaOf(p)).toBeNull();
+    for (const p of ["/solutions", "/solutions/an-arm", "/solutions/an-arm/card", "/solutions/industries", "/solutions/reports", "/solutions/an-arm/report", "/trust"]) expect(protectedAreaOf(p)).toBeNull();
     expect(protectedAreaOf("/solutions/an-arm/enquire")).toBe("workspace");
-    expect(protectedAreaOf("/solutions/an-arm/report")).toBe("workspace");
-    expect(protectedAreaOf("/solutions/an-arm/reports")).toBeNull();
+    expect(protectedAreaOf("/solutions/an-arm/enquire/")).toBe("workspace");
+    expect(protectedAreaOf("/solutions/an-arm/enquired")).toBeNull();
     expect(protectedAreaOf("/ready/members")).toBe("members");
     expect(protectedAreaOf("/ready/members/cases/x")).toBe("members");
     expect(protectedAreaOf("/ready/membersx")).toBeNull();

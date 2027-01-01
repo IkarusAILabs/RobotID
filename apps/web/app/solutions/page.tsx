@@ -32,12 +32,13 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   const { form } = search;
   const ctx = await loadListings(searchHref(form, { page: form.page }), (db) =>
     db.rpc("search_solutions", { p_query: form.q, p_filters: search.filters, p_page: form.page }),
+    { search: true },
   );
   const found = ctx.kind === "ok" ? parseFound(ctx.data) : null;
   if (ctx.kind !== "ok" || !found) {
-    return <WorkspaceUnavailable kind={ctx.kind === "not_configured" ? "not_configured" : "failed"} title="Robotics solutions" />;
+    return <WorkspaceUnavailable kind={ctx.kind === "ok" ? "failed" : ctx.kind} title="Robotics solutions" />;
   }
-  const [open, reports] = await Promise.all([isOpenNow(), ctx.signedIn ? loadMyReports(ctx.supabase) : []]);
+  const [open, reports] = await Promise.all([isOpenNow(), ctx.asVisitor ? [] : loadMyReports(ctx.supabase)]);
   const searching = form.q !== "" || search.used > 0;
   const problems = found.choices.filter((c) => c.kind === "problem" && c.listings > 0);
   return (
@@ -90,6 +91,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
 
       <Results search={search} found={found} searching={searching} />
       {reports.length > 0 ? <MyReports reports={reports} /> : null}
+      {ctx.asVisitor ? (
+        <p className="mt-10">
+          Have you reported a listing? <Link href="/solutions/reports">Read our answer</Link>
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** /solutions/industries: the industries that published listings name. */
 export default async function IndustriesPage() {
-  const ctx = await loadListings("/solutions/industries", (db) => db.rpc("search_solutions", { p_query: "", p_filters: {}, p_page: 1 }));
+  const ctx = await loadListings("/solutions/industries", (db) => db.rpc("search_solutions", { p_query: "", p_filters: {}, p_page: 1 }), { search: true });
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title={TITLE} />;
   const found = parseFound(ctx.data);
   if (!found) return <WorkspaceUnavailable kind="failed" title={TITLE} />;

@@ -1035,13 +1035,59 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       await expect(anyone).toHaveURL(new RegExp(`${open.split("?")[0]}`));
       await expectNoAxeViolations(anyone);
     }
-    // Writing to the company and reporting still need an account.
-    for (const form of ["enquire", "report"]) {
-      await anyone.goto(`${listing}/${form}`);
-      await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
+    // Writing to the company still needs an account.
+    await anyone.goto(`${listing}/enquire`);
+    await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
+
+    // ---- Reporting does not: the visitor gets a number, a moderator answers, and the number opens the answer
+    await anyone.goto(listing);
+    await anyone.getByRole("link", { name: "Report this listing" }).click();
+    await expect(anyone).toHaveURL(/\/report$/);
+    await expectNoAxeViolations(anyone);
+    await anyone.getByRole("button", { name: "Send the report" }).click();
+    await expect(anyone.getByRole("alert", { name: "There is a problem" })).toContainText("Choose what is wrong");
+    await expectNoAxeViolations(anyone);
+    await anyone.getByLabel("What is wrong").selectOption("misleading");
+    const complaint = `A visitor says that the payload is wrong, ${stamp}.`;
+    await anyone.getByLabel("Describe the problem").fill(complaint);
+    await anyone.getByRole("button", { name: "Send the report" }).click();
+    const number = (await anyone.getByTestId("visitor-report-number").textContent())?.trim() ?? "";
+    expect(number).toMatch(/^[0-9A-F]{5}(-[0-9A-F]{5}){3}$/);
+    expect(anyone.url()).not.toContain(number);
+    await expectNoAxeViolations(anyone);
+    await anyone.getByRole("link", { name: "read our answer" }).click();
+    await expect(anyone).toHaveURL(/\/solutions\/reports$/);
+    await anyone.getByLabel("Number of your report").fill("00000-00000-00000-00000");
+    await anyone.getByRole("button", { name: "Read the answer" }).click();
+    await expect(anyone.getByRole("alert", { name: "There is a problem" })).toContainText("We have no report with this number");
+    await anyone.getByLabel("Number of your report").fill(number.toLowerCase());
+    await anyone.getByRole("button", { name: "Read the answer" }).click();
+    await expect(anyone.getByTestId("visitor-answer")).toContainText("Waiting for our answer");
+    await expectNoAxeViolations(anyone);
+    await moderator.goto("/studio/marketplace");
+    const visitorReport = moderator.getByTestId("reports").getByRole("listitem").filter({ hasText: complaint });
+    await expect(visitorReport).toContainText("without an account");
+    await visitorReport.getByLabel("We have acted on it").check();
+    await visitorReport.getByLabel("Answer to the person who reported").fill("We have asked the company to correct the payload.");
+    await visitorReport.getByRole("button", { name: "Save the answer" }).click();
+    await expect(moderator).toHaveURL(/done=answered$/);
+    await anyone.getByRole("button", { name: "Read the answer" }).click();
+    await expect(anyone.getByTestId("visitor-answer")).toContainText("We have asked the company to correct the payload.");
+    await expect(anyone.getByTestId("visitor-answer")).not.toContainText(complaint);
+
+    // ---- One address cannot search without end; others go on, and single listings stay open to it
+    const searchFrom = async (address: string) =>
+      (await anyone.request.get("/solutions?q=parts", { headers: { "x-forwarded-for": address } })).text();
+    const limited = "There have been many searches from your network";
+    for (let i = 0; i < 6; i += 1) {
+      const pages = await Promise.all(Array.from({ length: 10 }, () => searchFrom("203.0.113.77")));
+      expect(pages.filter((p) => p.includes(limited))).toHaveLength(0);
     }
+    expect(await searchFrom("203.0.113.77")).toContain(limited);
+    expect(await searchFrom("203.0.113.78")).not.toContain(limited);
+    expect(await (await anyone.request.get(listing, { headers: { "x-forwarded-for": "203.0.113.77" } })).text()).toContain(name);
     setOpen(false);
-    for (const closed of ["/solutions", listing, "/solutions/industries", "/trust"]) {
+    for (const closed of ["/solutions", listing, `${listing}/report`, "/solutions/reports", "/solutions/industries", "/trust"]) {
       await anyone.goto(closed);
       await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
     }
@@ -1052,6 +1098,8 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       ["/solutions/industries", "Robotics by industry"],
       ["/solutions/for-developers", "List your robotics solution"],
       ["/solutions/compare", "Compare solutions"],
+      ["/solutions/reports", "Our answer to your report"],
+      [`${listing}/report`, "Report a listing"],
       ["/trust", "What our labels mean"],
       [listing, name],
     ] as const) {

@@ -1,3 +1,5 @@
+import type { FieldErrors } from "../auth/form-state";
+
 /**
  * Reports of listings and of content inside a company, our answers, and the list of companies that an
  * admin can suspend (supabase/migrations/20270201000002_marketplace_safeguards.sql, ADR-023).
@@ -91,8 +93,31 @@ export function parseMyReports(data: unknown): Report[] | null {
   return Array.isArray(data) ? rows(data).filter((r) => typeof r.id === "string").map(report) : null;
 }
 
+/** The payload of visitor_report_answer(). Null when there is no such report. */
+export const parseVisitorAnswer = (data: unknown): Report | null => parseMyReports([data])?.[0] ?? null;
+
+/** The number of a report, as somebody types it: 20 digits and letters. The database forgives O for 0, and I and L for 1. */
+export function parseReportNumber(v: unknown): string | null {
+  const number = typeof v === "string" ? v.replace(/[^0-9a-z]/gi, "").toUpperCase() : "";
+  return /^[0-9A-FOIL]{20}$/.test(number) ? number : null;
+}
+
+export type VisitorReportState =
+  | { status: "idle" }
+  | { status: "invalid"; fieldErrors: FieldErrors }
+  | { status: "error"; message: string }
+  | { status: "sent"; number: string };
+
+export type VisitorAnswerState =
+  | { status: "idle" }
+  | { status: "invalid"; fieldErrors: FieldErrors }
+  | { status: "error"; message: string }
+  | { status: "found"; report: Report; sent: string };
+
 export interface OpenReport extends Report {
   details: string;
+  /** Sent without an account. */
+  visitor: boolean;
   /** The enquiry it is about can still be read. */
   readable: boolean;
   /** The published version it is about, while it is still published. */
@@ -105,7 +130,7 @@ export function parseReports(data: unknown): { open: OpenReport[]; closed: Repor
   return {
     open: rows(data.open)
       .filter((r) => typeof r.id === "string")
-      .map((r) => ({ ...report(r), details: str(r.details), readable: r.readable === true, versionId: str(r.version_id) || null })),
+      .map((r) => ({ ...report(r), details: str(r.details), visitor: r.visitor === true, readable: r.readable === true, versionId: str(r.version_id) || null })),
     closed: rows(data.closed).filter((r) => typeof r.id === "string").map(report),
   };
 }

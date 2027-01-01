@@ -1,6 +1,6 @@
 # ADR-029: Preparing to open to everyone
 
-**Date:** 2027-01-01 · **Status:** Proposed. Takes effect when the owner merges it. Merging it does not open the marketplace
+**Date:** 2027-01-01 · **Status:** Accepted with increment 8. Merging it did not open the marketplace
 **Related:** [ADR-018](ADR-018-marketplace-scope-and-switch.md), [ADR-023](ADR-023-marketplace-safeguards.md), [ADR-027](ADR-027-search-and-comparison.md), [ADR-028](ADR-028-enquiries.md)
 
 ## Context
@@ -12,7 +12,7 @@
 **Opening stays impossible from the site.** The function that changes the mode still refuses `on`. A later, small migration lifts that, and only when the list below is done.
 
 **When it is on**
-- Visitors without an account read published listings, the search, the comparison, industries, the page about labels, and the pictures of published listings. They can do nothing else. Writing to a company and reporting need an account.
+- Visitors without an account read published listings, the search, the comparison, industries, the page about labels, and the pictures of published listings. Writing to a company needs an account. Since [ADR-030](ADR-030-visitors-reports-and-search-limits.md), reporting does not.
 - The home page starts with the buyer's problem. The menu has solutions, industries, trust, market intelligence (today's Observatory) and a page for developers. What was in the menu before moves to the footer. **No address changes and nothing is deleted.**
 - Search engines may list published solutions and the industries that have one. Searches, comparisons and forms stay out.
 - A shared link shows a picture with the name, the company, the development stage, and the words "Stated by the company. Not tested or certified by us."
@@ -35,8 +35,7 @@ An admin sees what can be counted at `/studio/admin/marketplace`. The whole list
 | Retention periods approved | The owner |
 | Two admins, two moderators, two evidence reviewers | The owner |
 | Registration open to buyers | The owner |
-| **A way to report a listing without an account.** Today only somebody signed in can | To be built |
-| Limits on searches by visitors, and a measurement with many listings | To be built |
+| A way to report a listing without an account, limits on searches by visitors, and a measurement with many listings | Built with [ADR-030](ADR-030-visitors-reports-and-search-limits.md), not yet tried on the live site |
 | About, Methods and the notices say what the marketplace is | To be written |
 | Enough listings. Proposed: 10, from 5 companies | The owner decides the number |
 

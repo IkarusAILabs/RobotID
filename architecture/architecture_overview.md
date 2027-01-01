@@ -60,6 +60,7 @@ These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 appr
 | [ADR-027](adr/ADR-027-search-and-comparison.md) | Search starts from the problem, filters tell "no" from "not stated", and a comparison has no scores |
 | [ADR-028](adr/ADR-028-enquiries.md) | A buyer writes to one company, whose owners and admins alone read it; staff read one only when it is reported |
 | [ADR-029](adr/ADR-029-preparing-to-open.md) | What visitors, search engines, the home page and the menu get once the marketplace is open, and what has to be done before; it cannot be opened yet |
+| [ADR-030](adr/ADR-030-visitors-reports-and-search-limits.md) | Visitors report a listing without an account and read the answer with a number; how many searches one of them can run |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -69,7 +70,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 93 tables across 85 migrations; 59 pgTAP files with 2,255 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 93 tables across 86 migrations; 61 pgTAP files with 2,294 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages are kept for everybody and renewed every five minutes (the page frame asks whether the marketplace is open, ADR-029) |

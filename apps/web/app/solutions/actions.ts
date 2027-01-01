@@ -1,11 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { ActionResult } from "../../lib/auth/form-state";
+import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../lib/auth/form-state";
+import { formatWhen } from "../../lib/learning/checks";
 import { BAD_FORM, idOf, run } from "../../lib/marketplace/action";
 import { parseEnquiryForm } from "../../lib/marketplace/enquiries";
-import { parseReport } from "../../lib/marketplace/reports";
+import { allowAnswer } from "../../lib/marketplace/limits";
+import { parseReport, parseReportNumber, parseVisitorAnswer, type VisitorAnswerState, type VisitorReportState } from "../../lib/marketplace/reports";
+import { companyErrorMessage } from "../../lib/marketplace/workspace";
+import { allowReport, visitorKey } from "../../lib/report-limit";
+import { createSupabasePublicClient } from "../../lib/supabase/public";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const slugOf = (v: unknown): string | null => (typeof v === "string" && v.length <= 90 && SLUG.test(v) ? v : null);
@@ -33,6 +39,54 @@ export async function sendReport(_previous: ActionResult, formData: FormData): P
   const path = company ? `/workspace/${company}/report` : `/solutions/${slug}/report`;
   revalidatePath(path);
   redirect(`${path}?done=sent`);
+}
+
+async function visitorAddress(): Promise<string> {
+  const h = await headers();
+  return visitorKey(h.get("x-forwarded-for"), h.get("x-real-ip"));
+}
+
+/**
+ * Reports a listing without an account (ADR-030). Nothing about the person is asked for or sent on. The
+ * number goes back in the answer to the form, never in an address, where it would be logged and remembered.
+ */
+export async function sendVisitorReport(_previous: VisitorReportState, formData: FormData): Promise<VisitorReportState> {
+  const slug = slugOf(formData.get("slug"));
+  // A field people never see: anything in it means a bot.
+  if (!slug || formData.get("website")) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  const input = parseReport(formData.get("reason"), formData.get("details"));
+  if (!input.ok) return { status: "invalid", fieldErrors: { ...input.fieldErrors } };
+  if (!allowReport(`listing:${await visitorAddress()}`)) {
+    return { status: "error", message: "There have been several reports from your network just now. Wait ten minutes, then try again." };
+  }
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  try {
+    const { data, error } = await supabase.rpc("report_listing_as_visitor", { p_slug: slug, p_reason: input.reason, p_details: input.details });
+    if (error) return { status: "error", message: companyErrorMessage(error) };
+    return typeof data === "string" ? { status: "sent", number: data } : { status: "error", message: SERVICE_ERROR_MESSAGE };
+  } catch {
+    return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  }
+}
+
+/** The answer to a report that was sent without an account. Whoever has the number may read it. */
+export async function readVisitorAnswer(_previous: VisitorAnswerState, formData: FormData): Promise<VisitorAnswerState> {
+  const number = parseReportNumber(formData.get("number"));
+  if (!number) return { status: "invalid", fieldErrors: { number: "Enter the whole number: 20 digits and letters from A to F" } };
+  if (!allowAnswer(await visitorAddress())) {
+    return { status: "error", message: "There have been many tries from your network just now. Wait ten minutes, then try again." };
+  }
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  try {
+    const { data, error } = await supabase.rpc("visitor_report_answer", { p_key: number });
+    if (error) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+    const report = parseVisitorAnswer(data);
+    return report ? { status: "found", report, sent: formatWhen(report.at) } : { status: "invalid", fieldErrors: { number: "We have no report with this number. Check it" } };
+  } catch {
+    return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  }
 }
 
 /**
