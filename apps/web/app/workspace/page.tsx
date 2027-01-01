@@ -97,6 +97,12 @@ export default async function WorkspacePage() {
         </ul>
       </section>
 
+      {companies.some((c) => c.active) ? (
+        <p className="mb-10 max-w-prose">
+          <Link href="/solutions">Published solutions</Link> of all companies in this preview.
+        </p>
+      ) : null}
+
       {canCreate ? (
         <section aria-labelledby="new-title" className="max-w-prose">
           <h2 id="new-title" className="mb-2 text-2xl font-semibold">

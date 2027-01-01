@@ -49,8 +49,8 @@ function pixelWithPosition(): Buffer<ArrayBuffer> {
 }
 
 /*
- * Companies and their solutions (ADR-018, ADR-019, ADR-021): closed until an admin opens the preview; set up by invitation; what
- * members may do; another company sees nothing. The Studio spec expects the marketplace to be off,
+ * Companies and their solutions (ADR-018, ADR-019, ADR-021, ADR-022): closed until an admin opens the preview; set up by invitation; what
+ * members may do; another company sees only what is published. The Studio spec expects the marketplace to be off,
  * so this one always switches it off again.
  */
 async function setMode(admin: Page, label: RegExp, reason: string): Promise<void> {
@@ -102,7 +102,7 @@ async function expectClosed(page: Page, path: string): Promise<void> {
 test("companies: closed, then by invitation, with roles that hold and nothing shared between companies", async ({
   browser,
 }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   const stamp = Date.now().toString(36);
   const [ownerEmail, memberEmail, rivalEmail] = [uniqueEmail("owner"), uniqueEmail("member"), uniqueEmail("rival")];
   const owner = await signUp(browser, ownerEmail);
@@ -111,6 +111,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
 
   // ---- Off: the workspace does not exist, and the profile does not mention it
   await expectClosed(owner, "/workspace");
+  await expectClosed(owner, "/solutions");
   await owner.goto("/profile");
   await expect(owner.getByTestId("profile-companies")).toHaveCount(0);
 
@@ -303,6 +304,145 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await owner.getByLabel("Summary").fill("An older text.");
     await owner.getByRole("button", { name: "Save the profile" }).click();
     await expect(owner.getByRole("alert", { name: "There is a problem" })).toContainText("This was changed after you opened it");
+
+    // ---- Submitting: what is missing is said, for the company as well
+    await member.goto(`${solution}/publish`);
+    await expect(member.getByTestId("listing-state")).toContainText("Nothing is published");
+    await expect(member.getByTestId("company-gaps")).toContainText("the legal name");
+    await expect(member.getByTestId("submit-solution")).toHaveCount(0);
+    await expectNoAxeViolations(member);
+    await member.goto(path);
+    await member.getByLabel("Legal name").fill(`${name} Limited`);
+    await member.getByRole("button", { name: "Save the profile" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await member.goto(solution);
+    await member.getByLabel("Summary").fill("Sorts small parts.");
+    await member.getByLabel("Description", { exact: true }).fill("An arm with a tray.");
+    await member.getByLabel("How the solution works").fill("It picks parts up one by one.");
+    await member.getByLabel("Known limitations").fill("Dry parts only.");
+    await member.getByLabel("Picking orders", { exact: true }).check();
+    await member.getByLabel("Robot arm", { exact: true }).check();
+    await member.getByRole("button", { name: "Save the details" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await member.goto(`${solution}/capabilities`);
+    for (const answer of await member.getByLabel(/: your answer$/).all())
+      if ((await answer.inputValue()) === "") await answer.selectOption("not_disclosed");
+    await member.getByRole("button", { name: "Save the capabilities" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await expect(gaps).toContainText("Nothing required is missing");
+
+    const submit = async (page: Page) => {
+      await page.goto(`${solution}/publish`);
+      await expect(page.getByTestId("submit-copy")).toContainText("Dry parts only.");
+      await page.getByLabel(/^What we say here is true/).check();
+      await page.getByRole("button", { name: "Submit it to be checked" }).click();
+      await expect(page).toHaveURL(/done=submitted$/);
+    };
+    await member.goto(`${solution}/publish`);
+    await member.getByRole("button", { name: "Submit it to be checked" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Confirm the statement");
+    await expectNoAxeViolations(member);
+    await submit(member);
+    await expect(member.getByTestId("listing-state")).toContainText("Version 1 is waiting to be checked");
+    await expectNoAxeViolations(member);
+
+    // ---- The draft moves on; the copy does not
+    await member.goto(solution);
+    await member.getByLabel("Summary").fill("A line nobody outside may see.");
+    await member.getByRole("button", { name: "Save the details" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+
+    // ---- A moderator: refused without the right, then checks the copy
+    const moderator = await (await browser.newContext()).newPage();
+    await waitForEmailCooldown(ACCOUNTS.secondSeniorEditor);
+    await signInWithEmailCode(moderator, ACCOUNTS.secondSeniorEditor, "/studio/marketplace");
+    await verifyTotp(moderator, SEED_TOTP_SECRET);
+    await expect(moderator.getByTestId("moderation-closed")).toBeVisible();
+    await admin.goto("/studio/admin/roles");
+    await admin.getByLabel("Email address of an existing account").fill(ACCOUNTS.secondSeniorEditor);
+    await admin.getByLabel("Role", { exact: true }).selectOption("senior_editor");
+    await admin.getByLabel("Marketplace moderation").check();
+    await admin.getByRole("button", { name: "Grant role" }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Yes, change role" }).click();
+    await expect(admin).toHaveURL(/\/studio\/admin\/roles\?/);
+    await moderator.goto("/studio");
+    await moderator.getByTestId("studio-listings").getByRole("link").click();
+    await expect(moderator.getByTestId("listings-waiting")).toContainText(name);
+    await expectNoAxeViolations(moderator);
+    const openWaiting = async () => {
+      await moderator.goto("/studio/marketplace");
+      await moderator.getByTestId("listings-waiting").getByRole("listitem").filter({ hasText: name }).getByRole("link").click();
+      await expect(moderator.getByTestId("solution-view")).toBeVisible();
+    };
+    await openWaiting();
+    await expect(moderator.getByTestId("solution-view")).toContainText("Sorts small parts.");
+    await expect(moderator.getByTestId("solution-view")).not.toContainText("nobody outside");
+    await expect(moderator.getByTestId("publish-blocked")).toContainText("Check the company first");
+    await expect(moderator.getByTestId("company-check")).toContainText(`${name} Limited`);
+    await expectNoAxeViolations(moderator);
+    const shown = moderator.getByRole("img", { name: "One pixel, for the checks." });
+    await expect.poll(() => shown.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
+
+    // ---- They ask for changes; the company reads why and submits again
+    await moderator.getByRole("button", { name: "Ask for changes" }).click();
+    await expect(moderator.getByRole("alert", { name: "There is a problem" })).toContainText("Choose at least one reason");
+    await moderator.getByLabel("A buyer cannot tell what it does").check();
+    await moderator.getByLabel("Message to the company").fill("Say which parts it can pick up.");
+    await moderator.getByRole("button", { name: "Ask for changes" }).click();
+    await expect(moderator).toHaveURL(/done=changes$/);
+    await member.goto(`${solution}/publish`);
+    await expect(member.getByTestId("listing-answer")).toContainText("Say which parts it can pick up.");
+    await expectNoAxeViolations(member);
+    await member.goto(solution);
+    await member.getByLabel("Summary").fill("Sorts dry parts under 2 kg.");
+    await member.getByRole("button", { name: "Save the details" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await submit(member);
+
+    // ---- The company is found in a register, and the listing is published
+    await openWaiting();
+    await moderator.getByLabel("Register where you found it").fill("Made-up register");
+    await moderator.getByRole("button", { name: "Save the check" }).click();
+    await expect(moderator).toHaveURL(/done=company$/);
+    await expect(moderator.getByTestId("check-state")).toContainText("Made-up register");
+    await moderator.getByTestId("publish-listing").getByRole("button", { name: "Publish it", exact: true }).click();
+    await moderator.getByRole("dialog").getByRole("button", { name: "Yes, publish it" }).click();
+    await expect(moderator).toHaveURL(/done=published$/);
+    await expect(moderator.getByTestId("listings-published")).toContainText(name);
+
+    // ---- Another company reads it: whose statement it is, and what it does not say
+    await rival.goto("/solutions");
+    await expect(rival.getByTestId("preview-notice")).toBeVisible();
+    await expectNoAxeViolations(rival);
+    await rival.getByTestId("listings").getByRole("listitem").filter({ hasText: name }).getByRole("link").click();
+    await expect(rival).toHaveURL(/\/solutions\/example-robotics-/);
+    const listing = new URL(rival.url()).pathname;
+    await expect(rival.getByTestId("listing-status")).toContainText("stated by the company");
+    await expect(rival.getByTestId("listing-status")).toContainText("Made-up register");
+    await expect(rival.getByTestId("solution-view")).toContainText("Sorts dry parts under 2 kg.");
+    await expect(rival.getByTestId("listing-not-asked")).toContainText("Cybersecurity");
+    await expect(rival.getByTestId("listing-company")).not.toContainText("Limited");
+    await expectNoAxeViolations(rival);
+    expect((await store(rival, "GET", file)).ok).toBe(true);
+    await expectClosed(rival, `${solution}/publish`);
+    await expectClosed(rival, "/solutions/nothing-at-this-address");
+    const visitor = await (await browser.newContext()).newPage();
+    await visitor.goto(listing);
+    await expect(visitor).toHaveURL(/\/auth\/sign-in/);
+
+    // ---- Published, it cannot be deleted; withdrawn, its address says so and its image closes
+    await owner.goto(solution);
+    await expect(owner.getByTestId("delete-solution")).toHaveCount(0);
+    await owner.goto(`${solution}/publish`);
+    await expect(owner.getByTestId("listing-state")).toContainText("Version 2 is published");
+    await owner.getByTestId("withdraw-listing").getByRole("button", { name: "Withdraw the listing", exact: true }).click();
+    await owner.getByRole("dialog").getByRole("button", { name: "Yes, withdraw it" }).click();
+    await expect(owner).toHaveURL(/done=withdrawn$/);
+    await expectNoAxeViolations(owner);
+    await rival.goto(listing);
+    await expect(rival.getByTestId("listing-withdrawn")).toBeVisible();
+    await expectNoAxeViolations(rival);
+    expect((await store(rival, "GET", file)).ok).toBe(false);
 
     // ---- Switched off, the store closes as well
     await setMode(admin, /^Off/, "Integration test: the store closes");

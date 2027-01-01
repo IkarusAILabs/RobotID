@@ -219,7 +219,7 @@ export default async function CompanyMembersPage({
           <h2 id="delete-title" className="mb-2 text-2xl font-semibold">
             Delete the company
           </h2>
-          <p className="mb-4">This removes the profile, the solutions, all members and all invitations for good. Images of solutions stay in a private store, where nobody in the company can open them, until our staff delete them. To have them deleted at once, delete the solutions first.</p>
+          <p className="mb-4">This removes the profile, the solutions and their published pages, all members and all invitations for good. Images of solutions stay in a private store, where nobody in the company can open them, until our staff delete them. To have them deleted at once, delete the solutions first.</p>
           <ConfirmAction
             action={deleteCompany}
             title="Delete the company for good?"

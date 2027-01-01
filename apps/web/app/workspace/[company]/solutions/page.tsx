@@ -41,8 +41,8 @@ export default async function SolutionsPage({
     <WorkspaceChrome email={ctx.email} companies={ctx.workspace.companies} company={link} page="solutions">
       <h1 className="mb-2 text-3xl font-semibold">Solutions</h1>
       <p className="mb-6 max-w-prose text-ink-secondary">
-        Describe each robot, component or program your company offers. These are drafts that only members of {link.name} can
-        see. They cannot be published yet.
+        Describe each robot, component or program your company offers. Only members of {link.name} can see these
+        drafts. An admin or owner can submit one, and we publish a copy once we have checked it.
       </p>
       {done ? (
         <p role="status" className={notice} data-testid="solutions-done">
@@ -59,6 +59,13 @@ export default async function SolutionsPage({
             <p>{s.stage ? STAGE_LABELS[s.stage] : "Development stage not provided"}</p>
             <p className="text-sm text-ink-secondary">
               {s.gaps === 0 ? "Nothing required is missing" : s.gaps === 1 ? "1 thing still missing" : `${s.gaps} things still missing`}
+            </p>
+            <p className="text-sm" data-testid="listing-status">
+              {[
+                s.published ? "Published" : "Not published",
+                ...(s.submitted ? ["a version is waiting to be checked"] : []),
+                ...(s.answer ? ["we asked for changes or removed it: see “Publish”"] : []),
+              ].join(" · ")}
             </p>
           </li>
         ))}

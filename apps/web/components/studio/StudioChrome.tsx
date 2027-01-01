@@ -16,6 +16,7 @@ export type StudioPath =
   | "/studio/cases"
   | "/studio/concepts"
   | "/studio/models"
+  | "/studio/marketplace"
   | "/studio/admin/roles"
   | "/studio/admin/accounts"
   | "/studio/admin/registration"
@@ -49,6 +50,8 @@ export function StudioChrome({
     { href: "/studio/cases", label: "Case studies" },
     { href: "/studio/concepts", label: "Concepts" },
     { href: "/studio/models", label: "3D models" },
+    // Only for moderators, who reach it from the dashboard.
+    ...(current === "/studio/marketplace" ? [{ href: "/studio/marketplace" as const, label: "Listings" }] : []),
     ...(admin
       ? [
           { href: "/studio/admin/roles" as const, label: "Staff roles" },

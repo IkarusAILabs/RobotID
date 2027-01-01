@@ -121,6 +121,45 @@ export async function deleteSolution(_previous: ActionResult, formData: FormData
   done(`/workspace/${t.company}/solutions`, "deleted");
 }
 
+/** Submits what the person has just read: the database compares the hash of it. */
+export async function submitSolution(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  const hash = formData.get("hash");
+  if (!t || typeof hash !== "string") return BAD_FORM;
+  if (formData.get("confirm") !== "yes")
+    return { status: "invalid", fieldErrors: { confirm: "Confirm the statement before you submit" } };
+  const r = await run((db) =>
+    db.rpc("submit_solution", { p_solution_id: t.solution, p_content_hash: hash, p_confirmed: true }),
+  );
+  if (!r.ok) return r.result;
+  done(`${t.path}/publish`, "submitted");
+}
+
+export async function cancelSubmission(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  const version = idOf(formData, "version");
+  if (!t || !version) return BAD_FORM;
+  const r = await run(async (db) => {
+    const answer = await db.rpc("cancel_submission", { p_version_id: version });
+    if (!answer.error) await removeFiles(db, answer.data);
+    return answer;
+  });
+  if (!r.ok) return r.result;
+  done(`${t.path}/publish`, "cancelled");
+}
+
+export async function withdrawSolution(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  if (!t) return BAD_FORM;
+  const r = await run(async (db) => {
+    const answer = await db.rpc("withdraw_solution", { p_solution_id: t.solution });
+    if (!answer.error) await removeFiles(db, answer.data);
+    return answer;
+  });
+  if (!r.ok) return r.result;
+  done(`${t.path}/publish`, "withdrawn");
+}
+
 export async function addImage(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const t = target(formData);
   if (!t) return BAD_FORM;

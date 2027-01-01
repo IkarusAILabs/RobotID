@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (51 files, 1,451 assertions) |
+| `tests/*.sql` | pgTAP suites (52 files, 1,590 assertions) |
 
 ## What is implemented
 
@@ -433,7 +433,7 @@ Migration `20270130000001_companies.sql` ([ADR-019](../architecture/adr/ADR-019-
 
 ## Solutions
 
-Migration `20270131000001_solutions.sql` ([ADR-021](../architecture/adr/ADR-021-solutions-drafts-and-locked-copies.md)). Drafts only: nothing can be submitted or published yet.
+Migration `20270131000001_solutions.sql` ([ADR-021](../architecture/adr/ADR-021-solutions-drafts-and-locked-copies.md)). Drafts. What happens when one is submitted is in the next section.
 
 - **Reading:** `company_solutions(company)` lists them with the number of gaps; `solution_workspace(solution)` returns the document, the gaps and the words to choose from. `marketplace.solution_document()` is the one description of a listing. If its shape changes, raise its `format`.
 - **Writing:** `create_solution`, `update_solution` (texts, stage and terms), `update_solution_capabilities`, `update_solution_specifications`. Each replaces its whole part, needs the `revision` the form was loaded with, and any member may call it. `delete_solution` needs an admin and the exact name.
@@ -441,6 +441,18 @@ Migration `20270131000001_solutions.sql` ([ADR-021](../architecture/adr/ADR-021-
 - **Words:** `marketplace.taxonomy_terms`. Add or rename in a migration. Never change a code or remove one that is used.
 - **Images** are in the private bucket `marketplace-media`, at `<company ID>/<SHA-256>.<type>`. Members upload and read their own company's folder. `add_solution_image` accepts a path only when the file is there. `remove_solution_image` and `delete_solution` return the files that nothing uses any more, and the website deletes those.
 - **Files left behind** by a deleted company: `admin_unused_media()` lists up to a hundred that nothing has used for a day. An admin deletes them at `/studio/admin/marketplace`. `delete from storage.objects` does not delete a file.
+
+## Submitting and publishing
+
+Migration `20270201000001_submissions.sql` ([ADR-022](../architecture/adr/ADR-022-what-publishing-a-listing-means.md)).
+
+- **Give someone the right to moderate:** an admin grants the capability `marketplace_moderation` at `/studio/admin/roles`. The person works at `/studio/marketplace`, with an authenticator app, and never on a company they belong to.
+- **The company:** `submit_solution` (admin or owner; needs the `content_hash` the page was loaded with and a confirmation), `cancel_submission`, `withdraw_solution`. The state is in `solution_workspace(solution) -> 'listing'`.
+- **The moderator:** `studio_listings`, `studio_listing`, `studio_check_company`, `studio_decide_listing`, `studio_remove_listing`.
+- **Readers:** `marketplace_listings` and `marketplace_listing(address)`, for whoever `marketplace.can_browse()` admits. They read `marketplace.solution_versions` only. Never let a public function read `marketplace.solutions` for anything but the address.
+- **The copy** holds `solution_document()` and `company_document()`. A trigger refuses changes to it, also from the SQL editor. If either shape changes, raise its `format` and keep the website able to read the old one.
+- **The statement** a company confirms is in `apps/web/lib/marketplace/submission.ts`. If its wording changes, give it a new name in `submit_solution` too.
+- **Nothing is emailed.** The company finds the answer in its workspace.
 
 ## Data retention
 
@@ -541,6 +553,7 @@ Each test file is self-contained:
 | `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member; leaving a closed company; the nightly purge of expired invitations | 139 |
 | `048_rights_requests.sql` | Every kind of request; free text and address rules; no answer or erasure before the identity check; owner, answer channel and history; former staff; no words or addresses in the log | 36 |
 | `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. The integration job runs this file again and fails if a test is skipped | 96 |
+| `050_submissions.sql` | Who may submit, check, publish, remove, withdraw and read; that the copy cannot change and a draft never appears; stale pages, missing confirmation and missing information refused; the company check lapses when its details change; addresses stay and stay unique; images open and close with the listing; nothing for a moderator in their own company, or about what they submitted; our staff are not named; the switch, erasure and the log | 139 |
 
 ## Deviations and simplifications in this slice
 

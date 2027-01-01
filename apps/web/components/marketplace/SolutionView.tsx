@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { BASIS_LABELS, formatValue, STAGE_LABELS, type SolutionDocument, type Term, type TermKind } from "../../lib/marketplace/solutions";
+import type { Topic } from "../../lib/marketplace/listings";
+import { BASIS_LABELS, formatValue, STAGE_LABELS, type SolutionDocument, type TermKind } from "../../lib/marketplace/solutions";
 
 /** What a reader sees for something the company left out. It is never hidden. */
 const MISSING = "Not provided";
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mb-4">
       <dt className="font-medium">{label}</dt>
@@ -14,7 +15,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** An address the company typed. The database accepts https only. */
-function Address({ url }: { url: string }) {
+export function Address({ url }: { url: string }) {
   return url.startsWith("https://") ? (
     <a href={url} rel="nofollow noopener noreferrer" className="break-all">
       {url}
@@ -32,7 +33,7 @@ export function SolutionView({
 }: {
   document: SolutionDocument;
   /** Every capability topic, so that one without an answer is shown as missing. */
-  topics: readonly Term[];
+  topics: readonly Topic[];
   /** Links to the images, by path. */
   links: ReadonlyMap<string, string>;
 }) {

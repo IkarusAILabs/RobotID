@@ -12,7 +12,7 @@ Assessments that weigh legal risk, name clearance or supplier contracts belong i
 | `supabase` | Postgres and sign-in. Tables sit in private schemas; browsers reach them only through views and functions |
 | `packages`, `tools` | Shared interface, schemas, scoring, and checks that run on every pull request |
 
-Database: 78 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (10). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
+Database: 80 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (12). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
 
 ## Sign-up and the age screen
 

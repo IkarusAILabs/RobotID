@@ -15,7 +15,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ compan
   return (
     <SolutionFrame ctx={ctx} page="preview" title="Read it through">
       <p className="mb-6 max-w-prose">
-        This is everything you have entered, with what is missing marked as missing. Published pages may look different.
+        This is everything you have entered, with what is missing marked as missing.
       </p>
       <SolutionView document={s.document} topics={s.options.filter((o) => o.kind === "capability")} links={links} />
     </SolutionFrame>

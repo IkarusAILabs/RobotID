@@ -3,6 +3,7 @@
  * returns, and checks form input early so that mistakes are explained beside the field.
  */
 import { CAPABILITY_ANSWER_VALUES, SOLUTION_STAGE_VALUES, type CapabilityAnswer, type SolutionStage } from "@platform/content-schema";
+import { parseListingState, type ListingState } from "./submission";
 import { WEBSITE } from "./workspace";
 
 export const STAGE_LABELS: Record<SolutionStage, string> = {
@@ -113,7 +114,9 @@ export interface SolutionWorkspace {
   companyId: string;
   revision: number;
   canDelete: boolean;
+  canSubmit: boolean;
   gaps: string[];
+  listing: ListingState;
   options: Term[];
   document: SolutionDocument;
 }
@@ -123,12 +126,16 @@ export interface SolutionRow {
   name: string;
   stage: SolutionStage | null;
   gaps: number;
+  submitted: boolean;
+  published: boolean;
+  /** We asked for changes or removed the listing, and no later version has been accepted. */
+  answer: boolean;
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isRecord) : []);
-const stageOf = (v: unknown): SolutionStage | null => SOLUTION_STAGE_VALUES.find((s) => s === v) ?? null;
+export const stageOf = (v: unknown): SolutionStage | null => SOLUTION_STAGE_VALUES.find((s) => s === v) ?? null;
 const answerOf = (v: unknown): CapabilityAnswer | undefined => CAPABILITY_ANSWER_VALUES.find((a) => a === v);
 const KINDS: readonly TermKind[] = ["industry", "problem", "robot_type", "capability", "measure"];
 const kindOf = (v: unknown): TermKind | undefined => KINDS.find((k) => k === v);
@@ -138,7 +145,15 @@ export function parseSolutionList(data: unknown): SolutionRow[] | null {
   if (!Array.isArray(data)) return null;
   return rows(data)
     .filter((s) => typeof s.id === "string" && typeof s.name === "string")
-    .map((s) => ({ id: str(s.id), name: str(s.name), stage: stageOf(s.stage), gaps: typeof s.gaps === "number" ? s.gaps : 0 }));
+    .map((s) => ({
+      id: str(s.id),
+      name: str(s.name),
+      stage: stageOf(s.stage),
+      gaps: typeof s.gaps === "number" ? s.gaps : 0,
+      submitted: s.submitted === true,
+      published: s.published === true,
+      answer: s.answer === true,
+    }));
 }
 
 /** marketplace.solution_document(), format 1. A later format is not guessed at. */
@@ -168,12 +183,15 @@ export function parseSolutionDocument(data: unknown): SolutionDocument | null {
 export function parseSolutionWorkspace(data: unknown): SolutionWorkspace | null {
   if (!isRecord(data) || typeof data.id !== "string" || typeof data.company_id !== "string") return null;
   const document = parseSolutionDocument(data.document);
-  if (!document || typeof data.revision !== "number") return null;
+  const listing = parseListingState(data.listing);
+  if (!document || !listing || typeof data.revision !== "number") return null;
   return {
     id: data.id,
     companyId: data.company_id,
     revision: data.revision,
     canDelete: data.can_delete === true,
+    canSubmit: data.can_submit === true,
+    listing,
     gaps: Array.isArray(data.gaps) ? data.gaps.filter((g): g is string => typeof g === "string") : [],
     options: rows(data.options).flatMap((t) => {
       const kind = kindOf(t.kind);
