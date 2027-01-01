@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (49 files, 1,363 assertions) |
+| `tests/*.sql` | pgTAP suites (50 files, 1,408 assertions) |
 
 ## What is implemented
 
@@ -56,7 +56,7 @@ Seven are additions beyond the Stage 1 table count (§7.16): `editorial.member_d
 | `account.complete_sign_up` | Trigger `tg_auth_users__create_account` | Every auth user needs a passed, unclaimed age screen under 30 minutes old. Email sign-ups also need `consents.terms_and_privacy = true` (slice 2) |
 | `account.delete_my_account` | authenticated | Sets `pending_deletion` with a 14-day grace window. The window comes from a policy parameter and is capped below 28 days. Logs an erasure request with `due_by` |
 | `account.cancel_pending_deletion` | authenticated | Restores `active` and clears both deletion columns |
-| `ops.purge_pending_deletions` | `ops_job` | Erases only accounts whose window has ended, and logs the run in `ops.job_runs` |
+| `ops.purge_pending_deletions` | `ops_job` | Erases only accounts whose window has ended, each on its own, and logs the run and any failures in `ops.job_runs` |
 | `ops.remove_underage_account` | senior_editor+ | Erases immediately, with no grace window. Logs `ops.underage_account_removals` with no user identifier, plus a child-use signal |
 | `account.submit_dp_complaint` | anon, authenticated | `acknowledge_by` = receipt + 30 days; `due_by` = receipt + 1 month |
 | `editorial.publish_entity` | editor+ (internal checks) | See the publish checks below |
@@ -145,7 +145,7 @@ Any other key or a non-boolean value refuses the sign-up (`consents_invalid`).
 
 - `public.report_error(p_body, p_slug, p_page_path)` is open to anyone (anon or signed in) and is the only way to write `editorial.error_reports` (28 tables in total). It asks for nothing about the reporter: a signed-in report keeps the account link (nulled on erasure by `on delete set null`), an anonymous one keeps none. A slug must name a live published profile; a report about the site has no target (a deliberate deviation from the design's NOT NULL target) and an optional page path.
 - Limits: 10 reports per account per day and 60 anonymous reports per hour across the site; the web server also allows 5 per visitor per 10 minutes (memory only, nothing stored).
-- Only editors can read reports (`studio_error_reports`), and they change only through `studio_set_error_report_status` (Done or No change needed need a note). Retention (24 months after closure, #DL118) is not automated yet.
+- Only editors can read reports (`studio_error_reports`), and they change only through `studio_set_error_report_status` (Done or No change needed need a note). The clean-up removes closed ones after their period, once it is switched on (Data retention, below).
 - `editorial.change_events` gets the status, target and staff member only (`editorial.record_error_report_change`, migration `20270127000001`). Rows written before it are redacted by `20270128000001` (`editorial.redact_error_report_log`, granted to nobody): the only change ever made to this log, and it is logged there. `util.record_change_event` copies whole rows, so never attach it to a table with readers' data.
 
 ## Practice quizzes and server-side scoring (Phase 4, increment 1; ADR-010)
@@ -336,12 +336,12 @@ Migration `20261221000001_deletion_jobs.sql`:
 - `ops.auth_user_deletions`: the Auth user ids still to remove. `account.erase_account()` enqueues every erasure, so the self-service purge, underage removal and erasure on request all pass through it. No grants, RLS forced, no policy: only the definer functions touch it.
 - `ops.delete_auth_user(uuid)`: deletes the `auth.users` row (GoTrue's identities, sessions, refresh tokens and MFA factors cascade) and the queue row. On failure it records only the SQLSTATE and leaves the row queued.
 - `ops.purge_auth_users()`: the daily drain. Gives up on a row after five attempts, logs to `ops.job_runs` (`rows_affected`, and a note when anything is stuck), and keeps no identifier once a row succeeds.
-- `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC), `purge-auth-users` (03:47 UTC) and, since the companies migration, `purge-expired-invites` (04:17 UTC). Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
+- `ops.schedule_maintenance()`: idempotent. Creates `purge-pending-deletions` (03:17 UTC), `purge-auth-users` (03:47 UTC), `purge-expired` (04:17 UTC) and `purge-expired-invites` (04:47 UTC). Each migration that changes it has to keep the other jobs; `tests/020` checks them by name. Re-run it after a restore or on a new project: `select ops.schedule_maintenance();`
 - The migration fails if the deploy role cannot delete from `auth.users`, rather than deploying a purge that would keep every deleted reader's email address.
 - **pg_cron.** The migration enables `pg_cron` where the deploy role may, and creates the schedules only when it is installed **and** preloaded (`shared_preload_libraries`). Otherwise it logs a notice and schedules nothing: enable pg_cron, then run `select ops.schedule_maintenance();`. Re-run that after a restore or on a new project.
 - Immediate paths skip the queue: `account.erase_on_request` and `ops.remove_underage_account` delete the Auth row in the same transaction.
 - Why not the `delete-auth-user` Edge Function: [ADR-016](../architecture/adr/ADR-016-auth-user-deletion-in-the-database.md). It needs no `service_role` key in any runtime, and pgTAP covers it.
-- Tests: `tests/020_deletion_jobs.sql` (25 assertions).
+- Tests: `tests/020_deletion_jobs.sql` (26 assertions).
 
 ## Core badges and the Academy framework (Phase 4 increment 5; ACA-06, ACA-12)
 
@@ -404,7 +404,7 @@ Migration `20270126000001_registration_mode.sql`. A trigger on `auth.users` chec
 
 - Signing in to an existing account is never affected.
 - Admins at `aal2` use `admin_registration`, `admin_set_registration_mode` (needs a reason), `admin_invite_reader` and `admin_withdraw_invite`, at `/studio/admin/registration`. Every change to a policy parameter is now in `editorial.change_events`. Invitations are logged without the address.
-- An invitation is deleted when it is used or withdrawn. Nothing deletes expired ones yet.
+- An invitation is deleted when it is used or withdrawn. The clean-up below removes expired ones, once it is switched on.
 - `seed.sql` sets `public` for development and CI. **On a new hosted project, invite the first admin's address in the SQL editor** before they sign up: `insert into account.registration_invites (email) values ('…');`
 
 ## Marketplace switch and log
@@ -440,6 +440,15 @@ Migration `20270131000001_solutions.sql` ([ADR-021](../architecture/adr/ADR-021-
 - **Words:** `marketplace.taxonomy_terms`. Add or rename in a migration. Never change a code or remove one that is used.
 - **Images** are in the private bucket `marketplace-media`, at `<company ID>/<SHA-256>.<type>`. Members upload and read their own company's folder. `add_solution_image` accepts a path only when the file is there. `remove_solution_image` and `delete_solution` return the files that nothing uses any more, and the website deletes those.
 - **Files left behind** by a deleted company: `admin_unused_media()` lists up to a hundred that nothing has used for a day. An admin deletes them at `/studio/admin/marketplace`. `delete from storage.objects` does not delete a file.
+
+## Data retention
+
+Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
+
+- `retention` in `editorial.policy_parameters` holds the periods, who approved them and the switch. A CHECK refuses "on" without an approver and a date. Admins at `aal2` change it at `/studio/admin/retention`; new periods withdraw the approval and switch it off.
+- `ops.expired_ids(kind)` is the one definition of "past its period". `ops.purge_expired()` removes what it returns, at most 1,000 of a kind per run, and returns 0 while off.
+- `ops.maintenance_problems()` counts late deletions and jobs; `public.maintenance_state()` tells anyone "ok" or "attention" and no more.
+- A project without pg_cron reports "attention", because nothing is being erased.
 
 ## Limits on repeated attempts (SEC-11)
 
@@ -520,13 +529,14 @@ Each test file is self-contained:
 | `017_data_rights.sql` | The export contains only the caller's own data and no answer keys; it is logged and rate-limited; complaint limits | 14 |
 | `018_assessed_checks.sql` | Held-out banks and attempt limits; a first pass is provisional with a re-check; only confirmed evidence supports a level; ranks in order and never lowered; privacy and no client writes | 32 |
 | `019_rights_queue.sql` | Admin-only rights queue at aal2; deadlines and overdue flags; forward-only status; extensions; erasure on request; the audit log carries no free text | 23 |
-| `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent | 25 |
+| `020_deletion_jobs.sql` | The purge queues the Auth user; the drain removes it and keeps no identifier; underage removal and erasure on request delete it at once; anon and readers cannot run the jobs; scheduling is idempotent, and the nightly jobs are checked by name | 26 |
 | `021_badges.sql` | The catalogue is public; badges need confirmed levels; each award records its evidence; lenses unlock with core badges; awards are private, immutable and never revoked; clients cannot write them | 32 |
 | `023_reverification_schedule.sql` | Re-verification: intervals by property and fallback; dates set on approval; dates in snapshots and the public view; queue for editors only, overdue listed; re-verify only after reopening, not by the writer, needs a note, not for retired claims; the claim stays published | 22 |
 | `022_display_preferences.sql` | Display preferences: defaults; anon refused; own row only, other readers unchanged; `text_size` limited to three values; nulls refused; `my_settings` reflects the change; content notes on by default, folded by choice, kept when left out | 13 |
 | `045_registration_mode.sql` | Disabled, restricted and public; uninvited, anonymous and expired sign-ups refused; existing accounts unaffected; admin at `aal2` only; no address in the log | 32 |
 | `046_personal_data_boundaries.sql` | Error reports are logged without text, page, note or reporter, and erasure logs nothing; which tables may copy whole rows into the log; no anonymous access, no direct writes, and exactly what admins can reach, for every `account`, `learning` and `marketplace` table; redacting old entries keeps the event, touches nothing else and locks the log again | 33 |
 | `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 37 |
+| `047_retention.sql` | The clean-up is off, and the table refuses to switch it on without an approval; what each kind removes and keeps; admins at `aal2` only; one failed erasure stops nobody else and is recorded; the watch counts late deletions and names nobody | 44 |
 | `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member; leaving a closed company; the nightly purge of expired invitations | 139 |
 | `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log | 96 |
 
@@ -590,6 +600,6 @@ The workflow needs two secrets in the GitHub `staging` environment, set by the p
 
 1. Note the time, then in the Supabase dashboard restore production with point-in-time recovery into a **new** project (never over production).
 2. Point a local build at it (`NEXT_PUBLIC_SUPABASE_URL` and the publishable key of the restored project) and check: published profiles load, a test account can sign in, `/journey` shows that account's record.
-3. Run `select ops.schedule_maintenance();` and confirm `cron.job` lists all three jobs.
+3. Run `select ops.schedule_maintenance();` and confirm `cron.job` lists all four jobs.
 4. Record the date, the restore point, the time it took and any problem in the operations log, then delete the restored project. Restored projects hold real personal data: never share their keys, and delete them the same day.
 

@@ -89,6 +89,9 @@ isOneToOne: false
 "add_solution_image":
 { Args: { "p_alt_text": string,"p_path": string,"p_rights_confirmed": boolean,"p_solution_id": string }; Returns: string
                            },
+"admin_approve_retention":
+{ Args: { "p_approver": string,"p_reason": string }; Returns: undefined
+                           },
 "admin_company_invites":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -113,11 +116,20 @@ isOneToOne: false
 "admin_registration":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_retention":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_set_marketplace_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string
                            },
 "admin_set_registration_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string
+                           },
+"admin_set_retention_enabled":
+{ Args: { "p_enabled": boolean,"p_reason": string }; Returns: undefined
+                           },
+"admin_set_retention_periods":
+{ Args: { "p_periods": Json,"p_reason": string }; Returns: undefined
                            },
 "admin_unused_media":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
@@ -187,6 +199,9 @@ isOneToOne: false
                            },
 "invite_company_member":
 { Args: { "p_company_id": string,"p_email": string,"p_role": string }; Returns: string
+                           },
+"maintenance_state":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "member_document":
 { Args: { "p_slug": string }; Returns: Json

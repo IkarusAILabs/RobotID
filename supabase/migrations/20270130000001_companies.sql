@@ -907,7 +907,8 @@ begin
 end;
 $$;
 
--- As in 20261221000001_deletion_jobs.sql, with a third job.
+-- As in 20270128000002_retention.sql, with a fourth job. This replaces the whole function, so it has to
+-- name every job.
 create or replace function ops.schedule_maintenance()
 returns integer
 language plpgsql
@@ -930,14 +931,15 @@ begin
 
   -- Replacing rather than adding: re-running must not duplicate the jobs.
   perform cron.unschedule(j.jobid) from cron.job j
-   where j.jobname in ('purge-pending-deletions', 'purge-auth-users', 'purge-expired-invites');
+   where j.jobname in ('purge-pending-deletions', 'purge-auth-users', 'purge-expired', 'purge-expired-invites');
 
-  -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows. 04:17 UTC: expired
-  -- company invitations.
+  -- 03:17 UTC: accounts whose grace window ended. 03:47 UTC: their Auth rows. 04:17 UTC: data past its
+  -- period, when that clean-up is on. 04:47 UTC: expired company invitations.
   perform cron.schedule('purge-pending-deletions', '17 3 * * *', 'select ops.purge_pending_deletions()');
   perform cron.schedule('purge-auth-users', '47 3 * * *', 'select ops.purge_auth_users()');
-  perform cron.schedule('purge-expired-invites', '17 4 * * *', 'select marketplace.purge_expired_invites()');
-  return 3;
+  perform cron.schedule('purge-expired', '17 4 * * *', 'select ops.purge_expired()');
+  perform cron.schedule('purge-expired-invites', '47 4 * * *', 'select marketplace.purge_expired_invites()');
+  return 4;
 end;
 $$;
 select ops.schedule_maintenance();
