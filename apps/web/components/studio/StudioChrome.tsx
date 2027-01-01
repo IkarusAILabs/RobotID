@@ -19,6 +19,7 @@ export type StudioPath =
   | "/studio/admin/roles"
   | "/studio/admin/accounts"
   | "/studio/admin/registration"
+  | "/studio/admin/marketplace"
   | "/studio/admin/retention"
   | "/studio/guide";
 
@@ -53,6 +54,7 @@ export function StudioChrome({
           { href: "/studio/admin/roles" as const, label: "Staff roles" },
           { href: "/studio/admin/accounts" as const, label: "Accounts and data rights" },
           { href: "/studio/admin/registration" as const, label: "Registration" },
+          { href: "/studio/admin/marketplace" as const, label: "Marketplace" },
           { href: "/studio/admin/retention" as const, label: "Data retention" },
         ]
       : []),

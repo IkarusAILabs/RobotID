@@ -50,7 +50,7 @@ The D&N extension acceptance criteria in dreams_and_nightmares_extension_spec.md
 
 These are not repeated in each row. A story that breaks one fails review regardless of its own AC.
 
-1. Adults only; no user-to-user features, public profiles, leaderboards or AI chat (#DL08–#DL12).
+1. Adults only; no user-to-user features, public profiles, leaderboards or AI chat (#DL08–#DL12). The only exceptions are company listings and enquiries, behind a switch that is off ([ADR-018](adr/ADR-018-marketplace-scope-and-switch.md)).
 2. Nothing publishes without a human approval event; second approver for defence, security, medical, Nightmares, every concept and every Dragonfly stage (B§11.2 rule 6; #DL27).
 3. No numerical threat, danger or ranking field anywhere in UI or schema (B§7; DoD-PRF).
 4. Real military and security systems: text, diagrams and 2D only (`sensitive_system_no_3d`) (B§12–13; #DL28, #DL40).
@@ -846,7 +846,7 @@ Epic-level only; story-level status is in the prose above (§11.0 is not updated
 | Assessed checks | Recognise, Apply and Decide banks live for all five competencies (Decide since 2026-12-29) |
 | Scored case studies | 1 live |
 | Real-robot 3D models | 0 published; prepared models are waiting for licence review |
-| Database | 68 tables, 73 migrations, 48 pgTAP files (1,176 assertions); staging project only, no production project |
+| Database | 69 tables, 75 migrations, 49 pgTAP files (1,215 assertions); staging project only, no production project |
 
 **What holds the release back** is mostly review and outside decisions rather than code: counsel, the naming check, the accessibility audit, and editors' review time.
 

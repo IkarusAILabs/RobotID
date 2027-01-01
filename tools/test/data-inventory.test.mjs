@@ -15,7 +15,7 @@ const sql = readdirSync(MIGRATIONS)
 function personalTables() {
   const found = new Set();
   for (const [, name, columns] of sql.matchAll(/^create table (?:if not exists )?([a-z_]+\.[a-z0-9_]+) \(([\s\S]*?)^\);/gm)) {
-    if (/^(account|learning)\./.test(name) || /^\s*(user_id|reporter_user_id|email|contact_email)\s/m.test(columns)) {
+    if (/^(account|learning|marketplace)\./.test(name) || /^\s*(user_id|reporter_user_id|email|contact_email)\s/m.test(columns)) {
       found.add(name);
     }
   }

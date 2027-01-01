@@ -27,7 +27,7 @@ RobotID is a **content-heavy, mostly-static evidence site with a small, private,
 7. **3D is an optional enhancement over first-class 2D.** The stack is R3F v9 on WebGL with Meshopt/KTX2 GLBs and self-hosted decoders, with render-on-demand. A licence-register gate and content-policy gate sit in the asset pipeline. Real military and security systems cannot carry a 3D asset (`sensitive_system_no_3d`, enforced in the database). Fictional concepts carry non-removable fiction labels in the page, the canvas and burned-in share images (#DL40, #DL76, #DL78, #DL90).
 8. **No user-to-user surface exists in the data model.** There is no table whose rows one learner can read for another learner, no public profile, no leaderboard and no AI chat (#DL09, #DL10, #DL12). RLS tests assert this.
 
-Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, #DL91–#DL161). Section 23 lists the decisions requiring approval.
+These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 approved 2026-12-10, #DL91–#DL161). Section 23 lists the decisions requiring approval.
 
 | ADR | Title |
 |---|---|
@@ -48,6 +48,9 @@ Sixteen ADRs record the key choices. All are **Accepted** (approved 2026-12-10, 
 | [ADR-015](adr/ADR-015-age-screen-and-session-model.md) | 18+ age screen, sign-in method and anonymous-session model |
 | [ADR-016](adr/ADR-016-auth-user-deletion-in-the-database.md) | Auth-user deletion in a database job, not an Edge Function |
 | [ADR-017](adr/ADR-017-self-hosted-node-on-hostinger.md) | Self-hosted Node.js entry on Hostinger; manual deploys, no previews or CDN yet |
+| [ADR-018](adr/ADR-018-marketplace-scope-and-switch.md) | Marketplace limited to listings and enquiries, behind a switch that is off; replaces ADR-011 in part |
+| [ADR-019](adr/ADR-019-marketplace-schema-and-company-roles.md) | Separate `marketplace` schema; roles held per company |
+| [ADR-020](adr/ADR-020-supplier-assurance-model.md) | How supplier statements and evidence are described (not built yet) |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -57,7 +60,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 68 tables across 73 migrations; 48 pgTAP files with 1,176 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 69 tables across 75 migrations; 49 pgTAP files with 1,215 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |

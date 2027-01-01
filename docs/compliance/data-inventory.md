@@ -60,6 +60,7 @@ Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] whi
 |---|---|---|---|---|
 | Roles, and who gave or removed them | `editorial.staff_roles` | Access control | The person; admins | As a record; the account cannot be erased while it exists |
 | Who wrote, reviewed, published or changed something | `created_by`, `updated_by`, `reviewer_id` and similar columns; `editorial.reviews`, `editorial.publication_events`, `editorial.source_read_confirmations`, `staging.agents` | Accountability for what is published | Editors | With the published record |
+| Marketplace actions: account ID of whoever acted and whoever it was about, with a fixed code | `marketplace.audit_events` | Showing who did what in the marketplace. Holds no name, address or text | Marketplace moderators and evidence reviewers | As a record. The account ID is removed when the account is erased |
 | Admin who removed an under-18 account | `ops.underage_account_removals` | Showing how it was handled. It never names the reader | Nobody through the site | No end date |
 | Who reviewed a child-use signal | `ops.child_use_signals` | Following up counts, which name no reader | Nobody through the site | No end date |
 

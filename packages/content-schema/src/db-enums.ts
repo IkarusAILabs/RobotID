@@ -293,7 +293,7 @@ export const StaffRoleSchema = z.enum(STAFF_ROLE_VALUES);
 export type StaffRole = (typeof STAFF_ROLE_VALUES)[number];
 
 /** Postgres enum `staff_capability`. */
-export const STAFF_CAPABILITY_VALUES = ["policy_review", "asset_review", "creation_approval", "learning_design", "artefact_review"] as const;
+export const STAFF_CAPABILITY_VALUES = ["policy_review", "asset_review", "creation_approval", "learning_design", "artefact_review", "marketplace_moderation", "evidence_review"] as const;
 export const StaffCapabilitySchema = z.enum(STAFF_CAPABILITY_VALUES);
 export type StaffCapability = (typeof STAFF_CAPABILITY_VALUES)[number];
 

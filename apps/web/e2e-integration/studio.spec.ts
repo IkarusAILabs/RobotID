@@ -198,6 +198,16 @@ test("(f) admin at aal2 sees the staff directory and the grant form; confirm dia
   await page.getByRole("dialog", { name: "Confirm role change" }).getByRole("button", { name: "Yes, change role" }).click();
   await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("No account uses that email address");
 
+  // The marketplace switch (ADR-018): off until an admin changes it, with a reason.
+  await page.goto("/studio/admin/marketplace");
+  await expect(page.getByTestId("marketplace-current")).toHaveText("Off: nobody can use it");
+  await expectNoAxeViolations(page);
+  await page.getByRole("radio", { name: /^Preview/ }).check();
+  await page.getByRole("button", { name: "Change the setting" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Yes, change it" }).click();
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("Give a reason of 10 to 500 characters");
+  await expect(page.getByRole("radio", { name: /^On/ })).toHaveCount(0);
+
   // The admin's own row has no revoke button.
   const ownRow = table.getByRole("row").filter({ hasText: ACCOUNTS.admin });
   await expect(ownRow.getByRole("button", { name: "Revoke" })).toHaveCount(0);

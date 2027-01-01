@@ -153,14 +153,14 @@ select is(
   'only editorial tables copy whole rows into the permanent log');
 
 -- ---------------------------------------------------------------------------
--- 23-29: who can reach readers' tables (every table in account and learning)
+-- 23-29: who can reach readers' tables (every table in account, learning and marketplace)
 -- ---------------------------------------------------------------------------
 create temp view personal_tables as
   select c.oid, n.nspname || '.' || c.relname as name
     from pg_catalog.pg_class c
     join pg_catalog.pg_namespace n on n.oid = c.relnamespace
    where c.relkind in ('r', 'p')
-     and (n.nspname in ('account', 'learning')
+     and (n.nspname in ('account', 'learning', 'marketplace')
           or n.nspname || '.' || c.relname in ('editorial.error_reports', 'editorial.change_events',
                                                'ops.auth_user_deletions'));
 
@@ -198,7 +198,7 @@ select is((select array_agg(c.conrelid::regclass::text order by c.conrelid::regc
              join pg_catalog.pg_namespace n on n.oid = c.connamespace
              join pg_catalog.pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
             where c.contype = 'f' and c.confrelid = 'account.users'::regclass
-              and n.nspname in ('account', 'learning') and a.attname = 'user_id' and c.confdeltype <> 'c'),
+              and n.nspname in ('account', 'learning', 'marketplace') and a.attname = 'user_id' and c.confdeltype <> 'c'),
   array['account.age_screen_records', 'account.data_subject_requests'],
   'deleting an account deletes the rest; these two are unlinked (erase_account removes the age-screen record)');
 
