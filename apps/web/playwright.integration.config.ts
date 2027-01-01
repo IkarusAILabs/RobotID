@@ -29,6 +29,8 @@ export default defineConfig({
   outputDir: "test-results/integration",
   use: {
     baseURL,
+    // A control that is not there fails then, and not when the whole test runs out of time.
+    actionTimeout: 30_000,
     trace: "retain-on-failure",
   },
   projects: [{ name: "integration-chromium", use: { ...devices["Desktop Chrome"] } }],

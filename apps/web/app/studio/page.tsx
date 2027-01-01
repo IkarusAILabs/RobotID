@@ -129,6 +129,17 @@ export default async function StudioPage() {
             </p>
           </section>
         ) : null}
+        {ctx.grants.some((g) => g.capabilities.includes("evidence_review")) ? (
+          <section aria-labelledby="evidence-queue-title" className={`${card} md:col-span-2`} data-testid="studio-evidence">
+            <h2 id="evidence-queue-title" className="text-xl font-semibold mb-2">
+              Supplier evidence
+            </h2>
+            <p>
+              Documents that companies give for what they state about standards and cybersecurity:{" "}
+              <Link href="/studio/marketplace/evidence">open evidence</Link>.
+            </p>
+          </section>
+        ) : null}
         <section aria-labelledby="reverify-title" className={`${card} md:col-span-2`} data-testid="studio-reverify">
           <h2 id="reverify-title" className="text-xl font-semibold mb-2">
             Due re-verifications

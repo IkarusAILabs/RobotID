@@ -2,6 +2,7 @@
  * Submitting, checking and publishing a listing (supabase/migrations/20270201000001_submissions.sql,
  * ADR-022): what the company and the moderators choose from and type. The database decides.
  */
+import { parseClaims, type Claim } from "./assurance";
 import { parseObjection, type Objection } from "./objections";
 
 /** Why a moderator asks for changes or removes a listing. The codes are those of the database. */
@@ -41,11 +42,13 @@ export interface CompanyDocument {
   websiteUrl: string;
   countryCode: string;
   town: string;
+  /** About standards for an organisation. Null in a copy from before we asked. */
+  claims: Claim[] | null;
 }
 
-/** marketplace.company_document(), format 1. A later format is not guessed at. */
+/** marketplace.company_document(), formats 1 and 2. A later format is not guessed at. */
 export function parseCompanyDocument(data: unknown): CompanyDocument | null {
-  if (!isRecord(data) || data.format !== 1 || typeof data.name !== "string") return null;
+  if (!isRecord(data) || (data.format !== 1 && data.format !== 2) || typeof data.name !== "string") return null;
   return {
     name: data.name,
     summary: str(data.summary),
@@ -53,6 +56,7 @@ export function parseCompanyDocument(data: unknown): CompanyDocument | null {
     websiteUrl: str(data.website_url),
     countryCode: str(data.country_code),
     town: str(data.town),
+    claims: data.format === 2 ? parseClaims(data.claims) : null,
   };
 }
 

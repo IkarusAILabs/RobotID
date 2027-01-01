@@ -169,6 +169,12 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return "We restored the company";
     case "objection_raised":
       return `${who} objected to a decision of ours`;
+    case "evidence_added":
+      return `${who} added a document as evidence`;
+    case "evidence_withdrawn":
+      return `${who} withdrew a document`;
+    case "evidence_reviewed":
+      return "We reviewed a document";
     case "objection_answered":
       return "We answered an objection";
     case "member_invited":
@@ -333,16 +339,18 @@ export function companyErrorMessage(error: unknown): string {
     ["confirmation_required", "Confirm the statement first."],
     ["already_submitted", "A version is waiting to be checked already. Reload the page."],
     ["nothing_changed", "This is what is published already."],
+    ["incomplete_document", "Enter the title of the document, who issued it and what it covers."],
     ["incomplete", "Something required is missing. Reload the page to see what."],
     ["submission_not_found", "Someone has dealt with it in the meantime. Reload the page."],
     ["not_published", "There is no listing to withdraw. Reload the page."],
     ["still_published", "Withdraw the listing before you delete the solution."],
     ["company_not_checked", "Check the company before you publish its listing."],
+    // The first match counts, so a code comes before a shorter one that it starts with.
+    ["company_changed_status", "Somebody has changed this in the meantime. Reload the page."],
     ["company_changed", "The company has changed its name or country since it submitted this. Ask it to submit again."],
     ["reasons_required", "Choose at least one reason."],
     ["note_required", "Tell the company what is wrong, in 10 to 1,000 characters."],
     ["team_only", "This preview is for our own team: only the address of someone with a staff role can be invited."],
-    ["company_changed_status", "Somebody has changed this in the meantime. Reload the page."],
     ["listing_not_found", "It is no longer there, so there is nothing to report."],
     ["already_reported", "You have reported this already. Our answer will appear under your reports."],
     ["rate_limited", "You have sent ten reports today. Please try again tomorrow."],
@@ -356,6 +364,28 @@ export function companyErrorMessage(error: unknown): string {
     ["own_decision", "You made this decision, submitted the listing or wrote the objection, so somebody else has to answer."],
     ["objection_answer_required", "Answer the company, in 10 to 1,000 characters."],
     ["objection_not_found", "Someone has answered it in the meantime. Reload the page."],
+    ["invalid_framework", "Choose a standard or law from the list, or name one."],
+    ["framework_listed", "We list this one, so choose it from the list. If you do not see it there, it is about an organisation and not a product, or the reverse."],
+    ["framework_scope", "This one is about the other kind: an organisation is not a product. Choose another."],
+    ["claim_exists", "There is a statement about this already. Change that one."],
+    ["too_many_claims", "There can be thirty statements. Remove one first."],
+    ["claim_not_found", "That statement is gone, or has no documents because it states nothing. Reload the page."],
+    ["reason_required", "Say why it matters here, or why it does not apply."],
+    ["detail_required", "Say how it is done, what is missing, or why it does not apply."],
+    ["invalid_size", "The file is empty or over 8 MB."],
+    ["invalid_dates", "Check the dates: the day it was issued, and a later one if it expires."],
+    ["rights_required", "Confirm that you may give us the document."],
+    ["file_not_stored", "The file could not be stored. Reload the page and try again."],
+    ["document_exists", "You have added this file already."],
+    ["too_many_documents_for_claim", "A statement can have five documents."],
+    ["too_many_documents", "A company can have a hundred documents. Withdraw one first."],
+    ["document_not_found", "That document is gone. Reload the page."],
+    ["document_expired", "The document has expired, so it cannot be verified."],
+    ["evidence_not_found", "It is no longer waiting or published, or the document has been withdrawn. Go back to the list."],
+    ["product_version_missing", "The listing does not say which version of the product this is about, so it cannot be verified."],
+    ["not_independent", "A document of this kind is not an independent assessment. Choose another answer."],
+    ["checks_required", "Confirm each thing you checked."],
+    ["second_reviewer", "You have given the first of two opinions. Another reviewer has to agree."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

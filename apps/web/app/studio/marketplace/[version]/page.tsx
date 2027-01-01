@@ -28,6 +28,7 @@ const PARTS: Record<string, string> = {
   capabilities: "Capabilities",
   specifications: "Specifications",
   images: "Images",
+  claims: "Standards and cybersecurity",
   company: "The company",
 };
 
@@ -142,15 +143,25 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
         <h2 id="copy-title" className="mb-2 text-2xl font-semibold">
           2. Is the listing complete, understandable and not misleading?
         </h2>
+        <p className="mb-4 max-w-prose">
+          Check that no statement about a standard or about cybersecurity reads as if we had certified or tested anything. Reviewers
+          of evidence check the documents. Moderators cannot open those, and the listing does not have to wait for them.
+        </p>
         {item.changed ? (
           <p className={`${notice} max-w-prose`} data-testid="changed-parts">
             Different from the published version:{" "}
             {item.changed.length > 0 ? item.changed.map((k) => PARTS[k] ?? k).join(", ") : "nothing"}.
           </p>
         ) : null}
-        <SolutionView document={item.solution} topics={item.topics} links={links} />
+        <SolutionView
+          document={item.solution}
+          topics={item.topics}
+          securityTopics={item.securityTopics}
+          assurance={item.assurance}
+          links={links}
+        />
         <h3 className="mb-2 mt-8 text-xl font-semibold">The company, as the page will show it</h3>
-        <CompanyText company={company} />
+        <CompanyText company={company} assurance={item.assurance} />
       </section>
 
       {item.earlier.length > 0 ? (

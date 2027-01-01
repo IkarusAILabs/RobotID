@@ -3,6 +3,7 @@
  * returns, and checks form input early so that mistakes are explained beside the field.
  */
 import { CAPABILITY_ANSWER_VALUES, SOLUTION_STAGE_VALUES, type CapabilityAnswer, type SolutionStage } from "@platform/content-schema";
+import { parseAssurance, parseClaims, type Assurance, type Claim } from "./assurance";
 import { parseListingState, type ListingState } from "./submission";
 import { WEBSITE } from "./workspace";
 
@@ -37,9 +38,10 @@ export const GAPS: Record<string, { label: string; page: "" | "capabilities" | "
   robot_type: { label: "the type of robot", page: "" },
   capabilities: { label: "an answer for every capability topic", page: "capabilities" },
   image: { label: "an image", page: "images" },
+  product_version: { label: "the product version, because you state something about standards or cybersecurity", page: "" },
 };
 
-export type TermKind = "industry" | "problem" | "robot_type" | "capability" | "measure";
+export type TermKind = "industry" | "problem" | "robot_type" | "capability" | "measure" | "security";
 
 /** The text fields, in the order of the form. Names and limits are those of update_solution(). */
 export const DETAIL_FIELDS = [
@@ -107,6 +109,8 @@ export interface SolutionDocument {
   capabilities: Capability[];
   specifications: Specification[];
   images: SolutionImage[];
+  /** About standards, laws and cybersecurity. Null in a copy from before we asked. */
+  claims: Claim[] | null;
 }
 
 export interface SolutionWorkspace {
@@ -119,6 +123,8 @@ export interface SolutionWorkspace {
   listing: ListingState;
   options: Term[];
   document: SolutionDocument;
+  /** The labels of the statements in the draft, and of those the company makes about itself. */
+  assurance: Assurance;
 }
 
 export interface SolutionRow {
@@ -137,7 +143,7 @@ const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isRecord) : []);
 export const stageOf = (v: unknown): SolutionStage | null => SOLUTION_STAGE_VALUES.find((s) => s === v) ?? null;
 const answerOf = (v: unknown): CapabilityAnswer | undefined => CAPABILITY_ANSWER_VALUES.find((a) => a === v);
-const KINDS: readonly TermKind[] = ["industry", "problem", "robot_type", "capability", "measure"];
+const KINDS: readonly TermKind[] = ["industry", "problem", "robot_type", "capability", "measure", "security"];
 const kindOf = (v: unknown): TermKind | undefined => KINDS.find((k) => k === v);
 
 /** The payload of company_solutions(), or null when it is not what we expect. */
@@ -156,9 +162,9 @@ export function parseSolutionList(data: unknown): SolutionRow[] | null {
     }));
 }
 
-/** marketplace.solution_document(), format 1. A later format is not guessed at. */
+/** marketplace.solution_document(), formats 1 and 2. A later format is not guessed at. */
 export function parseSolutionDocument(data: unknown): SolutionDocument | null {
-  if (!isRecord(data) || data.format !== 1 || typeof data.name !== "string") return null;
+  if (!isRecord(data) || (data.format !== 1 && data.format !== 2) || typeof data.name !== "string") return null;
   return {
     texts: Object.fromEntries(DETAIL_FIELDS.map((f) => [f.name, str(data[f.name])])) as Record<DetailField, string>,
     stage: stageOf(data.stage),
@@ -176,6 +182,7 @@ export function parseSolutionDocument(data: unknown): SolutionDocument | null {
         : [],
     ),
     images: rows(data.images).map((i) => ({ id: str(i.id), path: str(i.path), alt: str(i.alt), main: i.main === true })),
+    claims: data.format === 2 ? parseClaims(data.claims) : null,
   };
 }
 
@@ -198,6 +205,7 @@ export function parseSolutionWorkspace(data: unknown): SolutionWorkspace | null 
       return kind ? [{ code: str(t.code), kind, name: str(t.name), hint: str(t.hint), unit: str(t.unit) }] : [];
     }),
     document,
+    assurance: parseAssurance(data.assurance),
   };
 }
 

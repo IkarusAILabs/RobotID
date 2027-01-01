@@ -15,9 +15,27 @@ describe("reading what is published", () => {
     expect(parseListing(null)).toBe("none");
   });
 
+  it("reads statements with their labels, and copies from before we asked", () => {
+    const claim = { id: "c", subject: "framework", code: "iso_12100", name: "ISO 12100", answer: "declared", basis: "followed", documents: [] };
+    const l = parseListing({
+      ...published,
+      solution: { ...solution, format: 2, claims: [claim] },
+      company: { ...company, format: 2, claims: [] },
+      security_topics: [{ code: "sbom", name: "List of components" }],
+      assurance: [{ claim: "c", label: "supplier_declared", documents: [] }],
+    });
+    if (!l || typeof l === "string") throw new Error("not read");
+    expect(l.solution.claims?.map((c) => c.name)).toEqual(["ISO 12100"]);
+    expect(l.company.claims).toEqual([]);
+    expect(l.securityTopics).toEqual([{ code: "sbom", name: "List of components" }]);
+    expect(l.assurance.get("c")?.label).toBe("supplier_declared");
+    const old = parseListing(published);
+    expect(old && typeof old !== "string" && [old.solution.claims, old.company.claims, old.assurance.size]).toEqual([null, null, 0]);
+  });
+
   it("does not guess at another format or state", () => {
-    expect(parseCompanyDocument({ ...company, format: 2 })).toBeNull();
-    for (const odd of [{}, [], "x", { ...published, state: "submitted" }, { ...published, solution: { ...solution, format: 2 } }])
+    expect(parseCompanyDocument({ ...company, format: 3 })).toBeNull();
+    for (const odd of [{}, [], "x", { ...published, state: "submitted" }, { ...published, solution: { ...solution, format: 3 } }])
       expect(parseListing(odd)).toBeNull();
     expect(parseListings({})).toBeNull();
     expect(parseListings([{ slug: "arm", name: "Arm", stage: "odd", company: "A", country_code: "GB" }, {}])).toEqual([

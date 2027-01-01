@@ -216,7 +216,7 @@ export function DeleteUnusedMedia() {
     <ConfirmAction
       action={deleteUnusedMedia}
       title="Delete these files?"
-      body="Files that no solution uses are deleted from the store. This cannot be undone."
+      body="Images and documents that nothing uses are deleted from the store. This cannot be undone."
       confirmLabel="Yes, delete them"
       submitLabel="Delete the unused files"
       submitClassName={dangerButton}

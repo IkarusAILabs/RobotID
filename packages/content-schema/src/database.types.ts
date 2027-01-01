@@ -86,6 +86,9 @@ isOneToOne: false
             "academy_catalogue":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"add_evidence":
+{ Args: { "p_company_id": string,"p_confirmed": boolean,"p_fields": Json,"p_path": string,"p_size": number }; Returns: string
+                           },
 "add_solution_image":
 { Args: { "p_alt_text": string,"p_path": string,"p_rights_confirmed": boolean,"p_solution_id": string }; Returns: string
                            },
@@ -140,6 +143,9 @@ isOneToOne: false
 "admin_set_retention_periods":
 { Args: { "p_periods": Json,"p_reason": string }; Returns: undefined
                            },
+"admin_unused_evidence":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "admin_unused_media":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
@@ -173,6 +179,9 @@ isOneToOne: false
 "change_company_role":
 { Args: { "p_company_id": string,"p_role": string,"p_user_id": string }; Returns: boolean
                            },
+"company_assurance":
+{ Args: { "p_company_id": string }; Returns: Json
+                           },
 "company_solutions":
 { Args: { "p_company_id": string }; Returns: Json
                            },
@@ -197,6 +206,9 @@ isOneToOne: false
 "delete_solution":
 { Args: { "p_name": string,"p_solution_id": string }; Returns: (string)[]
                            },
+"evidence_file":
+{ Args: { "p_document_id": string }; Returns: Json
+                           },
 "export_my_data":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -214,6 +226,9 @@ isOneToOne: false
                            },
 "maintenance_state":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"marketplace_frameworks":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "marketplace_listing":
 { Args: { "p_slug": string }; Returns: Json
@@ -291,6 +306,9 @@ isOneToOne: false
 "remove_company_member":
 { Args: { "p_company_id": string,"p_user_id": string }; Returns: boolean
                            },
+"remove_framework_claim":
+{ Args: { "p_claim_id": string,"p_revision": number }; Returns: boolean
+                           },
 "remove_solution_image":
 { Args: { "p_image_id": string }; Returns: string
                            },
@@ -312,8 +330,14 @@ isOneToOne: false
 "save_case_reflection":
 { Args: { "p_body": string,"p_slug": string }; Returns: boolean
                            },
+"save_framework_claim":
+{ Args: { "p_claim_id": string,"p_company_id": string,"p_fields": Json,"p_revision": number,"p_solution_id": string }; Returns: string
+                           },
 "set_analytics_opt_out":
 { Args: { "p_opt_out": boolean }; Returns: boolean
+                           },
+"set_claim_evidence":
+{ Args: { "p_claim_id": string,"p_document_ids": (string)[] }; Returns: boolean
                            },
 "set_main_solution_image":
 { Args: { "p_image_id": string }; Returns: boolean
@@ -429,6 +453,12 @@ isOneToOne: false
 "studio_error_reports":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_evidence":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_evidence_item":
+{ Args: { "p_claim_id": string,"p_document_id": string,"p_version_id": string }; Returns: Json
+                           },
 "studio_feature_case_study":
 { Args: { "p_featured": boolean,"p_slug": string }; Returns: boolean
                            },
@@ -521,6 +551,9 @@ isOneToOne: false
                            },
 "studio_review_concept_image":
 { Args: { "p_fields": Json,"p_id": string }; Returns: string
+                           },
+"studio_review_evidence":
+{ Args: { "p_checks": (string)[],"p_claim_id": string,"p_document_id": string,"p_note": string,"p_opinion": string,"p_review_hash": string,"p_version_id": string }; Returns: string
                            },
 "studio_save_asset_licence":
 { Args: { "p_fields": Json,"p_id"?: string }; Returns: string
@@ -621,11 +654,17 @@ isOneToOne: false
 "update_solution_capabilities":
 { Args: { "p_answers": Json,"p_revision": number,"p_solution_id": string }; Returns: number
                            },
+"update_solution_security":
+{ Args: { "p_answers": Json,"p_revision": number,"p_solution_id": string }; Returns: number
+                           },
 "update_solution_specifications":
 { Args: { "p_revision": number,"p_rows": Json,"p_solution_id": string }; Returns: number
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean
+                           },
+"withdraw_evidence":
+{ Args: { "p_document_id": string }; Returns: string
                            },
 "withdraw_solution":
 { Args: { "p_solution_id": string }; Returns: (string)[]

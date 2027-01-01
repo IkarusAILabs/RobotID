@@ -7,7 +7,7 @@ import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../../../lib/auth/f
 import { getSessionContext } from "../../../../lib/auth/session";
 import { parseEmail } from "../../../../lib/auth/validation";
 import { modeErrorMessage, parseModeInput } from "../../../../lib/marketplace/mode";
-import { MEDIA_BUCKET } from "../../../../lib/marketplace/session";
+import { EVIDENCE_BUCKET, MEDIA_BUCKET } from "../../../../lib/marketplace/session";
 import { NOTE_MAX, NOTE_MIN } from "../../../../lib/marketplace/submission";
 import { companyErrorMessage } from "../../../../lib/marketplace/workspace";
 
@@ -86,17 +86,20 @@ export async function setCompanySuspended(_previous: ActionResult, formData: For
 }
 
 /**
- * Deletes images that no solution has used for a day, such as those of a deleted company. The list is
- * read again here, and the store's own rules refuse a file that is in use.
+ * Deletes images and documents that nothing has used for a day, such as those of a deleted company. The
+ * lists are read again here, and the stores' own rules refuse a file that is in use.
  */
 export async function deleteUnusedMedia(): Promise<ActionResult> {
   const session = await getSessionContext();
   if (session.kind !== "signed_in") return SIGNED_OUT;
-  const { data, error } = await session.supabase.rpc("admin_unused_media");
-  if (error) return { status: "error", message: companyErrorMessage(error) };
-  if (data.length > 0) {
-    const removed = await session.supabase.storage.from(MEDIA_BUCKET).remove(data);
-    if (removed.error || removed.data.length < data.length)
+  const media = await session.supabase.rpc("admin_unused_media");
+  const evidence = await session.supabase.rpc("admin_unused_evidence");
+  if (media.error) return { status: "error", message: companyErrorMessage(media.error) };
+  // If the other list cannot be read, the images are still deleted, and the page goes on showing what is left.
+  for (const [bucket, files] of [[MEDIA_BUCKET, media.data], [EVIDENCE_BUCKET, evidence.data]] as const) {
+    if (!files || files.length === 0) continue;
+    const removed = await session.supabase.storage.from(bucket).remove(files);
+    if (removed.error || removed.data.length < files.length)
       return { status: "error", message: "Not every file could be deleted. Reload the page to see what is left." };
   }
   revalidatePath(PAGE);

@@ -163,7 +163,7 @@ select is((public.solution_workspace((select v from t where k = 'arm')) #> '{lis
 reset role;
 select is((select solution ->> 'summary' from marketplace.solution_versions where id = (select v from t where k = 'v1')), 'Sorts parts.',
   'the copy has not');
-select is((select company - 'format' from marketplace.solution_versions where id = (select v from t where k = 'v1')), '{"name": "Arms Ltd", "summary": "Arms for workshops.", "description": null, "website_url": null, "country_code": "GB", "town": null}'::jsonb,
+select is((select company - 'format' - 'claims' from marketplace.solution_versions where id = (select v from t where k = 'v1')), '{"name": "Arms Ltd", "summary": "Arms for workshops.", "description": null, "website_url": null, "country_code": "GB", "town": null}'::jsonb,
   'it holds the public part of the company profile only');
 select throws_ok($$update marketplace.solution_versions set solution = solution || '{"summary": "Other"}' where id = (select v from t where k = 'v1')$$, 'P0001', $m$locked_copy: a submitted version cannot be changed$m$,
   'not even the database owner changes the text');
