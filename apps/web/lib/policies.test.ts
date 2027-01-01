@@ -50,7 +50,14 @@ describe("what is kept in the browser", () => {
   });
 
   it("recognises the names Supabase gives its cookies, and nothing else", () => {
-    for (const name of ["sb-abc-auth-token", "sb-abc-auth-token.0", "sb-abc-auth-token-code-verifier", "auth_next"]) {
+    for (const name of [
+      "sb-abc-auth-token",
+      "sb-abc-auth-token.0",
+      "sb-abc-auth-token-code-verifier",
+      "sb-abc-auth-token-flows-code-verifier",
+      "sb-abc-auth-token-flow-0123456789abcdef-code-verifier",
+      "auth_next",
+    ]) {
       expect(isListedStorage("Cookie", name), name).toBe(true);
     }
     for (const name of ["_ga", "sb-auth-token", "sb-abc-auth-token-user", "auth_next2"]) {

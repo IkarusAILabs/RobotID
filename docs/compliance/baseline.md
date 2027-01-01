@@ -82,7 +82,8 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 16 | Nobody is told when a request arrives or falls due | 1 | Open. An admin has to open the queue |
 | 17 | The 24-hour hold after a refused age screen was checked by the page but not by the form, so a second tab could try again | 2 | Fixed, once deployed. See [the age screen](age-screen.md) |
 | 18 | Signals of child use are counted but shown to nobody, three of the five kinds are never filled in, and no threshold is set | 2 | Open. Needs a decision and a screen |
-| 19 | Two stored items may need another ground or consent, and the length of the sign-in is open | 3 | Open. For an adviser. See [the cookie inventory](cookie-inventory.md) |
+| 19 | Two stored items may need another ground or consent, and how long the sign-in cookies last is open | 3 | Open. For an adviser. See [the cookie inventory](cookie-inventory.md) |
+| 20 | `/cookies` named one sign-in link cookie; the sign-in library sets up to seven | 3 | Fixed, once deployed. Found by the new storage test |
 
 ## Policy pages
 
