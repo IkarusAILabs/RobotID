@@ -166,12 +166,15 @@ select is(jsonb_array_length(public.solution_workspace((select v from t where k 
 
 -- Images
 reset role;
--- The database job runs without the image store, so a stand-in for its list of files is made here.
+-- The database job runs without the image store. A stand-in for its list of files is made where that is
+-- allowed; the integration job runs this file with the real one.
 -- Its access rules are tested in apps/web/e2e-integration/marketplace.spec.ts.
 do $$
 begin
-  create schema if not exists storage;
-  create table if not exists storage.objects (bucket_id text, name text, created_at timestamptz default now());
+  if pg_catalog.to_regclass('storage.objects') is null then
+    create schema if not exists storage;
+    create table storage.objects (bucket_id text, name text, created_at timestamptz default now());
+  end if;
 exception when insufficient_privilege then
   raise notice '049: no list of files here, two tests are skipped';
 end
