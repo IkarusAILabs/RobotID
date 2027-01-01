@@ -84,6 +84,9 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         </h2>
         <CompanyText company={company} />
       </section>
+      <p className="mt-10">
+        <Link href={`/solutions/${slug}/report`}>Report this listing</Link> if something in it is unlawful, harmful or wrong.
+      </p>
     </div>
   );
 }

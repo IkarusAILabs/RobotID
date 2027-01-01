@@ -75,9 +75,16 @@ export default async function WorkspacePage() {
               <p className="text-sm text-ink-secondary">
                 {c.active
                   ? ROLE_LABELS[c.role]
-                  : "Closed: its last owner deleted their account. Contact us if the company should continue."}
+                  : c.suspended !== null
+                    ? "Suspended by us. Nobody can open it, and its listings are not shown. Nothing has been deleted."
+                    : "Closed: its last owner deleted their account. Contact us if the company should continue."}
               </p>
-              {c.active ? null : (
+              {c.suspended ? (
+                <p className="mt-2 whitespace-pre-line break-words" data-testid="suspension-note">
+                  {c.suspended}
+                </p>
+              ) : null}
+              {c.active || (c.suspended !== null && c.role === "owner") ? null : (
                 <div className="mt-3">
                   <ConfirmAction
                     action={removeMember}

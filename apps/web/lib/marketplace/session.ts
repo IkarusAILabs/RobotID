@@ -5,6 +5,7 @@ import { isUuid } from "../auth/cookies";
 import { signInPathFor } from "../auth/redirect";
 import { currentAal, getSessionContext } from "../auth/session";
 import type { AppSupabaseClient } from "../supabase/types";
+import { parseMyReports, type Report } from "./reports";
 import { parseSolutionWorkspace, type SolutionWorkspace } from "./solutions";
 import { parseCompanyWorkspace, parseWorkspace, type CompanyLink, type CompanyWorkspace, type Workspace } from "./workspace";
 
@@ -119,6 +120,16 @@ export async function loadListings(
   }
   if (answer.error?.code === "42501" || answer.error?.code === NO_FUNCTION) notFound();
   return answer.error ? { kind: "failed" } : { kind: "ok", supabase: session.supabase, data: answer.data };
+}
+
+/** What the person has reported, with our answers. Empty when it cannot be read: the page is about something else. */
+export async function loadMyReports(supabase: AppSupabaseClient): Promise<Report[]> {
+  try {
+    const { data, error } = await supabase.rpc("my_marketplace_reports");
+    return error ? [] : (parseMyReports(data) ?? []);
+  } catch {
+    return [];
+  }
 }
 
 /** The private store for images. A link to a file works for ten minutes. */

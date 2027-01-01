@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../components/studio/StudioChrome";
-import { card, notice } from "../../../components/ui-classes";
+import { StudioForm } from "../../../components/studio/StudioForm";
+import { RadioGroup, TextArea } from "../../../components/studio/fields";
+import { card, notice, secondaryButton } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { formatWhen } from "../../../lib/learning/checks";
 import { parseModeration } from "../../../lib/marketplace/listings";
+import { parseReports, REPORT_STATES } from "../../../lib/marketplace/reports";
+import { answerReport } from "./actions";
 
 export const metadata: Metadata = { title: "Listings · Studio", robots: { index: false, follow: false } };
 
@@ -12,9 +16,10 @@ const DONE: Record<string, string> = {
   published: "Published.",
   changes: "We have asked for changes. The company sees the reasons and your message in its workspace. The site does not write to it.",
   removed: "The listing is removed. The company sees the reasons and your message.",
+  answered: "Your answer is saved. The person who reported finds it under their reports.",
 };
 
-/** /studio/marketplace: moderators see what companies have submitted and what is published (ADR-022). */
+/** /studio/marketplace: moderators see reports (ADR-023), what companies have submitted and what is published (ADR-022). */
 export default async function ModerationPage({
   searchParams,
 }: {
@@ -31,6 +36,15 @@ export default async function ModerationPage({
     lists = error ? null : parseModeration(data);
   } catch {
     lists = null;
+  }
+  let reports: ReturnType<typeof parseReports> = null;
+  if (!refused) {
+    try {
+      const { data, error } = await ctx.supabase.rpc("studio_reports");
+      reports = error ? null : parseReports(data);
+    } catch {
+      reports = null;
+    }
   }
   const done = typeof query.done === "string" ? DONE[query.done] : undefined;
   return (
@@ -54,6 +68,75 @@ export default async function ModerationPage({
             Check that the company exists, and that a buyer can understand the listing and is not misled. You do not confirm that
             the product does what it says. Companies you belong to are not shown to you.
           </p>
+          <section aria-labelledby="reports-title" className="mb-10 max-w-prose" data-testid="reports">
+            <h2 id="reports-title" className="mb-2 text-2xl font-semibold">
+              Reports{reports ? ` (${reports.open.length})` : ""}
+            </h2>
+            {!reports ? (
+              <p role="alert">The reports could not be loaded. Reload the page to try again.</p>
+            ) : (
+              <>
+                {reports.open.length === 0 ? <p>Nothing is open.</p> : null}
+                <ul className="grid gap-4">
+                  {reports.open.map((r) => (
+                    <li key={r.id} className={card}>
+                      <h3 className="break-words text-xl font-semibold">
+                        {r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`}
+                      </h3>
+                      <p className="text-sm text-ink-secondary">
+                        {r.reason}. Sent {formatWhen(r.at)}.
+                      </p>
+                      <p className="my-2 whitespace-pre-line break-words">{r.details}</p>
+                      <p className="mb-2">
+                        {r.versionId ? (
+                          <Link href={`/studio/marketplace/${r.versionId}`}>Open the listing, to read or remove it</Link>
+                        ) : r.solution ? (
+                          "The version that was reported is no longer published."
+                        ) : (
+                          "You cannot open a company's drafts. An admin can suspend the company."
+                        )}
+                      </p>
+                      <StudioForm action={answerReport} submitLabel="Save the answer" submitClassName={secondaryButton}>
+                        <input type="hidden" name="report" value={r.id} />
+                        <RadioGroup
+                          id={`acted-${r.id}`}
+                          name="acted"
+                          legend="What came of it"
+                          options={[
+                            { value: "yes", label: "We have acted on it" },
+                            { value: "no", label: "Nothing had to change" },
+                          ]}
+                        />
+                        <TextArea
+                          id={`answer-${r.id}`}
+                          name="answer"
+                          label="Answer to the person who reported"
+                          hint="Say what you decided and why. Act first: this only records the answer. 10 to 1,000 characters."
+                          rows={3}
+                        />
+                      </StudioForm>
+                    </li>
+                  ))}
+                </ul>
+                {reports.closed.length > 0 ? (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer py-2">Answered lately ({reports.closed.length})</summary>
+                    <ul className="grid gap-4">
+                      {reports.closed.map((r) => (
+                        <li key={r.id} className={card}>
+                          <p className="break-words font-medium">{r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`}</p>
+                          <p className="text-sm text-ink-secondary">
+                            {r.reason}. {REPORT_STATES[r.status] ?? "Answered"}, {formatWhen(r.at)}.
+                          </p>
+                          <p className="mt-2 whitespace-pre-line break-words">{r.answer}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+              </>
+            )}
+          </section>
           <section aria-labelledby="waiting-title" className="mb-10">
             <h2 id="waiting-title" className="mb-4 text-2xl font-semibold">
               Waiting ({lists.waiting.length})

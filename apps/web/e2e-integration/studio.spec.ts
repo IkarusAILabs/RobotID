@@ -206,6 +206,16 @@ test("(f) admin at aal2 sees the staff directory and the grant form; confirm dia
   await page.getByRole("button", { name: "Change the setting" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Yes, change it" }).click();
   await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("Give a reason of 10 to 500 characters");
+  // Opening it needs a decision, and for people outside the team everything in ADR-018 (ADR-023).
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("Say who the preview is for");
+  await page.getByRole("radio", { name: /^Pilot companies/ }).check();
+  await page.getByLabel("Reason for the change").fill("Should not open: nothing is confirmed");
+  await page.getByRole("button", { name: "Change the setting" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Yes, change it" }).click();
+  await expect(page.getByRole("alert", { name: "There is a problem" })).toContainText("Everything in the list has to be done");
+  await expectNoAxeViolations(page);
+  await page.goto("/studio/admin/marketplace");
+  await expect(page.getByTestId("marketplace-current")).toHaveText("Off: nobody can use it");
   await expect(page.getByRole("radio", { name: /^On/ })).toHaveCount(0);
 
   // The admin's own row has no revoke button.

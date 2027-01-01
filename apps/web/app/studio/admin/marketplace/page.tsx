@@ -4,9 +4,17 @@ import { StudioChrome, StudioNotConfigured } from "../../../../components/studio
 import { card, notice } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
-import { MODE_LABELS, parseMarketplaceAdmin, type MarketplaceAdmin } from "../../../../lib/marketplace/mode";
+import { MODE_LABELS, parseMarketplaceAdmin, SCOPE_LABELS, type MarketplaceAdmin } from "../../../../lib/marketplace/mode";
+import { parseCompaniesAdmin, type CompaniesAdmin } from "../../../../lib/marketplace/reports";
 import { parseCompanyInvitesAdmin, type CompanyInvitesAdmin } from "../../../../lib/marketplace/workspace";
-import { DeleteUnusedMedia, InviteCompanyForm, MarketplaceModeForm, WithdrawCompanyInvite } from "./MarketplaceForms";
+import {
+  DeleteUnusedMedia,
+  InviteCompanyForm,
+  MarketplaceModeForm,
+  RestoreCompany,
+  SuspendCompany,
+  WithdrawCompanyInvite,
+} from "./MarketplaceForms";
 
 export const metadata: Metadata = { title: "Marketplace · Studio", robots: { index: false, follow: false } };
 
@@ -15,11 +23,14 @@ const DONE: Record<string, string> = {
   invited: "Invited. The site does not write to them, so tell them yourself. They have 14 days, and need an account with that email address.",
   withdrawn: "The invitation is withdrawn and the address is deleted.",
   media: "The unused files are deleted.",
+  suspended: "The company is suspended. Its members see your message in their workspace. The site does not write to them.",
+  restored: "The company is restored.",
 };
 
 /**
  * /studio/admin/marketplace: admins at aal2 switch the marketplace between off and preview (ADR-018)
- * and invite people to set up a company.
+ * and invite people to set up a company. Opening the preview needs a recorded decision, and a company
+ * can be suspended (ADR-023).
  */
 export default async function MarketplaceAdminPage({
   searchParams,
@@ -50,6 +61,13 @@ export default async function MarketplaceAdminPage({
     if (!error) unused = data;
   } catch {
     unused = null;
+  }
+  let all: CompaniesAdmin | null = null;
+  try {
+    const { data, error } = await ctx.supabase.rpc("admin_companies");
+    if (!error) all = parseCompaniesAdmin(data);
+  } catch {
+    all = null;
   }
   const done = typeof params.done === "string" ? DONE[params.done] : undefined;
 
@@ -83,10 +101,16 @@ export default async function MarketplaceAdminPage({
             {info.changedAt ? `Set ${formatWhen(info.changedAt)}. ` : ""}
             Reason: {info.reason}
           </p>
+          {info.mode === "preview" && info.decision ? (
+            <p className="mb-4 text-sm text-ink-secondary" data-testid="preview-decision">
+              {SCOPE_LABELS[info.decision.scope]}. Decided {formatWhen(info.decision.at)}.
+              {info.decision.reference ? ` ${info.decision.reference}` : ""}
+            </p>
+          ) : null}
           <MarketplaceModeForm current={info.mode} />
           <p className="mt-4 text-sm text-ink-secondary">
-            It cannot be opened to everyone yet. Before you invite anyone outside the team, the assessments listed in
-            decision record ADR-018 have to be done.
+            It cannot be opened to everyone yet. Opening it for people outside the team needs every assessment in decision
+            record ADR-018.
           </p>
         </section>
       )}
@@ -110,6 +134,39 @@ export default async function MarketplaceAdminPage({
                   {i.expired ? "Expired" : "Valid until"} {formatWhen(i.expiresAt)}
                 </p>
                 <WithdrawCompanyInvite id={i.id} email={i.email} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {all ? (
+        <section aria-labelledby="companies-title" className="mt-10 max-w-prose" data-testid="admin-companies">
+          <h2 id="companies-title" className="mb-2 text-2xl font-semibold">
+            Companies ({all.companies.length})
+          </h2>
+          <p className="mb-4" data-testid="open-reports">
+            Open reports: {all.openReports}. Moderators answer them under Listings. If one stays open, it may be about a company
+            the moderator belongs to: give another person the right.
+          </p>
+          <ul className="grid gap-4">
+            {all.companies.map((c) => (
+              <li key={c.id} className={card}>
+                <h3 className="break-words text-xl font-semibold">{c.name}</h3>
+                <p className="text-sm text-ink-secondary">
+                  {c.status === "suspended" ? "Suspended" : c.status === "no_owner" ? "Closed, without an owner" : "Active"}.{" "}
+                  {c.members === 1 ? "1 member" : `${c.members} members`}. Set up {formatWhen(c.createdAt)}.
+                </p>
+                {c.status === "suspended" ? <p className="my-2 whitespace-pre-line break-words">{c.note}</p> : null}
+                {c.mine ? (
+                  <p className="mt-2 text-sm">You belong to this company, so another admin decides about it.</p>
+                ) : c.status === "active" ? (
+                  <details className="mt-2">
+                    <summary className="cursor-pointer py-2">Suspend this company</summary>
+                    <SuspendCompany id={c.id} name={c.name} />
+                  </details>
+                ) : c.status === "suspended" ? (
+                  <RestoreCompany id={c.id} name={c.name} />
+                ) : null}
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 /**
- * The marketplace switch (supabase/migrations/20270129000002_marketplace_foundation.sql, ADR-018).
- * The database enforces it; this file only lets the admin page explain it.
+ * The marketplace switch (supabase/migrations/20270129000002_marketplace_foundation.sql, ADR-018), and
+ * the decision that opening the preview needs (20270201000002_marketplace_safeguards.sql, ADR-023).
+ * The database enforces both; this file only lets the admin page explain them.
  */
 export const MARKETPLACE_MODES = ["off", "preview", "on"] as const;
 export type MarketplaceMode = (typeof MARKETPLACE_MODES)[number];
@@ -15,10 +16,45 @@ export const MODE_LABELS: Record<MarketplaceMode, string> = {
   on: "On: open to everyone",
 };
 
+/** Who the preview is for. The database refuses "pilot" until everything in ASSESSMENTS is confirmed. */
+export const PREVIEW_SCOPES = ["team", "pilot"] as const;
+export type PreviewScope = (typeof PREVIEW_SCOPES)[number];
+
+export const SCOPE_LABELS: Record<PreviewScope, string> = {
+  team: "Our team: only people with a staff role can be invited",
+  pilot: "Pilot companies: people outside the team can be invited",
+};
+
+/** What ADR-018 wants done before anyone outside the team comes in. The codes are those of the database. */
+export const ASSESSMENTS: Record<string, string> = {
+  scope_record: "A new decision record says what the service is now, in place of the scope in ADR-011",
+  legal_review: "A lawyer has reviewed the plan",
+  illegal_content: "The illegal-content risk assessment is done (Online Safety Act)",
+  children_access: "The children's access assessment is done (Online Safety Act)",
+  children_risk: "The children's risk assessment is done, or a record says why it is not needed",
+  other_rules: "The rules for under-16s and the EU Digital Services Act have been checked",
+  impact: "The data protection impact assessment and the children's assessment cover the marketplace and are signed",
+  age_assurance: "It is decided whether a stronger age check is needed (ADR-015)",
+  notices: "The privacy notice, the terms and the rules for companies cover the marketplace and are published",
+};
+
+export const REFERENCE_MIN = 10;
+export const REFERENCE_MAX = 500;
+
 export interface MarketplaceAdmin {
   mode: MarketplaceMode;
   reason: string;
   changedAt: string | null;
+  /** The last decision to open the preview, if there was one. */
+  decision: { scope: PreviewScope; at: string; reference: string } | null;
+}
+
+function parseDecision(data: unknown): MarketplaceAdmin["decision"] {
+  if (!data || typeof data !== "object") return null;
+  const d = data as Record<string, unknown>;
+  const scope = PREVIEW_SCOPES.find((s) => s === d.scope);
+  if (!scope) return null;
+  return { scope, at: typeof d.at === "string" ? d.at : "", reference: typeof d.reference === "string" ? d.reference : "" };
 }
 
 /** The payload of admin_marketplace(), or null when it is not what we expect. */
@@ -31,25 +67,45 @@ export function parseMarketplaceAdmin(data: unknown): MarketplaceAdmin | null {
     mode,
     reason: typeof d.reason === "string" ? d.reason : "",
     changedAt: typeof d.changed_at === "string" ? d.changed_at : null,
+    decision: parseDecision(d.decision),
   };
 }
 
 export const REASON_MIN = 10;
 export const REASON_MAX = 500;
 
-export type ModeInput =
-  | { ok: true; mode: ChoosableMode; reason: string }
-  | { ok: false; fieldErrors: { mode?: string; reason?: string } };
+type ModeErrors = { mode?: string; scope?: string; confirmed?: string; reference?: string; reason?: string };
 
-export function parseModeInput(input: { mode: unknown; reason: unknown }): ModeInput {
+export type ModeInput =
+  | { ok: true; mode: ChoosableMode; reason: string; scope: PreviewScope | null; confirmed: string[]; reference: string }
+  | { ok: false; fieldErrors: ModeErrors };
+
+/** What goes with the preview is asked for, and sent, only when the preview is chosen. */
+export function parseModeInput(input: {
+  mode: unknown;
+  reason: unknown;
+  scope?: unknown;
+  confirmed?: readonly unknown[];
+  reference?: unknown;
+}): ModeInput {
   const mode = CHOOSABLE_MODES.find((m) => m === input.mode);
   const reason = typeof input.reason === "string" ? input.reason.trim() : "";
-  const fieldErrors: { mode?: string; reason?: string } = {};
+  const preview = mode === "preview";
+  const scope = preview ? (PREVIEW_SCOPES.find((s) => s === input.scope) ?? null) : null;
+  const pilot = scope === "pilot";
+  const confirmed = pilot ? Object.keys(ASSESSMENTS).filter((code) => (input.confirmed ?? []).includes(code)) : [];
+  const reference = pilot && typeof input.reference === "string" ? input.reference.replace(/\s+/g, " ").trim() : "";
+  const fieldErrors: ModeErrors = {};
+  if (preview && !scope) fieldErrors.scope = "Say who the preview is for";
+  if (pilot && confirmed.length < Object.keys(ASSESSMENTS).length)
+    fieldErrors.confirmed = "Everything in the list has to be done before people outside the team are invited";
+  if (pilot && (reference.length < REFERENCE_MIN || reference.length > REFERENCE_MAX))
+    fieldErrors.reference = `Say who decided, when, and where the documents are, in ${REFERENCE_MIN} to ${REFERENCE_MAX} characters`;
   if (!mode) fieldErrors.mode = "Choose off or preview";
   if (reason.length < REASON_MIN || reason.length > REASON_MAX)
     fieldErrors.reason = `Give a reason of ${REASON_MIN} to ${REASON_MAX} characters`;
-  if (!mode || fieldErrors.reason) return { ok: false, fieldErrors };
-  return { ok: true, mode, reason };
+  if (!mode || Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  return { ok: true, mode, reason, scope, confirmed, reference };
 }
 
 /** Maps the exceptions of the switch functions to plain messages. */
@@ -61,6 +117,12 @@ export function modeErrorMessage(error: unknown): string {
   if (text.startsWith("mfa_required")) return "Verify with your authenticator app again, then retry.";
   if (text.startsWith("not_authorised")) return "Only admins can change this.";
   if (text.startsWith("not_ready")) return "The marketplace cannot be opened to everyone yet.";
+  if (text.startsWith("decision_required")) return "Say who the preview is for.";
+  if (text.startsWith("assessments_missing"))
+    return "Everything ADR-018 lists has to be done before people outside the team are invited.";
+  if (text.startsWith("reference_required")) return "Say who decided, and where the documents are.";
+  if (text.startsWith("outsiders_present"))
+    return "People who are not staff belong to a company or are invited, so this is not a preview for the team only. Leave it off, or open it for pilot companies.";
   if (text.startsWith("reason_required")) return `Give a reason of ${REASON_MIN} to ${REASON_MAX} characters.`;
   return "The change was not saved. Please try again.";
 }

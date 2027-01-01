@@ -28,8 +28,10 @@ export interface CompanyLink {
   id: string;
   name: string;
   role: CompanyRole;
-  /** False when its last owner's account was erased: nobody can use it. */
+  /** False when nobody can use it: its last owner's account was erased, or we have suspended it. */
   active: boolean;
+  /** Our message, when we have suspended it. */
+  suspended: string | null;
   onlyOwner: boolean;
 }
 
@@ -54,7 +56,7 @@ export function parseWorkspace(data: unknown): Workspace | "closed" | null {
   for (const c of rows(data.companies)) {
     const role = roleOf(c.role);
     if (!role || typeof c.id !== "string" || typeof c.name !== "string") continue;
-    companies.push({ id: c.id, name: c.name, role, active: c.status === "active", onlyOwner: c.only_owner === true });
+    companies.push({ id: c.id, name: c.name, role, active: c.status === "active", suspended: c.status === "suspended" ? text(c.note) : null, onlyOwner: c.only_owner === true });
   }
   const invites: CompanyInvitation[] = [];
   for (const i of rows(data.invites)) {
@@ -148,6 +150,10 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return "We found the company in a register";
     case "company_check_removed":
       return "We took back our check of the company";
+    case "company_suspended":
+      return "We suspended the company";
+    case "company_restored":
+      return "We restored the company";
     case "member_invited":
       return `${who} invited ${a(to)}`;
     case "invite_withdrawn":
@@ -318,6 +324,15 @@ export function companyErrorMessage(error: unknown): string {
     ["company_changed", "The company has changed its name or country since it submitted this. Ask it to submit again."],
     ["reasons_required", "Choose at least one reason."],
     ["note_required", "Tell the company what is wrong, in 10 to 1,000 characters."],
+    ["team_only", "This preview is for our own team: only the address of someone with a staff role can be invited."],
+    ["company_changed_status", "Somebody has changed this in the meantime. Reload the page."],
+    ["listing_not_found", "It is no longer there, so there is nothing to report."],
+    ["already_reported", "You have reported this already. Our answer will appear under your reports."],
+    ["rate_limited", "You have sent ten reports today. Please try again tomorrow."],
+    ["report_reason_required", "Choose what is wrong."],
+    ["details_required", "Describe the problem in 10 to 2,000 characters."],
+    ["answer_required", "Answer the person who reported, in 10 to 1,000 characters."],
+    ["report_not_found", "Someone has answered it in the meantime. Reload the page."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],
