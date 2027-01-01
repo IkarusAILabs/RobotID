@@ -1,6 +1,6 @@
 # ADR-020: How supplier statements and evidence are described
 
-**Date:** 2026-12-31 · **Status:** Accepted by the owner on 2026-12-31. Not built yet
+**Date:** 2026-12-31 · **Status:** Accepted by the owner on 2026-12-31. Built by migration `20270203000001`; details in [ADR-025](ADR-025-evidence-and-its-review.md)
 **Related:** ADR-006, [ADR-018](ADR-018-marketplace-scope-and-switch.md), [ADR-019](ADR-019-marketplace-schema-and-company-roles.md)
 
 ## Context

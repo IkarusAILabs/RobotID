@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (54 files, 1,752 assertions) |
+| `tests/*.sql` | pgTAP suites (55 files, 1,906 assertions) |
 
 ## What is implemented
 
@@ -473,6 +473,18 @@ Migration `20270202000001_marketplace_objections.sql` ([ADR-024](../architecture
 - **Reading a copy** that is neither waiting nor published is possible while `marketplace.has_open_objection()` is true.
 - **Clean-up:** three more kinds in `ops.retention_kinds()`. A new kind also needs a branch in `ops.expired_ids()` and `ops.purge_expired()`, a proposed period, and a label in `apps/web/lib/ops/retention.ts`.
 
+## Assurance
+
+Migration `20270203000001_marketplace_assurance.sql` ([ADR-020](../architecture/adr/ADR-020-supplier-assurance-model.md), [ADR-025](../architecture/adr/ADR-025-evidence-and-its-review.md)).
+
+- **The label of a statement comes from `marketplace.assurance()` and nowhere else.** It takes a draft or a copy and works the labels out for today. Never store a label, never work one out on a page, and never add a total.
+- **Statements** are in `marketplace.claims`: `save_framework_claim`, `remove_framework_claim` and `update_solution_security`. They are part of `solution_document()` and `company_document()`, which are now format 2. Those about the company itself need an admin of it.
+- **Documents:** `add_evidence`, `set_claim_evidence`, `withdraw_evidence`, `evidence_file`. A trigger refuses changes to what is known about a document and to a review, also from the SQL editor.
+- **Reviewers** have the capability `evidence_review` and work at `/studio/marketplace/evidence`: `studio_evidence`, `studio_evidence_item`, `studio_review_evidence`. Only the last one writes `marketplace.evidence_reviews`.
+- **What a review covers** is `marketplace.review_subject()`. Changing what it returns ends every review there is, so add to it only on purpose.
+- **Files** are in the private bucket `marketplace-evidence`, at `<company ID>/<SHA-256>.<type>`. `admin_unused_evidence()` lists those left behind.
+- **The list of standards** is `marketplace.frameworks`. Change it in a migration, and [the record](../docs/compliance/marketplace-frameworks.md) with it. Never change a code. Set `replaced_on` and `replaced_by` when something takes the place of an entry.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -575,6 +587,7 @@ Each test file is self-contained:
 | `050_submissions.sql` | Who may submit, check, publish, remove, withdraw and read; that the copy cannot change and a draft never appears; stale pages, missing confirmation and missing information refused; the company check lapses when its details change; addresses stay and stay unique; images open and close with the listing; nothing for a moderator in their own company, or about what they submitted; our staff are not named; the switch, erasure and the log | 139 |
 | `051_marketplace_safeguards.sql` | The preview opens only with a decision, for outsiders only with everything confirmed; who can be invited; reports, who sees and answers them, and that the company is not told; suspending and restoring a company, and who cannot; the contact address of an erased person; export | 77 |
 | `052_objections.sql` | Who may object and to what, once for each decision, also while suspended; whoever decided, belongs to the company or lacks the right cannot answer; who reads the copy and its images, and when; what agreeing does; no names; the switch, export and erasure; the three new kinds of clean-up | 85 |
+| `053_assurance.sql` | What a company may state about standards and cybersecurity and has to explain; who adds, attaches, opens and withdraws documents; that only reviewers reach the upper labels, with every check confirmed and two people for an independent assessment; what ends a review; that nothing expired, withdrawn or replaced looks current; no score anywhere; the switch, export and erasure | 154 |
 
 ## Deviations and simplifications in this slice
 
