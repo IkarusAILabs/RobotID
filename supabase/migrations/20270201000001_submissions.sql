@@ -123,6 +123,86 @@ alter table marketplace.audit_events add constraint ck_audit_events__event check
   'solution_published', 'solution_withdrawn', 'solution_removed',
   'company_checked', 'company_check_removed'));
 
+-- What our staff do about a company. It learns that this happened, not who did it.
+create or replace function marketplace.is_staff_event(p_event text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_event in ('changes_requested', 'solution_published', 'solution_removed', 'company_checked', 'company_check_removed');
+$$;
+-- The rows hold the account ID, so the rule leaves them out. The list is written out because a rule
+-- runs with the rights of the reader, who cannot call functions of this schema.
+drop policy audit_events_select_company_admins on marketplace.audit_events;
+create policy audit_events_select_company_admins on marketplace.audit_events
+  for select to authenticated using (
+    company_id is not null
+    and event not in ('changes_requested', 'solution_published', 'solution_removed', 'company_checked', 'company_check_removed')
+    and util.has_company_role(company_id, 'admin'));
+
+-- As in 20270130000001_companies.sql, except for who is named in the history.
+create or replace function public.company_workspace(p_company_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid   uuid := auth.uid();
+  v_role  marketplace.company_role;
+  v_admin boolean;
+begin
+  perform marketplace.assert_company_role(p_company_id, 'contributor', false);
+  select m.role into v_role
+    from marketplace.company_members m where m.company_id = p_company_id and m.user_id = v_uid;
+  v_admin := v_role >= 'admin';
+  return pg_catalog.jsonb_build_object(
+    'company', (
+      select pg_catalog.jsonb_build_object(
+               'id', c.id, 'name', c.name, 'legal_name', c.legal_name,
+               'registration_number', c.registration_number, 'summary', c.summary,
+               'description', c.description, 'website_url', c.website_url,
+               'contact_email', c.contact_email, 'country_code', c.country_code, 'town', c.town,
+               'revision', c.revision, 'updated_at', c.updated_at)
+        from marketplace.companies c where c.id = p_company_id),
+    'role', v_role,
+    'members', coalesce((
+      select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+               'user_id', m.user_id, 'email', u.email, 'role', m.role, 'since', m.created_at,
+               'me', m.user_id = v_uid)
+             order by m.role desc, pg_catalog.lower(u.email), m.user_id)
+        from marketplace.company_members m
+        join auth.users u on u.id = m.user_id
+       where m.company_id = p_company_id), '[]'::jsonb),
+    'invites', case when v_admin then coalesce((
+      select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+               'id', i.id, 'email', i.email, 'role', i.role, 'expires_at', i.expires_at,
+               'expired', i.expires_at <= pg_catalog.now())
+             order by i.created_at desc, i.id)
+        from marketplace.company_invites i where i.company_id = p_company_id), '[]'::jsonb) end,
+    -- People who have left are not named any more.
+    'history', case when v_admin then coalesce((
+      select pg_catalog.jsonb_agg(h.item order by h.id desc)
+        from (select e.id, pg_catalog.jsonb_build_object(
+                       'id', e.id, 'at', e.occurred_at, 'event', e.event,
+                       'from', e.from_code, 'to', e.to_code,
+                       -- Our staff are not named, also when one of them joins the company later.
+                       'actor', case when not marketplace.is_staff_event(e.event) then (
+                                  select u.email from marketplace.company_members m
+                                    join auth.users u on u.id = m.user_id
+                                   where m.company_id = p_company_id and m.user_id = e.actor_id) end,
+                       'subject', (select u.email from marketplace.company_members m
+                                     join auth.users u on u.id = m.user_id
+                                    where m.company_id = p_company_id and m.user_id = e.subject_user_id)) as item
+                from marketplace.audit_events e
+               where e.company_id = p_company_id
+               order by e.id desc
+               limit 50) h), '[]'::jsonb) end);
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- What is copied, and what is still missing
 -- ---------------------------------------------------------------------------
@@ -281,6 +361,7 @@ set search_path = ''
 as $$
   select pg_catalog.jsonb_build_object(
     'content_hash', h.hash,
+    'company', marketplace.company_document(s.company_id),
     'company_gaps', pg_catalog.to_jsonb(marketplace.company_gaps(s.company_id)),
     'submitted', (
       select pg_catalog.jsonb_build_object('id', v.id, 'version', v.version_no, 'at', v.submitted_at,
@@ -299,7 +380,7 @@ as $$
          and v.version_no > coalesce((
            select max(o.version_no) from marketplace.solution_versions o
             where o.solution_id = s.id and o.state in ('published', 'superseded', 'withdrawn')), 0)
-       order by v.version_no desc limit 1))
+       order by coalesce(v.ended_at, v.decided_at) desc, v.version_no desc limit 1))
     from marketplace.solutions s
    cross join lateral (select marketplace.content_hash(
      marketplace.solution_document(s.id), marketplace.company_document(s.company_id)) as hash) h
@@ -430,7 +511,8 @@ begin
 end;
 $$;
 
--- Takes effect at once. The address keeps saying that the listing was withdrawn.
+-- Takes effect at once. The address keeps saying that the listing was withdrawn. A version that is
+-- waiting is taken back as well, so that the listing cannot return without the company.
 create or replace function public.withdraw_solution(p_solution_id uuid)
 returns text[]
 language plpgsql
@@ -441,6 +523,7 @@ as $$
 declare
   v_company uuid := marketplace.lock_solution(p_solution_id, 'admin');
   v_paths   text[];
+  v_waiting text[];
 begin
   update marketplace.solution_versions v
      set state = 'withdrawn', ended_by = auth.uid(), ended_at = pg_catalog.now()
@@ -450,7 +533,12 @@ begin
     raise exception 'not_published: there is no listing to withdraw' using errcode = 'P0002';
   end if;
   perform marketplace.record_solution_event('solution_withdrawn', v_company, p_solution_id);
-  return marketplace.unused_files(v_paths);
+  delete from marketplace.solution_versions v where v.solution_id = p_solution_id and v.state = 'submitted'
+  returning v.image_paths into v_waiting;
+  if found then
+    perform marketplace.record_solution_event('submission_cancelled', v_company, p_solution_id);
+  end if;
+  return marketplace.unused_files(v_paths || coalesce(v_waiting, '{}'::text[]));
 end;
 $$;
 
@@ -468,7 +556,7 @@ begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '42501';
   end if;
-  if not util.can_review_company(p_company_id, 'marketplace_moderation') then
+  if not (util.is_active_learner() and util.can_review_company(p_company_id, 'marketplace_moderation')) then
     raise exception 'not_authorised: you cannot moderate this' using errcode = '42501';
   end if;
 end;
@@ -523,7 +611,8 @@ begin
 end;
 $$;
 
--- What is waiting, the oldest first, and what is published. Companies of the caller are left out.
+-- What is waiting, the oldest first, and what is published. Companies of the caller are left out, and
+-- what they submitted themselves before they left one.
 create or replace function public.studio_listings()
 returns jsonb
 language plpgsql
@@ -542,6 +631,7 @@ begin
         join marketplace.solutions s on s.id = v.solution_id
         join marketplace.companies c on c.id = s.company_id and c.status = 'active'
        where v.state in ('submitted', 'published')
+         and (v.state = 'published' or v.submitted_by is distinct from auth.uid())
          and util.can_review_company(s.company_id, 'marketplace_moderation'))
     select pg_catalog.jsonb_build_object(
       'waiting', coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
@@ -674,6 +764,9 @@ begin
    where x.id = p_version_id and x.state = 'submitted' for update;
   if not found or not exists (select 1 from marketplace.companies c where c.id = v_company and c.status = 'active') then
     raise exception 'submission_not_found: it is no longer waiting' using errcode = 'P0002';
+  end if;
+  if v.submitted_by = auth.uid() then
+    raise exception 'not_authorised: you submitted this yourself' using errcode = '42501';
   end if;
   if p_publish is null then
     raise exception 'invalid_decision: publish it or ask for changes' using errcode = '22023';
@@ -832,7 +925,9 @@ begin
   select pg_catalog.jsonb_build_object(
            'state', 'published', 'version', v.version_no, 'published_at', v.decided_at,
            'solution', v.solution, 'company', v.company,
-           'check', marketplace.current_company_check(v_company),
+           -- A check of a new name says nothing about a page that still shows the old one.
+           'check', case when (c.name, c.country_code) is not distinct from (v.company ->> 'name', v.company ->> 'country_code')
+                         then marketplace.current_company_check(v_company) end,
            'topics', marketplace.capability_topics()) into v_out
     from marketplace.solution_versions v
     join marketplace.companies c on c.id = v_company and c.status = 'active'
@@ -876,7 +971,7 @@ $$;
 -- Grants
 -- ---------------------------------------------------------------------------
 revoke all on function
-  marketplace.guard_solution_version(), marketplace.company_document(uuid), marketplace.company_gaps(uuid),
+  marketplace.guard_solution_version(), marketplace.is_staff_event(text), marketplace.company_document(uuid), marketplace.company_gaps(uuid),
   marketplace.hash_of(jsonb), marketplace.content_hash(jsonb, jsonb), marketplace.company_identity_hash(uuid),
   marketplace.current_company_check(uuid), marketplace.slug_of(text), marketplace.unused_files(text[]),
   marketplace.solution_listing(uuid), marketplace.assert_moderator(uuid), marketplace.lock_for_moderation(uuid),

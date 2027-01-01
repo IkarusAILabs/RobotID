@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(126);
+select plan(139);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -332,6 +332,25 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
 set local role authenticated;
 select ok(public.studio_check_company('00000000-0000-4000-8000-000000005051', pg_temp.revision(), 'Companies House'),
   'and made again');
+reset role;
+update marketplace.solution_versions set submitted_by = '00000000-0000-4000-8000-000000005005' where id = (select v from t where k = 'v2');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
+select throws_ok($$select public.studio_decide_listing((select v from t where k = 'v2'), (public.studio_listing((select v from t where k = 'v2')) ->> 'content_hash'), true, '{}', '')$$, '42501', $m$not_authorised: you submitted this yourself$m$,
+  'nobody publishes what they submitted themselves, also after leaving the company');
+select is(public.studio_listings() -> 'waiting', '[]'::jsonb,
+  'and it is not in their queue');
+reset role;
+update marketplace.solution_versions set submitted_by = '00000000-0000-4000-8000-000000005002' where id = (select v from t where k = 'v2');
+update account.users set status = 'suspended' where id = '00000000-0000-4000-8000-000000005005';
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
+select throws_ok($$select public.studio_listings()$$, '42501', $m$not_authorised: you cannot moderate this$m$,
+  'a suspended moderator cannot moderate');
+reset role;
+update account.users set status = 'active' where id = '00000000-0000-4000-8000-000000005005';
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
 select is(public.studio_decide_listing((select v from t where k = 'v2'), (public.studio_listing((select v from t where k = 'v2')) ->> 'content_hash'), true, '{}', ''), 'arms-ltd-bench-arm',
   'then the copy is published, at an address made from the names');
 reset role;
@@ -400,8 +419,37 @@ select ok(public.marketplace_listing('arms-ltd-bench-arm') -> 'check' = 'null'::
   'when its details change, the page no longer says that the company was found');
 reset role;
 update marketplace.companies set registration_number = '01234567', revision = revision + 1 where id = '00000000-0000-4000-8000-000000005051';
+update marketplace.companies set name = 'Arms Group', revision = revision + 1 where id = '00000000-0000-4000-8000-000000005051';
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
+select ok(public.studio_check_company('00000000-0000-4000-8000-000000005051', pg_temp.revision(), 'Companies House'),
+  'a moderator checks the company under a new name');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005004', 'aal1');
+set local role authenticated;
+select ok(public.marketplace_listing('arms-ltd-bench-arm') -> 'check' = 'null'::jsonb,
+  'a page with the old name does not use that check');
+reset role;
+update marketplace.companies set name = 'Arms Ltd', revision = revision + 1 where id = '00000000-0000-4000-8000-000000005051';
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
+select ok(public.studio_check_company('00000000-0000-4000-8000-000000005051', pg_temp.revision(), 'Companies House'),
+  'and again under the old name');
+reset role;
 
 -- Removing and withdrawing
+update marketplace.solutions set summary = 'Sorts parts of any size.', revision = revision + 1 where id = (select v from t where k = 'arm');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005002', 'aal1');
+set local role authenticated;
+select lives_ok($$select public.submit_solution((select v from t where k = 'arm'), (public.solution_workspace((select v from t where k = 'arm')) #>> '{listing,content_hash}'), true)$$, 'a fourth version is submitted');
+reset role;
+select pg_temp.remember('v4', 'arm', 'submitted');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005005', 'aal2');
+set local role authenticated;
+select is(public.studio_decide_listing((select v from t where k = 'v4'), (public.studio_listing((select v from t where k = 'v4')) ->> 'content_hash'), false, '{misleading}', 'Not parts of any size.'), null::text,
+  'and sent back, while the third stays published');
+reset role;
+update marketplace.solution_versions set decided_at = decided_at - interval '1 hour' where id = (select v from t where k = 'v4');
 select pg_temp.act_as('00000000-0000-4000-8000-000000005007', 'aal2');
 set local role authenticated;
 select throws_ok($$select public.studio_remove_listing((select v from t where k = 'v3'), '{other}', 'Remove this, please.')$$, '42501', $m$not_authorised: you cannot moderate this$m$,
@@ -448,8 +496,15 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000005002', 'aal1');
 set local role authenticated;
 select ok((public.solution_workspace((select v from t where k = 'arm')) #> '{listing,answer}') = 'null'::jsonb,
   'an accepted version settles the earlier answer');
+reset role;
+update marketplace.solutions set summary = 'Sorts small, dry parts.', revision = revision + 1 where id = (select v from t where k = 'arm');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005002', 'aal1');
+set local role authenticated;
+select lives_ok($$select public.submit_solution((select v from t where k = 'arm'), (public.solution_workspace((select v from t where k = 'arm')) #>> '{listing,content_hash}'), true)$$, 'a newer version waits while this one is published');
 select is(public.withdraw_solution((select v from t where k = 'arm')), '{}'::text[],
   'an admin withdraws it');
+select is((public.solution_workspace((select v from t where k = 'arm')) #> '{listing,submitted}'), 'null'::jsonb,
+  'and the waiting version is taken back, so that the listing cannot return by itself');
 select throws_ok($$select public.withdraw_solution((select v from t where k = 'arm'))$$, 'P0002', null,
   'once');
 reset role;
@@ -491,6 +546,19 @@ select is(public.marketplace_listing('arms-ltd-bench-arm-2'), '{"state": "withdr
 reset role;
 update marketplace.companies set status = 'active' where id = '00000000-0000-4000-8000-000000005051';
 
+-- Our staff are not named to the company, even when one of them joins it
+insert into marketplace.company_members (company_id, user_id, role) values ('00000000-0000-4000-8000-000000005051', '00000000-0000-4000-8000-000000005005', 'contributor');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005002', 'aal1');
+set local role authenticated;
+select is((select count(*) from jsonb_array_elements(public.company_workspace('00000000-0000-4000-8000-000000005051') -> 'history') h where h ->> 'event' = 'solution_published' and h ->> 'actor' is null), 4::bigint,
+  'the history says that listings were published, and not by whom');
+select ok(exists (select 1 from jsonb_array_elements(public.company_workspace('00000000-0000-4000-8000-000000005051') -> 'history') h where h ->> 'event' = 'solution_submitted' and h ->> 'actor' = 'admin@listings.test'),
+  'while members are named');
+select is((select count(*) from marketplace.audit_events where event in ('changes_requested', 'solution_published', 'solution_removed', 'company_checked', 'company_check_removed')), 0::bigint,
+  'and the rows are not theirs to read directly');
+reset role;
+delete from marketplace.company_members where user_id = '00000000-0000-4000-8000-000000005005';
+
 -- Switched off; erasing an account; the log
 update editorial.policy_parameters set value_json = '"off"' where key = 'marketplace_mode';
 select pg_temp.act_as('00000000-0000-4000-8000-000000005004', 'aal1');
@@ -522,7 +590,7 @@ select is((select state from marketplace.solution_versions where id = (select v 
   'and the listing stays');
 select is((select string_agg(distinct event, ',' order by event) from marketplace.audit_events where solution_id = (select v from t where k = 'arm')), 'changes_requested,solution_deleted,solution_image_removed,solution_published,solution_removed,solution_submitted,solution_withdrawn,submission_cancelled',
   'the log says what happened to the first one');
-select is((select count(*) from marketplace.audit_events where company_id = '00000000-0000-4000-8000-000000005051' and event in ('company_checked', 'company_check_removed')), 4::bigint,
+select is((select count(*) from marketplace.audit_events where company_id = '00000000-0000-4000-8000-000000005051' and event in ('company_checked', 'company_check_removed')), 6::bigint,
   'and each time the company was checked');
 select ok(not exists (select 1 from marketplace.audit_events e where to_jsonb(e)::text ~ 'Arm|photo|measured|Companies'),
   'without any of the text');

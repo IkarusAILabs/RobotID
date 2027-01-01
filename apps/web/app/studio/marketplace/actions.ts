@@ -19,13 +19,15 @@ function done(path: string, code: string): never {
   redirect(`${path}?done=${code}`);
 }
 
-/** An empty register takes the check back. */
+/** An empty register takes an earlier check back. */
 export async function checkCompany(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const version = idOf(formData, "version");
   const company = idOf(formData, "company");
   const revision = Number(formData.get("revision"));
   const register = formData.get("register");
   if (!version || !company || !Number.isInteger(revision) || typeof register !== "string") return BAD_FORM;
+  if (!register.trim() && formData.get("checked") !== "yes")
+    return { status: "invalid", fieldErrors: { register: "Name the register where you found the company" } };
   if (register.trim().length === 1 || register.trim().length > 120)
     return { status: "invalid", fieldErrors: { register: "Name the register in 2 to 120 characters" } };
   const r = await run((db) =>

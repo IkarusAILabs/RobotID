@@ -333,6 +333,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
 
     const submit = async (page: Page) => {
       await page.goto(`${solution}/publish`);
+      await expect(page.getByTestId("submit-copy")).toContainText("Dry parts only.");
       await page.getByLabel(/^What we say here is true/).check();
       await page.getByRole("button", { name: "Submit it to be checked" }).click();
       await expect(page).toHaveURL(/done=submitted$/);

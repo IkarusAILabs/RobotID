@@ -110,7 +110,7 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
           </Fact>
         </dl>
         <p className="mb-4" data-testid="check-state">
-          {check ? `Found in: ${check.register}, on ${formatWhen(check.at)}.` : "Not checked, or its details have changed since."}
+          {check ? `Found in: ${check.register}, on ${formatWhen(check.at)}.` : "Not checked, or its details have changed since it was checked."}
         </p>
         <StudioForm
           key={`${c.revision}-${check?.at ?? ""}`}
@@ -120,6 +120,7 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
           testId="check-company"
         >
           {target}
+          {check ? <input type="hidden" name="checked" value="yes" /> : null}
           <TextField
             id="register"
             name="register"

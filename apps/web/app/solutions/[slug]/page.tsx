@@ -56,13 +56,13 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
       </p>
       <div className={`${notice} max-w-prose`} data-testid="listing-status">
         <p className="mb-2">
-          <strong>Everything on this page is stated by the company.</strong> We have checked that it is complete and
-          understandable. We have not tested the product or confirmed what it can do.
+          <strong>Everything on this page is stated by the company.</strong> We have checked that the required parts are
+          filled in and that it is understandable. We have not tested the product or confirmed what it can do.
         </p>
         <p>
           {check
             ? `We found the company in this register on ${formatWhen(check.at)}: ${check.register}.`
-            : "The company has changed its name or registration details since we looked it up. We have not checked the new ones."}
+            : "We have no current check of this company in a register."}
         </p>
       </div>
       <h2 className="mb-4 text-2xl font-semibold">The solution</h2>

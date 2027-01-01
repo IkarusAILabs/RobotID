@@ -32,6 +32,29 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
+/** What a listing shows of the company. Empty text means that the company has not provided it. */
+export interface CompanyDocument {
+  name: string;
+  summary: string;
+  description: string;
+  websiteUrl: string;
+  countryCode: string;
+  town: string;
+}
+
+/** marketplace.company_document(), format 1. A later format is not guessed at. */
+export function parseCompanyDocument(data: unknown): CompanyDocument | null {
+  if (!isRecord(data) || data.format !== 1 || typeof data.name !== "string") return null;
+  return {
+    name: data.name,
+    summary: str(data.summary),
+    description: str(data.description),
+    websiteUrl: str(data.website_url),
+    countryCode: str(data.country_code),
+    town: str(data.town),
+  };
+}
+
 /** What a moderator answered: asked for changes, or removed the listing. */
 export interface Answer {
   state: "changes_requested" | "removed";
@@ -43,6 +66,8 @@ export interface Answer {
 
 export interface ListingState {
   contentHash: string;
+  /** The public part of the company profile, which is copied with the solution. */
+  company: CompanyDocument;
   companyGaps: string[];
   /** Waiting to be checked. `changed`: the draft differs from it now. */
   submitted: { id: string; version: number; at: string; changed: boolean } | null;
@@ -60,8 +85,11 @@ function parseAnswer(data: unknown): Answer | null {
 export function parseListingState(data: unknown): ListingState | null {
   if (!isRecord(data) || typeof data.content_hash !== "string") return null;
   const { submitted: s, published: p } = data;
+  const company = parseCompanyDocument(data.company);
+  if (!company) return null;
   return {
     contentHash: data.content_hash,
+    company,
     companyGaps: strings(data.company_gaps),
     submitted:
       isRecord(s) && typeof s.id === "string" && typeof s.version === "number"

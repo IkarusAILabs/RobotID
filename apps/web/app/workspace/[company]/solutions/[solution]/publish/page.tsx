@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyText } from "../../../../../../components/marketplace/CompanyText";
 import { ConfirmAction } from "../../../../../../components/marketplace/ConfirmAction";
 import { RefusalText } from "../../../../../../components/marketplace/RefusalText";
 import { SolutionFrame, SolutionTarget } from "../../../../../../components/marketplace/SolutionFrame";
+import { SolutionView } from "../../../../../../components/marketplace/SolutionView";
 import { WorkspaceUnavailable } from "../../../../../../components/marketplace/WorkspaceChrome";
 import { StudioForm } from "../../../../../../components/studio/StudioForm";
 import { CheckboxField } from "../../../../../../components/studio/fields";
 import { card, dangerButton } from "../../../../../../components/ui-classes";
 import { formatWhen } from "../../../../../../lib/learning/checks";
-import { requireSolution } from "../../../../../../lib/marketplace/session";
+import { imageLinks, requireSolution } from "../../../../../../lib/marketplace/session";
 import { COMPANY_GAPS, STATEMENT } from "../../../../../../lib/marketplace/submission";
 import { cancelSubmission, submitSolution, withdrawSolution } from "../../actions";
 
@@ -36,6 +38,8 @@ export default async function PublishPage({
   const target = <SolutionTarget company={company.id} solution={s.id} revision={s.revision} />;
   const complete = s.gaps.length === 0 && companyGaps.length === 0;
   const unchanged = published !== null && !published.changed;
+  const canSubmitNow = s.canSubmit && !submitted && complete && !unchanged;
+  const links = canSubmitNow ? await imageLinks(ctx.supabase, s.document.images.map((i) => i.path)) : new Map<string, string>();
 
   return (
     <SolutionFrame ctx={ctx} page="publish" title="Publish" done={typeof query.done === "string" ? DONE[query.done] : undefined}>
@@ -68,7 +72,7 @@ export default async function PublishPage({
               : `We asked for changes to version ${answer.version}, on ${formatWhen(answer.at)}`}
           </h3>
           <RefusalText reasons={answer.reasons} note={answer.note} />
-          <p>Change the draft, then submit it again.</p>
+          {submitted ? null : <p>Change the draft. An admin or owner can then submit it again.</p>}
         </section>
       ) : null}
 
@@ -99,7 +103,11 @@ export default async function PublishPage({
           </h3>
           {!complete ? (
             <>
-              <p className="mb-2">Before you can submit it, add what is listed above{companyGaps.length > 0 ? ", and:" : "."}</p>
+              <p className="mb-2">
+                Before you can submit it, add {s.gaps.length > 0 ? "what is listed above" : ""}
+                {s.gaps.length > 0 && companyGaps.length > 0 ? ", and " : ""}
+                {companyGaps.length > 0 ? "to the company profile:" : "."}
+              </p>
               {companyGaps.length > 0 ? (
                 <ul className="list-disc pl-5" data-testid="company-gaps">
                   {companyGaps.map((g) => (
@@ -115,14 +123,19 @@ export default async function PublishPage({
           ) : (
             <>
               <p className="mb-2">
-                First <Link href={`/workspace/${company.id}/solutions/${s.id}/preview`}>read it through</Link>. We take a copy of
-                the solution and of the public part of the company profile as they are now. Nobody can change that copy, and you
-                can go on editing the draft.
+                We take a copy of everything shown below, as it is now. Nobody can change that copy, and you can go on editing the
+                draft. Read all of it first.
               </p>
               <p className="mb-4">
                 We look the company up in a register, and check that the text is complete, understandable and not misleading. We do
                 not test the product, and the published page says that what it contains is your statement.
               </p>
+              <div className={`${card} mb-4`} data-testid="submit-copy">
+                <h3 className="mb-2 text-xl font-semibold">{s.document.texts.name}</h3>
+                <SolutionView document={s.document} topics={s.options.filter((o) => o.kind === "capability")} links={links} />
+                <h3 className="mb-2 mt-8 text-xl font-semibold">The company</h3>
+                <CompanyText company={s.listing.company} />
+              </div>
               <StudioForm key={contentHash} action={submitSolution} submitLabel="Submit it to be checked" testId="submit-solution">
                 {target}
                 <input type="hidden" name="hash" value={contentHash} />
@@ -142,7 +155,7 @@ export default async function PublishPage({
           <ConfirmAction
             action={withdrawSolution}
             title="Withdraw the listing?"
-            body="Buyers can no longer read it. To publish it again you have to submit it again."
+            body="Buyers can no longer read it. A version that is waiting to be checked is taken back as well. To publish it again you have to submit it again."
             confirmLabel="Yes, withdraw it"
             submitLabel="Withdraw the listing"
             submitClassName={dangerButton}

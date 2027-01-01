@@ -62,7 +62,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 80 tables across 78 migrations; 52 pgTAP files with 1,577 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 80 tables across 78 migrations; 52 pgTAP files with 1,590 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |

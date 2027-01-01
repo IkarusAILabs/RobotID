@@ -64,7 +64,7 @@ export default async function SolutionsPage({
               {[
                 s.published ? "Published" : "Not published",
                 ...(s.submitted ? ["a version is waiting to be checked"] : []),
-                ...(s.answer ? ["we have asked for something"] : []),
+                ...(s.answer ? ["we asked for changes or removed it: see “Publish”"] : []),
               ].join(" · ")}
             </p>
           </li>

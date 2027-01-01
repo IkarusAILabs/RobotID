@@ -12,10 +12,10 @@
 - **The draft stays separate.** It can change while a copy waits or is published. Staff cannot read drafts.
 - **A moderator makes two checks:**
   1. **The company is in a register.** They look it up themselves and write down where. The check counts only while the name, legal name, number and country are unchanged.
-  2. **The listing is complete, understandable and not misleading.** They publish it, or ask for changes with reasons from a list and a message.
+  2. **The required parts are filled in, and the listing is understandable and not misleading.** They publish it, or ask for changes with reasons from a list and a message.
 - **The page says so.** It states that everything on it comes from the company and that we have not tested the product, where and when we found the company, and which topics we do not ask about yet. There is no badge, score or "verified" label.
-- **Who moderates:** staff with the capability `marketplace_moderation`, with an authenticator app, never for a company they belong to. Being an admin is not enough.
-- **The end of a listing:** the company withdraws it, or a moderator removes it with reasons. Both work at once. The address stays and says that the listing was withdrawn; only the company learns who did it and why. Our staff are not named to it.
+- **Who moderates:** staff with the capability `marketplace_moderation`, with an authenticator app, never for a company they belong to or for something they submitted themselves. Being an admin is not enough.
+- **The end of a listing:** the company withdraws it, or a moderator removes it with reasons. Both work at once, and withdrawing also takes back a version that is waiting. The address stays and says that the listing was withdrawn; only the company learns who did it and why. Our staff are not named to it.
 - **The address** is made from the company's and the solution's names when it is first published, and then never changes.
 - **Who reads listings in `preview`:** members of companies, and staff who moderate, review evidence or are admins. In `on`, signed-in readers only, until a later decision opens them to visitors and search engines.
 
@@ -23,7 +23,8 @@
 - **Positive:** what a buyer reads is what was checked, and a dispute can be settled from the copy.
 - **Negative:** a typing mistake needs a new submission and a new check. Checking depends on people, and nothing tells a company that it has an answer until the site can send messages.
 - **Before the preview opens to anyone outside the team:** a way to report a listing and to dispute a decision, and the assessments in ADR-018.
-- Images of earlier versions stay in the store until an admin deletes files left behind (ADR-021).
+- **Not settled:** a company can delete a solution whose listing was withdrawn or removed, and its copies and our reasons go with it. The log keeps that it was removed, and when. How long to keep copies for a dispute is decided with the way to dispute.
+- Withdrawing or deleting hands over files that nothing uses any more. Those of versions that were replaced or removed stay until an admin deletes files left behind (ADR-021).
 
 ## Alternatives considered
 - **Publishing at once and checking later:** faster, but a buyer could read something that nobody has looked at.

@@ -23,8 +23,8 @@ export default async function ListingsPage() {
         This is a preview for the companies we have invited. It is not open to the public yet.
       </p>
       <p className="mb-6 max-w-prose text-ink-secondary">
-        Companies describe their solutions themselves. We look each company up in a register and check that the text is complete
-        and understandable. We do not test the products. In alphabetical order.
+        Companies describe their solutions themselves. We look each company up in a register and check that the
+        required parts are filled in and that the text is understandable. We do not test the products. In alphabetical order.
       </p>
       {listings.length === 0 ? <p>None yet.</p> : null}
       <ul className="grid gap-4 md:grid-cols-2" data-testid="listings">

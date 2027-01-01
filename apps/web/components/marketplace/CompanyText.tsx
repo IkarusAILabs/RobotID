@@ -1,4 +1,4 @@
-import type { CompanyDocument } from "../../lib/marketplace/listings";
+import type { CompanyDocument } from "../../lib/marketplace/submission";
 import { countryName } from "../../lib/marketplace/countries";
 import { Address, Fact } from "./SolutionView";
 

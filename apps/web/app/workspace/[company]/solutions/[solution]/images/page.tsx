@@ -54,7 +54,7 @@ export default async function ImagesPage({
               <ConfirmAction
                 action={removeImage}
                 title="Remove this image?"
-                body="It is removed from this solution. If no other solution uses it, the file is deleted."
+                body="It is removed from this solution. A version that is published or waiting to be checked keeps it until it is replaced, withdrawn or taken back. Then the file is deleted, unless another solution uses it."
                 confirmLabel="Yes, remove it"
                 submitLabel={`Remove image ${index + 1}`}
               >

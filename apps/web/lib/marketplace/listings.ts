@@ -3,6 +3,7 @@
  * copy, never from a company's draft.
  */
 import { parseSolutionDocument, stageOf, type SolutionDocument, type Term } from "./solutions";
+import { parseCompanyDocument, type CompanyDocument } from "./submission";
 import type { SolutionStage } from "@platform/content-schema";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -11,16 +12,6 @@ const num = (v: unknown): number => (typeof v === "number" ? v : 0);
 const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isRecord) : []);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
-/** What a listing shows of the company. Empty text means that the company has not provided it. */
-export interface CompanyDocument {
-  name: string;
-  summary: string;
-  description: string;
-  websiteUrl: string;
-  countryCode: string;
-  town: string;
-}
-
 /** Where and when the company was found in a register. Says nothing about its solutions. */
 export interface CompanyCheck {
   register: string;
@@ -28,19 +19,6 @@ export interface CompanyCheck {
 }
 
 export type Topic = Pick<Term, "code" | "name">;
-
-/** marketplace.company_document(), format 1. A later format is not guessed at. */
-export function parseCompanyDocument(data: unknown): CompanyDocument | null {
-  if (!isRecord(data) || data.format !== 1 || typeof data.name !== "string") return null;
-  return {
-    name: data.name,
-    summary: str(data.summary),
-    description: str(data.description),
-    websiteUrl: str(data.website_url),
-    countryCode: str(data.country_code),
-    town: str(data.town),
-  };
-}
 
 const parseCheck = (v: unknown): CompanyCheck | null =>
   isRecord(v) && typeof v.register === "string" ? { register: v.register, at: str(v.at) } : null;

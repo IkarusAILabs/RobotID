@@ -20,7 +20,7 @@ describe("reading solutions", () => {
     revision: 4,
     can_delete: true,
     can_submit: false,
-    listing: { content_hash: "h", company_gaps: [], submitted: null, published: null, answer: null },
+    listing: { content_hash: "h", company: { format: 1, name: "Arms Ltd" }, company_gaps: [], submitted: null, published: null, answer: null },
     gaps: ["image", 3],
     options: [{ code: "payload", kind: "measure", name: "Payload", unit: "kg", hint: null }, { code: "x", kind: "odd" }],
     document: {

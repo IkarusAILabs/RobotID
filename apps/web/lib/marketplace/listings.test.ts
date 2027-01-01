@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseCompanyDocument, parseListing, parseListings, parseModeration, parseModerationItem } from "./listings";
-import { NOTE_MAX, parseListingState, parseRefusal, REASONS } from "./submission";
+import { parseListing, parseListings, parseModeration, parseModerationItem } from "./listings";
+import { NOTE_MAX, parseCompanyDocument, parseListingState, parseRefusal, REASONS } from "./submission";
 
 const solution = { format: 1, name: "Arm", stage: "pilot" };
 const company = { format: 1, name: "Arms Ltd", country_code: "GB", summary: null };
@@ -62,6 +62,7 @@ describe("the state of a submission", () => {
   it("reads what is waiting, published and answered", () => {
     const s = parseListingState({
       content_hash: "h",
+      company,
       company_gaps: ["company_legal_name"],
       submitted: { id: "v", version: 3, at: "x", changed: true },
       published: { version: 2, at: "x", slug: "arm", changed: false },
@@ -70,8 +71,9 @@ describe("the state of a submission", () => {
     expect(s?.submitted).toEqual({ id: "v", version: 3, at: "x", changed: true });
     expect(s?.published?.slug).toBe("arm");
     expect(s?.answer?.state).toBe("removed");
-    expect(parseListingState({ content_hash: "h", answer: { state: "odd", version: 1 } })?.answer).toBeNull();
-    expect(parseListingState({})).toBeNull();
+    expect(parseListingState({ content_hash: "h", company, answer: { state: "odd", version: 1 } })?.answer).toBeNull();
+    expect(s?.company.name).toBe("Arms Ltd");
+    expect(parseListingState({ content_hash: "h" })).toBeNull();
   });
 
   it("needs a known reason and a message to refuse", () => {
