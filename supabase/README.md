@@ -1,6 +1,6 @@
 # RobotID database (Supabase Postgres 17)
 
-[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 72 tables, 60 of the design's 107 and twelve additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
+[architecture/database_design.md](../architecture/database_design.md) is the authoritative design (schemas §3, roles §4, enums §5, tables §7, triggers §8, RLS §9, functions §10, migration plan §16, tests §17). This folder holds 78 tables, 60 of the design's 107 and eighteen additions: the identity and privacy foundation and the publish gate for entity profiles (slice 1), sign-in, consent and Studio access (slice 2), and the workflow, learning, rights, badge, 3D-model, connections, case-study, version-history, autonomy and concept-proposal slices added since — each described in its own section below. Table, column, enum, trigger and function names match the design document exactly.
 
 ## Layout
 
@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (50 files, 1,355 assertions) |
+| `tests/*.sql` | pgTAP suites (51 files, 1,451 assertions) |
 
 ## What is implemented
 
@@ -431,6 +431,17 @@ Migration `20270130000001_companies.sql` ([ADR-019](../architecture/adr/ADR-019-
 - **Expired invitations:** `marketplace.purge_expired_invites()` deletes them every night, also while the mode is `off`, and logs to `ops.job_runs`. If a company invitation was sent to an account that is deleted in the Supabase dashboard instead of by RobotID, this job removes the address too.
 - **Export:** `companies`, `company_invitations` and `company_activity`.
 
+## Solutions
+
+Migration `20270131000001_solutions.sql` ([ADR-021](../architecture/adr/ADR-021-solutions-drafts-and-locked-copies.md)). Drafts only: nothing can be submitted or published yet.
+
+- **Reading:** `company_solutions(company)` lists them with the number of gaps; `solution_workspace(solution)` returns the document, the gaps and the words to choose from. `marketplace.solution_document()` is the one description of a listing. If its shape changes, raise its `format`.
+- **Writing:** `create_solution`, `update_solution` (texts, stage and terms), `update_solution_capabilities`, `update_solution_specifications`. Each replaces its whole part, needs the `revision` the form was loaded with, and any member may call it. `delete_solution` needs an admin and the exact name.
+- **New functions** start with `marketplace.lock_solution(solution, minimum role)`, which checks the right and locks in the same order as everything else here.
+- **Words:** `marketplace.taxonomy_terms`. Add or rename in a migration. Never change a code or remove one that is used.
+- **Images** are in the private bucket `marketplace-media`, at `<company ID>/<SHA-256>.<type>`. Members upload and read their own company's folder. `add_solution_image` accepts a path only when the file is there. `remove_solution_image` and `delete_solution` return the files that nothing uses any more, and the website deletes those.
+- **Files left behind** by a deleted company: `admin_unused_media()` lists up to a hundred that nothing has used for a day. An admin deletes them at `/studio/admin/marketplace`. `delete from storage.objects` does not delete a file.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -500,7 +511,7 @@ Each test file is self-contained:
 
 | File | Covers | Tests |
 |---|---|---|
-| `001_structure.sql` | RLS enabled/forced on every table in the seven schemas; 72 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 38 |
+| `001_structure.sql` | RLS enabled/forced on every table in the seven schemas; 78 tables; no tables in `public`; no DOB column; no threat/score columns (I3); roles; schema exposure; view owners; key triggers; search_path on definer functions; EXECUTE grants | 38 |
 | `002_public_views_rls.sql` | anon sees only published rows through views and cannot read base tables; learners read no base content; editors see drafts but cannot change status directly | 24 |
 | `003_learner_isolation.sql` | Sign-up requires a passed, unused age screen; learner A cannot read or alter learner B's rows (and the reverse) | 27 |
 | `004_publish_entity.sql` | Rejects: no second approval, editor as publisher, author, first approver, policy reviewer, editor or admin as second approver; accepts a valid pair; hash binding; verified-quote rule | 20 |
@@ -529,6 +540,7 @@ Each test file is self-contained:
 | `047_retention.sql` | The clean-up is off, and the table refuses to switch it on without an approval; what each kind removes and keeps; admins at `aal2` only; one failed erasure stops nobody else and is recorded; the watch counts late deletions and names nobody | 44 |
 | `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member; leaving a closed company; the nightly purge of expired invitations | 139 |
 | `048_rights_requests.sql` | Every kind of request; free text and address rules; no answer or erasure before the identity check; owner, answer channel and history; former staff; no words or addresses in the log | 36 |
+| `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. The integration job runs this file again and fails if a test is skipped | 96 |
 
 ## Deviations and simplifications in this slice
 
@@ -561,7 +573,7 @@ Each test file is self-contained:
 - **staging (6):** discovery_leads, gap_records, entity_mentions, merge_candidates, claim_proposals, claim_proposal_references
 - **ops (3):** observatory_snapshots, analytics_events, rate_limits
 
-`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the twelve additions, 72 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
+`account` and `editorial` are complete. These 47 tables plus the 60 design tables already built are the design's 107; with the eighteen additions, 78 tables exist. Some may never be needed: for example, connections are derived from claims, and a case's stages are stored in its version.
 
 The remaining public views (§7.15) and the functions in §10.2–10.6 arrive with these tables. When a table is added, extend the expected table count in `tests/001_structure.sql`.
 

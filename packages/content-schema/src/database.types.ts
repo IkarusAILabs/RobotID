@@ -86,6 +86,9 @@ isOneToOne: false
             "academy_catalogue":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"add_solution_image":
+{ Args: { "p_alt_text": string,"p_path": string,"p_rights_confirmed": boolean,"p_solution_id": string }; Returns: string
+                           },
 "admin_approve_retention":
 { Args: { "p_approver": string,"p_reason": string }; Returns: undefined
                            },
@@ -131,6 +134,9 @@ isOneToOne: false
 "admin_set_retention_periods":
 { Args: { "p_periods": Json,"p_reason": string }; Returns: undefined
                            },
+"admin_unused_media":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "admin_update_dp_request":
 { Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_response_channel"?: string,"p_status": string }; Returns: undefined
                            },
@@ -158,6 +164,9 @@ isOneToOne: false
 "change_company_role":
 { Args: { "p_company_id": string,"p_role": string,"p_user_id": string }; Returns: boolean
                            },
+"company_solutions":
+{ Args: { "p_company_id": string }; Returns: Json
+                           },
 "company_workspace":
 { Args: { "p_company_id": string }; Returns: Json
                            },
@@ -167,11 +176,17 @@ isOneToOne: false
 "create_company":
 { Args: { "p_country_code": string,"p_name": string }; Returns: string
                            },
+"create_solution":
+{ Args: { "p_company_id": string,"p_name": string }; Returns: string
+                           },
 "delete_company":
 { Args: { "p_company_id": string,"p_name": string }; Returns: boolean
                            },
 "delete_my_account":
 { Args: { "p_confirmation": string }; Returns: undefined
+                           },
+"delete_solution":
+{ Args: { "p_name": string,"p_solution_id": string }; Returns: (string)[]
                            },
 "export_my_data":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -255,6 +270,9 @@ isOneToOne: false
 "remove_company_member":
 { Args: { "p_company_id": string,"p_user_id": string }; Returns: boolean
                            },
+"remove_solution_image":
+{ Args: { "p_image_id": string }; Returns: string
+                           },
 "remove_underage_account":
 { Args: { "p_reason_code": string,"p_user_id": string }; Returns: string
                            },
@@ -273,10 +291,16 @@ isOneToOne: false
 "set_analytics_opt_out":
 { Args: { "p_opt_out": boolean }; Returns: boolean
                            },
+"set_main_solution_image":
+{ Args: { "p_image_id": string }; Returns: boolean
+                           },
 "set_my_preferences":
 { Args: { "p_prefer_2d": boolean,"p_reduced_motion": boolean,"p_show_content_notes"?: boolean,"p_text_size": string }; Returns: {
               "prefer_2d": boolean,"reduced_motion": boolean,"show_content_notes": boolean,"text_size": string
             }[]
+                           },
+"solution_workspace":
+{ Args: { "p_solution_id": string }; Returns: Json
                            },
 "staff_directory":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -536,6 +560,15 @@ isOneToOne: false
                            },
 "update_company":
 { Args: { "p_company_id": string,"p_contact_email": string,"p_country_code": string,"p_description": string,"p_legal_name": string,"p_name": string,"p_registration_number": string,"p_revision": number,"p_summary": string,"p_town": string,"p_website_url": string }; Returns: number
+                           },
+"update_solution":
+{ Args: { "p_fields": Json,"p_revision": number,"p_solution_id": string,"p_terms": (string)[] }; Returns: number
+                           },
+"update_solution_capabilities":
+{ Args: { "p_answers": Json,"p_revision": number,"p_solution_id": string }; Returns: number
+                           },
+"update_solution_specifications":
+{ Args: { "p_revision": number,"p_rows": Json,"p_solution_id": string }; Returns: number
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean

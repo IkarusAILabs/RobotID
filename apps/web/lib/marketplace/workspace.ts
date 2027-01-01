@@ -13,8 +13,8 @@ export const ROLE_LABELS: Record<CompanyRole, string> = {
 };
 
 export const ROLE_HELP: Record<CompanyRole, string> = {
-  contributor: "sees the company and its members",
-  admin: "also changes the profile and invites or removes contributors",
+  contributor: "sees the company and its members, and writes its solutions",
+  admin: "also changes the profile, deletes solutions and invites or removes contributors",
   owner: "also appoints and removes admins and owners, and can delete the company",
 };
 
@@ -121,6 +121,16 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return `${who} set up the company`;
     case "company_updated":
       return `${who} changed the profile`;
+    case "solution_created":
+      return `${who} added a solution`;
+    case "solution_updated":
+      return `${who} changed a solution`;
+    case "solution_deleted":
+      return `${who} deleted a solution`;
+    case "solution_image_added":
+      return `${who} added an image to a solution`;
+    case "solution_image_removed":
+      return `${who} removed an image from a solution`;
     case "member_invited":
       return `${who} invited ${a(to)}`;
     case "invite_withdrawn":
@@ -223,7 +233,7 @@ export type ProfileInput =
   | { ok: false; fieldErrors: Errors };
 
 /** The same rule as update_company(): https, a host with a dot, no sign-in name or quote marks. */
-const WEBSITE = /^https:\/\/[^\s/?#@<>"]+\.[^\s/?#@<>".]+(?:[/?#][^\s<>"]*)?$/;
+export const WEBSITE = /^https:\/\/[^\s/?#@<>"]+\.[^\s/?#@<>".]+(?:[/?#][^\s<>"]*)?$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function parseProfile(read: Read): ProfileInput {
@@ -263,7 +273,7 @@ export function companyErrorMessage(error: unknown): string {
   const known: readonly [string, string][] = [
     ["mfa_required", "Use your authenticator app first, then try again."],
     ["not_authenticated", "Your session has ended. Sign in again."],
-    ["not_authorised", "You are not allowed to do that. Your role may have changed: reload the page."],
+    ["not_authorised", "That is not possible. Your role may have changed, or it has been deleted: reload the page."],
     ["company_invite_required", "Setting up a company is by invitation, and you have none left."],
     ["too_many_companies", "One person can own five companies."],
     ["too_many_invites", "Twenty invitations are open already. Withdraw one first."],
@@ -271,8 +281,14 @@ export function companyErrorMessage(error: unknown): string {
     ["member_not_found", "That person is not a member any more. Reload the page."],
     ["last_owner", "A company needs an owner. Make someone else an owner first."],
     ["invite_not_found", "That invitation is no longer valid."],
-    ["name_mismatch", "Type the company name exactly as it is shown."],
-    ["stale", "Someone else changed this after you opened it. Copy what you wrote, reload the page and add it again."],
+    ["name_mismatch", "Type the name exactly as it is shown."],
+    ["too_many_solutions", "A company can have fifty solutions. Delete one first."],
+    ["too_many_specifications", "A solution can have forty specifications."],
+    ["too_many_images", "A solution can have ten images. Remove one first."],
+    ["image_not_stored", "The image could not be stored. Reload the page and try again."],
+    ["image_exists", "The solution already has this image."],
+    ["image_not_found", "That image is gone. Reload the page."],
+    ["stale", "This was changed after you opened it. Copy what you wrote, reload the page and add it again."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

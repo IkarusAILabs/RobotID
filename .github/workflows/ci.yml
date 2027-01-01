@@ -164,6 +164,12 @@ jobs:
           version: 3.7.0
       - name: Start Supabase (database, auth, file storage, API gateway, Edge Functions, test mailbox)
         run: supabase start -x studio,imgproxy,logflare,vector,realtime,supavisor,postgres-meta
+      # The database job runs these too. Here they meet the whole stack, and none may be skipped.
+      - name: Database tests that need the file store
+        shell: bash
+        run: |
+          supabase test db supabase/tests/049_solutions.sql 2>&1 | tee "$RUNNER_TEMP/store-tests.log"
+          ! grep -E "tests are skipped|# SKIP" "$RUNNER_TEMP/store-tests.log"
       - name: Check that the score-attempt Edge Function is served
         run: |
           for i in $(seq 1 30); do

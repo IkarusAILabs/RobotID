@@ -3,13 +3,14 @@
 import { ErrorSummary } from "@platform/ui";
 import { useActionState, useEffect, useRef } from "react";
 import { FieldError, summaryItems } from "../../../../components/auth/FieldError";
+import { ConfirmAction } from "../../../../components/marketplace/ConfirmAction";
 import { ConfirmForm } from "../../../../components/studio/ConfirmForm";
 import { StudioForm } from "../../../../components/studio/StudioForm";
 import { TextField } from "../../../../components/studio/fields";
-import { secondaryButton, textInput } from "../../../../components/ui-classes";
+import { dangerButton, secondaryButton, textInput } from "../../../../components/ui-classes";
 import { initialActionResult } from "../../../../lib/auth/form-state";
 import { CHOOSABLE_MODES, MODE_LABELS, REASON_MAX, type MarketplaceMode } from "../../../../lib/marketplace/mode";
-import { inviteCompany, setMarketplaceMode, withdrawCompanyInvite } from "./actions";
+import { deleteUnusedMedia, inviteCompany, setMarketplaceMode, withdrawCompanyInvite } from "./actions";
 
 function effect(mode: FormDataEntryValue | null): string {
   if (mode === "off") return "The marketplace closes for everyone at once, staff included. Nothing is deleted.";
@@ -99,5 +100,19 @@ export function WithdrawCompanyInvite({ id, email }: { id: string; email: string
     >
       <input type="hidden" name="id" value={id} />
     </StudioForm>
+  );
+}
+
+export function DeleteUnusedMedia() {
+  return (
+    <ConfirmAction
+      action={deleteUnusedMedia}
+      title="Delete these files?"
+      body="Files that no solution uses are deleted from the store. This cannot be undone."
+      confirmLabel="Yes, delete them"
+      submitLabel="Delete the unused files"
+      submitClassName={dangerButton}
+      testId="delete-unused-media"
+    />
   );
 }

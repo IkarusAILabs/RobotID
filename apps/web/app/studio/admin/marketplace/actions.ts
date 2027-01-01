@@ -7,6 +7,7 @@ import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../../../lib/auth/f
 import { getSessionContext } from "../../../../lib/auth/session";
 import { parseEmail } from "../../../../lib/auth/validation";
 import { modeErrorMessage, parseModeInput } from "../../../../lib/marketplace/mode";
+import { MEDIA_BUCKET } from "../../../../lib/marketplace/session";
 import { companyErrorMessage } from "../../../../lib/marketplace/workspace";
 
 /*
@@ -51,4 +52,22 @@ export async function withdrawCompanyInvite(_previous: ActionResult, formData: F
   if (error) return { status: "error", message: companyErrorMessage(error) };
   revalidatePath(PAGE);
   redirect(`${PAGE}?done=withdrawn`);
+}
+
+/**
+ * Deletes images that no solution has used for a day, such as those of a deleted company. The list is
+ * read again here, and the store's own rules refuse a file that is in use.
+ */
+export async function deleteUnusedMedia(): Promise<ActionResult> {
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SIGNED_OUT;
+  const { data, error } = await session.supabase.rpc("admin_unused_media");
+  if (error) return { status: "error", message: companyErrorMessage(error) };
+  if (data.length > 0) {
+    const removed = await session.supabase.storage.from(MEDIA_BUCKET).remove(data);
+    if (removed.error || removed.data.length < data.length)
+      return { status: "error", message: "Not every file could be deleted. Reload the page to see what is left." };
+  }
+  revalidatePath(PAGE);
+  redirect(`${PAGE}?done=media`);
 }

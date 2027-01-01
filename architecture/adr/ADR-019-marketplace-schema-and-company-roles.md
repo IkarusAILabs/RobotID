@@ -10,12 +10,14 @@
 
 ## Decision
 - **Schema `marketplace`** holds everything suppliers and buyers write. It may refer to `content` and `account`; nothing refers back. It follows ADR-004: private, row-level security on every table, and only views and functions in `public`.
-- **Reads** of tables are limited by row-level security. **Writes** go only through checked functions; no client role has insert, update or delete.
+- **Reads** of tables are limited by row-level security. Tables that nobody has to read directly have no grant and no policy at all. **Writes** go only through checked functions; no client role has insert, update or delete.
 - **Company roles**, held per company, so one person can belong to several:
 
   | | Contributor | Admin | Owner |
   |---|---|---|---|
   | Read the company and its members | yes | yes | yes |
+  | Write solutions and their images | yes | yes | yes |
+  | Delete a solution | | yes | yes |
   | Change the company profile | | yes | yes |
   | Invite or remove contributors | | yes | yes |
   | Read the company's history | | yes | yes |
