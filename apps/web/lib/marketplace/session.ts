@@ -143,6 +143,16 @@ export async function loadMyReports(supabase: AppSupabaseClient): Promise<Report
   }
 }
 
+/** Whether the person has sent enquiries, so that the profile can lead to them also when the workspace is closed. */
+export async function hasEnquiries(supabase: AppSupabaseClient): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc("my_enquiries");
+    return !error && Array.isArray(data) && data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 /** The private store for evidence. Files are opened through /workspace/evidence/[document] only. */
 export const EVIDENCE_BUCKET = "marketplace-evidence";
 

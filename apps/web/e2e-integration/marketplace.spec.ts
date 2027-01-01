@@ -908,7 +908,8 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(owner.getByTestId("enquiry-done")).toBeVisible();
     await expectNoAxeViolations(owner);
     await expectClosed(rival, received);
-    await rival.goto("/profile/enquiries");
+    await rival.goto("/profile");
+    await rival.getByTestId("profile-enquiries").getByRole("link").click();
     await expect(rival.getByTestId("my-enquiries")).toContainText("The company says that it has replied");
 
     // ---- Our staff read an enquiry only once the company reports it, and without the address

@@ -93,6 +93,8 @@ export function parseMyReports(data: unknown): Report[] | null {
 
 export interface OpenReport extends Report {
   details: string;
+  /** The enquiry it is about can still be read. */
+  readable: boolean;
   /** The published version it is about, while it is still published. */
   versionId: string | null;
 }
@@ -103,7 +105,7 @@ export function parseReports(data: unknown): { open: OpenReport[]; closed: Repor
   return {
     open: rows(data.open)
       .filter((r) => typeof r.id === "string")
-      .map((r) => ({ ...report(r), details: str(r.details), versionId: str(r.version_id) || null })),
+      .map((r) => ({ ...report(r), details: str(r.details), readable: r.readable === true, versionId: str(r.version_id) || null })),
     closed: rows(data.closed).filter((r) => typeof r.id === "string").map(report),
   };
 }

@@ -100,7 +100,9 @@ export default async function ModerationPage({
                       </p>
                       <p className="my-2 whitespace-pre-line break-words">{r.details}</p>
                       <p className="mb-2">
-                        {r.enquiry ? (
+                        {r.enquiry && !r.readable ? (
+                          "The enquiry has been deleted with the buyer's account."
+                        ) : r.enquiry ? (
                           // Opening it is logged, so nothing may load it ahead of the click.
                           <Link href={`/studio/marketplace/enquiry/${r.id}`} prefetch={false}>
                             Read the enquiry. It is logged that you did

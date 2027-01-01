@@ -61,7 +61,7 @@ export default async function MyEnquiriesPage({
             <ConfirmAction
               action={withdrawEnquiry}
               title="Take this enquiry back?"
-              body="What you wrote is deleted here and the company cannot open it any more. It may have read or copied it already."
+              body="The company cannot open it any more, but it may have read or copied it already. What you wrote is deleted here at once. If the company has reported it to us, it is deleted when we have answered."
               confirmLabel="Yes, take it back"
               submitLabel={`Take back the enquiry about ${e.solution}`}
             >

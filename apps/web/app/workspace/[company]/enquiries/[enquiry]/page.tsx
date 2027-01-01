@@ -55,7 +55,7 @@ export default async function EnquiryPage({
         ) : null}
         <p className="mb-6">
           Reply from your own email to{" "}
-          <a href={`mailto:${encodeURIComponent(item.contactEmail)}`} className="break-all" data-testid="enquiry-address">
+          <a href={`mailto:${encodeURIComponent(item.contactEmail).replace("%40", "@")}`} className="break-all" data-testid="enquiry-address">
             {item.contactEmail}
           </a>
           . There are no messages on this site.
@@ -86,7 +86,7 @@ export default async function EnquiryPage({
             Report this enquiry
           </h2>
           {item.reported ? (
-            <p data-testid="enquiry-reported">Your company has reported it. Our answer will appear under Report a problem.</p>
+            <p data-testid="enquiry-reported">Your company has reported it. The person who did finds our answer under Report a problem.</p>
           ) : (
             <details>
               <summary className="cursor-pointer py-2">If it is abusive, unlawful or unwanted advertising</summary>

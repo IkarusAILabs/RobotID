@@ -63,8 +63,11 @@ end
 $$;
 revoke all on table marketplace.enquiries from public, anon, authenticated;
 
+-- about_enquiry stays true when the enquiry itself is erased.
 alter table marketplace.content_reports
-  add column enquiry_id uuid null references marketplace.enquiries(id) on delete set null;
+  add column enquiry_id uuid null references marketplace.enquiries(id) on delete set null,
+  add column about_enquiry boolean not null default false,
+  add constraint ck_content_reports__enquiry check (enquiry_id is null or about_enquiry);
 create index ix_content_reports__enquiry on marketplace.content_reports (enquiry_id);
 
 -- As in 20270204000001_marketplace_commercial.sql, with two more events.
@@ -96,6 +99,14 @@ as $$
   select p_event in ('changes_requested', 'solution_published', 'solution_removed', 'company_checked', 'company_check_removed',
                       'company_suspended', 'company_restored', 'objection_answered', 'evidence_reviewed', 'enquiry_opened');
 $$;
+-- Nor does any moderator or reviewer: one who sent the enquiry would learn that it was reported.
+drop policy audit_events_select_marketplace_staff on marketplace.audit_events;
+create policy audit_events_select_marketplace_staff on marketplace.audit_events
+  for select to authenticated
+  using (event <> 'enquiry_opened'
+         and ((event not in ('evidence_added', 'evidence_withdrawn', 'evidence_reviewed')
+               and util.can_review_company(company_id, 'marketplace_moderation'))
+           or util.can_review_company(company_id, 'evidence_review')));
 drop policy audit_events_select_company_admins on marketplace.audit_events;
 create policy audit_events_select_company_admins on marketplace.audit_events
   for select to authenticated using (
@@ -301,7 +312,8 @@ begin
 end;
 $$;
 
--- The caller's own, also when they may no longer read listings.
+-- The caller's own, also when they may no longer read listings. While the marketplace is off, only for somebody
+-- who has one to read or take back: for everybody else it does not exist.
 create or replace function public.my_enquiries()
 returns jsonb
 language plpgsql
@@ -313,7 +325,8 @@ begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '42501';
   end if;
-  if marketplace.mode() = 'off' or not util.is_active_learner() then
+  if not util.is_active_learner() or (marketplace.mode() = 'off' and not exists (
+       select 1 from marketplace.enquiries e where e.buyer_id = auth.uid() and e.withdrawn_at is null)) then
     raise exception 'not_authorised: the marketplace is not open to you' using errcode = '42501';
   end if;
   return coalesce((
@@ -473,8 +486,74 @@ begin
        where r.reporter_id = v_uid and r.created_at > pg_catalog.now() - interval '1 day') >= 10 then
     raise exception 'rate_limited: ten reports a day at most' using errcode = '53400';
   end if;
-  insert into marketplace.content_reports (reporter_id, company_id, enquiry_id, company_name, reason, details)
-  select v_uid, c.id, p_enquiry_id, c.name, p_reason, v_details from marketplace.companies c where c.id = v_company
+  insert into marketplace.content_reports (reporter_id, company_id, enquiry_id, about_enquiry, company_name, reason, details)
+  select v_uid, c.id, p_enquiry_id, true, c.name, p_reason, v_details from marketplace.companies c where c.id = v_company
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- As in 20270201000002_marketplace_safeguards.sql. An open report about an enquiry does not stand in the way of
+-- one about something else in the company.
+create or replace function public.report_marketplace(p_slug text, p_company_id uuid, p_reason text, p_details text)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid      uuid := auth.uid();
+  v_details  text := marketplace.clean_text(p_details, 'details', 2000);
+  v_company  uuid := p_company_id;
+  v_solution uuid;
+  v_version  uuid;
+  v_name     text;
+  v_listing  text;
+  v_id       uuid;
+begin
+  if (p_slug is null) = (p_company_id is null) then
+    raise exception 'invalid_subject: name a listing or a company' using errcode = '22023';
+  end if;
+  if p_slug is null then
+    perform marketplace.assert_company_role(p_company_id, 'contributor', false);
+  else
+    perform marketplace.assert_can_browse();
+    select s.id, s.company_id into v_solution, v_company from marketplace.solutions s where s.slug = p_slug;
+  end if;
+  if p_reason is null or p_reason not in ('unlawful', 'harmful', 'misleading', 'rights', 'personal_data', 'other') then
+    raise exception 'report_reason_required: choose a reason from the list' using errcode = '22023';
+  end if;
+  if v_details is null or pg_catalog.char_length(v_details) < 10 then
+    raise exception 'details_required: say what is wrong, in 10 to 2,000 characters' using errcode = '22023';
+  end if;
+
+  perform marketplace.lock_rows(v_company, v_uid);
+  if p_slug is null then
+    select c.name into v_name from marketplace.companies c where c.id = v_company and c.status = 'active';
+  else
+    select v.id, v.company ->> 'name', v.solution ->> 'name' into v_version, v_name, v_listing
+      from marketplace.solution_versions v
+      join marketplace.companies c on c.id = v_company and c.status = 'active'
+     where v.solution_id = v_solution and v.state = 'published';
+  end if;
+  if v_name is null then
+    raise exception 'listing_not_found: it is no longer there' using errcode = 'P0002';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('robotid:marketplace.report:' || v_uid::text));
+  if exists (select 1 from marketplace.content_reports r
+              where r.reporter_id = v_uid and r.status = 'open' and r.company_id = v_company
+                and r.solution_id is not distinct from v_solution and not r.about_enquiry) then
+    raise exception 'already_reported: you have reported this, and we have not answered yet' using errcode = 'P0001';
+  end if;
+  if (select count(*) from marketplace.content_reports r
+       where r.reporter_id = v_uid and r.created_at > pg_catalog.now() - interval '1 day') >= 10 then
+    raise exception 'rate_limited: ten reports a day at most' using errcode = '53400';
+  end if;
+  insert into marketplace.content_reports
+    (reporter_id, company_id, solution_id, version_id, company_name, solution_name, reason, details)
+  values (v_uid, v_company, v_solution, v_version, v_name, v_listing, p_reason, v_details)
   returning id into v_id;
   return v_id;
 end;
@@ -559,7 +638,7 @@ begin
   return coalesce((
     select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
              'id', r.id, 'at', r.created_at, 'company', r.company_name, 'solution', r.solution_name,
-             'reason', r.reason, 'enquiry', r.enquiry_id is not null, 'status', r.status, 'answer', r.answer) order by r.created_at desc, r.id)
+             'reason', r.reason, 'enquiry', r.about_enquiry, 'status', r.status, 'answer', r.answer) order by r.created_at desc, r.id)
       from (select * from marketplace.content_reports x
              where x.reporter_id = auth.uid() order by x.created_at desc, x.id limit 50) r), '[]'::jsonb);
 end;
@@ -586,7 +665,7 @@ begin
       'open', coalesce((
         select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                  'id', r.id, 'at', r.created_at, 'company', r.company_name, 'solution', r.solution_name,
-                 'reason', r.reason, 'details', r.details, 'enquiry', r.enquiry_id is not null,
+                 'reason', r.reason, 'details', r.details, 'enquiry', r.about_enquiry, 'readable', r.enquiry_id is not null,
                  -- The version to open, while it is still published.
                  'version_id', case when r.version_state = 'published' then r.version_id end)
                order by r.created_at, r.id)
@@ -594,8 +673,8 @@ begin
       'closed', coalesce((
         select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                  'id', c.id, 'at', c.decided_at, 'company', c.company_name, 'solution', c.solution_name,
-                 'reason', c.reason, 'enquiry', c.enquiry, 'status', c.status, 'answer', c.answer) order by c.decided_at desc, c.id)
-          from (select m.*, m.enquiry_id is not null as enquiry from mine m where m.status <> 'open' order by m.decided_at desc, m.id limit 50) c), '[]'::jsonb)));
+                 'reason', c.reason, 'enquiry', c.about_enquiry, 'status', c.status, 'answer', c.answer) order by c.decided_at desc, c.id)
+          from (select * from mine m where m.status <> 'open' order by m.decided_at desc, m.id limit 50) c), '[]'::jsonb)));
 end;
 $$;
 
@@ -618,6 +697,9 @@ begin
   if v_answer is null or pg_catalog.char_length(v_answer) < 10 then
     raise exception 'answer_required: answer the person who reported, in 10 to 1,000 characters' using errcode = '22023';
   end if;
+  -- The enquiry before the report about it, in the order in which erasing its buyer takes them.
+  perform 1 from marketplace.enquiries e
+    where e.id = (select r.enquiry_id from marketplace.content_reports r where r.id = p_report_id) for update;
   update marketplace.content_reports r
      set status = case when p_acted then 'acted' else 'no_action' end, answer = v_answer,
          decided_by = auth.uid(), decided_at = pg_catalog.now()
@@ -661,6 +743,54 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Export. Erasing an account removes the enquiries it sent: buyer_id cascades.
 -- ---------------------------------------------------------------------------
+-- As in 20270201000002_marketplace_safeguards.sql, and it also locks the companies the person wrote to. Their
+-- enquiries go with the account, and a moderator or the company may be working on one.
+create or replace function marketplace.release_companies()
+returns trigger
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text;
+  r       record;
+begin
+  -- The sign-in record is still there to say what the address was.
+  select nullif(pg_catalog.lower(pg_catalog.btrim(u.email)), '') into v_email from auth.users u where u.id = old.id;
+  -- All of them at once and in one order, so that two erasures cannot block each other.
+  perform 1 from marketplace.companies c
+    where pg_catalog.lower(c.contact_email) = v_email
+       or exists (select 1 from marketplace.company_members m where m.company_id = c.id and m.user_id = old.id)
+       or exists (select 1 from marketplace.enquiries e where e.company_id = c.id and e.buyer_id = old.id)
+    order by c.id for update;
+  for r in select m.company_id, m.role from marketplace.company_members m
+            where m.user_id = old.id order by m.company_id loop
+    if not exists (select 1 from marketplace.company_members m
+                    where m.company_id = r.company_id and m.user_id <> old.id) then
+      perform marketplace.record_event('company_deleted', r.company_id, null, null, null);
+      delete from marketplace.companies c where c.id = r.company_id;
+    elsif r.role = 'owner' and not exists (select 1 from marketplace.company_members m
+                    where m.company_id = r.company_id and m.user_id <> old.id and m.role = 'owner') then
+      delete from marketplace.company_invites i where i.company_id = r.company_id;
+      update marketplace.companies c
+         set status = 'no_owner', contact_email = null, revision = c.revision + 1, updated_at = pg_catalog.now()
+       where c.id = r.company_id;
+      perform marketplace.record_event('company_lost_owner', r.company_id, null, null, null);
+    end if;
+  end loop;
+  for r in update marketplace.companies c
+              set contact_email = null, revision = c.revision + 1, updated_at = pg_catalog.now()
+            where pg_catalog.lower(c.contact_email) = v_email
+        returning c.id loop
+    perform marketplace.record_event('company_updated', r.id, null, null, null);
+  end loop;
+  -- Invitations to this address.
+  delete from marketplace.company_invites i where i.email = v_email;
+  return old;
+end;
+$$;
+
 alter function account.export_my_data() rename to export_my_data_with_evidence;
 
 create or replace function account.export_my_data()

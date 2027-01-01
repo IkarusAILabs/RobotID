@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(115);
+select plan(119);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text)
 returns void
@@ -234,9 +234,13 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select count(*) from marketplace.audit_events e where e.event = 'enquiry_opened' and e.actor_id = '00000000-0000-4000-8000-000000005607' and e.company_id = '00000000-0000-4000-8000-000000005651'), 2::bigint, 'each reading is logged');
 reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005607', 'aal2');
+set local role authenticated;
+select is((select count(*) from marketplace.audit_events e where e.event = 'enquiry_opened'), 0::bigint, 'moderators cannot look up what was read: one of them could be the sender');
+reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005603', 'aal1');
 set local role authenticated;
-select is((select count(*) from marketplace.audit_events e where e.event = 'enquiry_opened'), 0::bigint, 'the company cannot look up who of us read it');
+select is((select count(*) from marketplace.audit_events e where e.event = 'enquiry_opened'), 0::bigint, 'nor can the company');
 select is((select count(*) from jsonb_array_elements(public.company_workspace('00000000-0000-4000-8000-000000005651') -> 'history') h where h ->> 'event' = 'enquiry_opened' and h ->> 'actor' is null), 2::bigint, 'its history says only that we did');
 
 -- Taking back
@@ -340,7 +344,12 @@ select is((select enquiry_id is null and status = 'open' from marketplace.conten
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005607', 'aal2');
 set local role authenticated;
-select is((select string_agg(x ->> 'enquiry', ',' order by x ->> 'enquiry') from jsonb_array_elements(public.studio_reports() -> 'open') x), 'false,true', 'and says so');
+select is((select string_agg(concat(x ->> 'enquiry', '/', x ->> 'readable'), ',' order by x ->> 'readable') from jsonb_array_elements(public.studio_reports() -> 'open') x), 'true/false,true/true', 'and says so');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005603', 'aal1');
+set local role authenticated;
+select lives_ok($$select public.report_marketplace(null, '00000000-0000-4000-8000-000000005651', 'other', 'There is a person in a draft image.')$$, 'a report about an enquiry does not block another report');
+select throws_like($$select public.report_marketplace(null, '00000000-0000-4000-8000-000000005651', 'other', 'There is a person in a draft image.')$$, 'already_reported%', 'which is still possible only once');
 
 -- A company that is suspended or gone, and the switch
 reset role;
@@ -361,9 +370,10 @@ update editorial.policy_parameters set value_json = '"off"' where key = 'marketp
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005601', 'aal1');
 set local role authenticated;
-select throws_ok($$select public.my_enquiries()$$, '42501', null, 'switched off, the page is closed');
+select is(jsonb_array_length(public.my_enquiries()), 1, 'switched off, a buyer still reads what they sent');
 select throws_ok($$select public.send_enquiry('enq-one', 'Arms Ltd', 'enquiry-1', ('{"contact_name": "  Sam   Example ", "organisation": "Example Foods Ltd", "country_code": "gb", "place": "Leeds", "problem": "We sort parts by hand\r\nat night and lose hours.", "requirements": "Under 2 kg. Works at 5 degrees.", "quantity": "3", "needed_by": "' || (current_date + 90) || '", "budget_min": "10000", "budget_max": "25000.50", "currency": "GBP"}')::jsonb)$$, '42501', null, 'and nothing is sent');
-select lives_ok($$select public.withdraw_enquiry((select v from t where k = 'e3'))$$, 'but taking back always works');
+select lives_ok($$select public.withdraw_enquiry((select v from t where k = 'e3'))$$, 'and it can be taken back');
+select throws_ok($$select public.my_enquiries()$$, '42501', null, 'with nothing left, the page is closed');
 reset role;
 select set_config('request.jwt.claims', '', true);
 update editorial.policy_parameters set value_json = '"preview"' where key = 'marketplace_mode';
@@ -380,7 +390,7 @@ insert into marketplace.enquiries (id, created_at, buyer_id, company_name, solut
   ('00000000-0000-4000-8000-000000005671', now() - interval '13 months', '00000000-0000-4000-8000-000000005609', 'Arms Ltd', 'Arm One', 'enquiry-1', now()),
   ('00000000-0000-4000-8000-000000005672', now() - interval '11 months', '00000000-0000-4000-8000-000000005609', 'Arms Ltd', 'Arm One', 'enquiry-1', now()),
   ('00000000-0000-4000-8000-000000005673', now() - interval '13 months', '00000000-0000-4000-8000-000000005609', 'Arms Ltd', 'Arm One', 'enquiry-1', now());
-insert into marketplace.content_reports (company_name, enquiry_id, reason, details) values ('Arms Ltd', '00000000-0000-4000-8000-000000005673', 'other', 'Nobody has answered yet.');
+insert into marketplace.content_reports (company_name, enquiry_id, about_enquiry, reason, details) values ('Arms Ltd', '00000000-0000-4000-8000-000000005673', true, 'other', 'Nobody has answered yet.');
 select is(ops.purge_expired(), 0, 'it is off until somebody approves the periods');
 update editorial.policy_parameters set value_json = value_json || '{"enabled": true, "approved_by": "Test", "approved_on": "2027-01-01"}' where key = 'retention';
 select ops.purge_expired();

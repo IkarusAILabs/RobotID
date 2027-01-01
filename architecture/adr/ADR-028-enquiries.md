@@ -17,19 +17,19 @@
 
 **Reading**
 - Owners and admins of that company read it. Contributors do not, because they need not know who the customers are.
-- **Our staff cannot read enquiries, admins included.** If the company reports one, a moderator who neither belongs to the company nor sent it can read that one until the report is answered. They do not see the address. Each reading is logged, and the company's history says that it happened.
+- **Our staff cannot read enquiries, admins included.** If the company reports one, a moderator who neither belongs to the company nor sent it can read that one until the report is answered. They do not see the address. Each reading is logged, and the company's history says that it happened. The form tells the buyer that this is possible. Nobody tells them that it has happened, and no member of staff can look it up on the site.
 - The log records that a state changed and who changed it. It never records who sent an enquiry, or what it says.
 
 **What became of it**
 - The company says: replied, goes further, or does not go further. The buyer sees the same. We do not check it and count nothing in public.
 
 **Ending**
-- The buyer can take an enquiry back at any time, also while the marketplace is off. What was written is deleted at once, or with our answer if a report about it is open. A bare row stays, so that taking back does not get around the limits.
+- The buyer can take an enquiry back at any time, also while the marketplace is off: the page then stays open for whoever has one. What was written is deleted at once, or with our answer if a report about it is open. A bare row stays, so that taking back does not get around the limits.
 - Erasing the buyer's account deletes their enquiries. Deleting the company leaves the buyer's own copy with the buyer.
 - Proposed period: 12 months from the day it was sent. Nobody has approved it, and the clean-up is off.
 
 **No email yet**
-- The workspace shows the number of new enquiries. The pages tell buyers and companies that no email is sent. An outbox without a sender would only hold personal data for nothing, so it comes with the provider (MKT-29).
+- The workspace shows the number of new enquiries. The form and the workspace say that no email is sent. An outbox without a sender would only hold personal data for nothing, so it comes with the provider (MKT-29).
 
 ## Consequences
 - **Positive:** who may read an enquiry is decided in the database and tested for each role. We hold nothing that we do not need in order to pass it on.

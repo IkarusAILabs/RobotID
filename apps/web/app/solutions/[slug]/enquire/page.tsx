@@ -38,6 +38,9 @@ export default async function EnquirePage({ params }: { params: Promise<{ slug: 
               this orders nothing.
             </p>
             <p className="mb-2">
+              The company finds it in its workspace on this site. We do not email it yet, so a reply can take a while.
+            </p>
+            <p className="mb-2">
               Leave out what the company does not need, such as other people&apos;s details and trade secrets.
             </p>
             <p>

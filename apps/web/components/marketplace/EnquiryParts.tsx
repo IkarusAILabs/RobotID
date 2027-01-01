@@ -50,7 +50,7 @@ export function EnquiryForm({ slug, company, email }: { slug: string; company: s
         name="consent"
         value={CONSENT}
         label={`I agree that ${brand.productName} gives ${company} what I have written here, with my name and my email address, so that it can reply to me.`}
-        hint="Only the owners and admins of this company can read it. What they copy, or what you write to each other by email, is between you and them."
+        hint="Only the owners and admins of this company can read it. If they report it to us, one of our moderators can read it too, without your email address. What they copy, or what you write to each other by email, is between you and them."
       />
     </StudioForm>
   );
