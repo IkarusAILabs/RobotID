@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseListing, parseListings, parseModeration, parseModerationItem } from "./listings";
+import { parseListing, parseModeration, parseModerationItem } from "./listings";
 import { NOTE_MAX, parseCompanyDocument, parseListingState, parseRefusal, REASONS } from "./submission";
 
 const solution = { format: 1, name: "Arm", stage: "pilot" };
@@ -37,10 +37,6 @@ describe("reading what is published", () => {
     expect(parseCompanyDocument({ ...company, format: 3 })).toBeNull();
     for (const odd of [{}, [], "x", { ...published, state: "submitted" }, { ...published, solution: { ...solution, format: 4 } }])
       expect(parseListing(odd)).toBeNull();
-    expect(parseListings({})).toBeNull();
-    expect(parseListings([{ slug: "arm", name: "Arm", stage: "odd", company: "A", country_code: "GB" }, {}])).toEqual([
-      { slug: "arm", name: "Arm", summary: "", stage: null, company: "A", countryCode: "GB" },
-    ]);
   });
 });
 

@@ -4,9 +4,8 @@
  */
 import { parseAssurance, type Assurance } from "./assurance";
 import { parseCommercial, type Commercial } from "./commercial";
-import { parseSolutionDocument, stageOf, type SolutionDocument, type Term } from "./solutions";
+import { parseSolutionDocument, type SolutionDocument, type Term } from "./solutions";
 import { parseCompanyDocument, type CompanyDocument } from "./submission";
-import type { SolutionStage } from "@platform/content-schema";
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -25,30 +24,6 @@ export type Topic = Pick<Term, "code" | "name">;
 const parseCheck = (v: unknown): CompanyCheck | null =>
   isRecord(v) && typeof v.register === "string" ? { register: v.register, at: str(v.at) } : null;
 const parseTopics = (v: unknown): Topic[] => rows(v).map((t) => ({ code: str(t.code), name: str(t.name) }));
-
-export interface ListingRow {
-  slug: string;
-  name: string;
-  summary: string;
-  stage: SolutionStage | null;
-  company: string;
-  countryCode: string;
-}
-
-/** The payload of marketplace_listings(), or null when it is not what we expect. */
-export function parseListings(data: unknown): ListingRow[] | null {
-  if (!Array.isArray(data)) return null;
-  return rows(data)
-    .filter((l) => typeof l.slug === "string" && typeof l.name === "string")
-    .map((l) => ({
-      slug: str(l.slug),
-      name: str(l.name),
-      summary: str(l.summary),
-      stage: stageOf(l.stage),
-      company: str(l.company),
-      countryCode: str(l.country_code),
-    }));
-}
 
 export interface PublishedListing {
   version: number;

@@ -135,6 +135,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
   // ---- Off: the workspace does not exist, and the profile does not mention it
   await expectClosed(owner, "/workspace");
   await expectClosed(owner, "/solutions");
+  await expectClosed(owner, "/solutions/compare");
   await owner.goto("/profile");
   await expect(owner.getByTestId("profile-companies")).toHaveCount(0);
 
@@ -684,6 +685,96 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await rival.goto(listing);
     await expect(rival.getByTestId("solution-offer")).toContainText("About GBP 13,000");
     await expect(rival.getByTestId("solution-terms")).toContainText("Two years");
+
+    // ---- A second listing, made past the website, to search for and to compare with
+    const made = async (by: Page, call: string, body: Record<string, unknown>): Promise<unknown> => {
+      const r = await callAs(by, call, body);
+      const text = await r.text();
+      expect(r.ok, `${call}: ${text}`).toBe(true);
+      return text ? JSON.parse(text) : null;
+    };
+    const cartName = `Cart ${stamp}`;
+    const cart = { p_solution_id: await made(member, "create_solution", { p_company_id: path.split("/").pop(), p_name: cartName }) };
+    type Draft = { revision: number; options: { code: string; kind: string }[]; listing: { content_hash: string } };
+    const draft = async () => (await made(member, "solution_workspace", cart)) as Draft;
+    await made(member, "update_solution", {
+      ...cart,
+      p_revision: (await draft()).revision,
+      p_fields: {
+        name: cartName,
+        summary: "Counts what is on the shelves.",
+        description: "A small cart with a camera.",
+        stage: "concept",
+        problem: "People count by hand at night.",
+        how_it_solves: "It drives between the shelves.",
+        limitations: "Flat floors only.",
+      },
+      p_terms: ["logistics", "site_inspection", "mobile_robot"],
+    });
+    const fresh = await draft();
+    await made(member, "update_solution_capabilities", {
+      ...cart,
+      p_revision: fresh.revision,
+      p_answers: Object.fromEntries(fresh.options.filter((o) => o.kind === "capability").map((o) => [o.code, { answer: "not_disclosed" }])),
+    });
+    const photo = Buffer.concat([pixelWithPosition(), Buffer.from("cart")]);
+    const photoPath = `${path.split("/").pop()}/${createHash("sha256").update(photo).digest("hex")}.png`;
+    expect((await store(member, "POST", photoPath, photo)).ok).toBe(true);
+    await made(member, "add_solution_image", { ...cart, p_path: photoPath, p_alt_text: "One pixel in place of a cart.", p_rights_confirmed: true });
+    const hash = (await draft()).listing.content_hash;
+    const version = await made(member, "submit_solution", { ...cart, p_content_hash: hash, p_confirmed: true });
+    await made(moderator, "studio_decide_listing", { p_version_id: version, p_content_hash: hash, p_publish: true, p_reasons: [], p_note: null });
+
+    // ---- A buyer starts with a problem, in their own words. What does not say is counted, not hidden
+    await rival.goto("/solutions");
+    await rival.getByTestId("problems").getByRole("link", { name: "Inspecting sites and equipment" }).click();
+    await expect(rival.getByTestId("listings")).toContainText(cartName);
+    await expect(rival.getByTestId("listings")).not.toContainText("Sorts dry parts");
+    // The form shows what the link chose, and keeps it when a filter is added.
+    await expect(rival.getByLabel("Kind of problem")).toHaveValue("site_inspection");
+    await rival.getByLabel("Concept: an idea or design, nothing built yet").check();
+    await rival.getByRole("button", { name: "Use the filters" }).click();
+    await expect(rival).toHaveURL(/problem=site_inspection.*stage=concept/);
+    await rival.getByRole("link", { name: "Clear the search" }).click();
+    // Wait for the new page: what is typed into the old one is lost.
+    await expect(rival).toHaveURL(/\/solutions$/);
+    await expect(rival.getByLabel("Kind of problem")).toHaveValue("");
+    await rival.getByLabel("What problem do you want to solve?").fill("stock counting in a warehouse");
+    await rival.getByTestId("search-form").getByRole("button", { name: "Search", exact: true }).click();
+    await expect(rival).toHaveURL(/q=stock/);
+    await expect(rival.getByTestId("listings")).toContainText(cartName);
+    await expect(rival.getByTestId("listings")).toContainText("Has 3 of your 3 words");
+    await rival.goto("/solutions");
+    await rival.getByTestId("filters").locator("summary").click();
+    await rival.getByLabel("Starts at no more than, without tax").fill("20,000");
+    await rival.getByRole("button", { name: "Use the filters" }).click();
+    await expect(rival.getByTestId("ignored-filters")).toContainText("The price");
+    await expectNoAxeViolations(rival);
+    await rival.getByLabel("Currency").selectOption("GBP");
+    await rival.getByLabel("How it is sold").selectOption("purchase");
+    await rival.getByRole("button", { name: "Use the filters" }).click();
+    await expect(rival.getByTestId("listings")).toContainText("About GBP 13,000");
+    await expect(rival.getByTestId("listings")).not.toContainText(cartName);
+    await rival.getByTestId("unstated").getByRole("link", { name: "Show them as well" }).click();
+    const found = (text: string) => rival.getByTestId("listings").getByRole("listitem").filter({ hasText: text });
+    await expect(found("Counts what is on the shelves.")).toContainText("Does not say, or cannot be compared");
+
+    // ---- Side by side: nothing missing becomes a zero, and a concept is not for sale
+    await found("Counts what is on the shelves.").getByRole("checkbox").check();
+    await found("Sorts dry parts").getByRole("checkbox").check();
+    await rival.getByRole("button", { name: "Compare the chosen ones" }).click();
+    await expect(rival).toHaveURL(/\/solutions\/compare\?/);
+    await expect(rival.getByTestId("compare-about")).toContainText("Concept: an idea or design");
+    await expect(rival.getByTestId("compare-commercial").getByRole("row", { name: /^Indicative price/ })).toContainText("About GBP 13,000");
+    await expect(rival.getByTestId("compare-commercial").getByRole("row", { name: /^Indicative price/ })).toContainText("Not provided");
+    await expect(rival.getByTestId("compare-assurance").getByTestId("assurance-label").first()).toHaveText("Document supplied");
+    await expectNoAxeViolations(rival);
+    await made(member, "withdraw_solution", cart);
+    await rival.reload();
+    await expect(rival.getByTestId("compare-gone")).toBeVisible();
+    await expect(rival.getByTestId("compare-few")).toContainText("Choose another one");
+    await made(member, "delete_solution", { ...cart, p_name: cartName });
+    await store(member, "DELETE", photoPath);
 
     // ---- Two reviewers look at the document; one alone does not make it independently assessed
     await rival.goto(listing);
