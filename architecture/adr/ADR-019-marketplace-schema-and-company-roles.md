@@ -17,6 +17,7 @@
   |---|---|---|---|
   | Read the company and its members | yes | yes | yes |
   | Write solutions and their images | yes | yes | yes |
+  | Submit a solution, take a submission back, withdraw a listing | | yes | yes |
   | Delete a solution | | yes | yes |
   | Change the company profile | | yes | yes |
   | Invite or remove contributors | | yes | yes |

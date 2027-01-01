@@ -119,6 +119,16 @@ export default async function StudioPage() {
             ) : null}
           </section>
         ) : null}
+        {ctx.grants.some((g) => g.capabilities.includes("marketplace_moderation")) ? (
+          <section aria-labelledby="listings-queue-title" className={`${card} md:col-span-2`} data-testid="studio-listings">
+            <h2 id="listings-queue-title" className="text-xl font-semibold mb-2">
+              Listings
+            </h2>
+            <p>
+              What companies have submitted, and what is published: <Link href="/studio/marketplace">open listings</Link>.
+            </p>
+          </section>
+        ) : null}
         <section aria-labelledby="reverify-title" className={`${card} md:col-span-2`} data-testid="studio-reverify">
           <h2 id="reverify-title" className="text-xl font-semibold mb-2">
             Due re-verifications

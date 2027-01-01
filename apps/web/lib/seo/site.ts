@@ -54,8 +54,11 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
   { path: "/acceptable-use", changeFrequency: "monthly", priority: 0.2 },
 ];
 
-/** Areas search engines must not index: accounts, sign-in, the company workspace and the staff Studio. */
-export const PRIVATE_PREFIXES = ["/studio", "/auth", "/profile", "/workspace", "/ready/members"] as const;
+/**
+ * Areas search engines must not index: accounts, sign-in, the company workspace and the staff Studio.
+ * Listings (/solutions) come off this list when the marketplace opens to everyone (ADR-018).
+ */
+export const PRIVATE_PREFIXES = ["/studio", "/auth", "/profile", "/workspace", "/solutions", "/ready/members"] as const;
 
 /**
  * Metadata for an indexable page: its canonical address and a complete Open Graph block

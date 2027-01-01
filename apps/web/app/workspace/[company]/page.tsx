@@ -39,9 +39,9 @@ export default async function CompanyPage({
     <WorkspaceChrome email={ctx.email} companies={ctx.workspace.companies} company={link} page="profile">
       <h1 className="mb-2 break-words text-3xl font-semibold">{data.company.name}</h1>
       <p className="mb-6 max-w-prose text-ink-secondary">
-        Nothing here is published yet, and we have not checked any of it. When listings open, the name, summary,
-        description, website, country and town will be public. The legal name, registration number and contact address will
-        not be shown without telling you first.
+        When you submit a solution, its page shows a copy of the company name, summary, description, website, country and town.
+        Changes you make here reach a published page when you submit that solution again. We use the legal name and the
+        registration number to find the company in a register. They, and the contact address, are not published.
       </p>
       {done ? (
         <p role="status" className={notice} data-testid="company-done">
@@ -64,8 +64,8 @@ function ProfileForm({ company: c }: { company: CompanyProfile }) {
       <TextField id="websiteUrl" name="websiteUrl" type="url" label="Website" hint="Starts with https://" defaultValue={c.websiteUrl} />
       <SelectField id="country" name="country" label="Country" options={countryOptions()} defaultValue={c.countryCode} />
       <TextField id="town" name="town" label="Town or city" hint="Do not enter a home address." defaultValue={c.town} />
-      <TextField id="legalName" name="legalName" label="Legal name" hint="If it differs from the company name." defaultValue={c.legalName} />
-      <TextField id="registrationNumber" name="registrationNumber" label="Company registration number" defaultValue={c.registrationNumber} />
+      <TextField id="legalName" name="legalName" label="Legal name" hint="As in the company register. We need it before you can submit a solution." defaultValue={c.legalName} />
+      <TextField id="registrationNumber" name="registrationNumber" label="Company registration number" hint="If the company has one." defaultValue={c.registrationNumber} />
       <TextField id="contactEmail" name="contactEmail" type="email" label="Business contact email" hint="A shared address, such as sales@, is better than a person's own." defaultValue={c.contactEmail} />
     </StudioForm>
   );

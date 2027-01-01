@@ -131,6 +131,23 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return `${who} added an image to a solution`;
     case "solution_image_removed":
       return `${who} removed an image from a solution`;
+    case "solution_submitted":
+      return `${who} submitted a solution to be checked`;
+    case "submission_cancelled":
+      return `${who} took a submission back`;
+    case "solution_withdrawn":
+      return `${who} withdrew a listing`;
+    // Our staff are not named.
+    case "changes_requested":
+      return "We asked for changes to a submitted solution";
+    case "solution_published":
+      return "We published a listing";
+    case "solution_removed":
+      return "We removed a listing";
+    case "company_checked":
+      return "We found the company in a register";
+    case "company_check_removed":
+      return "We took back our check of the company";
     case "member_invited":
       return `${who} invited ${a(to)}`;
     case "invite_withdrawn":
@@ -289,6 +306,18 @@ export function companyErrorMessage(error: unknown): string {
     ["image_exists", "The solution already has this image."],
     ["image_not_found", "That image is gone. Reload the page."],
     ["stale", "This was changed after you opened it. Copy what you wrote, reload the page and add it again."],
+    ["changed_since", "It has changed since you opened this page. Reload the page and read it again."],
+    ["confirmation_required", "Confirm the statement first."],
+    ["already_submitted", "A version is waiting to be checked already. Reload the page."],
+    ["nothing_changed", "This is what is published already."],
+    ["incomplete", "Something required is missing. Reload the page to see what."],
+    ["submission_not_found", "Someone has dealt with it in the meantime. Reload the page."],
+    ["not_published", "There is no listing to withdraw. Reload the page."],
+    ["still_published", "Withdraw the listing before you delete the solution."],
+    ["company_not_checked", "Check the company before you publish its listing."],
+    ["company_changed", "The company has changed its name or country since it submitted this. Ask it to submit again."],
+    ["reasons_required", "Choose at least one reason."],
+    ["note_required", "Tell the company what is wrong, in 10 to 1,000 characters."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

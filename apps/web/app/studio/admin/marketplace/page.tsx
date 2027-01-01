@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { card, notice } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
@@ -58,6 +59,10 @@ export default async function MarketplaceAdminPage({
       <p className="mb-4 max-w-prose text-ink-secondary">
         The marketplace is being built. This decides who can use the parts that exist. The database enforces it for every
         request, including ones that do not come from this website.
+      </p>
+      <p className="mb-4 max-w-prose">
+        <Link href="/studio/marketplace">Listings waiting to be checked</Link> are for staff with the right “Marketplace
+        moderation”, which you give under <Link href="/studio/admin/roles">Staff roles</Link>.
       </p>
       {done ? (
         <p role="status" className={notice} data-testid="marketplace-done">

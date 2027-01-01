@@ -73,6 +73,12 @@ describe("reading the workspace", () => {
     expect(describeEvent({ ...e, event: "role_changed", from: "contributor", to: "owner" })).toBe(
       "Someone who has left changed someone who has left from a contributor to an owner",
     );
+    expect(describeEvent({ ...e, event: "solution_submitted", actor: "a@example.test" })).toBe(
+      "a@example.test submitted a solution to be checked",
+    );
+    // Our staff are not named, and do not look like somebody who has left.
+    for (const event of ["changes_requested", "solution_published", "solution_removed", "company_checked", "company_check_removed"])
+      expect(describeEvent({ ...e, event })).toMatch(/^We /);
     expect(describeEvent({ ...e, event: "unknown" })).toBe("Something else changed");
   });
 
@@ -136,6 +142,8 @@ describe("checking what people type", () => {
     expect(companyErrorMessage({ message: "last_owner: a company needs an owner" })).toMatch(/Make someone else an owner/);
     expect(companyErrorMessage({ message: "invalid_email: enter one email address" })).toMatch(/one email address/);
     expect(companyErrorMessage({ message: "invalid_town: too long" })).toMatch(/too long/);
+    expect(companyErrorMessage({ message: "company_not_checked: check the company first" })).toMatch(/^Check the company/);
+    expect(companyErrorMessage({ message: "changed_since: this has changed" })).toMatch(/read it again/);
     expect(companyErrorMessage(new Error("relation marketplace.companies is broken"))).toBe(
       "The change was not saved. Please try again.",
     );

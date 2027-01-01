@@ -69,19 +69,23 @@ export default async function SolutionDetailsPage({
           <h2 id="delete-title" className="mb-2 text-2xl font-semibold">
             Delete this solution
           </h2>
-          <ConfirmAction
-            action={deleteSolution}
-            title="Delete this solution?"
-            body="Its texts, specifications and images are deleted for everyone in the company. This cannot be undone."
-            confirmLabel="Yes, delete it"
-            submitLabel="Delete the solution"
-            submitClassName={dangerButton}
-            fields={["confirmName"]}
-            testId="delete-solution"
-          >
-            {target}
-            <TextField id="confirmName" name="confirmName" label="Type the name of the solution to confirm" />
-          </ConfirmAction>
+          {s.listing.published ? (
+            <p>It is published. Withdraw the listing first, on the “Publish” page.</p>
+          ) : (
+            <ConfirmAction
+              action={deleteSolution}
+              title="Delete this solution?"
+              body="Its texts, specifications, images and earlier versions are deleted for everyone in the company. This cannot be undone."
+              confirmLabel="Yes, delete it"
+              submitLabel="Delete the solution"
+              submitClassName={dangerButton}
+              fields={["confirmName"]}
+              testId="delete-solution"
+            >
+              {target}
+              <TextField id="confirmName" name="confirmName" label="Type the name of the solution to confirm" />
+            </ConfirmAction>
+          )}
         </section>
       ) : null}
     </SolutionFrame>

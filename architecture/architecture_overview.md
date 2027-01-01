@@ -51,7 +51,8 @@ These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 appr
 | [ADR-018](adr/ADR-018-marketplace-scope-and-switch.md) | Marketplace limited to listings and enquiries, behind a switch that is off; replaces ADR-011 in part |
 | [ADR-019](adr/ADR-019-marketplace-schema-and-company-roles.md) | Separate `marketplace` schema; roles held per company |
 | [ADR-020](adr/ADR-020-supplier-assurance-model.md) | How supplier statements and evidence are described (not built yet) |
-| [ADR-021](adr/ADR-021-solutions-drafts-and-locked-copies.md) | A solution is one working draft; what is published is a locked copy (the copy is not built yet) |
+| [ADR-021](adr/ADR-021-solutions-drafts-and-locked-copies.md) | A solution is one working draft; what is published is a locked copy |
+| [ADR-022](adr/ADR-022-what-publishing-a-listing-means.md) | What is checked before a listing is published: that the company exists and that the text is clear, not the product |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -61,7 +62,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 78 tables across 77 migrations; 51 pgTAP files with 1,451 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 80 tables across 78 migrations; 52 pgTAP files with 1,577 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |

@@ -155,6 +155,9 @@ isOneToOne: false
 "cancel_pending_deletion":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"cancel_submission":
+{ Args: { "p_version_id": string }; Returns: (string)[]
+                           },
 "case_studies":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -205,6 +208,12 @@ isOneToOne: false
                            },
 "maintenance_state":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"marketplace_listing":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"marketplace_listings":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "member_document":
 { Args: { "p_slug": string }; Returns: Json
@@ -343,6 +352,9 @@ isOneToOne: false
 "studio_case_studies":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"studio_check_company":
+{ Args: { "p_company_id": string,"p_register": string,"p_revision": number }; Returns: boolean
+                           },
 "studio_claim_capabilities":
 { Args: { "p_entity_id": string }; Returns: Json
                            },
@@ -360,6 +372,9 @@ isOneToOne: false
                            },
 "studio_decide_concept":
 { Args: { "p_decision": string,"p_hazard": string,"p_id": string,"p_notes": string,"p_version": string }; Returns: undefined
+                           },
+"studio_decide_listing":
+{ Args: { "p_content_hash": string,"p_note": string,"p_publish": boolean,"p_reasons": (string)[],"p_version_id": string }; Returns: string
                            },
 "studio_delete_autonomy":
 { Args: { "p_id": string }; Returns: undefined
@@ -417,6 +432,12 @@ isOneToOne: false
 "studio_link_capability":
 { Args: { "p_claim_id": string,"p_node_slug": string }; Returns: undefined
                            },
+"studio_listing":
+{ Args: { "p_version_id": string }; Returns: Json
+                           },
+"studio_listings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "studio_log_correction":
 { Args: { "p_id": string,"p_summary": string }; Returns: string
                            },
@@ -446,6 +467,9 @@ isOneToOne: false
                            },
 "studio_remove_concept_image":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"studio_remove_listing":
+{ Args: { "p_note": string,"p_reasons": (string)[],"p_version_id": string }; Returns: boolean
                            },
 "studio_reopen_concept":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
@@ -552,6 +576,9 @@ isOneToOne: false
 "submit_rights_request":
 { Args: { "p_contact_email"?: string,"p_details"?: string,"p_kind": string }; Returns: string
                            },
+"submit_solution":
+{ Args: { "p_confirmed": boolean,"p_content_hash": string,"p_solution_id": string }; Returns: string
+                           },
 "transition_status":
 { Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_to": string }; Returns: Json
                            },
@@ -572,6 +599,9 @@ isOneToOne: false
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean
+                           },
+"withdraw_solution":
+{ Args: { "p_solution_id": string }; Returns: (string)[]
                            },
 "withdrawn_concept":
 { Args: { "p_slug": string }; Returns: Json

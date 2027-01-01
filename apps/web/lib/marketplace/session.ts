@@ -98,6 +98,29 @@ export async function requireSolution(params: Promise<{ company: string; solutio
   return { kind: "ok", supabase: ctx.supabase, email: ctx.email, companies: ctx.workspace.companies, company, solution };
 }
 
+export type ListingsContext = { kind: "not_configured" } | { kind: "failed" } | { kind: "ok"; supabase: AppSupabaseClient; data: unknown };
+
+/**
+ * Guard and loader for /solutions/**. Until the marketplace opens, only members of companies and our
+ * staff can read listings (marketplace.can_browse); for everyone else these pages do not exist.
+ */
+export async function loadListings(
+  path: string,
+  call: (supabase: AppSupabaseClient) => PromiseLike<{ data: unknown; error: { code?: string } | null }>,
+): Promise<ListingsContext> {
+  const session = await getSessionContext();
+  if (session.kind === "not_configured") return { kind: "not_configured" };
+  if (session.kind === "signed_out") redirect(signInPathFor(path));
+  let answer: { data: unknown; error: { code?: string } | null };
+  try {
+    answer = await call(session.supabase);
+  } catch {
+    return { kind: "failed" };
+  }
+  if (answer.error?.code === "42501" || answer.error?.code === NO_FUNCTION) notFound();
+  return answer.error ? { kind: "failed" } : { kind: "ok", supabase: session.supabase, data: answer.data };
+}
+
 /** The private store for images. A link to a file works for ten minutes. */
 export const MEDIA_BUCKET = "marketplace-media";
 

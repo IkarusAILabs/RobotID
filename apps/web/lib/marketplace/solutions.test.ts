@@ -19,6 +19,8 @@ describe("reading solutions", () => {
     company_id: "c",
     revision: 4,
     can_delete: true,
+    can_submit: false,
+    listing: { content_hash: "h", company_gaps: [], submitted: null, published: null, answer: null },
     gaps: ["image", 3],
     options: [{ code: "payload", kind: "measure", name: "Payload", unit: "kg", hint: null }, { code: "x", kind: "odd" }],
     document: {
@@ -48,9 +50,11 @@ describe("reading solutions", () => {
 
   it("does not guess at another format", () => {
     expect(parseSolutionWorkspace({ ...payload, document: { ...payload.document, format: 2 } })).toBeNull();
-    for (const odd of [null, [], {}, { ...payload, revision: "4" }]) expect(parseSolutionWorkspace(odd)).toBeNull();
+    for (const odd of [null, [], {}, { ...payload, revision: "4" }, { ...payload, listing: null }]) expect(parseSolutionWorkspace(odd)).toBeNull();
     expect(parseSolutionList({})).toBeNull();
-    expect(parseSolutionList([{ id: "s", name: "Arm", stage: "odd", gaps: 2 }, {}])).toEqual([{ id: "s", name: "Arm", stage: null, gaps: 2 }]);
+    expect(parseSolutionList([{ id: "s", name: "Arm", stage: "odd", gaps: 2, published: true, answer: "yes" }, {}])).toEqual([
+      { id: "s", name: "Arm", stage: null, gaps: 2, submitted: false, published: true, answer: false },
+    ]);
   });
 
   it("writes numbers with their unit", () => {
