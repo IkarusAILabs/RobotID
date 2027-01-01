@@ -310,6 +310,8 @@ insert into marketplace.solution_versions (id, solution_id, version_no, solution
                                            statement, decided_by, decided_at, ended_at, reasons, note) values
   ('00000000-0000-4000-8000-000000005276', '00000000-0000-4000-8000-000000005264', 2, '{}', '{}', repeat('d', 64), '{}', 'withdrawn', 'submission-1',
    null, now() - interval '26 months', now() - interval '25 months', '{}', null),
+  ('00000000-0000-4000-8000-000000005278', '00000000-0000-4000-8000-000000005262', 2, '{}', '{}', repeat('b', 64), '{}', 'withdrawn', 'submission-1',
+   null, now() - interval '26 months', now() - interval '25 months', '{}', null),
   ('00000000-0000-4000-8000-000000005277', '00000000-0000-4000-8000-000000005261', 2, '{}', '{}', repeat('a', 64), '{}', 'changes_requested', 'submission-1',
    null, now() - interval '23 months', null, '{unclear}', 'Say what it does, please.');
 update marketplace.solution_versions set ended_at = now() - interval '25 months', decided_at = now() - interval '30 months' where id = '00000000-0000-4000-8000-000000005272';
@@ -318,7 +320,7 @@ update editorial.policy_parameters set value_json = value_json || '{"enabled": t
  where key = 'retention';
 select ok(ops.purge_expired() >= 3, 'switched on, it removes what is past its period');
 select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.content_reports), '82,83', 'a recent report stays, and one nobody has answered');
-select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.solution_versions), '72,73,74,75,76,77', 'an old decision goes; a recent one, a published one, one whose objection we answered lately, and all of a solution with an open objection stay');
+select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.solution_versions), '72,73,74,75,76,77,78', 'an old decision goes; a recent one, a published one, and all of a solution with an objection that is open or was answered lately stay');
 select is((select count(*) from marketplace.company_suspensions where id in ((select v from t where k = 's1'), (select v from t where k = 's2'))), 1::bigint, 'an old suspension goes');
 select is((select count(*) from marketplace.objections where id in ((select v from t where k = 'o1'), (select v from t where k = 'o2'), (select v from t where k = 'o3'))), 1::bigint, 'with the objections to what has gone');
 select is((select error_text from ops.job_runs where job_name = 'purge_expired' order by started_at desc limit 1), null, 'and nothing failed');

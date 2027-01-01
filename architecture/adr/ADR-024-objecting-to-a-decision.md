@@ -16,7 +16,7 @@
   - A suspension ends at once.
   - For a listing it is recorded, and nothing is published. The company can submit again whatever we answer, because its register check, images and profile may have changed since. A moderator checks it as usual.
 - **Restoring a company settles its objection**, also when the admin who suspended it does so.
-- **Periods, as proposals:** reports 12 months after our answer; copies of listings that we refused or that are no longer published, 24 months after that, and after our answer to an objection, with our reasons and the objection; suspensions 24 months after they end. They are three more kinds in the clean-up at `/studio/admin/retention`. That clean-up stays off until somebody approves every period, and an approval given before is withdrawn.
+- **Periods, as proposals:** reports 12 months after our answer; copies of listings that we refused or that are no longer published, 24 months after that, with our reasons and the objection, and none of a solution while an objection about it is open or was answered within that time; suspensions 24 months after they end. They are three more kinds in the clean-up at `/studio/admin/retention`. That clean-up stays off until somebody approves every period, and an approval given before is withdrawn.
 
 ## Consequences
 - **Positive:** a second person looks at a disputed decision, and the company gets the answer where it read the reasons.

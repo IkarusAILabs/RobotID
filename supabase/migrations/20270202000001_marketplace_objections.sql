@@ -616,16 +616,14 @@ begin
     when 'marketplace_report' then return query
       select r.id from marketplace.content_reports r where r.status <> 'open' and r.decided_at < v_cutoff;
     -- Earlier copies, with the decision and the objection about them. Never one that is waiting or
-    -- published, one whose objection was answered since the cutoff, or any of a solution with an open
-    -- objection: without the later ones, an old refusal would look like the last answer. Oldest first,
-    -- for the same reason.
+    -- published, nor any of a solution with an objection that is open or was answered since the cutoff:
+    -- without the later ones, an old refusal would look like the last answer. Oldest first, for the
+    -- same reason.
     when 'marketplace_version' then return query
       select v.id from marketplace.solution_versions v
        where v.state not in ('submitted', 'published') and coalesce(v.ended_at, v.decided_at) < v_cutoff
-         and not exists (select 1 from marketplace.objections o
-                          where o.version_id = v.id and o.decided_at >= v_cutoff)
          and not exists (select 1 from marketplace.objections o join marketplace.solution_versions w on w.id = o.version_id
-                          where w.solution_id = v.solution_id and o.status = 'open')
+                          where w.solution_id = v.solution_id and (o.status = 'open' or o.decided_at >= v_cutoff))
        order by coalesce(v.ended_at, v.decided_at), v.version_no;
     when 'marketplace_suspension' then return query
       select s.id from marketplace.company_suspensions s
