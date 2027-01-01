@@ -92,6 +92,9 @@ isOneToOne: false
 "admin_approve_retention":
 { Args: { "p_approver": string,"p_reason": string }; Returns: undefined
                            },
+"admin_companies":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_company_invites":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -122,8 +125,11 @@ isOneToOne: false
 "admin_retention":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_set_company_suspended":
+{ Args: { "p_company_id": string,"p_note": string,"p_suspended": boolean }; Returns: boolean
+                           },
 "admin_set_marketplace_mode":
-{ Args: { "p_mode": string,"p_reason": string }; Returns: string
+{ Args: { "p_confirmed"?: (string)[],"p_mode": string,"p_reason": string,"p_reference"?: string,"p_scope"?: string }; Returns: string
                            },
 "admin_set_registration_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string
@@ -227,6 +233,9 @@ isOneToOne: false
 "my_case_reflection":
 { Args: { "p_slug": string }; Returns: string
                            },
+"my_marketplace_reports":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_practice_record":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -288,6 +297,9 @@ isOneToOne: false
 "report_error":
 { Args: { "p_body": string,"p_page_path"?: string,"p_slug"?: string }; Returns: undefined
                            },
+"report_marketplace":
+{ Args: { "p_company_id": string,"p_details": string,"p_reason": string,"p_slug": string }; Returns: string
+                           },
 "request_erasure":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -336,6 +348,9 @@ isOneToOne: false
                            },
 "studio_add_source_snapshot":
 { Args: { "p_archived_url"?: string,"p_fetch_mode": string,"p_published_at": string,"p_publisher": string,"p_text": string,"p_tier": string,"p_title": string,"p_url": string }; Returns: string
+                           },
+"studio_answer_report":
+{ Args: { "p_acted": boolean,"p_answer": string,"p_report_id": string }; Returns: boolean
                            },
 "studio_archive_model":
 { Args: { "p_id": string }; Returns: undefined
@@ -476,6 +491,9 @@ isOneToOne: false
                            },
 "studio_reopen_entity":
 { Args: { "p_correction"?: string,"p_id": string,"p_note": string }; Returns: Json
+                           },
+"studio_reports":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_require_external_review":
 { Args: { "p_id": string,"p_reason": string,"p_required": boolean }; Returns: undefined

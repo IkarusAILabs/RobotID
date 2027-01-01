@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modeErrorMessage, parseMarketplaceAdmin, parseModeInput } from "./mode";
+import { ASSESSMENTS, modeErrorMessage, parseMarketplaceAdmin, parseModeInput } from "./mode";
 
 describe("the marketplace switch", () => {
   it("reads the three modes and nothing else", () => {
@@ -7,16 +7,34 @@ describe("the marketplace switch", () => {
       mode: "off",
       reason: "Because",
       changedAt: "2027-01-01T00:00:00Z",
+      decision: null,
     });
-    expect(parseMarketplaceAdmin({ mode: "preview" })).toEqual({ mode: "preview", reason: "", changedAt: null });
+    expect(parseMarketplaceAdmin({ mode: "preview", decision: { scope: "team", at: "2027-01-02T00:00:00Z", reference: null } })).toEqual({
+      mode: "preview",
+      reason: "",
+      changedAt: null,
+      decision: { scope: "team", at: "2027-01-02T00:00:00Z", reference: "" },
+    });
+    expect(parseMarketplaceAdmin({ mode: "preview", decision: { scope: "world" } })?.decision).toBeNull();
     for (const odd of [null, undefined, "off", {}, { mode: "open" }]) expect(parseMarketplaceAdmin(odd)).toBeNull();
   });
 
   it("offers off and preview, never on, and needs a reason", () => {
-    expect(parseModeInput({ mode: "preview", reason: "  Trying it out  " })).toEqual({
+    expect(parseModeInput({ mode: "preview", reason: "  Trying it out  ", scope: "team", confirmed: ["impact"], reference: "x" })).toEqual({
       ok: true,
       mode: "preview",
       reason: "Trying it out",
+      scope: "team",
+      confirmed: [],
+      reference: "",
+    });
+    expect(parseModeInput({ mode: "off", reason: "Closing it again", scope: "pilot" })).toEqual({
+      ok: true,
+      mode: "off",
+      reason: "Closing it again",
+      scope: null,
+      confirmed: [],
+      reference: "",
     });
     expect(parseModeInput({ mode: "on", reason: "Opening it now" })).toEqual({
       ok: false,
@@ -26,6 +44,21 @@ describe("the marketplace switch", () => {
       ok: false,
       fieldErrors: { reason: "Give a reason of 10 to 500 characters" },
     });
+  });
+
+  it("opens the preview for outsiders only when everything is confirmed and recorded", () => {
+    const all = Object.keys(ASSESSMENTS);
+    const pilot = { mode: "preview", reason: "Two pilot companies", scope: "pilot", reference: "Decided by the owner, in the register" };
+    expect(all).toHaveLength(9);
+    expect(parseModeInput({ ...pilot, confirmed: all })).toMatchObject({ ok: true, scope: "pilot", confirmed: all });
+    for (const missing of all) {
+      const r = parseModeInput({ ...pilot, confirmed: all.filter((c) => c !== missing) });
+      expect(r.ok ? null : Object.keys(r.fieldErrors)).toEqual(["confirmed"]);
+    }
+    const noReference = parseModeInput({ ...pilot, confirmed: all, reference: " here " });
+    expect(noReference.ok ? null : Object.keys(noReference.fieldErrors)).toEqual(["reference"]);
+    const noScope = parseModeInput({ ...pilot, scope: "everyone" });
+    expect(noScope.ok ? null : Object.keys(noScope.fieldErrors)).toEqual(["scope"]);
   });
 
   it("explains refusals without repeating the database's wording", () => {

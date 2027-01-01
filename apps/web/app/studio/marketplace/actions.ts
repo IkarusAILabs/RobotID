@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "../../../lib/auth/form-state";
+import { getSessionContext } from "../../../lib/auth/session";
 import { BAD_FORM, idOf, run } from "../../../lib/marketplace/action";
+import { parseModerationItem } from "../../../lib/marketplace/listings";
+import { parseAnswer } from "../../../lib/marketplace/reports";
+import { MEDIA_BUCKET } from "../../../lib/marketplace/session";
+import { isCleanStoredImage } from "../../../lib/marketplace/stored-image";
 import { parseRefusal } from "../../../lib/marketplace/submission";
 
 /*
@@ -53,7 +58,39 @@ async function decide(formData: FormData, publish: boolean, reasons: string[], n
   return r.ok ? null : r.result;
 }
 
+const NOT_READ: ActionResult = {
+  status: "error",
+  message: "The images could not be checked, so nothing is published. Please try again.",
+};
+
+/** Looks at every image of the copy again: a member can put a file in the store without the website. */
+async function checkImages(version: string): Promise<ActionResult | null> {
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
+  try {
+    const { data, error } = await session.supabase.rpc("studio_listing", { p_version_id: version });
+    const item = error ? null : parseModerationItem(data);
+    if (!item) return NOT_READ;
+    for (const [n, image] of item.solution.images.entries()) {
+      const file = await session.supabase.storage.from(MEDIA_BUCKET).download(image.path);
+      if (file.error) return NOT_READ;
+      if (!isCleanStoredImage(new Uint8Array(await file.data.arrayBuffer()), image.path))
+        return {
+          status: "error",
+          message: `Image ${n + 1} was not added through the website and can hold hidden data, such as the place it was taken. Nothing is published. Ask for changes, and for the image to be removed and added again on the page Images.`,
+        };
+    }
+    return null;
+  } catch {
+    return NOT_READ;
+  }
+}
+
 export async function publishListing(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const version = idOf(formData, "version");
+  if (!version) return BAD_FORM;
+  const images = await checkImages(version);
+  if (images) return images;
   const refused = await decide(formData, true, [], "");
   if (refused) return refused;
   done(PAGE, "published");
@@ -77,4 +114,22 @@ export async function removeListing(_previous: ActionResult, formData: FormData)
   );
   if (!r.ok) return r.result;
   done(PAGE, "removed");
+}
+
+/** Answers the person who reported. Removing a listing or suspending a company is done separately. */
+export async function answerReport(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = idOf(formData, "report");
+  if (!id) return BAD_FORM;
+  const input = parseAnswer(formData.get("acted"), formData.get("answer"));
+  if (!input.ok) {
+    // Each report has its own form on the page, so its fields carry its ID.
+    const errors: Record<string, string> = {};
+    for (const [field, message] of Object.entries(input.fieldErrors)) if (message) errors[`${field}-${id}`] = message;
+    return { status: "invalid", fieldErrors: errors };
+  }
+  const r = await run((db) =>
+    db.rpc("studio_answer_report", { p_report_id: id, p_acted: input.acted, p_answer: input.answer }),
+  );
+  if (!r.ok) return r.result;
+  done(PAGE, "answered");
 }

@@ -8,10 +8,11 @@ import { getSessionContext } from "../../../../lib/auth/session";
 import { parseEmail } from "../../../../lib/auth/validation";
 import { modeErrorMessage, parseModeInput } from "../../../../lib/marketplace/mode";
 import { MEDIA_BUCKET } from "../../../../lib/marketplace/session";
+import { NOTE_MAX, NOTE_MIN } from "../../../../lib/marketplace/submission";
 import { companyErrorMessage } from "../../../../lib/marketplace/workspace";
 
 /*
- * The marketplace switch, and inviting people to set up a company. The database is the authority: it
+ * The marketplace switch, inviting people to set up a company, and suspending one. The database is the authority: it
  * checks admin + aal2 and logs each change. These actions only validate input and translate errors.
  */
 
@@ -19,13 +20,20 @@ const PAGE = "/studio/admin/marketplace";
 const SIGNED_OUT: ActionResult = { status: "error", message: "Your session has ended. Sign in again." };
 
 export async function setMarketplaceMode(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
-  const parsed = parseModeInput({ mode: formData.get("mode"), reason: formData.get("reason") });
+  const parsed = parseModeInput({
+    mode: formData.get("mode"),
+    reason: formData.get("reason"),
+    scope: formData.get("scope"),
+    confirmed: formData.getAll("confirmed"),
+    reference: formData.get("reference"),
+  });
   if (!parsed.ok) return { status: "invalid", fieldErrors: { ...parsed.fieldErrors } };
   const session = await getSessionContext();
   if (session.kind !== "signed_in") return SIGNED_OUT;
   const { error } = await session.supabase.rpc("admin_set_marketplace_mode", {
     p_mode: parsed.mode,
     p_reason: parsed.reason,
+    ...(parsed.scope ? { p_scope: parsed.scope, p_confirmed: parsed.confirmed, p_reference: parsed.reference } : {}),
   });
   if (error) return { status: "error", message: modeErrorMessage(error) };
   revalidatePath(PAGE);
@@ -52,6 +60,29 @@ export async function withdrawCompanyInvite(_previous: ActionResult, formData: F
   if (error) return { status: "error", message: companyErrorMessage(error) };
   revalidatePath(PAGE);
   redirect(`${PAGE}?done=withdrawn`);
+}
+
+export async function setCompanySuspended(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = formData.get("company");
+  const suspend = formData.get("suspend") === "yes";
+  if (!isUuid(id)) return { status: "error", message: SERVICE_ERROR_MESSAGE };
+  const note = String(formData.get("note") ?? "").replace(/\r\n/g, "\n").trim();
+  if (suspend && (note.length < NOTE_MIN || note.length > NOTE_MAX))
+    return {
+      status: "invalid",
+      fieldErrors: { [`note-${id}`]: `Tell the company why, in ${NOTE_MIN} to ${NOTE_MAX.toLocaleString("en-GB")} characters` },
+    };
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return SIGNED_OUT;
+  const { error } = await session.supabase.rpc("admin_set_company_suspended", {
+    p_company_id: id,
+    p_suspended: suspend,
+    p_note: note,
+  });
+  if (error) return { status: "error", message: companyErrorMessage(error) };
+  revalidatePath(PAGE);
+  revalidatePath("/solutions", "layout");
+  redirect(`${PAGE}?done=${suspend ? "suspended" : "restored"}`);
 }
 
 /**

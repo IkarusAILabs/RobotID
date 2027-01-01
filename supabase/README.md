@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (52 files, 1,590 assertions) |
+| `tests/*.sql` | pgTAP suites (53 files, 1,667 assertions) |
 
 ## What is implemented
 
@@ -413,7 +413,7 @@ Migration `20270126000001_registration_mode.sql`. A trigger on `auth.users` chec
 Migrations `20270129000001_marketplace_capabilities.sql` and `20270129000002_marketplace_foundation.sql` ([ADR-018](../architecture/adr/ADR-018-marketplace-scope-and-switch.md), [ADR-019](../architecture/adr/ADR-019-marketplace-schema-and-company-roles.md)). Nothing in the marketplace is reachable while `marketplace_mode` in `editorial.policy_parameters` is `off`, which is the default on every project.
 
 - `marketplace.mode()` returns `off`, `preview` or `on`, and `off` when the setting is missing. Every marketplace function has to go through it.
-- Admins at `aal2` use `admin_marketplace` and `admin_set_marketplace_mode` (needs a reason) at `/studio/admin/marketplace`. The function refuses `on` until a later migration allows it.
+- Admins at `aal2` use `admin_marketplace` and `admin_set_marketplace_mode` (needs a reason, and for the preview a decision: see [Safeguards](#marketplace-safeguards)) at `/studio/admin/marketplace`. The function refuses `on` until a later migration allows it.
 - `util.has_marketplace_capability(capability)` is the staff check: a staff role, the `marketplace_moderation` or `evidence_review` capability, `aal2`, **and** a mode other than `off`. Do not use `util.has_capability()` for this: it does not look at `aal2`.
 - `marketplace.audit_events` is written by `marketplace.record_event()` only. To log a new kind of event, extend `ck_audit_events__event` in a migration. Never add a column for text, names or addresses.
 - Do not attach `util.record_change_event()` to a `marketplace` table: it copies whole rows into a log that cannot be edited. `tests/046` fails if someone does.
@@ -453,6 +453,16 @@ Migration `20270201000001_submissions.sql` ([ADR-022](../architecture/adr/ADR-02
 - **The copy** holds `solution_document()` and `company_document()`. A trigger refuses changes to it, also from the SQL editor. If either shape changes, raise its `format` and keep the website able to read the old one.
 - **The statement** a company confirms is in `apps/web/lib/marketplace/submission.ts`. If its wording changes, give it a new name in `submit_solution` too.
 - **Nothing is emailed.** The company finds the answer in its workspace.
+
+## Marketplace safeguards
+
+Migration `20270201000002_marketplace_safeguards.sql` ([ADR-023](../architecture/adr/ADR-023-marketplace-safeguards.md)).
+
+- **Opening the preview:** `admin_set_marketplace_mode('preview', reason, scope, confirmed, reference)`. Scope `team` admits staff only; `pilot` needs all nine confirmations. Each opening adds a row to `marketplace.preview_decisions`. Any new function that invites somebody has to call `marketplace.assert_may_invite(address)`.
+- **Suspending:** `admin_companies()` and `admin_set_company_suspended(company, true or false, message)`, in every mode. New functions have to ask for `status = 'active'`, as `util.has_company_role()` does.
+- **Reports:** `report_marketplace(address or company, reason, text)`, `my_marketplace_reports()`; moderators use `studio_reports()` and `studio_answer_report()`. They write no event, because a company's admins can read its log.
+- **Images:** `isCleanStoredImage()` in `apps/web/lib/marketplace/stored-image.ts` runs before a listing is published.
+- **Erasure:** `marketplace.release_companies()` also clears the person's address where a company uses it as its contact address.
 
 ## Data retention
 
@@ -554,6 +564,7 @@ Each test file is self-contained:
 | `048_rights_requests.sql` | Every kind of request; free text and address rules; no answer or erasure before the identity check; owner, answer channel and history; former staff; no words or addresses in the log | 36 |
 | `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. The integration job runs this file again and fails if a test is skipped | 96 |
 | `050_submissions.sql` | Who may submit, check, publish, remove, withdraw and read; that the copy cannot change and a draft never appears; stale pages, missing confirmation and missing information refused; the company check lapses when its details change; addresses stay and stay unique; images open and close with the listing; nothing for a moderator in their own company, or about what they submitted; our staff are not named; the switch, erasure and the log | 139 |
+| `051_marketplace_safeguards.sql` | The preview opens only with a decision, for outsiders only with everything confirmed; who can be invited; reports, who sees and answers them, and that the company is not told; suspending and restoring a company, and who cannot; the contact address of an erased person; export | 77 |
 
 ## Deviations and simplifications in this slice
 

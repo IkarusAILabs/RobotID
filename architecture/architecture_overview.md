@@ -53,6 +53,7 @@ These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 appr
 | [ADR-020](adr/ADR-020-supplier-assurance-model.md) | How supplier statements and evidence are described (not built yet) |
 | [ADR-021](adr/ADR-021-solutions-drafts-and-locked-copies.md) | A solution is one working draft; what is published is a locked copy |
 | [ADR-022](adr/ADR-022-what-publishing-a-listing-means.md) | What is checked before a listing is published: that the company exists and that the text is clear, not the product |
+| [ADR-023](adr/ADR-023-marketplace-safeguards.md) | Before outsiders use the marketplace: a recorded decision, suspending a company, reports, a second look at images |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -62,7 +63,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 80 tables across 78 migrations; 52 pgTAP files with 1,590 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 83 tables across 79 migrations; 53 pgTAP files with 1,667 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |

@@ -16,7 +16,7 @@ export function WorkspaceChrome({
   companies: readonly CompanyLink[];
   /** The company that is open, if any. */
   company?: CompanyLink;
-  page?: "profile" | "solutions" | "members";
+  page?: "profile" | "solutions" | "members" | "report";
   children: ReactNode;
 }) {
   return (
@@ -68,6 +68,11 @@ export function WorkspaceChrome({
             <li>
               <Link href={`/workspace/${company.id}/members`} aria-current={page === "members" ? "page" : undefined}>
                 Members
+              </Link>
+            </li>
+            <li>
+              <Link href={`/workspace/${company.id}/report`} aria-current={page === "report" ? "page" : undefined}>
+                Report a problem
               </Link>
             </li>
           </ul>

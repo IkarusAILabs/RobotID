@@ -34,14 +34,16 @@ describe("reading the workspace", () => {
           { id: "a", name: "A", status: "active", role: "owner", only_owner: true },
           { id: "b", name: "B", status: "no_owner", role: "contributor", only_owner: false },
           { id: "c", name: "C", status: "active", role: "superuser" },
+          { id: "d", name: "D", status: "suspended", note: "Please write to us.", role: "admin", only_owner: false },
         ],
         invites: [{ id: "i", company: "D", role: "admin", expires_at: "2027-02-01T00:00:00Z" }, { id: "j" }],
       }),
     ).toEqual({
       canCreate: true,
       companies: [
-        { id: "a", name: "A", role: "owner", active: true, onlyOwner: true },
-        { id: "b", name: "B", role: "contributor", active: false, onlyOwner: false },
+        { id: "a", name: "A", role: "owner", active: true, suspended: null, onlyOwner: true },
+        { id: "b", name: "B", role: "contributor", active: false, suspended: null, onlyOwner: false },
+        { id: "d", name: "D", role: "admin", active: false, suspended: "Please write to us.", onlyOwner: false },
       ],
       invites: [{ id: "i", company: "D", role: "admin", expiresAt: "2027-02-01T00:00:00Z" }],
     });

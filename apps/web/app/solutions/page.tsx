@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MyReports } from "../../components/marketplace/ReportParts";
 import { WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChrome";
 import { card, notice } from "../../components/ui-classes";
 import { countryName } from "../../lib/marketplace/countries";
 import { parseListings } from "../../lib/marketplace/listings";
-import { loadListings } from "../../lib/marketplace/session";
+import { loadListings, loadMyReports } from "../../lib/marketplace/session";
 import { STAGE_LABELS } from "../../lib/marketplace/solutions";
 
 export const metadata: Metadata = { title: "Robotics solutions", robots: { index: false, follow: false } };
@@ -16,6 +17,7 @@ export default async function ListingsPage() {
   if (ctx.kind !== "ok" || !listings) {
     return <WorkspaceUnavailable kind={ctx.kind === "not_configured" ? "not_configured" : "failed"} title="Robotics solutions" />;
   }
+  const reports = await loadMyReports(ctx.supabase);
   return (
     <div>
       <h1 className="mb-2 text-3xl font-semibold">Robotics solutions</h1>
@@ -42,6 +44,7 @@ export default async function ListingsPage() {
           </li>
         ))}
       </ul>
+      {reports.length > 0 ? <MyReports reports={reports} /> : null}
     </div>
   );
 }

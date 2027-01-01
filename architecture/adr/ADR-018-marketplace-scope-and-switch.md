@@ -27,7 +27,7 @@
 
 ## Consequences
 - **Positive:** the work can be tested in small steps without anybody outside the team seeing it. Setting the mode to `off` hides everything at once and loses no data.
-- **Negative:** the switch is one setting, so an admin could open the preview before the assessments are done. The page that changes it says what is due first, asks for a reason, and the change is logged.
+- **Negative:** the switch is one setting, so an admin could open the preview before the assessments are done. Since [ADR-023](ADR-023-marketplace-safeguards.md), opening it for anyone outside the team needs each of them confirmed and recorded.
 - The scope record in ADR-011 describes the service **while the switch is off**. It has to be written again before the mode changes.
 
 ## Alternatives considered

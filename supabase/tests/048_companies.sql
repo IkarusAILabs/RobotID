@@ -68,7 +68,9 @@ select pg_temp.act_as('00000000-0000-4000-8000-000000004806', 'aal2');
 set local role authenticated;
 select throws_ok($$select public.admin_invite_company('someone@example.test')$$, 'P0001', $m$marketplace_off: open the preview first$m$,
   'an admin cannot invite anyone while it is off');
-select lives_ok($$select public.admin_set_marketplace_mode('preview', 'Testing companies')$$, 'an admin opens the preview');
+select lives_ok($$select public.admin_set_marketplace_mode('preview', 'Testing companies', 'pilot',
+    array['scope_record', 'legal_review', 'illegal_content', 'children_access', 'children_risk', 'other_rules', 'impact', 'age_assurance', 'notices'],
+    'Made-up decision, for this test')$$, 'an admin opens the preview');
 reset role;
 
 -- Who can set up a company in preview

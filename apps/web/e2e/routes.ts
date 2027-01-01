@@ -41,6 +41,7 @@ export const ROUTES = [
   "/workspace/mfa",
   "/solutions",
   "/solutions/an-example",
+  "/solutions/an-example/report",
   "/studio",
   "/studio/mfa",
   "/studio/guide",

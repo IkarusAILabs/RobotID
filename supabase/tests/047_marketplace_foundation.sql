@@ -95,9 +95,9 @@ select throws_ok($$select public.admin_set_marketplace_mode('open', 'a long enou
   'an unknown mode is refused here too');
 select throws_ok($$select public.admin_set_marketplace_mode('on', 'a long enough reason')$$, 'P0001',
   'not_ready: the marketplace cannot be opened to everyone yet', 'it cannot be opened to everyone yet');
-select is(public.admin_set_marketplace_mode('preview', 'Trying the preview'), 'preview', 'an admin can open the preview');
+select is(public.admin_set_marketplace_mode('preview', 'Trying the preview', 'team'), 'preview', 'an admin can open the preview');
 select is(public.admin_marketplace() ->> 'reason', 'Trying the preview', 'and sees the reason');
-select public.admin_set_marketplace_mode('preview', 'The same mode again');
+select public.admin_set_marketplace_mode('preview', 'The same mode again', 'team');
 select is((select count(*) from marketplace.audit_events), 0::bigint, 'an admin without the capability cannot read the log');
 reset role;
 select is((select count(*) from marketplace.audit_events), 1::bigint, 'setting the same mode again is not a second event');
