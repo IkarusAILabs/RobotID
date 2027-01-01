@@ -353,7 +353,7 @@ export function companyErrorMessage(error: unknown): string {
     ["objection_required", "Say why you disagree, in 10 to 2,000 characters."],
     ["decision_not_found", "This decision no longer applies, so there is nothing to object to. Reload the page."],
     ["already_objected", "Your company has objected to this decision already. Reload the page."],
-    ["own_decision", "You made this decision, or wrote the objection, so somebody else has to answer."],
+    ["own_decision", "You made this decision, submitted the listing or wrote the objection, so somebody else has to answer."],
     ["objection_answer_required", "Answer the company, in 10 to 1,000 characters."],
     ["objection_not_found", "Someone has answered it in the meantime. Reload the page."],
     ["marketplace_off", "Open the preview before you invite anyone."],

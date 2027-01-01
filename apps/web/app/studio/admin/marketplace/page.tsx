@@ -27,7 +27,7 @@ const DONE: Record<string, string> = {
   media: "The unused files are deleted.",
   suspended: "The company is suspended. Its members see your message in their workspace. The site does not write to them.",
   restored: "The company is restored.",
-  objection: "Your answer is saved. If you agreed, the company is restored. Its members see the answer in their workspace.",
+  objection: "Your answer is saved. If you agreed, the suspension is over. Its members see the answer in their workspace.",
 };
 
 /**

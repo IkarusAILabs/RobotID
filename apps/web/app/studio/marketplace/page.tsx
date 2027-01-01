@@ -151,7 +151,7 @@ export default async function ModerationPage({
           </section>
           <OpenObjections
             objections={objections}
-            hint="Read the listing again, as if nobody had decided yet. If the company is right, it submits the solution again: your answer publishes nothing."
+            hint="Read the listing again, as if nobody had decided yet. Your answer publishes nothing: the company can submit the solution again, and it is then checked as usual."
           />
           <section aria-labelledby="waiting-title" className="mb-10">
             <h2 id="waiting-title" className="mb-4 text-2xl font-semibold">

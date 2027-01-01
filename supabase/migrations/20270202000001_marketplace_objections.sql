@@ -333,7 +333,7 @@ as $$
       from marketplace.solution_versions v
       join marketplace.solutions s on s.id = v.solution_id
       join marketplace.companies c on c.id = s.company_id
-     where v.image_paths @> array[p_path] and c.status = 'active'
+     where v.image_paths @> array[p_path] and (c.status = 'active' or marketplace.has_open_objection(v.id))
        and ((v.state = 'published' and marketplace.can_browse())
          or ((v.state = 'submitted' or marketplace.has_open_objection(v.id)) and util.can_review_company(s.company_id, 'marketplace_moderation'))));
 $$;
@@ -390,7 +390,8 @@ begin
 end;
 $$;
 
--- Whether this person made the decision that the objection is about, or raised the objection.
+-- Whether this person made the decision that the objection is about, submitted that version (also when
+-- they have left the company since), or raised the objection.
 create or replace function marketplace.decided_objected(p_objection_id uuid, p_user_id uuid)
 returns boolean
 language sql
@@ -403,7 +404,7 @@ as $$
       left join marketplace.solution_versions v on v.id = o.version_id
       left join marketplace.company_suspensions s on s.id = o.suspension_id
      where o.id = p_objection_id
-       and p_user_id in (o.raised_by, s.suspended_by, case when v.state = 'removed' then v.ended_by else v.decided_by end));
+       and p_user_id in (o.raised_by, s.suspended_by, v.submitted_by, case when v.state = 'removed' then v.ended_by else v.decided_by end));
 $$;
 
 create or replace function public.studio_answer_objection(p_objection_id uuid, p_upheld boolean, p_answer text)
@@ -614,12 +615,18 @@ begin
        where d.status = 'closed' and coalesce(d.completed_at, d.responded_at, d.requested_at) < v_cutoff;
     when 'marketplace_report' then return query
       select r.id from marketplace.content_reports r where r.status <> 'open' and r.decided_at < v_cutoff;
-    -- Earlier copies, with the decision and the objection about them. Never one that is waiting,
-    -- published or objected to.
+    -- Earlier copies, with the decision and the objection about them. Never one that is waiting or
+    -- published, one whose objection was answered since the cutoff, or any of a solution with an open
+    -- objection: without the later ones, an old refusal would look like the last answer. Oldest first,
+    -- for the same reason.
     when 'marketplace_version' then return query
       select v.id from marketplace.solution_versions v
        where v.state not in ('submitted', 'published') and coalesce(v.ended_at, v.decided_at) < v_cutoff
-         and not marketplace.has_open_objection(v.id);
+         and not exists (select 1 from marketplace.objections o
+                          where o.version_id = v.id and o.decided_at >= v_cutoff)
+         and not exists (select 1 from marketplace.objections o join marketplace.solution_versions w on w.id = o.version_id
+                          where w.solution_id = v.solution_id and o.status = 'open')
+       order by coalesce(v.ended_at, v.decided_at), v.version_no;
     when 'marketplace_suspension' then return query
       select s.id from marketplace.company_suspensions s
        where s.lifted_at < v_cutoff

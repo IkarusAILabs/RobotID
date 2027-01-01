@@ -271,7 +271,7 @@ select throws_ok($$select public.studio_listing((select v from t where k = 'v1')
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005003', 'aal1');
 set local role authenticated;
-select is((public.solution_workspace((select v from t where k = 'arm')) #> '{listing,answer}') - 'at', '{"state": "changes_requested", "version": 1, "reasons": ["unclear", "unsupported"], "note": "Say how it was measured."}'::jsonb,
+select is((public.solution_workspace((select v from t where k = 'arm')) #> '{listing,answer}') - 'id' - 'at', '{"state": "changes_requested", "version": 1, "reasons": ["unclear", "unsupported"], "note": "Say how it was measured."}'::jsonb,
   'everyone in the company sees why');
 select ok(public.solution_workspace((select v from t where k = 'arm'))::text !~ '000000005005',
   'and not who decided');

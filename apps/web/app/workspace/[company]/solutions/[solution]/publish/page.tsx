@@ -76,7 +76,11 @@ export default async function PublishPage({
               : `We asked for changes to version ${answer.version}, on ${formatWhen(answer.at)}`}
           </h3>
           <RefusalText reasons={answer.reasons} note={answer.note} />
-          {submitted ? null : <p>Change the draft. An admin or owner can then submit it again.</p>}
+          {submitted ? null : objected?.status === "upheld" ? (
+            <p>An admin or owner can submit it again.</p>
+          ) : (
+            <p>Change the draft. An admin or owner can then submit it again.</p>
+          )}
           {objected ? (
             <ObjectionText objection={objected} />
           ) : s.canSubmit ? (

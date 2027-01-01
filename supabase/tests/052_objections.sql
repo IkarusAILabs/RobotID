@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(80);
+select plan(85);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -71,6 +71,8 @@ insert into marketplace.solution_versions (id, solution_id, version_no, solution
    '{}', 'published', 'submission-1', '00000000-0000-4000-8000-000000005205', now(), null, null, '{}', null),
   ('00000000-0000-4000-8000-000000005274', '00000000-0000-4000-8000-000000005264', 1, '{"format": 1, "name": "Cart"}', '{"format": 1, "name": "Company B"}', repeat('d', 64),
    '{}', 'changes_requested', 'submission-1', '00000000-0000-4000-8000-000000005205', now(), null, null, '{unclear}', 'Say what it does, please.');
+-- Somebody who has left company B had submitted its version
+update marketplace.solution_versions set submitted_by = '00000000-0000-4000-8000-000000005207' where id = '00000000-0000-4000-8000-000000005274';
 create temp table t (k text primary key, v uuid) on commit drop;
 grant select, insert on t to anon, authenticated;
 
@@ -139,7 +141,9 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005207', 'aal2');
 set local role authenticated;
 select is((select string_agg(x ->> 'solution', ',') from jsonb_array_elements(public.studio_objections()) x), 'Cart', 'a moderator does not see those of their own company');
-select throws_ok($$select public.studio_answer_objection((select v from t where k = 'o1'), true, 'We have read it again.')$$, '42501', null, 'and cannot answer them');
+select is(public.studio_objections() #>> '{0,can_answer}', 'false', 'nor can they answer one about a version they submitted before they left that company');
+select throws_ok($$select public.studio_answer_objection((select v from t where k = 'ob'), true, 'We have read it again.')$$, '42501', 'own_decision: somebody who did not decide has to answer', 'which the database refuses');
+select throws_ok($$select public.studio_answer_objection((select v from t where k = 'o1'), true, 'We have read it again.')$$, '42501', null, 'they cannot answer those of their own company');
 select throws_ok($$select public.studio_listing('00000000-0000-4000-8000-000000005271')$$, '42501', null, 'or read the copy');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005205', 'aal2');
@@ -204,6 +208,23 @@ set local role authenticated;
 select is(public.my_workspace() #>> '{companies,0,suspension,id}', (select v from t where k = 's1')::text, 'the owner sees which suspension it is');
 insert into t select 'o3', public.object_to_decision(null, (select v from t where k = 's1'), 'Nobody has told us why.');
 select is(public.my_workspace() #>> '{companies,0,suspension,objection,status}', 'open', 'and objects while the company is suspended');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.solution_versions (id, solution_id, version_no, solution, company, content_hash, image_paths, state,
+                                           statement, decided_by, decided_at, ended_at, reasons, note) values
+  ('00000000-0000-4000-8000-000000005275', '00000000-0000-4000-8000-000000005263', 2, '{}', '{}', repeat('e', 64), array['00000000-0000-4000-8000-000000005251' || '/' || repeat('e', 64) || '.png'], 'changes_requested', 'submission-1',
+   '00000000-0000-4000-8000-000000005205', now(), null, '{image}', 'This is not the product.');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005201', 'aal1');
+set local role authenticated;
+select lives_ok($$select public.object_to_decision('00000000-0000-4000-8000-000000005275', null, 'The picture shows the product.')$$, 'or to a decision about a listing');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005206', 'aal2');
+set local role authenticated;
+select ok(util.can_view_listed_media('00000000-0000-4000-8000-000000005251' || '/' || repeat('e', 64) || '.png'), 'whose image a moderator can still see');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005204', 'aal1');
+set local role authenticated;
+select ok(not util.can_view_listed_media('00000000-0000-4000-8000-000000005251' || '/' || repeat('e', 64) || '.png'), 'and nobody else');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005206', 'aal2');
 set local role authenticated;
@@ -284,13 +305,20 @@ insert into marketplace.content_reports (id, company_name, reason, details, stat
 insert into marketplace.content_reports (id, created_at, company_name, reason, details) values
   ('00000000-0000-4000-8000-000000005283', now() - interval '30 months', 'Arms Ltd', 'other', 'Old and open.');
 update marketplace.solution_versions set decided_at = now() - interval '25 months' where id in ('00000000-0000-4000-8000-000000005271', '00000000-0000-4000-8000-000000005273', '00000000-0000-4000-8000-000000005274');
-update marketplace.solution_versions set ended_at = now() - interval '23 months', decided_at = now() - interval '30 months' where id = '00000000-0000-4000-8000-000000005272';
+update marketplace.objections set decided_at = now() - interval '25 months' where id = (select v from t where k = 'o1');
+insert into marketplace.solution_versions (id, solution_id, version_no, solution, company, content_hash, image_paths, state,
+                                           statement, decided_by, decided_at, ended_at, reasons, note) values
+  ('00000000-0000-4000-8000-000000005276', '00000000-0000-4000-8000-000000005264', 2, '{}', '{}', repeat('d', 64), '{}', 'withdrawn', 'submission-1',
+   null, now() - interval '26 months', now() - interval '25 months', '{}', null),
+  ('00000000-0000-4000-8000-000000005277', '00000000-0000-4000-8000-000000005261', 2, '{}', '{}', repeat('a', 64), '{}', 'changes_requested', 'submission-1',
+   null, now() - interval '23 months', null, '{unclear}', 'Say what it does, please.');
+update marketplace.solution_versions set ended_at = now() - interval '25 months', decided_at = now() - interval '30 months' where id = '00000000-0000-4000-8000-000000005272';
 update marketplace.company_suspensions set suspended_at = now() - interval '30 months', lifted_at = now() - interval '25 months' where id = (select v from t where k = 's1');
 update editorial.policy_parameters set value_json = value_json || '{"enabled": true, "approved_by": "Test", "approved_on": "2027-01-01"}'
  where key = 'retention';
 select ok(ops.purge_expired() >= 3, 'switched on, it removes what is past its period');
 select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.content_reports), '82,83', 'a recent report stays, and one nobody has answered');
-select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.solution_versions), '72,73,74', 'an old decision goes; a recent one, a published version and one with an open objection stay');
+select is((select string_agg(right(id::text, 2), ',' order by id) from marketplace.solution_versions), '72,73,74,75,76,77', 'an old decision goes; a recent one, a published one, one whose objection we answered lately, and all of a solution with an open objection stay');
 select is((select count(*) from marketplace.company_suspensions where id in ((select v from t where k = 's1'), (select v from t where k = 's2'))), 1::bigint, 'an old suspension goes');
 select is((select count(*) from marketplace.objections where id in ((select v from t where k = 'o1'), (select v from t where k = 'o2'), (select v from t where k = 'o3'))), 1::bigint, 'with the objections to what has gone');
 select is((select error_text from ops.job_runs where job_name = 'purge_expired' order by started_at desc limit 1), null, 'and nothing failed');

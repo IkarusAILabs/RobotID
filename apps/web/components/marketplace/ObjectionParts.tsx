@@ -20,7 +20,7 @@ export function ObjectionForm(props: { version: string; company: string; solutio
       </p>
       <p className="mb-4">
         {"version" in props
-          ? "If we agree, you can submit the solution again. Nothing is published by itself."
+          ? "Our answer publishes nothing. You can submit the solution again at any time, whatever we answer."
           : "If we agree, the company is restored at once."}
       </p>
       <StudioForm action={objectToDecision} submitLabel="Send the objection" submitClassName={secondaryButton}>
@@ -97,7 +97,7 @@ export function OpenObjections({ objections, hint }: { objections: readonly Open
               </p>
             ) : null}
             {!o.canAnswer ? (
-              <p>You made this decision, or wrote the objection, so somebody else has to answer.</p>
+              <p>You made this decision, submitted the listing or wrote the objection, so somebody else has to answer.</p>
             ) : (
               <StudioForm action={answerObjection} submitLabel="Save the answer" submitClassName={secondaryButton}>
                 <input type="hidden" name="objection" value={o.id} />
@@ -109,7 +109,7 @@ export function OpenObjections({ objections, hint }: { objections: readonly Open
                   options={[
                     {
                       value: "yes",
-                      label: o.kind === "suspension" ? "Yes, and restore it now" : "Yes, and it can submit the solution again",
+                      label: o.kind === "suspension" ? "Yes, and restore it now" : "Yes, the decision was wrong",
                     },
                     { value: "no", label: "No, the decision stays" },
                   ]}
