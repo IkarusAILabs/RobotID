@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (56 files, 2,016 assertions) |
+| `tests/*.sql` | pgTAP suites (57 files, 2,086 assertions) |
 
 ## What is implemented
 
@@ -494,6 +494,14 @@ Migration `20270204000001_marketplace_commercial.sql` ([ADR-026](../architecture
 - **They are never part of `solution_document()`.** That holds the terms (columns of `marketplace.solutions`, `update_solution_terms`) and `marketplace.solution_openness` (`update_solution_openness`), and is now format 3.
 - **Keep the three kinds of output apart.** Never add them up, and never use a plan in place of a number that is missing.
 
+## Search
+
+Migration `20270205000001_marketplace_search.sql` ([ADR-027](../architecture/adr/ADR-027-search-and-comparison.md)).
+
+- **`search_solutions(words, filters, page)`** reads published copies, today's numbers and today's labels. It is the only search. `marketplace_listings()` is no longer used by the site and can go in a later migration.
+- **The searched words** are a generated column of `marketplace.solution_versions`, worked out by `marketplace.search_vector()`. Changing that function does not change rows that exist: drop the column and add it again.
+- **Every filter is yes, no or null.** Null means "not stated". Keep it that way in a new filter: never turn null into no.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -598,6 +606,7 @@ Each test file is self-contained:
 | `052_objections.sql` | Who may object and to what, once for each decision, also while suspended; whoever decided, belongs to the company or lacks the right cannot answer; who reads the copy and its images, and when; what agreeing does; no names; the switch, export and erasure; the three new kinds of clean-up | 85 |
 | `053_assurance.sql` | What a company may state about standards and cybersecurity and has to explain; who adds, attaches, opens and withdraws documents; that only reviewers reach the upper labels, with every check confirmed and two people for an independent assessment; what ends a review; that nothing expired, withdrawn or replaced looks current; no score anywhere; the switch, export and erasure | 168 |
 | `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 96 |
+| `055_search.sql` | The seven searches of the specification; that drafts, waiting, withdrawn and suspended listings are never found; the order, and that repeated words do not help; every filter, with "no" and "not stated" apart; that plans and targets do not count; broken searches; who may search | 70 |
 
 ## Deviations and simplifications in this slice
 

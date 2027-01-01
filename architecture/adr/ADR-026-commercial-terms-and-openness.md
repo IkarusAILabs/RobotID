@@ -1,6 +1,6 @@
 # ADR-026: How price, capacity, terms and openness are stated
 
-**Date:** 2027-01-01 · **Status:** Proposed. Takes effect when the owner merges it
+**Date:** 2027-01-01 · **Status:** Accepted with increment 5
 **Related:** [ADR-021](ADR-021-solutions-drafts-and-locked-copies.md), [ADR-022](ADR-022-what-publishing-a-listing-means.md), [ADR-025](ADR-025-evidence-and-its-review.md)
 
 ## Context
