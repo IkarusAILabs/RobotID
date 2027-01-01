@@ -12,7 +12,7 @@ Assessments that weigh legal risk, name clearance or supplier contracts belong i
 | `supabase` | Postgres and sign-in. Tables sit in private schemas; browsers reach them only through views and functions |
 | `packages`, `tools` | Shared interface, schemas, scoring, and checks that run on every pull request |
 
-Database: 92 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (24). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
+Database: 93 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (25). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
 
 ## Sign-up and the age screen
 
@@ -85,10 +85,11 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 19 | Two stored items may need another ground or consent, and how long the sign-in cookies last is open | 3 | Open. For an adviser. See [the cookie inventory](cookie-inventory.md) |
 | 20 | `/cookies` named one sign-in link cookie; the sign-in library sets up to seven | 3 | Fixed, once deployed. Found by the new storage test |
 | 21 | The marketplace preview could be opened without the assessments in ADR-018; nobody could report content or suspend one company; an erased person's address could stay as a contact address; an image sent straight to the store could be published with its position | 1, 4 | Fixed by migration `20270201000002`, once deployed. See [ADR-023](../../architecture/adr/ADR-023-marketplace-safeguards.md) for what remains |
-| 22 | The privacy notice does not mention companies, invitations, listings or reports, and there are no rules for companies | 1, 7 | Open. Needed before anyone outside the team is invited |
+| 22 | The privacy notice does not mention companies, invitations, listings, reports or enquiries, and there are no rules for companies | 1, 7 | Open. Needed before anyone outside the team is invited |
 | 23 | A company cannot object to a removal or a suspension, and no period is set for reports, suspensions and decisions | 1, 7 | Partly closed by migration `20270202000001`, once deployed: a company objects, and somebody who did not decide answers ([ADR-024](../../architecture/adr/ADR-024-objecting-to-a-decision.md)). Periods are proposed and the clean-up is off. Open until the owner approves them, and has two moderators and two admins |
 | 24 | Withdrawn evidence and reviews of it have no fixed period; the wording of the evidence labels has had no advice; evidence files are not scanned for malware; several entries in the list of standards have to be confirmed by a person | 1, 7 | Open. Needed before the marketplace opens. See [ADR-025](../../architecture/adr/ADR-025-evidence-and-its-review.md) and [the list of standards](marketplace-frameworks.md) |
 | 25 | A company can change price, delivery time and output on a published listing without a check by us; the wording that they are not an offer has had no advice | 1, 7 | Open. Needed before the marketplace opens. See [ADR-026](../../architecture/adr/ADR-026-commercial-terms-and-openness.md) |
+| 26 | Buyers' names, addresses and plans are passed to companies. The ground for it, who answers for what, and the wording of the box have had no advice; a company is not told by email that an enquiry arrived | 1, 3, 7 | Open. Needed before the marketplace opens. See [ADR-028](../../architecture/adr/ADR-028-enquiries.md) |
 
 ## Policy pages
 

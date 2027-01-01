@@ -179,9 +179,9 @@ select is((select array_agg(p.name order by p.name collate "C") from personal_ta
 select is((select array_agg(p.name order by p.name collate "C") from personal_tables p
             where not has_any_column_privilege('authenticated', p.oid, 'select')),
   array['account.registration_invites', 'learning.case_reflections', 'marketplace.claim_evidence', 'marketplace.claims', 'marketplace.commercial_offers', 'marketplace.company_checks',
-        'marketplace.company_invites', 'marketplace.company_suspensions', 'marketplace.content_reports', 'marketplace.evidence_documents', 'marketplace.evidence_reviews', 'marketplace.frameworks', 'marketplace.objections', 'marketplace.preview_decisions', 'marketplace.production_declarations', 'marketplace.solution_capabilities', 'marketplace.solution_media', 'marketplace.solution_openness', 'marketplace.solution_specifications',
+        'marketplace.company_invites', 'marketplace.company_suspensions', 'marketplace.content_reports', 'marketplace.enquiries', 'marketplace.evidence_documents', 'marketplace.evidence_reviews', 'marketplace.frameworks', 'marketplace.objections', 'marketplace.preview_decisions', 'marketplace.production_declarations', 'marketplace.solution_capabilities', 'marketplace.solution_media', 'marketplace.solution_openness', 'marketplace.solution_specifications',
         'marketplace.solution_terms', 'marketplace.solution_versions', 'marketplace.solutions', 'marketplace.taxonomy_terms', 'ops.auth_user_deletions'],
-  'reflections, invited addresses, drafts and copies of listings, statements and evidence, checks, suspensions, objections and reports, decisions about the preview and the deletion queue cannot be read directly by anyone signed in');
+  'reflections, invited addresses, drafts and copies of listings, statements and evidence, checks, suspensions, objections, reports and enquiries, decisions about the preview and the deletion queue cannot be read directly by anyone signed in');
 select is((select array_agg(distinct p.schemaname || '.' || p.tablename || ':' || p.policyname)
              from pg_catalog.pg_policies p
             where p.schemaname in ('account', 'learning')

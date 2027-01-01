@@ -1,5 +1,5 @@
 import { formatWhen } from "../../lib/learning/checks";
-import { REPORT_REASONS, REPORT_STATES, type Report } from "../../lib/marketplace/reports";
+import { REPORT_REASONS, REPORT_STATES, reportSubject, type Report } from "../../lib/marketplace/reports";
 import { StudioForm } from "../studio/StudioForm";
 import { SelectField, TextArea } from "../studio/fields";
 import { card } from "../ui-classes";
@@ -50,7 +50,7 @@ export function MyReports({ reports }: { reports: readonly Report[] }) {
       <ul className="grid gap-4">
         {reports.map((r) => (
           <li key={r.id} className={card}>
-            <p className="break-words font-medium">{r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`}</p>
+            <p className="break-words font-medium">{reportSubject(r)}</p>
             <p className="text-sm text-ink-secondary">
               {r.reason}. Sent {formatWhen(r.at)}. {REPORT_STATES[r.status] ?? "Answered"}.
             </p>

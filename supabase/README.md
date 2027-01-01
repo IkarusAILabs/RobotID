@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (57 files, 2,096 assertions) |
+| `tests/*.sql` | pgTAP suites (58 files, 2,211 assertions) |
 
 ## What is implemented
 
@@ -502,6 +502,15 @@ Migration `20270205000001_marketplace_search.sql` ([ADR-027](../architecture/adr
 - **The searched words** are a generated column of `marketplace.solution_versions`, worked out by `marketplace.search_vector()`. Changing that function does not change rows that exist: drop the column and add it again.
 - **Every filter is yes, no or null.** Null means "not stated". Keep it that way in a new filter: never turn null into no.
 
+## Enquiries
+
+Migration `20270206000001_marketplace_enquiries.sql` ([ADR-028](../architecture/adr/ADR-028-enquiries.md)).
+
+- **The buyer:** `send_enquiry(address, company, consent, fields)`, `my_enquiries()`, `withdraw_enquiry(enquiry)`. The reply address comes from the session. If the wording of the box changes, give it a new name in `apps/web/lib/marketplace/enquiries.ts`, in `send_enquiry` and in the check on the table.
+- **The company, admins and owners:** `company_enquiries(company, page)`, `company_enquiry(enquiry)`, `set_enquiry_status(enquiry, from, to)`, `report_enquiry(enquiry, reason, text)`.
+- **Staff:** `studio_enquiry(report)` only. It logs `enquiry_opened` each time. Never add another way in, and never write a name, an address or a text into the log.
+- **Taking back** keeps a bare row for the limits. `marketplace.wipe_enquiry()` lists the columns it empties: add every new column that holds something the buyer wrote.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -607,6 +616,7 @@ Each test file is self-contained:
 | `053_assurance.sql` | What a company may state about standards and cybersecurity and has to explain; who adds, attaches, opens and withdraws documents; that only reviewers reach the upper labels, with every check confirmed and two people for an independent assessment; what ends a review; that nothing expired, withdrawn or replaced looks current; no score anywhere; the switch, export and erasure | 168 |
 | `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 96 |
 | `055_search.sql` | The seven searches of the specification; that drafts, waiting, withdrawn and suspended listings are never found; the order, and that repeated words do not help; every filter, with "no" and "not stated" apart; that plans and targets do not count; broken searches; who may search | 80 |
+| `056_enquiries.sql` | Who may send and what is needed; that the address is the confirmed one; that only owners and admins of that company read one, and no contributor, other company, moderator or admin does; limits; the state; reports, what a moderator reads and that it is logged; taking back; erasure, export, the switch and the clean-up | 115 |
 
 ## Deviations and simplifications in this slice
 

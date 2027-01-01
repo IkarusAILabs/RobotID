@@ -297,7 +297,7 @@ select ok(account.erase_account('00000000-0000-4000-8000-000000005202'), 'an adm
 select is((select count(*) from marketplace.objections where company_id = '00000000-0000-4000-8000-000000005251' and raised_by is null), 2::bigint, 'their objections stay, without them');
 
 -- The clean-up: off, unapproved, and what it takes when it is on
-select is((select string_agg(k.kind || ' ' || (ops.retention_setting() -> 'periods' ->> k.kind), ', ') from ops.retention_kinds() k where k.kind like 'marketplace%'), 'marketplace_report 12, marketplace_version 24, marketplace_suspension 24', 'there are proposed periods');
+select is((select string_agg(k.kind || ' ' || (ops.retention_setting() -> 'periods' ->> k.kind), ', ') from ops.retention_kinds() k where k.kind like 'marketplace%'), 'marketplace_report 12, marketplace_version 24, marketplace_suspension 24, marketplace_enquiry 12', 'there are proposed periods');
 select is(ops.retention_setting() -> 'enabled', 'false'::jsonb, 'and the clean-up is off');
 insert into marketplace.content_reports (id, company_name, reason, details, status, answer, decided_at) values
   ('00000000-0000-4000-8000-000000005281', 'Arms Ltd', 'other', 'Old and answered.', 'acted', 'We have acted on it.', now() - interval '13 months'),

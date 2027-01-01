@@ -115,7 +115,7 @@ select is(public.admin_retention() -> 'enabled', 'false'::jsonb, 'which does not
 select lives_ok($$select public.admin_set_retention_enabled(true, 'Switched on in a test')$$, 'then it can be switched on');
 select lives_ok($$select public.admin_set_retention_periods('{"failed_age_screen": 30, "invitation": 30, "auth_log": 90,
     "job_log": 90, "error_report": 12, "request_text": 12, "request_record": 72,
-    "marketplace_report": 12, "marketplace_version": 24, "marketplace_suspension": 24}', 'The same periods, saved again')$$,
+    "marketplace_report": 12, "marketplace_version": 24, "marketplace_suspension": 24, "marketplace_enquiry": 12}', 'The same periods, saved again')$$,
   'saving periods works');
 select ok(public.admin_retention() -> 'enabled' = 'false'::jsonb and public.admin_retention() ->> 'approved_by' is null,
   'and withdraws the approval and switches it off');

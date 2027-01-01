@@ -182,6 +182,12 @@ isOneToOne: false
 "company_assurance":
 { Args: { "p_company_id": string }; Returns: Json
                            },
+"company_enquiries":
+{ Args: { "p_company_id": string,"p_page": number }; Returns: Json
+                           },
+"company_enquiry":
+{ Args: { "p_enquiry_id": string }; Returns: Json
+                           },
 "company_solutions":
 { Args: { "p_company_id": string }; Returns: Json
                            },
@@ -247,6 +253,9 @@ isOneToOne: false
                            },
 "my_case_reflection":
 { Args: { "p_slug": string }; Returns: string
+                           },
+"my_enquiries":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_marketplace_reports":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -315,6 +324,9 @@ isOneToOne: false
 "remove_underage_account":
 { Args: { "p_reason_code": string,"p_user_id": string }; Returns: string
                            },
+"report_enquiry":
+{ Args: { "p_details": string,"p_enquiry_id": string,"p_reason": string }; Returns: string
+                           },
 "report_error":
 { Args: { "p_body": string,"p_page_path"?: string,"p_slug"?: string }; Returns: undefined
                            },
@@ -336,6 +348,9 @@ isOneToOne: false
 "search_solutions":
 { Args: { "p_filters": Json,"p_page": number,"p_query": string }; Returns: Json
                            },
+"send_enquiry":
+{ Args: { "p_company": string,"p_consent": string,"p_fields": Json,"p_slug": string }; Returns: string
+                           },
 "set_analytics_opt_out":
 { Args: { "p_opt_out": boolean }; Returns: boolean
                            },
@@ -344,6 +359,9 @@ isOneToOne: false
                            },
 "set_commercial_offer":
 { Args: { "p_fields": Json,"p_last": number,"p_solution_id": string }; Returns: number
+                           },
+"set_enquiry_status":
+{ Args: { "p_enquiry_id": string,"p_from": string,"p_to": string }; Returns: boolean
                            },
 "set_main_solution_image":
 { Args: { "p_image_id": string }; Returns: boolean
@@ -447,6 +465,9 @@ isOneToOne: false
                            },
 "studio_delete_member_document":
 { Args: { "p_slug": string }; Returns: boolean
+                           },
+"studio_enquiry":
+{ Args: { "p_report_id": string }; Returns: Json
                            },
 "studio_entities":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -677,6 +698,9 @@ isOneToOne: false
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean
+                           },
+"withdraw_enquiry":
+{ Args: { "p_enquiry_id": string }; Returns: boolean
                            },
 "withdraw_evidence":
 { Args: { "p_document_id": string }; Returns: string

@@ -67,6 +67,8 @@ export interface Report {
   reason: string;
   status: string;
   answer: string;
+  /** It is about an enquiry that a company received. */
+  enquiry: boolean;
 }
 
 const report = (r: Record<string, unknown>): Report => ({
@@ -77,7 +79,12 @@ const report = (r: Record<string, unknown>): Report => ({
   reason: REPORT_REASONS[str(r.reason)] ?? "Something else",
   status: str(r.status) || "open",
   answer: str(r.answer),
+  enquiry: r.enquiry === true,
 });
+
+/** What a report is about, in a few words. */
+export const reportSubject = (r: Report): string =>
+  r.enquiry ? `An enquiry to ${r.company}` : r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`;
 
 /** The payload of my_marketplace_reports(), or null when it is not what we expect. */
 export function parseMyReports(data: unknown): Report[] | null {

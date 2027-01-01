@@ -9,7 +9,7 @@ import { requireStudio } from "../../../lib/auth/studio";
 import { formatWhen } from "../../../lib/learning/checks";
 import { parseModeration } from "../../../lib/marketplace/listings";
 import { parseOpenObjections, type OpenObjection } from "../../../lib/marketplace/objections";
-import { parseReports, REPORT_STATES } from "../../../lib/marketplace/reports";
+import { parseReports, REPORT_STATES, reportSubject } from "../../../lib/marketplace/reports";
 import { answerReport } from "./actions";
 
 export const metadata: Metadata = { title: "Listings · Studio", robots: { index: false, follow: false } };
@@ -93,14 +93,19 @@ export default async function ModerationPage({
                   {reports.open.map((r) => (
                     <li key={r.id} className={card}>
                       <h3 className="break-words text-xl font-semibold">
-                        {r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`}
+                        {reportSubject(r)}
                       </h3>
                       <p className="text-sm text-ink-secondary">
                         {r.reason}. Sent {formatWhen(r.at)}.
                       </p>
                       <p className="my-2 whitespace-pre-line break-words">{r.details}</p>
                       <p className="mb-2">
-                        {r.versionId ? (
+                        {r.enquiry ? (
+                          // Opening it is logged, so nothing may load it ahead of the click.
+                          <Link href={`/studio/marketplace/enquiry/${r.id}`} prefetch={false}>
+                            Read the enquiry. It is logged that you did
+                          </Link>
+                        ) : r.versionId ? (
                           <Link href={`/studio/marketplace/${r.versionId}`}>Open the listing, to read or remove it</Link>
                         ) : r.solution ? (
                           "The version that was reported is no longer published."
@@ -136,7 +141,7 @@ export default async function ModerationPage({
                     <ul className="grid gap-4">
                       {reports.closed.map((r) => (
                         <li key={r.id} className={card}>
-                          <p className="break-words font-medium">{r.solution ? `${r.solution}, ${r.company}` : `Inside ${r.company}`}</p>
+                          <p className="break-words font-medium">{reportSubject(r)}</p>
                           <p className="text-sm text-ink-secondary">
                             {r.reason}. {REPORT_STATES[r.status] ?? "Answered"}, {formatWhen(r.at)}.
                           </p>

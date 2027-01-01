@@ -91,6 +91,13 @@ export default async function WorkspacePage({
                     ? "Suspended by us. Nobody can open it, and its listings are not shown. Nothing has been deleted."
                     : "Closed: its last owner deleted their account. Contact us if the company should continue."}
               </p>
+              {c.active && c.newEnquiries ? (
+                <p className="mt-2">
+                  <Link href={`/workspace/${c.id}/enquiries`}>
+                    {c.newEnquiries === 1 ? "1 new enquiry" : `${c.newEnquiries} new enquiries`}
+                  </Link>
+                </p>
+              ) : null}
               {c.suspended ? (
                 <p className="mt-2 whitespace-pre-line break-words" data-testid="suspension-note">
                   {c.suspended}

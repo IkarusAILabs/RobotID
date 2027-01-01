@@ -1,6 +1,6 @@
 # ADR-027: How buyers search and compare
 
-**Date:** 2027-01-01 · **Status:** Proposed. Takes effect when the owner merges it
+**Date:** 2027-01-01 · **Status:** Accepted with increment 6
 **Related:** [ADR-022](ADR-022-what-publishing-a-listing-means.md), [ADR-025](ADR-025-evidence-and-its-review.md), [ADR-026](ADR-026-commercial-terms-and-openness.md)
 
 ## Context

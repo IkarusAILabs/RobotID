@@ -203,7 +203,7 @@ export function parseCommercial(data: unknown): Commercial {
 // ---------------------------------------------------------------------------
 const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
 const pence = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const amount = (v: number): string => (Number.isInteger(v) ? whole : pence).format(v);
+export const amount = (v: number): string => (Number.isInteger(v) ? whole : pence).format(v);
 const weeks = (n: number): string => (n === 1 ? "1 week" : `${whole.format(n)} weeks`);
 
 export function priceText(o: Offer | null): string {
@@ -243,15 +243,15 @@ type Read = (name: string) => unknown;
 type Errors = Record<string, string>;
 export type Checked<T> = { ok: true; value: T } | { ok: false; fieldErrors: Errors };
 
-const line = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
-const block = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
+export const line = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+export const block = (v: unknown): string => (typeof v === "string" ? v.replace(/\r\n/g, "\n").trim() : "");
 const result = <T>(value: T, errors: Errors): Checked<T> =>
   Object.keys(errors).length > 0 ? { ok: false, fieldErrors: errors } : { ok: true, value };
 /** People write 12,500 for twelve thousand five hundred. */
-const number = (v: unknown): string => line(v).replace(/,(?=\d{3}(?:\D|$))/g, "").replace(/ /g, "");
-const isCount = (v: string, max: number): boolean => /^\d{1,9}$/.test(v) && Number(v) >= 1 && Number(v) <= max;
-const isPrice = (v: string): boolean => /^\d{1,9}(\.\d{1,2})?$/.test(v) && Number(v) > 0;
-const isDay = (v: string): boolean => {
+export const number = (v: unknown): string => line(v).replace(/,(?=\d{3}(?:\D|$))/g, "").replace(/ /g, "");
+export const isCount = (v: string, max: number): boolean => /^\d{1,9}$/.test(v) && Number(v) >= 1 && Number(v) <= max;
+export const isPrice = (v: string): boolean => /^\d{1,9}(\.\d{1,2})?$/.test(v) && Number(v) > 0;
+export const isDay = (v: string): boolean => {
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 };

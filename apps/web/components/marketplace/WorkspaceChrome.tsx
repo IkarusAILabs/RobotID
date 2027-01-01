@@ -16,7 +16,7 @@ export function WorkspaceChrome({
   companies: readonly CompanyLink[];
   /** The company that is open, if any. */
   company?: CompanyLink;
-  page?: "profile" | "solutions" | "evidence" | "members" | "report";
+  page?: "profile" | "solutions" | "evidence" | "enquiries" | "members" | "report";
   children: ReactNode;
 }) {
   return (
@@ -70,6 +70,13 @@ export function WorkspaceChrome({
                 Evidence
               </Link>
             </li>
+            {company.role === "contributor" ? null : (
+              <li>
+                <Link href={`/workspace/${company.id}/enquiries`} aria-current={page === "enquiries" ? "true" : undefined}>
+                  Enquiries{company.newEnquiries ? ` (${company.newEnquiries} new)` : ""}
+                </Link>
+              </li>
+            )}
             <li>
               <Link href={`/workspace/${company.id}/members`} aria-current={page === "members" ? "page" : undefined}>
                 Members

@@ -31,7 +31,7 @@ describe("reading the workspace", () => {
         open: true,
         can_create: true,
         companies: [
-          { id: "a", name: "A", status: "active", role: "owner", only_owner: true },
+          { id: "a", name: "A", status: "active", role: "owner", only_owner: true, new_enquiries: 2 },
           { id: "b", name: "B", status: "no_owner", role: "contributor", only_owner: false },
           { id: "c", name: "C", status: "active", role: "superuser" },
           { id: "d", name: "D", status: "suspended", note: "Please write to us.", role: "admin", only_owner: false, suspension: { id: "s", objection: { status: "open", details: "Why?" } } },
@@ -41,8 +41,8 @@ describe("reading the workspace", () => {
     ).toEqual({
       canCreate: true,
       companies: [
-        { id: "a", name: "A", role: "owner", active: true, suspended: null, suspension: null, onlyOwner: true },
-        { id: "b", name: "B", role: "contributor", active: false, suspended: null, suspension: null, onlyOwner: false },
+        { id: "a", name: "A", role: "owner", active: true, suspended: null, suspension: null, onlyOwner: true, newEnquiries: 2 },
+        { id: "b", name: "B", role: "contributor", active: false, suspended: null, suspension: null, onlyOwner: false, newEnquiries: null },
         {
           id: "d",
           name: "D",
@@ -51,6 +51,7 @@ describe("reading the workspace", () => {
           suspended: "Please write to us.",
           suspension: { id: "s", objection: { at: "", details: "Why?", status: "open", answer: "", answeredAt: "" } },
           onlyOwner: false,
+          newEnquiries: null,
         },
       ],
       invites: [{ id: "i", company: "D", role: "admin", expiresAt: "2027-02-01T00:00:00Z" }],
