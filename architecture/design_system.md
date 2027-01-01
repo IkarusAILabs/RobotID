@@ -1,9 +1,9 @@
 # Design system: calm instruments for an evidence product
 
-**Product:** RobotID (name adopted 2026-12-10, subject to trade-mark clearance; DL168): an evidence-based robotics and physical-AI learning platform by Ikarus AI Labs
+**Product:** RobotID (name adopted 2026-12-10, subject to trade-mark clearance; DL168): an evidence-led robotics intelligence platform by Ikarus AI Labs
 **Document:** `architecture/design_system.md`
 **Date:** 2026-12-10
-**Status:** Stage 1 — approved 2026-12-10 (revision 2.5); revision 2.6 (2026-12-10): sign-up and privacy form patterns aligned with #DL162–#DL164; font-file licence check (#DL141) and endorsement lock-up entity confirmation (#DL143, EXT-02) pending
+**Status:** Stage 1 — approved 2026-12-10 (revision 2.5); revision 2.6 (2026-12-10): sign-up and privacy form patterns aligned with #DL162–#DL164; font-file licence check (#DL141) and endorsement lock-up entity confirmation (#DL143, EXT-02) pending; wording update (2027-01-01): product description and tagline (§2A)
 **Owner:** Design-system lead
 **Package:** `packages/ui` (tokens and components); consumed by `apps/web` and `packages/viewer3d`
 
@@ -127,7 +127,7 @@ The client wants the module visually engaging, "a speculative robotics universe"
 | Typography and layout with an editorial "field-journal" feel | Horror or thriller tropes (glitch type, blood-red, jump cuts) |
 | Consequence-and-response storytelling: who is affected, who acts | Depicting harm being carried out |
 
-The D&N module **tagline** "A speculative robotics universe by Ikarus AI Labs" (DL64) appears in the D&N hub header and the concept fiction banner. It is a module tagline, not a product slogan (DL02).
+The D&N module **tagline** "A speculative robotics universe by Ikarus AI Labs" (DL64) appears in the D&N hub header and the concept fiction banner. It is a module tagline, not the product tagline (§2A.1).
 
 ---
 
@@ -137,7 +137,9 @@ The D&N module **tagline** "A speculative robotics universe by Ikarus AI Labs" (
 
 - The product name is **RobotID** (chosen by the client 2026-12-10, DL168; it replaces the former provisional name DEFENDER). It is **subject to trade-mark clearance**, so no logo mark, crest or symbol is designed or commissioned until counsel clears it (DL56, DL60, DL168).
 - The interim wordmark is **typeset**, not drawn: the text "RobotID", set exactly in that case (capital R, capital I, capital D; one word, no space or hyphen) in the display face at weight 650, letter-spacing +0.04em. It looks deliberate and costs nothing to replace. No logo until clearance.
-- There is **no product slogan** until the brand decision (DL02). "Understand. Anticipate. Defend." and "Interactive Robotics & Defense Academy" are withdrawn and must not appear in any asset.
+- The **product tagline** is "Discover robotics solutions. Understand their evidence." (owner decision, 2027-01-01). It replaces the "no product slogan" rule of DL02 and the Revision 2.8 line "Know the robots. Be ready." (#DL173), which is now the Readiness Academy's own line and is used only there. Like the name, the tagline is subject to trade-mark clearance.
+- The tagline states the direction, so text near it must not suggest that the marketplace is open while it is switched off ([ADR-018](adr/ADR-018-marketplace-scope-and-switch.md)), or that RobotID tests, certifies or recommends robots.
+- "Understand. Anticipate. Defend." and "Interactive Robotics & Defense Academy" are withdrawn and must not appear in any asset.
 - "Ikarus AI Labs" is used only as an **endorsement line**: "an Ikarus AI Labs initiative" (DL57). "IKARUS" never appears alone as a mark.
 
 ### 2A.2 Brand tokens [Proposal]
@@ -148,7 +150,11 @@ export const brand = {
   productName: 'RobotID',             // chosen 2026-12-10 (DL168), subject to clearance (DL60); single source of truth
   productNameStatus: 'pending-clearance', // 'provisional' | 'pending-clearance' | 'cleared'
   productNameMeaning: 'knowing the identity of robots: what each robot is, what it can verifiably do, and what is claimed about it',
-  productDescriptor: 'an evidence-based robotics and physical-AI learning platform',
+  productDescriptor: 'an evidence-led robotics intelligence platform',
+  tagline: 'Discover robotics solutions. Understand their evidence.', // 2027-01-01, subject to clearance
+  summary: 'shows what robots can do, how far they have been deployed and what evidence supports each claim. Every claim is sourced, dated and checked by a second editor.', // follows the name in search and sharing descriptions; only what the site does today
+  purpose: 'to make robotics solutions easier to find, understand, compare and evaluate',
+  academyTagline: 'Know the robots. Be ready.', // Readiness Academy only
   endorsement: 'an Ikarus AI Labs initiative', // DL57
   endorserName: 'Ikarus AI Labs',
   dnModuleName: 'Dreams & Nightmares',         // DL25: kept exactly; title case, not capitals (owner decision 2026-12-20)

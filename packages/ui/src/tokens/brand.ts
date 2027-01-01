@@ -31,11 +31,15 @@ export const brand = {
   productNameStatus: resolved.status,
   productNameMeaning:
     "knowing the identity of robots: what each robot is, what it can verifiably do, and what is claimed about it",
-  productDescriptor: "an evidence-based robotics and physical-AI learning platform",
-  /** Revision 2.8 (#DL173). Internal and repository use until trade-mark clearance, like the name. */
-  tagline: "Know the robots. Be ready.",
-  purpose:
-    "helping adults be ready for the changes robots and physical AI are bringing to their work, their homes and their society",
+  productDescriptor: "an evidence-led robotics intelligence platform",
+  /** Replaces the Revision 2.8 line (#DL173), which stays as academyTagline. Subject to trade-mark clearance, like the name. */
+  tagline: "Discover robotics solutions. Understand their evidence.",
+  /** Follows the product name in search and sharing descriptions. Only what the site does today. */
+  summary:
+    "shows what robots can do, how far they have been deployed and what evidence supports each claim. Every claim is sourced, dated and checked by a second editor.",
+  purpose: "to make robotics solutions easier to find, understand, compare and evaluate",
+  /** The Readiness Academy's own line: supporting content, not the product's tagline. */
+  academyTagline: "Know the robots. Be ready.",
   endorsement: "an Ikarus AI Labs initiative",
   endorserName: "Ikarus AI Labs",
   /** The company that operates the site. Ends with a full stop, so it can close a sentence. */

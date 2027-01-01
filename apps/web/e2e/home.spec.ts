@@ -3,15 +3,15 @@ import { expect, test } from "@playwright/test";
 
 test("home renders the hero headline, the product name and the endorsement line", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "The world is changing. Are you ready?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Discover robotics solutions. Understand their evidence." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Enter the Robotics Universe" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start your readiness journey" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Compare robots" })).toHaveAttribute("href", "/universe/compare");
   await expect(page.getByRole("main")).toContainText("RobotID");
   await expect(page.getByRole("contentinfo")).toContainText("an Ikarus AI Labs initiative");
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
 });
 
-test("home leads with readiness and is honest about what is published", async ({ page }) => {
+test("home shows the readiness pathways and is honest about what is published", async ({ page }) => {
   await page.goto("/");
   const ready = page.getByTestId("readiness-areas");
   for (const path of ["Workforce readiness", "Personal safety readiness", "Societal and security readiness"]) {
