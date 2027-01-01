@@ -41,7 +41,8 @@ export const LABELS: Record<string, { name: string; means: string }> = {
 };
 
 /** An unknown label must never look like a good one. */
-export const labelOf = (label: string | undefined) => LABELS[label ?? ""] ?? LABELS.review_required!;
+export const labelOf = (label: string | undefined): { name: string; means: string } =>
+  (has(LABELS, label) ? LABELS[label] : undefined) ?? LABELS.review_required!;
 
 export const DOCUMENT_TYPES: Record<string, string> = {
   declaration: "Declaration by the company",

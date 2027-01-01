@@ -612,6 +612,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(visitor).toHaveURL(/\/auth\/sign-in/);
 
     // ---- Two reviewers look at the document; one alone does not make it independently assessed
+    await rival.goto(listing);
     await rival.getByTestId("listing-status").getByRole("link", { name: "What the labels mean" }).click();
     await expect(rival.getByTestId("trust-limits")).toContainText("does not test, certify or approve");
     await expect(rival.getByTestId("trust-frameworks")).toContainText("ISO 12100");
