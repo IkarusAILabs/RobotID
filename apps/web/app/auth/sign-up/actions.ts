@@ -37,6 +37,8 @@ export async function submitAgeScreen(
   if (supabase && (await loadRegistrationMode(supabase)) === "disabled") {
     return { status: "error", formError: REGISTRATION_CLOSED_MESSAGE };
   }
+  // The page hides the form during the hold, but a second tab may still show it.
+  if (cookieStore.get(AGE_SCREEN_HOLD_COOKIE)?.value === "1") return { status: "not_available" };
 
   const parsed = parseDobInput({
     day: formData.get("dob-day"),

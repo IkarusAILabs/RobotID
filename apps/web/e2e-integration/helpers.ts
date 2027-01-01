@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { expectOwnOriginsOnly } from "../e2e/origins";
+import { expectOnlyListedStorage } from "../e2e/storage";
 
 export const MAILPIT_URL = (process.env.MAILPIT_URL ?? "http://127.0.0.1:54324").replace(/\/$/, "");
 
@@ -25,7 +26,16 @@ export function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${rand}@robotid.test`;
 }
 
-/** WCAG checks, and SEC-08: nothing on the page came from another site. */
+/** What a script would do: no website, only the public key. */
+export async function callSupabase(path: string, body: unknown): Promise<Response> {
+  return fetch(`${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}${path}`, {
+    method: "POST",
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** WCAG checks; nothing came from another site (SEC-08); only items listed on /cookies are stored. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
   // Right after a server action Next briefly re-renders <head>; wait for the title to settle
   // (a page with no title still fails: this times out).
@@ -38,6 +48,7 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
   }));
   expect(summary).toEqual([]);
   await expectOwnOriginsOnly(page);
+  await expectOnlyListedStorage(page);
 }
 
 // ---------------------------------------------------------------------------

@@ -27,7 +27,7 @@ What personal data the site holds, taken from the database and the code on 31 De
 | Accounts waiting for their sign-in record to be removed: account ID only | `ops.auth_user_deletions` | During erasure | Finishing the erasure | Legal obligation |
 | Network address, to count attempts | Memory of the web server | On sign-in, age screen and forms | Stopping abuse | Legitimate interests |
 | Network address and request details | Logs of Hostinger and Supabase | On every request | Running and securing the service | Legitimate interests |
-| Items in the browser | Listed on `/cookies` | As listed there | As listed there | See the cookie assessment, phase 3 |
+| Items in the browser | Listed on `/cookies` | As listed there | As listed there | See [the cookie inventory](cookie-inventory.md) |
 
 Free text can contain special category data if someone chooses to write it. Nothing asks for it.
 
