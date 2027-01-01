@@ -300,7 +300,7 @@ export function parseOffer(read: Read): Checked<OfferInput> {
 
 export type OutputInput = Record<OutputKind, { answer: string; units: string; per: string; on_date: string }>;
 
-/** `today` as YYYY-MM-DD. What was reached is in the past, and a plan is in the future. */
+/** `today` as YYYY-MM-DD. What was reached is today or earlier, and a plan is later. */
 export function parseProduction(read: Read, today: string): Checked<OutputInput> {
   const e: Errors = {};
   const value = {} as OutputInput;

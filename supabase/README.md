@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (56 files, 2,014 assertions) |
+| `tests/*.sql` | pgTAP suites (56 files, 2,016 assertions) |
 
 ## What is implemented
 
@@ -597,7 +597,7 @@ Each test file is self-contained:
 | `051_marketplace_safeguards.sql` | The preview opens only with a decision, for outsiders only with everything confirmed; who can be invited; reports, who sees and answers them, and that the company is not told; suspending and restoring a company, and who cannot; the contact address of an erased person; export | 77 |
 | `052_objections.sql` | Who may object and to what, once for each decision, also while suspended; whoever decided, belongs to the company or lacks the right cannot answer; who reads the copy and its images, and when; what agreeing does; no names; the switch, export and erasure; the three new kinds of clean-up | 85 |
 | `053_assurance.sql` | What a company may state about standards and cybersecurity and has to explain; who adds, attaches, opens and withdraws documents; that only reviewers reach the upper labels, with every check confirmed and two people for an independent assessment; what ends a review; that nothing expired, withdrawn or replaced looks current; no score anywhere; the switch, export and erasure | 168 |
-| `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 94 |
+| `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 96 |
 
 ## Deviations and simplifications in this slice
 

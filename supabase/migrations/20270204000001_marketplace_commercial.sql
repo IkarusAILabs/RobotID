@@ -64,6 +64,22 @@ comment on table marketplace.production_declarations is
   'Output now, highest output reached, and planned output, as companies state them. The last row of each kind counts.';
 create index ix_production_declarations__solution on marketplace.production_declarations (solution_id, id desc);
 
+-- The guard from 20270203000001, now also for a table in which no column may change: without arguments
+-- tg_argv is null, and the comparison would let everything through.
+create or replace function marketplace.guard_fixed_row()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_may_change text[] := coalesce(tg_argv, '{}');
+begin
+  if pg_catalog.to_jsonb(new) - v_may_change is distinct from pg_catalog.to_jsonb(old) - v_may_change then
+    raise exception 'locked_row: % cannot be changed', tg_table_name using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
 create trigger tg_commercial_offers__locked
   before update on marketplace.commercial_offers
   for each row execute function marketplace.guard_fixed_row();
@@ -287,11 +303,13 @@ begin
   return pg_catalog.jsonb_build_object(
     'id', v.id, 'state', v.state, 'version', v.version_no, 'at', v.submitted_at, 'content_hash', v.content_hash,
     'solution', v.solution, 'company', v.company,
-    -- Names of the parts that differ from the published version, or null when there is none.
+    -- Names of the parts that differ from the published version, or null when there is none. A question
+    -- that the older copy was never asked counts only once it has an answer.
     'changed', case when v_previous is not null then coalesce((
       select pg_catalog.jsonb_agg(n.key order by n.key)
         from pg_catalog.jsonb_each(v.solution || pg_catalog.jsonb_build_object('company', v.company)) n
-       where n.value is distinct from v_previous -> n.key), '[]'::jsonb) end,
+       where n.key <> 'format' and n.value is distinct from v_previous -> n.key
+         and (v_previous ? n.key or n.value not in ('null'::jsonb, '[]'::jsonb))), '[]'::jsonb) end,
     'identity', (
       select pg_catalog.jsonb_build_object(
                'company_id', c.id, 'revision', c.revision, 'active', c.status = 'active', 'name', c.name,
@@ -495,7 +513,7 @@ begin
         v_date := marketplace.clean_date(v ->> 'on_date', 'production_date');
         if v_date is null or (v_kind = 'demonstrated' and v_date > current_date)
            or (v_kind = 'planned' and v_date <= current_date) then
-          raise exception 'production_date: what was reached is in the past, and a plan is in the future' using errcode = '22023';
+          raise exception 'production_date: what was reached is today or earlier, and a plan is later' using errcode = '22023';
         end if;
       end if;
     end if;

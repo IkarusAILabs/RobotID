@@ -17,8 +17,8 @@
 
 **What the numbers mean**
 - A price needs a currency and how the product is sold, because "900" means nothing without them. It is always without tax and shown as "about". "On request", "not disclosed" and "not provided" are three different things.
-- Output has three answers that are never added up or merged: possible now, the highest reached, and planned. What was reached needs a day in the past. A plan needs a day in the future, and once that day is over the page says that nobody has confirmed it.
-- The page says what the development stage means for a buyer: a concept or prototype cannot be ordered yet.
+- Output has three answers that are never added up or merged: possible now, the highest reached, and planned. What was reached needs its day, today at the latest. A plan needs a later day, and once that day is over the page says that nobody has confirmed it.
+- The page says what the development stage means for a buyer: a concept or prototype cannot be ordered yet, and its output is an expectation.
 - Nothing is an offer or a promise of delivery, and the page says that too.
 
 **Words go through the copy**

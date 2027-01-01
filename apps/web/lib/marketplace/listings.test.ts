@@ -35,7 +35,7 @@ describe("reading what is published", () => {
 
   it("does not guess at another format or state", () => {
     expect(parseCompanyDocument({ ...company, format: 3 })).toBeNull();
-    for (const odd of [{}, [], "x", { ...published, state: "submitted" }, { ...published, solution: { ...solution, format: 3 } }])
+    for (const odd of [{}, [], "x", { ...published, state: "submitted" }, { ...published, solution: { ...solution, format: 4 } }])
       expect(parseListing(odd)).toBeNull();
     expect(parseListings({})).toBeNull();
     expect(parseListings([{ slug: "arm", name: "Arm", stage: "odd", company: "A", country_code: "GB" }, {}])).toEqual([

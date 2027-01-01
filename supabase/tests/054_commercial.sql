@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(94);
+select plan(96);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -115,22 +115,27 @@ select is((public.solution_workspace('00000000-0000-4000-8000-000000005461') #> 
 reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select count(*) from marketplace.commercial_offers where solution_id = '00000000-0000-4000-8000-000000005461'), 2::bigint, 'the earlier price is kept');
-select throws_ok($$update marketplace.commercial_offers set price_min = 1$$, 'P0001', null, 'and cannot be changed by anyone');
+select throws_ok($$update marketplace.commercial_offers set created_at = created_at - interval '1 day'$$, 'P0001', 'locked_row: commercial_offers cannot be changed', 'and cannot be changed by anyone, nor its date');
 select is((select count(*) from marketplace.audit_events where solution_id = '00000000-0000-4000-8000-000000005461' and event = 'offer_changed' and actor_id = '00000000-0000-4000-8000-000000005402'), 2::bigint, 'the log says who changed it');
 select is((select revision from marketplace.solutions where id = '00000000-0000-4000-8000-000000005461'), 1, 'the draft is untouched');
 
 -- Output: now, reached and planned
 select pg_temp.act_as('00000000-0000-4000-8000-000000005402', 'aal1');
 set local role authenticated;
-select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', to_char(current_date + 1, 'YYYY-MM-DD')), 'planned', null))$$, '22023', 'production_date: what was reached is in the past, and a plan is in the future', 'nothing was reached tomorrow');
-select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', null, 'planned', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', to_char(current_date + 0, 'YYYY-MM-DD'))))$$, '22023', 'production_date: what was reached is in the past, and a plan is in the future', 'today is not a plan');
-select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month'), 'planned', null))$$, '22023', 'production_date: what was reached is in the past, and a plan is in the future', 'what was reached has a date');
+select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', to_char(current_date + 1, 'YYYY-MM-DD')), 'planned', null))$$, '22023', 'production_date: what was reached is today or earlier, and a plan is later', 'nothing was reached tomorrow');
+select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', null, 'planned', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', to_char(current_date + 0, 'YYYY-MM-DD'))))$$, '22023', 'production_date: what was reached is today or earlier, and a plan is later', 'today is not a plan');
+select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month'), 'planned', null))$$, '22023', 'production_date: what was reached is today or earlier, and a plan is later', 'what was reached has a date');
 select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', '2026-02-30'), 'planned', null))$$, '22023', 'invalid_production_date: enter a date', 'that exists');
 select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', jsonb_build_object('answer', 'stated', 'units', '0', 'per', 'month'), 'demonstrated', null, 'planned', null))$$, '22023', 'invalid_production: a number or its period is missing or out of range', 'none is not an output');
 select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', jsonb_build_object('answer', 'stated', 'units', '5', 'per', 'day'), 'demonstrated', null, 'planned', null))$$, '22023', 'invalid_production: a number or its period is missing or out of range', 'the period is on the list');
 select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', '{"answer": "lots"}'::jsonb, 'demonstrated', null, 'planned', null))$$, '22023', 'invalid_production: an answer is not on the list', 'so is the answer');
 select lives_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', jsonb_build_object('answer', 'stated', 'units', '20', 'per', 'month'), 'demonstrated', jsonb_build_object('answer', 'stated', 'units', '50', 'per', 'month', 'on_date', to_char(current_date + -30, 'YYYY-MM-DD')), 'planned', jsonb_build_object('answer', 'stated', 'units', '200', 'per', 'month', 'on_date', to_char(current_date + 90, 'YYYY-MM-DD'))))$$, 'an admin states all three');
 select is((select string_agg((p ->> 'kind') || ':' || (p ->> 'units'), ',' order by p ->> 'kind') from jsonb_array_elements(public.solution_workspace('00000000-0000-4000-8000-000000005461') #> '{commercial,production}') p), 'current:20,demonstrated:50,planned:200', 'and they stay apart');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select throws_ok($$update marketplace.production_declarations set units = 9000 where answer = 'stated'$$, 'P0001', 'locked_row: production_declarations cannot be changed', 'and no number is changed afterwards');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005402', 'aal1');
+set local role authenticated;
 select is((select p ->> 'on_date' from jsonb_array_elements(public.solution_workspace('00000000-0000-4000-8000-000000005461') #> '{commercial,production}') p where p ->> 'kind' = 'current'), null, 'what is possible now has no other date');
 select throws_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', null, jsonb_build_object('current', null, 'demonstrated', null, 'planned', null))$$, 'P0001', 'stale: somebody else has changed this since you opened it', 'nobody overwrites output they have not seen');
 select lives_ok($$select public.set_production('00000000-0000-4000-8000-000000005461', (select max((p ->> 'id')::bigint) from jsonb_array_elements(public.solution_workspace('00000000-0000-4000-8000-000000005461') #> '{commercial,production}') p), jsonb_build_object('current', '{"answer": "not_disclosed"}'::jsonb, 'demonstrated', null, 'planned', jsonb_build_object('answer', 'stated', 'units', '200', 'per', 'month', 'on_date', to_char(current_date + 90, 'YYYY-MM-DD'))))$$, 'an answer can be "not disclosed"');
@@ -220,6 +225,16 @@ update marketplace.solution_versions set state = 'withdrawn', ended_at = now() w
 select pg_temp.act_as('00000000-0000-4000-8000-000000005404', 'aal1');
 set local role authenticated;
 select is(public.marketplace_listing('commerce-bench-arm'), '{"state": "withdrawn"}'::jsonb, 'a withdrawn listing shows no numbers');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.solution_versions (solution_id, version_no, solution, company, content_hash, image_paths, state, statement, decided_at)
+  values ('00000000-0000-4000-8000-000000005461', 2, (marketplace.solution_document('00000000-0000-4000-8000-000000005461') - array['price_covers', 'customisation', 'warranty', 'maintenance', 'spare_parts', 'support', 'manufacturing_country', 'manufacturing_place', 'sales_regions', 'sales_notes', 'sales_url', 'openness']) || '{"format": 2}', marketplace.company_document('00000000-0000-4000-8000-000000005451'), repeat('b', 64), '{}', 'published', 'submission-1', now());
+insert into marketplace.solution_versions (solution_id, version_no, solution, company, content_hash, image_paths, state, statement)
+  values ('00000000-0000-4000-8000-000000005461', 3, marketplace.solution_document('00000000-0000-4000-8000-000000005461'), marketplace.company_document('00000000-0000-4000-8000-000000005451'), repeat('c', 64), '{}', 'submitted', 'submission-1');
+insert into t select 'v3', id from marketplace.solution_versions where solution_id = '00000000-0000-4000-8000-000000005461' and version_no = 3;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005405', 'aal2');
+set local role authenticated;
+select is(public.studio_listing((select v from t where k = 'v3')) -> 'changed', '["openness", "warranty"]'::jsonb, 'next to a copy from before we asked, only what was answered counts as changed');
 reset role;
 select set_config('request.jwt.claims', '', true);
 update editorial.policy_parameters set value_json = '"off"' where key = 'marketplace_mode';

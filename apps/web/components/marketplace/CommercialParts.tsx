@@ -27,14 +27,14 @@ const STAGE_NOTES: Partial<Record<SolutionStage, string>> = {
   concept: "This is a concept. It cannot be ordered yet, and any price or date is an expectation.",
   prototype: "This is a prototype. It cannot be ordered yet, and any price or date is an expectation.",
   pilot: "The first customers are trying this. Price and delivery can still change a lot.",
-  discontinued: "This is no longer sold. The numbers are the last ones the company gave.",
+  discontinued: "This is no longer sold.",
 };
 
 function Given({ dated }: { dated: { at: string; old: boolean } }) {
   return (
     <p className="mb-3 text-sm text-ink-secondary">
-      The company gave or confirmed these numbers on {formatDay(dated.at)}.
-      {dated.old ? <strong> That is more than a year ago. Ask whether they still hold.</strong> : null}
+      The company last updated this on {formatDay(dated.at)}.
+      {dated.old ? <strong> That is more than a year ago. Ask whether it still holds.</strong> : null}
     </p>
   );
 }
@@ -61,7 +61,12 @@ export function CommercialNumbers({ commercial: { offer, production }, stage }: 
       </div>
       <h3 className="mb-2 mt-8 text-xl font-semibold">Production capacity</h3>
       <div data-testid="solution-production">
-        <p className="mb-3">What the company says it can make, for all customers together. We have not checked it.</p>
+        <p className="mb-3">
+          {stage === "concept" || stage === "prototype" ? (
+            <strong>This is a {stage}. It is not in regular production, and any output is an expectation. </strong>
+          ) : null}
+          What the company says it can make, for all customers together. We have not checked it.
+        </p>
         {production[0] ? <Given dated={production[0]} /> : null}
         <dl>
           <Fact label="Possible now">{outputText(now)}</Fact>
@@ -69,7 +74,7 @@ export function CommercialNumbers({ commercial: { offer, production }, stage }: 
             {outputText(reached)}
             {reached?.onDate ? `, reached on ${formatDay(reached.onDate)}` : ""}
           </Fact>
-          <Fact label="Planned, not possible yet">
+          <Fact label={planned?.passed ? "Planned" : "Planned, not possible yet"}>
             {outputText(planned)}
             {!planned?.onDate
               ? ""
