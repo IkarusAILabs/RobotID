@@ -23,7 +23,7 @@ export default async function MyEnquiriesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
-  const ctx = await loadListings("/profile/enquiries", (db) => db.rpc("my_enquiries"));
+  const ctx = await loadListings("/profile/enquiries", (db) => db.rpc("my_enquiries"), { account: true });
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Your enquiries" />;
   const enquiries = parseMyEnquiries(ctx.data);
   if (!enquiries) return <WorkspaceUnavailable kind="failed" title="Your enquiries" />;

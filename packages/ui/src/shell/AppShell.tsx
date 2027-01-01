@@ -13,6 +13,10 @@ export interface AppShellProps {
   navItems?: readonly NavItem[];
   /** Account actions (e.g. Sign in), shown after the destinations as a separate group. */
   actionItems?: readonly NavItem[];
+  /** Further destinations, in the footer above the trust links. */
+  moreItems?: readonly NavItem[];
+  /** Lines at the foot of every page, in place of the two about robot profiles. */
+  notes?: readonly string[];
   /** Current pathname, used to set aria-current="page". */
   currentPath?: string;
   /** Link component (e.g. a next/link adapter). Defaults to a plain anchor. */
@@ -52,6 +56,11 @@ export function AppShell({
   children,
   navItems = [],
   actionItems = [],
+  moreItems = [],
+  notes = [
+    `${brand.productName} is not affiliated with or endorsed by the manufacturers profiled.`,
+    "Every claim dated and re-verified on a published schedule.",
+  ],
   currentPath,
   linkAs,
   mainId = "main-content",
@@ -59,7 +68,7 @@ export function AppShell({
   search,
 }: AppShellProps) {
   const Link = linkAs ?? Anchor;
-  const current = currentHref([...navItems, ...actionItems], currentPath);
+  const current = currentHref([...navItems, ...actionItems, ...moreItems], currentPath);
   const isCurrent = (href: string) => href === current;
   const currentTrust = currentHref(trustLinks, currentPath);
   return (
@@ -143,6 +152,19 @@ export function AppShell({
       </main>
       <footer className="ds-footer">
         <div className="ds-footer__inner">
+          {moreItems.length > 0 ? (
+            <nav aria-label="More on this site">
+              <ul className="ds-footer__list">
+                {moreItems.map((item) => (
+                  <li key={item.href}>
+                    <Link className="ds-footer__link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
           <nav aria-label="Trust and policies">
             <ul className="ds-footer__list">
               {trustLinks.map((item) => (
@@ -158,10 +180,11 @@ export function AppShell({
               ))}
             </ul>
           </nav>
-          <p className="ds-footer__line">
-            {brand.productName} is not affiliated with or endorsed by the manufacturers profiled.
-          </p>
-          <p className="ds-footer__line">Every claim dated and re-verified on a published schedule.</p>
+          {notes.map((line) => (
+            <p key={line} className="ds-footer__line">
+              {line}
+            </p>
+          ))}
           <EndorsementLockup />
         </div>
       </footer>

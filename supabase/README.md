@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (58 files, 2,215 assertions) |
+| `tests/*.sql` | pgTAP suites (59 files, 2,254 assertions) |
 
 ## What is implemented
 
@@ -498,7 +498,7 @@ Migration `20270204000001_marketplace_commercial.sql` ([ADR-026](../architecture
 
 Migration `20270205000001_marketplace_search.sql` ([ADR-027](../architecture/adr/ADR-027-search-and-comparison.md)).
 
-- **`search_solutions(words, filters, page)`** reads published copies, today's numbers and today's labels. It is the only search. `marketplace_listings()` is no longer used by the site and can go in a later migration.
+- **`search_solutions(words, filters, page)`** reads published copies, today's numbers and today's labels. It is the only search. `marketplace_listings()` is for the sitemap.
 - **The searched words** are a generated column of `marketplace.solution_versions`, worked out by `marketplace.search_vector()`. Changing that function does not change rows that exist: drop the column and add it again.
 - **Every filter is yes, no or null.** Null means "not stated". Keep it that way in a new filter: never turn null into no.
 
@@ -510,6 +510,15 @@ Migration `20270206000001_marketplace_enquiries.sql` ([ADR-028](../architecture/
 - **The company, admins and owners:** `company_enquiries(company, page)`, `company_enquiry(enquiry)`, `set_enquiry_status(enquiry, from, to)`, `report_enquiry(enquiry, reason, text)`.
 - **Staff:** `studio_enquiry(report)` only. It logs `enquiry_opened` each time. Never add another way in, and never write a name, an address or a text into the log.
 - **Taking back** keeps a bare row for the limits. `marketplace.wipe_enquiry()` lists the columns it empties: add every new column that holds something the buyer wrote.
+
+## Preparing to open
+
+Migration `20270207000001_marketplace_opening.sql` ([ADR-029](../architecture/adr/ADR-029-preparing-to-open.md)).
+
+- **Visitors read when the mode is `on`, and only then:** `search_solutions`, `marketplace_listing`, `marketplace_listings` (for the sitemap) and `marketplace_frameworks`. The check is `marketplace.can_browse()`. Before you grant another function to `anon`, add it to the list in `057_opening.sql`.
+- **`marketplace_open()`** tells the website which home page and menu to show. It does not say that there is a preview.
+- **Pictures:** visitors read through `listing_image_is_public(path)`, because they may not use the schema `util`.
+- `admin_marketplace()` also counts what opening needs. `admin_set_marketplace_mode()` still refuses `on`.
 
 ## Data retention
 
@@ -617,6 +626,7 @@ Each test file is self-contained:
 | `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 96 |
 | `055_search.sql` | The seven searches of the specification; that drafts, waiting, withdrawn and suspended listings are never found; the order, and that repeated words do not help; every filter, with "no" and "not stated" apart; that plans and targets do not count; broken searches; who may search | 80 |
 | `056_enquiries.sql` | Who may send and what is needed; that the address is the confirmed one; that only owners and admins of that company read one, and no contributor, other company, moderator or admin does; limits; the state; reports, what a moderator reads and that it is logged; taking back; erasure, export, the switch and the clean-up | 119 |
+| `057_opening.sql` | That visitors read nothing while it is off or a preview; what they read when it is on, and never a draft, a waiting copy or a suspended company; which functions they can call; pictures; that an admin still cannot open it, and sees what is missing | 39 |
 
 ## Deviations and simplifications in this slice
 

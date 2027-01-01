@@ -8,6 +8,7 @@ import { parseEmail } from "../../lib/auth/validation";
 import { BAD_FORM, idOf, run } from "../../lib/marketplace/action";
 import { parseObjectionText } from "../../lib/marketplace/objections";
 import { COMPANY_ROLES, parseNewCompany, parseProfile } from "../../lib/marketplace/workspace";
+import { refreshPublicPages } from "../../lib/marketplace/open";
 
 /*
  * Companies and their members. The database is the authority: every function checks the switch, the
@@ -119,6 +120,7 @@ export async function deleteCompany(_previous: ActionResult, formData: FormData)
     return { status: "invalid", fieldErrors: { confirmName: "Type the company name to confirm" } };
   const r = await run((db) => db.rpc("delete_company", { p_company_id: company, p_name: name }));
   if (!r.ok) return r.result;
+  refreshPublicPages();
   redirect("/profile?done=company-deleted");
 }
 

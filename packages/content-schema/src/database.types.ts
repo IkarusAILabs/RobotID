@@ -230,6 +230,9 @@ isOneToOne: false
 "invite_company_member":
 { Args: { "p_company_id": string,"p_email": string,"p_role": string }; Returns: string
                            },
+"listing_image_is_public":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
 "maintenance_state":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -241,6 +244,9 @@ isOneToOne: false
                            },
 "marketplace_listings":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"marketplace_open":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "member_document":
 { Args: { "p_slug": string }; Returns: Json

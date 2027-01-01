@@ -6,8 +6,8 @@ import { mfaPathFor, signInPathFor } from "./redirect";
  *
  * - /profile/**              signed-in user
  * - /workspace/**            signed-in user (the page answers 404 while the marketplace is closed to them)
- * - /solutions/**            signed-in user (the same, until the marketplace opens)
- * - /trust                   signed-in user (the same: it explains the labels of listings)
+ * - /solutions/x/enquire, /solutions/x/report: signed-in user. The other pages of listings, and /trust,
+ *                            ask visitors to sign in themselves while the marketplace is closed
  * - /ready/members/**        signed-in user (early-access readiness content, RDY-05/06/07)
  * - /studio/mfa              signed-in staff (any assurance level: this is where aal2 is reached)
  * - /studio/guide            signed-in staff (any assurance level: new staff read it before
@@ -23,8 +23,7 @@ const STUDIO_ANY_AAL = ["/studio/mfa", "/studio/guide"] as const;
 export function protectedAreaOf(pathname: string): ProtectedArea {
   if (pathname === "/profile" || pathname.startsWith("/profile/")) return "profile";
   if (pathname === "/workspace" || pathname.startsWith("/workspace/")) return "workspace";
-  if (pathname === "/solutions" || pathname.startsWith("/solutions/")) return "workspace";
-  if (pathname === "/trust") return "workspace";
+  if (/^\/solutions\/[^/]+\/(enquire|report)\/?$/.test(pathname)) return "workspace";
   if (pathname === "/ready/members" || pathname.startsWith("/ready/members/")) return "members";
   if (STUDIO_ANY_AAL.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return "studio_mfa";
   if (pathname === "/studio" || pathname.startsWith("/studio/")) return "studio";

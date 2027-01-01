@@ -56,7 +56,8 @@ export const PUBLIC_ROUTES: readonly { path: string; changeFrequency: "daily" | 
 
 /**
  * Areas search engines must not index: accounts, sign-in, the company workspace and the staff Studio.
- * Listings (/solutions) and the page about their labels (/trust) come off this list when the marketplace opens to everyone (ADR-018).
+ * Listings (/solutions) and the page about their labels (/trust) are taken off it while the marketplace is open to everyone
+ * (disallowed() in lib/marketplace/seo.ts, ADR-029).
  */
 export const PRIVATE_PREFIXES = ["/studio", "/auth", "/profile", "/workspace", "/solutions", "/trust", "/ready/members"] as const;
 

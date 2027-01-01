@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASSESSMENTS, modeErrorMessage, parseMarketplaceAdmin, parseModeInput } from "./mode";
+import { ASSESSMENTS, modeErrorMessage, parseMarketplaceAdmin, parseModeInput, parseOpening } from "./mode";
 
 describe("the marketplace switch", () => {
   it("reads the three modes and nothing else", () => {
@@ -8,15 +8,24 @@ describe("the marketplace switch", () => {
       reason: "Because",
       changedAt: "2027-01-01T00:00:00Z",
       decision: null,
+      opening: null,
     });
     expect(parseMarketplaceAdmin({ mode: "preview", decision: { scope: "team", at: "2027-01-02T00:00:00Z", reference: null } })).toEqual({
       mode: "preview",
       reason: "",
       changedAt: null,
       decision: { scope: "team", at: "2027-01-02T00:00:00Z", reference: "" },
+      opening: null,
     });
     expect(parseMarketplaceAdmin({ mode: "preview", decision: { scope: "world" } })?.decision).toBeNull();
     for (const odd of [null, undefined, "off", {}, { mode: "open" }]) expect(parseMarketplaceAdmin(odd)).toBeNull();
+  });
+
+  it("says what can be counted of what opening needs", () => {
+    const counts = { listings: 10, companies: 4, admins: 2, moderators: 1, reviewers: 0, retention_approved: true };
+    expect(parseOpening(counts)?.map((s) => s.done)).toEqual([true, false, true, false, false, true]);
+    expect(parseOpening({ ...counts, retention_approved: null })?.at(-1)).toMatchObject({ has: "no", done: false });
+    for (const odd of [null, [], "x", {}, { ...counts, admins: "2" }]) expect(parseOpening(odd)).toBeNull();
   });
 
   it("offers off and preview, never on, and needs a reason", () => {

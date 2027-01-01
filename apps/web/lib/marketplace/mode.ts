@@ -47,6 +47,41 @@ export interface MarketplaceAdmin {
   changedAt: string | null;
   /** The last decision to open the preview, if there was one. */
   decision: { scope: PreviewScope; at: string; reference: string } | null;
+  /** What is there so far, against what opening needs. Null before the migration. */
+  opening: OpeningStep[] | null;
+}
+
+export interface OpeningStep {
+  label: string;
+  has: string;
+  needs: string;
+  done: boolean;
+}
+
+/**
+ * What can be counted of what opening needs (ADR-029). The rest of that list, such as legal advice, a
+ * person has to confirm. The numbers of listings and companies are our proposal, not yet a decision.
+ */
+const NEEDED = [
+  ["listings", "Published listings", 10],
+  ["companies", "Companies with a published listing", 5],
+  ["admins", "Admins", 2],
+  ["moderators", "People with the right “Marketplace moderation”", 2],
+  ["reviewers", "People with the right “Evidence review”", 2],
+] as const;
+
+export function parseOpening(data: unknown): OpeningStep[] | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const d = data as Record<string, unknown>;
+  const steps: OpeningStep[] = [];
+  for (const [key, label, least] of NEEDED) {
+    const has = d[key];
+    if (typeof has !== "number") return null;
+    steps.push({ label, has: String(has), needs: String(least), done: has >= least });
+  }
+  const approved = d.retention_approved === true;
+  steps.push({ label: "Retention periods approved", has: approved ? "yes" : "no", needs: "yes", done: approved });
+  return steps;
 }
 
 function parseDecision(data: unknown): MarketplaceAdmin["decision"] {
@@ -68,6 +103,7 @@ export function parseMarketplaceAdmin(data: unknown): MarketplaceAdmin | null {
     reason: typeof d.reason === "string" ? d.reason : "",
     changedAt: typeof d.changed_at === "string" ? d.changed_at : null,
     decision: parseDecision(d.decision),
+    opening: parseOpening(d.opening),
   };
 }
 

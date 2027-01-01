@@ -1,17 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { brand } from "@platform/ui";
+import { ListingCard } from "../../components/marketplace/ListingCard";
 import { MyReports } from "../../components/marketplace/ReportParts";
 import { SearchFilters } from "../../components/marketplace/SearchFilters";
 import { WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChrome";
-import { card, notice, primaryButton, secondaryButton, textInput } from "../../components/ui-classes";
-import { formatDay } from "../../lib/learning/academy";
-import { priceText } from "../../lib/marketplace/commercial";
-import { countryName } from "../../lib/marketplace/countries";
+import { notice, primaryButton, secondaryButton, textInput } from "../../components/ui-classes";
+import { isOpenNow } from "../../lib/marketplace/open";
 import { parseFound, parseSearch, QUERY_MAX, searchHref, type Found, type Params, type Search } from "../../lib/marketplace/search";
 import { loadListings, loadMyReports } from "../../lib/marketplace/session";
-import { STAGE_LABELS } from "../../lib/marketplace/solutions";
+import { pageMetadata } from "../../lib/seo/site";
 
-export const metadata: Metadata = { title: "Robotics solutions", robots: { index: false, follow: false } };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
+  const title = "Robotics solutions";
+  if (!(await isOpenNow())) return { title, robots: { index: false, follow: false } };
+  return {
+    ...pageMetadata({
+      title,
+      description: "Search robotics solutions by the problem you have. See price, delivery and what has been checked, where the company says so.",
+      path: "/solutions",
+      siteName: brand.productName,
+    }),
+    // Search engines get the list, not every possible search.
+    ...(Object.keys(await searchParams).length > 0 ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 /** /solutions: what is published, to search and filter. Until the marketplace opens, companies we invited and our staff read it. */
 export default async function ListingsPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -24,15 +37,17 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
   if (ctx.kind !== "ok" || !found) {
     return <WorkspaceUnavailable kind={ctx.kind === "not_configured" ? "not_configured" : "failed"} title="Robotics solutions" />;
   }
-  const reports = await loadMyReports(ctx.supabase);
+  const [open, reports] = await Promise.all([isOpenNow(), ctx.signedIn ? loadMyReports(ctx.supabase) : []]);
   const searching = form.q !== "" || search.used > 0;
   const problems = found.choices.filter((c) => c.kind === "problem" && c.listings > 0);
   return (
     <div>
       <h1 className="mb-2 text-3xl font-semibold">Robotics solutions</h1>
-      <p className={`${notice} max-w-prose`} data-testid="preview-notice">
-        This is a preview for the companies we have invited. It is not open to the public yet.
-      </p>
+      {open ? null : (
+        <p className={`${notice} max-w-prose`} data-testid="preview-notice">
+          This is a preview for the companies we have invited. It is not open to the public yet.
+        </p>
+      )}
       <p className="mb-6 max-w-prose text-ink-secondary">
         Companies describe their solutions themselves. We look each company up in a register and check that the
         required parts are filled in and that the text is understandable. We do not test the products.
@@ -132,36 +147,14 @@ function Results({ search: { form, ignored, used }, found, searching }: { search
           ))}
           <ul className="grid gap-4 md:grid-cols-2" data-testid="listings">
             {found.results.map((l) => (
-              <li key={l.slug} className={card}>
-                <h3 className="break-words text-xl font-semibold">
-                  <Link href={`/solutions/${l.slug}`}>{l.name}</Link>
-                </h3>
-                <p className="mb-2 text-sm text-ink-secondary">
-                  {l.company}
-                  {l.countryCode ? `, ${countryName(l.countryCode)}` : ""}
-                </p>
-                <p className="mb-2">{l.summary}</p>
-                <ul className="mb-3 text-sm">
-                  <li>{l.stage ? STAGE_LABELS[l.stage] : "Development stage not provided"}</li>
-                  <li>For: {l.problems.join(", ") || "not provided"}</li>
-                  <li>
-                    Price: {priceText(l.commercial.offer) || "not provided"}
-                    {l.commercial.offer ? ` (updated ${formatDay(l.commercial.offer.at)})` : ""}
-                  </li>
-                  {found.words > 1 ? (
-                    <li>
-                      Has {l.matched} of your {found.words} words
-                    </li>
-                  ) : null}
-                  {l.unstated ? <li className="font-semibold">Does not say, or cannot be compared, for at least one filter</li> : null}
-                </ul>
+              <ListingCard key={l.slug} listing={l} words={found.words}>
                 <div className="flex items-center gap-3">
                   <input type="checkbox" id={`compare-${l.slug}`} name="s" value={l.slug} defaultChecked={form.s.includes(l.slug)} className="h-5 w-5 shrink-0" />
                   <label htmlFor={`compare-${l.slug}`}>
                     Compare<span className="sr-only"> {l.name}</span>
                   </label>
                 </div>
-              </li>
+              </ListingCard>
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap items-center gap-3">

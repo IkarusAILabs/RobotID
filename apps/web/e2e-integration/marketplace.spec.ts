@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
@@ -115,6 +116,19 @@ async function setUpCompany(page: Page, name: string): Promise<string> {
   await page.getByRole("button", { name: "Set up the company" }).click();
   await expect(page).toHaveURL(/\/workspace\/[0-9a-f-]{36}\?done=created$/);
   return new URL(page.url()).pathname;
+}
+
+/**
+ * Opens the marketplace to everyone, or back to the preview. The site refuses that (ADR-029), so this
+ * changes the setting in the local test database, with the password that every local stack has.
+ */
+function setOpen(open: boolean): void {
+  expect(new URL(API).hostname).toBe("127.0.0.1");
+  const sql = `update editorial.policy_parameters set value_json = '"${open ? "on" : "preview"}"' where key = 'marketplace_mode'`;
+  execFileSync("psql", ["-h", "127.0.0.1", "-p", "54322", "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-c", sql], {
+    env: { ...process.env, PGPASSWORD: "postgres" },
+    stdio: "pipe",
+  });
 }
 
 async function expectClosed(page: Page, path: string): Promise<void> {
@@ -969,6 +983,8 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       "somebody else has to answer",
     );
     await expectNoAxeViolations(admin);
+    // Before the restoring, which also renews the pages that are kept for everybody.
+    setOpen(true);
     await row.getByRole("button", { name: `Restore ${name}` }).click();
     await admin.getByRole("dialog").getByRole("button", { name: "Yes, restore it" }).click();
     await expect(admin).toHaveURL(/done=restored$/);
@@ -977,6 +993,59 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expectNoAxeViolations(owner);
     await rival.goto(listing);
     await expect(rival.getByTestId("solution-view")).toBeVisible();
+
+    // ---- Open to everyone: a visitor without an account finds and reads it, and search engines may too
+    const visitor = await (await browser.newContext()).newPage();
+    await expect(async () => {
+      await visitor.goto("/");
+      await expect(visitor.getByTestId("marketplace-home")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(visitor.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Industries" })).toBeVisible();
+    await expect(visitor.getByRole("navigation", { name: "More on this site" }).getByRole("link", { name: "Readiness Academy" })).toBeVisible();
+    await expectNoAxeViolations(visitor);
+    await visitor.getByRole("button", { name: "Find a solution" }).click();
+    await expect(visitor).toHaveURL(/\/solutions\?q=$/);
+    await expect(visitor.getByTestId("preview-notice")).toHaveCount(0);
+    await expect(visitor.getByTestId("listings")).toContainText(name);
+    await expectNoAxeViolations(visitor);
+    await visitor.goto("/solutions/industries");
+    await expectNoAxeViolations(visitor);
+    await visitor.getByTestId("industries").getByRole("link").first().click();
+    await expect(visitor).toHaveURL(/\/solutions\/industries\/[a-z_]+$/);
+    await expectNoAxeViolations(visitor);
+    await visitor.getByTestId("industry-listings").getByRole("listitem").filter({ hasText: name }).getByRole("link").click();
+    await expect(visitor).toHaveURL(new RegExp(`${listing}$`));
+    await expect(visitor.getByTestId("solution-view")).toBeVisible();
+    await expect(visitor).toHaveTitle(new RegExp(name));
+    await expect(visitor.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${listing}$`));
+    await expect(visitor.locator('meta[name="robots"]')).toHaveCount(0);
+    expect(await visitor.locator('script[type="application/ld+json"]').textContent()).toContain('"ItemPage"');
+    const shown = visitor.getByTestId("solution-view").locator("img").first();
+    await shown.scrollIntoViewIfNeeded();
+    await expect.poll(() => shown.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expectNoAxeViolations(visitor);
+    const picture2 = await visitor.request.get(`${listing}/card`);
+    expect([picture2.status(), picture2.headers()["content-type"]]).toEqual([200, "image/png"]);
+    await expect(async () => {
+      expect(await (await visitor.request.get("/sitemap.xml")).text()).toContain(`${listing}</loc>`);
+      expect(await (await visitor.request.get("/robots.txt")).text()).not.toMatch(/^Disallow: \/solutions$/m);
+    }).toPass({ timeout: 60_000 });
+    for (const open of ["/trust", "/solutions/for-developers", `/solutions/compare?s=${listing.split("/").pop()}`]) {
+      await visitor.goto(open);
+      await expect(visitor).toHaveURL(new RegExp(`${open.split("?")[0]}`));
+      await expectNoAxeViolations(visitor);
+    }
+    // Writing to the company and reporting still need an account.
+    for (const form of ["enquire", "report"]) {
+      await visitor.goto(`${listing}/${form}`);
+      await expect(visitor).toHaveURL(/\/auth\/sign-in\?next=/);
+    }
+    setOpen(false);
+    for (const closed of ["/solutions", listing, "/solutions/industries", "/trust"]) {
+      await visitor.goto(closed);
+      await expect(visitor).toHaveURL(/\/auth\/sign-in\?next=/);
+    }
+    expect((await visitor.request.get(`${listing}/card`)).status()).toBe(404);
 
     // ---- Published, it cannot be deleted; withdrawn, its address says so and its image closes
     await owner.goto(solution);

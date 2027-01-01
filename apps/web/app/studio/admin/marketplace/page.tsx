@@ -124,6 +124,22 @@ export default async function MarketplaceAdminPage({
             It cannot be opened to everyone yet. Opening it for people outside the team needs every assessment in decision
             record ADR-018.
           </p>
+          {info.opening ? (
+            <div className="mt-6" data-testid="opening-steps">
+              <h3 className="mb-2 text-xl font-semibold">Before it can open to everyone</h3>
+              <ul className="mb-2 list-disc pl-5">
+                {info.opening.map((s) => (
+                  <li key={s.label}>
+                    {s.label}: {s.has}. Needed: {s.needs}. {s.done ? "Done." : "Not done."}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-ink-secondary">
+                This is only what can be counted. Decision record ADR-029 has the whole list, with the advice and decisions that it
+                needs. Opening it then takes a change to the site, so nobody can do it here by mistake.
+              </p>
+            </div>
+          ) : null}
         </section>
       )}
       {info && companies ? (

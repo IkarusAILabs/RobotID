@@ -18,6 +18,7 @@ import {
 } from "../../../../lib/marketplace/solutions";
 import { IMAGE_CONTENT_TYPE, imageKind } from "../../../../lib/models/glb";
 import type { AppSupabaseClient } from "../../../../lib/supabase/types";
+import { refreshPublicPages } from "../../../../lib/marketplace/open";
 
 /*
  * Solutions and their images. As in ../../actions.ts, the database decides who may do what; the IDs
@@ -227,6 +228,7 @@ export async function withdrawSolution(_previous: ActionResult, formData: FormDa
     return answer;
   });
   if (!r.ok) return r.result;
+  refreshPublicPages();
   done(`${t.path}/publish`, "withdrawn");
 }
 
