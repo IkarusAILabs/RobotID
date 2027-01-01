@@ -61,7 +61,9 @@ export default async function MarketplaceAdminPage({
   let unused: string[] | null = null;
   try {
     const { data, error } = await ctx.supabase.rpc("admin_unused_media");
-    if (!error) unused = data;
+    // The documents of companies are in a store of their own.
+    const evidence = await ctx.supabase.rpc("admin_unused_evidence");
+    if (!error && !evidence.error) unused = [...data, ...evidence.data];
   } catch {
     unused = null;
   }
@@ -193,8 +195,8 @@ export default async function MarketplaceAdminPage({
             Files left behind
           </h2>
           <p className="mb-4">
-            When a company or an account is deleted, its images stay in the store until you delete them here. Files that
-            nothing has used for a day: {unused.length === 100 ? "100 or more" : unused.length}.
+            When a company or an account is deleted, its images and documents stay in the store until you delete them here. Files that
+            nothing has used for a day: {unused.length >= 100 ? "100 or more" : unused.length}.
           </p>
           {unused.length > 0 ? <DeleteUnusedMedia /> : null}
         </section>

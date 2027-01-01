@@ -87,7 +87,7 @@ describe("reading the workspace", () => {
       "a@example.test submitted a solution to be checked",
     );
     // Our staff are not named, and do not look like somebody who has left.
-    for (const event of ["changes_requested", "solution_published", "solution_removed", "company_checked", "company_check_removed", "objection_answered"])
+    for (const event of ["changes_requested", "solution_published", "solution_removed", "company_checked", "company_check_removed", "objection_answered", "evidence_reviewed"])
       expect(describeEvent({ ...e, event })).toMatch(/^We /);
     expect(describeEvent({ ...e, event: "unknown" })).toBe("Something else changed");
   });

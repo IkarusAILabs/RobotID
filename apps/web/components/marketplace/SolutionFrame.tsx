@@ -9,6 +9,8 @@ const PAGES = [
   { page: "", label: "Details" },
   { page: "capabilities", label: "Capabilities" },
   { page: "specifications", label: "Specifications" },
+  { page: "standards", label: "Standards" },
+  { page: "security", label: "Cybersecurity" },
   { page: "images", label: "Images" },
   { page: "preview", label: "Read it through" },
   { page: "publish", label: "Publish" },

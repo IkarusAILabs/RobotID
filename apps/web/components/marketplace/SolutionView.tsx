@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import type { Assurance } from "../../lib/marketplace/assurance";
 import type { Topic } from "../../lib/marketplace/listings";
 import { BASIS_LABELS, formatValue, STAGE_LABELS, type SolutionDocument, type TermKind } from "../../lib/marketplace/solutions";
+import { AssuranceSections } from "./ClaimParts";
 
 /** What a reader sees for something the company left out. It is never hidden. */
 const MISSING = "Not provided";
@@ -29,11 +31,17 @@ export function Address({ url }: { url: string }) {
 export function SolutionView({
   document: d,
   topics,
+  securityTopics,
+  assurance,
   links,
 }: {
   document: SolutionDocument;
   /** Every capability topic, so that one without an answer is shown as missing. */
   topics: readonly Topic[];
+  /** The same for cybersecurity. */
+  securityTopics: readonly Topic[];
+  /** How far each statement is checked today, by its ID. */
+  assurance: Assurance;
   /** Links to the images, by path. */
   links: ReadonlyMap<string, string>;
 }) {
@@ -117,6 +125,7 @@ export function SolutionView({
           </table>
         </div>
       )}
+      <AssuranceSections claims={d.claims} version={t.product_version} assurance={assurance} topics={securityTopics} />
       <h3 className="mb-2 mt-8 text-xl font-semibold">Links</h3>
       <dl>
         <Fact label="Product website">

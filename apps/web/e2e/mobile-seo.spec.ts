@@ -75,7 +75,7 @@ test("each public page has its own canonical address", async ({ page }) => {
 test("robots.txt keeps private areas out and points to the sitemap", async ({ request }) => {
   const body = await (await request.get("/robots.txt")).text();
   expect(body).toContain("Allow: /");
-  for (const p of ["/studio", "/auth", "/profile", "/workspace", "/solutions", "/ready/members"]) expect(body).toContain(`Disallow: ${p}`);
+  for (const p of ["/studio", "/auth", "/profile", "/workspace", "/solutions", "/trust", "/ready/members"]) expect(body).toContain(`Disallow: ${p}`);
   expect(body).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
 });
 

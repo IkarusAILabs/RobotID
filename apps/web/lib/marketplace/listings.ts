@@ -2,6 +2,7 @@
  * Published listings, and what moderators see of a submitted one (ADR-022). Both come from a locked
  * copy, never from a company's draft.
  */
+import { parseAssurance, type Assurance } from "./assurance";
 import { parseSolutionDocument, stageOf, type SolutionDocument, type Term } from "./solutions";
 import { parseCompanyDocument, type CompanyDocument } from "./submission";
 import type { SolutionStage } from "@platform/content-schema";
@@ -55,6 +56,9 @@ export interface PublishedListing {
   company: CompanyDocument;
   check: CompanyCheck | null;
   topics: Topic[];
+  securityTopics: Topic[];
+  /** How far each statement is checked today. Not part of the copy. */
+  assurance: Assurance;
 }
 
 /** The payload of marketplace_listing(): "none" when nothing was ever published there, null when unreadable. */
@@ -72,6 +76,8 @@ export function parseListing(data: unknown): PublishedListing | "withdrawn" | "n
     company,
     check: parseCheck(data.check),
     topics: parseTopics(data.topics),
+    securityTopics: parseTopics(data.security_topics),
+    assurance: parseAssurance(data.assurance),
   };
 }
 
@@ -135,6 +141,9 @@ export interface ModerationItem {
   reasons: string[];
   note: string;
   topics: Topic[];
+  securityTopics: Topic[];
+  /** How far each statement is checked today. Not part of the copy. */
+  assurance: Assurance;
 }
 
 /** The payload of studio_listing(), or null when it is not what we expect. */
@@ -175,5 +184,7 @@ export function parseModerationItem(data: unknown): ModerationItem | null {
     reasons: strings(data.reasons),
     note: str(data.note),
     topics: parseTopics(data.topics),
+    securityTopics: parseTopics(data.security_topics),
+    assurance: parseAssurance(data.assurance),
   };
 }

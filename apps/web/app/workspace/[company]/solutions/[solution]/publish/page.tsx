@@ -157,13 +157,20 @@ export default async function PublishPage({
               </p>
               <p className="mb-4">
                 We look the company up in a register, and check that the text is complete, understandable and not misleading. We do
-                not test the product, and the published page says that what it contains is your statement.
+                not test the product, and the published page says that what it contains is your statement. Another member of our staff
+                reviews the documents you give for standards and cybersecurity, before or after the listing is published.
               </p>
               <div className={`${card} mb-4`} data-testid="submit-copy">
                 <h3 className="mb-2 text-xl font-semibold">{s.document.texts.name}</h3>
-                <SolutionView document={s.document} topics={s.options.filter((o) => o.kind === "capability")} links={links} />
+                <SolutionView
+                  document={s.document}
+                  topics={s.options.filter((o) => o.kind === "capability")}
+                  securityTopics={s.options.filter((o) => o.kind === "security")}
+                  assurance={s.assurance}
+                  links={links}
+                />
                 <h3 className="mb-2 mt-8 text-xl font-semibold">The company</h3>
-                <CompanyText company={s.listing.company} />
+                <CompanyText company={s.listing.company} assurance={s.assurance} />
               </div>
               <StudioForm key={contentHash} action={submitSolution} submitLabel="Submit it to be checked" testId="submit-solution">
                 {target}

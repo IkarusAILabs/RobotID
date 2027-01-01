@@ -17,7 +17,13 @@ export default async function PreviewPage({ params }: { params: Promise<{ compan
       <p className="mb-6 max-w-prose">
         This is everything you have entered, with what is missing marked as missing.
       </p>
-      <SolutionView document={s.document} topics={s.options.filter((o) => o.kind === "capability")} links={links} />
+      <SolutionView
+        document={s.document}
+        topics={s.options.filter((o) => o.kind === "capability")}
+        securityTopics={s.options.filter((o) => o.kind === "security")}
+        assurance={s.assurance}
+        links={links}
+      />
     </SolutionFrame>
   );
 }

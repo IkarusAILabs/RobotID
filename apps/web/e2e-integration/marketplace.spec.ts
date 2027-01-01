@@ -26,12 +26,19 @@ async function tokenOf(page: Page): Promise<string> {
   return (JSON.parse(json) as { access_token: string }).access_token;
 }
 
-/** Calls the image store directly, past the website. */
-async function store(page: Page, method: "GET" | "POST" | "DELETE", path: string, body?: Buffer<ArrayBuffer>): Promise<Response> {
+/** Calls a file store directly, past the website. */
+async function store(
+  page: Page,
+  method: "GET" | "POST" | "DELETE",
+  path: string,
+  body?: Buffer<ArrayBuffer>,
+  bucket: "marketplace-media" | "marketplace-evidence" = "marketplace-media",
+): Promise<Response> {
   const kind = method === "GET" ? "object/authenticated" : "object";
-  return fetch(`${API}/storage/v1/${kind}/marketplace-media/${path}`, {
+  const type = path.endsWith(".pdf") ? "application/pdf" : "image/png";
+  return fetch(`${API}/storage/v1/${kind}/${bucket}/${path}`, {
     method,
-    headers: { apikey: KEY, authorization: `Bearer ${await tokenOf(page)}`, ...(body ? { "content-type": "image/png" } : {}) },
+    headers: { apikey: KEY, authorization: `Bearer ${await tokenOf(page)}`, ...(body ? { "content-type": type } : {}) },
     ...(body ? { body } : {}),
   });
 }
@@ -59,7 +66,7 @@ function pixelWithPosition(): Buffer<ArrayBuffer> {
 }
 
 /*
- * Companies and their solutions (ADR-018, ADR-019, ADR-021, ADR-022, ADR-023, ADR-024): closed until an admin opens the preview; set up by invitation; what
+ * Companies and their solutions (ADR-018, ADR-019, ADR-021, ADR-022, ADR-023, ADR-024, ADR-025): closed until an admin opens the preview; set up by invitation; what
  * members may do; another company sees only what is published. The Studio spec expects the marketplace to be off,
  * so this one always switches it off again.
  */
@@ -294,6 +301,81 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await store(member, "DELETE", file);
     expect((await store(member, "GET", file)).ok).toBe(true);
 
+    // ---- Standards and cybersecurity: stated by the company, and labelled so
+    await member.goto(`${solution}/standards`);
+    await member.getByRole("button", { name: "Add the statement" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Choose what you state about it");
+    await expect(member.getByLabel("Standard, law or marking").locator("option", { hasText: "ISO 9001" })).toHaveCount(0);
+    await member.getByLabel("Standard, law or marking").selectOption("iso_12100");
+    await member.getByLabel("What you state").selectOption("third_party");
+    await member.getByLabel("Edition, part or level").fill("2010");
+    await member.getByLabel(/^Why it matters here/).fill("The arm moves beside people. All of it is covered.");
+    await member.getByRole("button", { name: "Add the statement" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    const statement = member.getByTestId("statements").getByRole("listitem").filter({ hasText: "ISO 12100" }).first();
+    await expect(statement.getByTestId("assurance-label")).toHaveText("Supplier-declared");
+    await expect(gaps).toContainText("the product version");
+    await expectNoAxeViolations(member);
+
+    await member.goto(`${solution}/security`);
+    await member.getByLabel("Secure start-up (secure boot): your answer").selectOption("implemented");
+    await member.getByRole("button", { name: "Save the answers" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Say how it is done");
+    await member.getByLabel("Secure start-up (secure boot): how it is done").fill("Only signed images start.");
+    await member.getByRole("button", { name: "Save the answers" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await expectNoAxeViolations(member);
+
+    // ---- A document: what it is by its content, and only for the company
+    await member.goto(`${path}/evidence`);
+    await member.getByRole("button", { name: "Add the document" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Say who issued it");
+    await member.getByLabel("File", { exact: true }).setInputFiles({ name: "certificate.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ not a document") });
+    await member.getByLabel("Kind of document").selectOption("certificate");
+    await member.getByLabel("Title", { exact: true }).fill("Certificate of the arm");
+    await member.getByLabel("Issued by").fill("Example Test House");
+    await member.getByLabel("What it covers").fill("Bench Arm, version 2, all sizes.");
+    await member.getByLabel("Issued on").fill("2026-01-10");
+    await member.getByLabel(/^We may give you this document/).check();
+    await member.getByRole("button", { name: "Add the document" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Choose a PDF, PNG or JPEG file");
+    await expectNoAxeViolations(member);
+    const certificate = Buffer.from(`%PDF-1.4\n% made up for the checks, ${stamp}\n%%EOF\n`);
+    await member.getByLabel("File", { exact: true }).setInputFiles({ name: "certificate.pdf", mimeType: "application/pdf", buffer: certificate });
+    await member.getByRole("button", { name: "Add the document" }).click();
+    await expect(member).toHaveURL(/done=added$/);
+    await expect(member.getByLabel("Title", { exact: true })).toHaveValue("");
+    const proof = `${path.split("/").pop()}/${createHash("sha256").update(certificate).digest("hex")}.pdf`;
+    const download = member.getByTestId("evidence-documents").getByRole("link", { name: /^Download Certificate of the arm/ });
+    const link = (await download.getAttribute("href")) ?? "";
+    const opened = await member.request.get(link);
+    expect(opened.ok()).toBe(true);
+    expect(opened.headers()["content-disposition"]).toContain("attachment");
+    expect((await opened.body()).equals(certificate)).toBe(true);
+    await expectNoAxeViolations(member);
+    const evidenceStore = (page: Page, method: "GET" | "POST" | "DELETE", file: string, body?: Buffer<ArrayBuffer>) =>
+      store(page, method, file, body, "marketplace-evidence");
+    expect((await rival.request.get(link)).status()).toBe(404);
+    await expectClosed(rival, `${path}/evidence`);
+    await expectClosed(rival, `${solution}/standards`);
+    await expectClosed(rival, `${solution}/security`);
+    expect((await evidenceStore(rival, "GET", proof)).ok).toBe(false);
+    expect((await evidenceStore(rival, "POST", proof.replace(/[0-9a-f]{64}/, "0".repeat(64)), certificate)).ok).toBe(false);
+    expect((await evidenceStore(admin, "GET", proof)).ok).toBe(false);
+    // Nobody can delete a file that a document uses, or put another in its place.
+    await evidenceStore(rival, "DELETE", proof);
+    await evidenceStore(member, "DELETE", proof);
+    expect((await evidenceStore(member, "POST", proof, certificate)).ok).toBe(false);
+    expect((await evidenceStore(member, "GET", proof)).ok).toBe(true);
+
+    await member.goto(`${solution}/standards`);
+    await member.getByText("Choose documents for ISO 12100").click();
+    await member.getByLabel(/^Certificate of the arm, Example Test House/).check();
+    await member.getByRole("button", { name: "Save the documents" }).click();
+    await expect(member).toHaveURL(/done=documents$/);
+    await expect(statement.getByTestId("assurance-label").first()).toHaveText("Document supplied");
+    await expectNoAxeViolations(member);
+
     // ---- Roles need the authenticator app
     await owner.goto(`${path}/members`);
     await expect(owner.getByRole("button", { name: "Change role" })).toHaveCount(0);
@@ -336,6 +418,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await member.getByLabel("Description", { exact: true }).fill("An arm with a tray.");
     await member.getByLabel("How the solution works").fill("It picks parts up one by one.");
     await member.getByLabel("Known limitations").fill("Dry parts only.");
+    await member.getByLabel("Product version").fill("2");
     await member.getByLabel("Picking orders", { exact: true }).check();
     await member.getByLabel("Robot arm", { exact: true }).check();
     await member.getByRole("button", { name: "Save the details" }).click();
@@ -378,6 +461,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await admin.getByLabel("Email address of an existing account").fill(ACCOUNTS.secondSeniorEditor);
     await admin.getByLabel("Role", { exact: true }).selectOption("senior_editor");
     await admin.getByLabel("Marketplace moderation").check();
+    await admin.getByLabel("Supplier evidence review").check();
     await admin.getByRole("button", { name: "Grant role" }).click();
     await admin.getByRole("dialog").getByRole("button", { name: "Yes, change role" }).click();
     await expect(admin).toHaveURL(/\/studio\/admin\/roles\?/);
@@ -429,7 +513,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await admin.getByLabel("Email address of an existing account").fill(ACCOUNTS.seniorEditor);
     await admin.getByLabel("Role", { exact: true }).selectOption("senior_editor");
     // What the seed gives them stays: other tests need it.
-    for (const right of ["Policy review", "Creation approval", "Asset review", "Marketplace moderation"])
+    for (const right of ["Policy review", "Creation approval", "Asset review", "Marketplace moderation", "Supplier evidence review"])
       await admin.getByRole("checkbox", { name: right }).check();
     await admin.getByRole("button", { name: "Grant role" }).click();
     await admin.getByRole("dialog").getByRole("button", { name: "Yes, change role" }).click();
@@ -511,7 +595,13 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(rival.getByTestId("listing-status")).toContainText("stated by the company");
     await expect(rival.getByTestId("listing-status")).toContainText("Made-up register");
     await expect(rival.getByTestId("solution-view")).toContainText("Sorts dry parts under 2 kg.");
-    await expect(rival.getByTestId("listing-not-asked")).toContainText("Cybersecurity");
+    await expect(rival.getByTestId("listing-not-asked")).not.toContainText("Cybersecurity");
+    await expect(rival.getByTestId("solution-standards")).toContainText("product version 2");
+    await expect(rival.getByTestId("solution-standards").getByTestId("assurance-label").first()).toHaveText("Document supplied");
+    await expect(rival.getByTestId("solution-standards")).toContainText("Example Test House");
+    await expect(rival.getByTestId("solution-security")).toContainText("Only signed images start.");
+    await expect(rival.getByTestId("solution-security")).toContainText("Not provided");
+    expect((await rival.request.get(link)).status()).toBe(404);
     await expect(rival.getByTestId("listing-company")).not.toContainText("Limited");
     await expectNoAxeViolations(rival);
     expect((await store(rival, "GET", file)).ok).toBe(true);
@@ -520,6 +610,58 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     const visitor = await (await browser.newContext()).newPage();
     await visitor.goto(listing);
     await expect(visitor).toHaveURL(/\/auth\/sign-in/);
+
+    // ---- Two reviewers look at the document; one alone does not make it independently assessed
+    await rival.getByTestId("listing-status").getByRole("link", { name: "What the labels mean" }).click();
+    await expect(rival.getByTestId("trust-limits")).toContainText("does not test, certify or approve");
+    await expect(rival.getByTestId("trust-frameworks")).toContainText("ISO 12100");
+    await expectNoAxeViolations(rival);
+    const review = async (page: Page) => {
+      await page.goto("/studio");
+      await page.getByTestId("studio-evidence").getByRole("link").click();
+      await expect(page).toHaveURL(/\/evidence$/);
+      const item = page.getByRole("listitem").filter({ hasText: name }).filter({ hasText: "Certificate of the arm" });
+      await expectNoAxeViolations(page);
+      await item.getByRole("link").click();
+      await expect(page.getByTestId("evidence-claim")).toContainText("All of it is covered.");
+      await page.getByLabel("Independently assessed", { exact: true }).check();
+    };
+    const assess = async (page: Page) => {
+      for (const box of await page.getByTestId("review-evidence").getByRole("checkbox").all()) await box.check();
+      await page.getByRole("button", { name: "Save the review" }).click();
+    };
+    await review(moderator);
+    const file1 = await moderator.request.get(link);
+    expect(file1.ok()).toBe(true);
+    await moderator.getByRole("button", { name: "Save the review" }).click();
+    await expect(moderator.getByRole("alert", { name: "There is a problem" })).toContainText("Confirm all six");
+    await expectNoAxeViolations(moderator);
+    await assess(moderator);
+    await expect(moderator).toHaveURL(/done=second$/);
+    await expectNoAxeViolations(moderator);
+    await rival.goto(listing);
+    const label = rival.getByTestId("solution-standards").getByTestId("assurance-label").first();
+    await expect(label).toHaveText("Document verified");
+    await review(second);
+    await assess(second);
+    await expect(second).toHaveURL(/done=reviewed$/);
+    await rival.goto(listing);
+    await expect(label).toHaveText("Independently assessed");
+    await expectNoAxeViolations(rival);
+    await member.goto(`${path}/evidence`);
+    await expect(member.getByTestId("evidence-answers")).toContainText("Independently assessed: Certificate of the arm");
+    await expectNoAxeViolations(member);
+
+    // ---- The company withdraws the document: the published page says so at once, and the file is gone
+    await member.getByRole("button", { name: "Withdraw Certificate of the arm" }).click();
+    await member.getByRole("dialog").getByRole("button", { name: "Yes, withdraw it" }).click();
+    await expect(member).toHaveURL(/done=withdrawn$/);
+    await expectNoAxeViolations(member);
+    await rival.goto(listing);
+    await expect(label).toHaveText("Supplier-declared");
+    await expect(rival.getByTestId("solution-standards").getByTestId("assurance-label").nth(1)).toHaveText("Withdrawn");
+    expect((await evidenceStore(member, "GET", proof)).ok).toBe(false);
+    expect((await moderator.request.get(link)).status()).toBe(404);
 
     // ---- The other company reports it; a moderator answers; the company is not told
     await rival.goto(listing);

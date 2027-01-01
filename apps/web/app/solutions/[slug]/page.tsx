@@ -14,13 +14,10 @@ export const metadata: Metadata = { title: "Robotics solution", robots: { index:
 
 /** What buyers need and we do not ask companies for yet. Shown, so that nobody takes silence for an answer. */
 const NOT_ASKED = [
-  "Standards and compliance",
-  "Cybersecurity",
   "Openness of software and hardware",
   "Price, smallest order and delivery time",
   "Production capacity",
   "Warranty and support",
-  "Certificates, test reports and other evidence",
 ];
 
 /** /solutions/[slug]: the locked copy that a moderator published. */
@@ -59,6 +56,10 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
           <strong>Everything on this page is stated by the company.</strong> We have checked that the required parts are
           filled in and that it is understandable. We have not tested the product or confirmed what it can do.
         </p>
+        <p className="mb-2">
+          For standards and cybersecurity, a label says how far we have checked a document. It is not a certificate from us.{" "}
+          <Link href="/trust">What the labels mean</Link>
+        </p>
         <p>
           {check
             ? `We found the company in this register on ${formatWhen(check.at)}: ${check.register}.`
@@ -66,7 +67,13 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         </p>
       </div>
       <h2 className="mb-4 text-2xl font-semibold">The solution</h2>
-      <SolutionView document={solution} topics={listing.topics} links={links} />
+      <SolutionView
+        document={solution}
+        topics={listing.topics}
+        securityTopics={listing.securityTopics}
+        assurance={listing.assurance}
+        links={links}
+      />
       <section aria-labelledby="missing-title" className="mt-10 max-w-prose" data-testid="listing-not-asked">
         <h2 id="missing-title" className="mb-2 text-2xl font-semibold">
           What this page does not tell you
@@ -82,7 +89,7 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
         <h2 id="company-title" className="mb-4 text-2xl font-semibold">
           The company
         </h2>
-        <CompanyText company={company} />
+        <CompanyText company={company} assurance={listing.assurance} />
       </section>
       <p className="mt-10">
         <Link href={`/solutions/${slug}/report`}>Report this listing</Link> if something in it is unlawful, harmful or wrong.

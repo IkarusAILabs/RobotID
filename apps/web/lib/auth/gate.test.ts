@@ -19,6 +19,8 @@ describe("protectedAreaOf", () => {
     expect(protectedAreaOf("/workspaces")).toBeNull();
     expect(protectedAreaOf("/solutions")).toBe("workspace");
     expect(protectedAreaOf("/solutions/an-arm")).toBe("workspace");
+    expect(protectedAreaOf("/trust")).toBe("workspace");
+    expect(protectedAreaOf("/trusted")).toBeNull();
     expect(protectedAreaOf("/ready/members")).toBe("members");
     expect(protectedAreaOf("/ready/members/cases/x")).toBe("members");
     expect(protectedAreaOf("/ready/membersx")).toBeNull();

@@ -5,6 +5,7 @@ import { isUuid } from "../auth/cookies";
 import { signInPathFor } from "../auth/redirect";
 import { currentAal, getSessionContext } from "../auth/session";
 import type { AppSupabaseClient } from "../supabase/types";
+import { parseCompanyAssurance, type CompanyAssurance } from "./assurance";
 import { parseMyReports, type Report } from "./reports";
 import { parseSolutionWorkspace, type SolutionWorkspace } from "./solutions";
 import { parseCompanyWorkspace, parseWorkspace, type CompanyLink, type CompanyWorkspace, type Workspace } from "./workspace";
@@ -57,6 +58,16 @@ export async function loadCompany(supabase: AppSupabaseClient, id: string): Prom
   try {
     const { data, error } = await supabase.rpc("company_workspace", { p_company_id: id });
     return error ? null : parseCompanyWorkspace(data);
+  } catch {
+    return null;
+  }
+}
+
+/** What the company states about itself, its documents and our answers, or null when it cannot be read. */
+export async function loadCompanyAssurance(supabase: AppSupabaseClient, id: string): Promise<CompanyAssurance | null> {
+  try {
+    const { data, error } = await supabase.rpc("company_assurance", { p_company_id: id });
+    return error ? null : parseCompanyAssurance(data);
   } catch {
     return null;
   }
@@ -131,6 +142,9 @@ export async function loadMyReports(supabase: AppSupabaseClient): Promise<Report
     return [];
   }
 }
+
+/** The private store for evidence. Files are opened through /workspace/evidence/[document] only. */
+export const EVIDENCE_BUCKET = "marketplace-evidence";
 
 /** The private store for images. A link to a file works for ten minutes. */
 export const MEDIA_BUCKET = "marketplace-media";
