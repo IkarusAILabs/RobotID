@@ -2,7 +2,15 @@
 
 import { headers } from "next/headers";
 import { allowReport, visitorKey } from "../../lib/report-limit";
-import { complaintFailure, parseReference, validateComplaint, type ComplaintState } from "../../lib/privacy/rights";
+import {
+  REQUEST_KINDS,
+  complaintFailure,
+  parseReference,
+  rightsRequestFailure,
+  validateComplaint,
+  validateRightsRequest,
+  type ComplaintState,
+} from "../../lib/privacy/rights";
 import { createSupabasePublicClient } from "../../lib/supabase/public";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
@@ -42,4 +50,33 @@ export async function submitComplaint(_previous: ComplaintState, formData: FormD
   if (result.error) return complaintFailure(result.error);
   const reference = parseReference(result.data);
   return reference ? { status: "sent", reference } : { status: "error", message: "We couldn't send your complaint just now. Please try again later." };
+}
+
+/** Any other data-protection request. Signed in or not; a visitor has to leave an address for the answer. */
+export async function submitRightsRequest(_previous: ComplaintState, formData: FormData): Promise<ComplaintState> {
+  const kind = text(formData, "kind");
+  const contactEmail = text(formData, "email").trim();
+  // Text typed before another kind was chosen is not sent.
+  const details = REQUEST_KINDS.some((k) => k.kind === kind && k.needs) ? text(formData, "details").trim() : "";
+  if (text(formData, "website")) return { status: "error", message: "We couldn't send your request. Please try again later." };
+
+  const fieldErrors = validateRightsRequest({ kind, details, contactEmail });
+  if (Object.keys(fieldErrors).length > 0) return { status: "invalid", fieldErrors };
+
+  const h = await headers();
+  if (!allowReport(`rights:${visitorKey(h.get("x-forwarded-for"), h.get("x-real-ip"))}`)) {
+    return { status: "error", message: "You have sent several messages just now. Please wait ten minutes, then try again." };
+  }
+  const args = { p_kind: kind, ...(details ? { p_details: details } : {}), ...(contactEmail ? { p_contact_email: contactEmail } : {}) };
+  const signedIn = await createSupabaseServerClient();
+  if (!signedIn) return { status: "error", message: "Requests cannot be sent from this copy of the site." };
+  let result = await signedIn.rpc("submit_rights_request", args);
+  // An expired sign-in must not stop a request: send it without the account link.
+  if (result.error && /PGRST30|JWT/i.test(`${result.error.code ?? ""} ${result.error.message}`)) {
+    const anon = createSupabasePublicClient();
+    if (anon) result = await anon.rpc("submit_rights_request", args);
+  }
+  if (result.error) return rightsRequestFailure(result.error);
+  const reference = parseReference(result.data);
+  return reference ? { status: "sent", reference } : rightsRequestFailure(null);
 }

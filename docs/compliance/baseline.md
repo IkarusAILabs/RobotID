@@ -50,6 +50,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | Reflections are private and can be exported and deleted | `030` |
 | Account deletion with a 14-day window, then erasure, including the sign-in record | `006`, `020` |
 | Data download, complaints without an account, 30-day and one-month deadlines | `017`, `019` |
+| Every kind of request; identity checked before an answer or an erasure; owner and history | `048` |
 | Staff need a role and an authenticator app; role changes are logged | `010` |
 | Limits on repeated attempts | `044` |
 | Old data is removed only after an approval; late deletions are noticed | `047` |
@@ -75,6 +76,8 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 12 | The privacy page did not mention error reports, and three pages said that everything linked to a deleted account is erased, although reports and requests are kept | 1 | Fixed with gap 1 |
 | 13 | One account that could not be erased cancelled the daily erasure of all others, without a trace; accounts that once had a Studio role always failed this way | 1 | Fixed by migration `20270128000002`, once deployed |
 | 14 | After restoring a backup, nothing lists the accounts erased since it was made | 1, 11 | Open. Needs a decision |
+| 15 | Only erasure and correction requests could be recorded, the identity of the person was not, and an erasure asked for by email could be carried out without a check | 1 | Fixed by migrations `20270128000003` and `20270128000004`, once deployed. See [requests](rights-requests.md) |
+| 16 | Nobody is told when a request arrives or falls due | 1 | Open. An admin has to open the queue |
 
 ## Policy pages
 
@@ -95,7 +98,7 @@ Each step is its own pull request, in this order, because several touch the same
 1. **Phase 0:** merged on 31 December 2026.
 2. **Phase 1a:** error-report log (gap 1), full data inventory, isolation tests for every personal table.
 3. **Phase 1b:** retention settings and clean-up job, switched off until the periods are approved; watch for failed deletions; deletion document.
-4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record.
+4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record (in the private repository; both suppliers are pending verification).
 5. **Phase 2 and 3:** impact assessment, children's access assessment, age-screen tests, cookie assessment.
 6. **Phase 4 to 6:** wording checks, right of reply, asset register, fiction and AI labels.
 7. **Phase 7 and 12:** policy completeness check and the richer gate model.

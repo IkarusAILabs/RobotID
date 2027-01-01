@@ -66,6 +66,37 @@ export function parseReference(raw: unknown): string | null {
   return typeof raw === "string" && REFERENCE.test(raw) ? raw : null;
 }
 
+/** The privacy page's request form. "needs" marks requests that cannot be understood without words. */
+export const REQUEST_KINDS = [
+  { kind: "access", label: "Send me a copy of my data", needs: null },
+  { kind: "rectification", label: "Correct something about me", needs: "What is wrong, and what should it say?" },
+  { kind: "erasure", label: "Erase my data", needs: null },
+  { kind: "restriction", label: "Limit how my data is used", needs: "Which data, and why should we limit its use?" },
+  { kind: "objection", label: "Stop using my data for something", needs: "What should we stop, and why?" },
+  { kind: "portability", label: "Give me my data in a form I can move elsewhere", needs: null },
+] as const;
+export type RequestKind = (typeof REQUEST_KINDS)[number]["kind"];
+
+export function validateRightsRequest(input: { kind: string; details: string; contactEmail: string }): FieldErrors {
+  const errors: FieldErrors = {};
+  const chosen = REQUEST_KINDS.find((k) => k.kind === input.kind);
+  if (!chosen) errors["request-kind"] = "Choose what you would like us to do.";
+  const details = input.details.trim();
+  if (chosen?.needs && (details.length < 10 || details.length > 4000)) errors["request-details"] = "Tell us in 10 to 4,000 characters.";
+  const email = input.contactEmail.trim();
+  if (email && (email.length > 254 || !EMAIL.test(email))) errors["request-email"] = "Enter an email address like name@example.com.";
+  return errors;
+}
+
+export function rightsRequestFailure(error: unknown): ComplaintState {
+  const text = errorText(error);
+  if (/rate_limited/.test(text)) return { status: "error", message: "We have received several requests just now. Please try again tomorrow." };
+  if (/contact_email/.test(text))
+    return { status: "invalid", fieldErrors: { "request-email": "Give an email address for our answer, or sign in first." } };
+  if (/request_details/.test(text)) return { status: "invalid", fieldErrors: { "request-details": "Tell us in 10 to 4,000 characters." } };
+  return { status: "error", message: "We couldn't send your request just now. Please try again later." };
+}
+
 export function complaintFailure(error: unknown): ComplaintState {
   const text = errorText(error);
   if (/rate_limited/.test(text)) {
