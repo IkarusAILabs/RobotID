@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (50 files, 1,408 assertions) |
+| `tests/*.sql` | pgTAP suites (51 files, 1,451 assertions) |
 
 ## What is implemented
 
@@ -328,7 +328,8 @@ Migration `20261220000001_rights_queue.sql`:
 - Admin at aal2 only (`editorial.assert_admin_mfa`): `admin_dp_requests(queue, include_closed)` lists complaints or erasure/rectification requests with deadlines and overdue flags computed on read (`ack_overdue`, `overdue`, `due_soon`); `admin_log_dp_request` records requests received by email or post (deadlines from the day received); `admin_update_dp_request` moves status forward only, requires an outcome to respond or close, and records an extension (not for complaints; at most three months from receipt) with its reason; `admin_erase_on_request` erases a linked, non-staff account immediately and closes the request.
 - Every admin change is written to `editorial.change_events` with status and date fields only (`account.log_dsr_change`): complaint text and contact addresses never enter the audit log, which editors can read.
 - Not yet: a scheduled overdue alert (flags are computed when the queue is opened) and email acknowledgements. Deleting the `auth.users` row after erasure is done by the deletion jobs (`20261221000001_deletion_jobs.sql`).
-- Tests: `tests/019_rights_queue.sql` (23 assertions); integration test (r).
+- Migrations `20270128000003` and `20270128000004` add access, portability, restriction and objection requests (`submit_rights_request`, open to anyone), the identity check and owner (`admin_handle_dp_request`), how the answer was sent, and a history read from the change log. How to work them: [requests](../docs/compliance/rights-requests.md).
+- Tests: `tests/019_rights_queue.sql` (23 assertions) and `tests/048_rights_requests.sql` (36); integration test (r).
 
 ## Scheduled deletion jobs (PRF-05, AUTH-05, #DL123, #DL165)
 
@@ -538,7 +539,8 @@ Each test file is self-contained:
 | `047_marketplace_foundation.sql` | The marketplace is off by default and when the setting is missing; only an admin at `aal2` changes it, never to `on`; the staff check needs the capability and `aal2`; the log accepts known events and codes only, cannot be edited, and is unlinked on erasure | 37 |
 | `047_retention.sql` | The clean-up is off, and the table refuses to switch it on without an approval; what each kind removes and keeps; admins at `aal2` only; one failed erasure stops nobody else and is recorded; the watch counts late deletions and names nobody | 44 |
 | `048_companies.sql` | Closed while the switch is off; setting up a company by invitation; what a contributor, admin, owner, other company, moderator, staff admin and visitor can and cannot do; `aal2` for admin and owner rights; the last owner; invitations used, declined, withdrawn and expired; out-of-date forms; export; erasure of an owner and of the only member; leaving a closed company; the nightly purge of expired invitations | 139 |
-| `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. Two of them need the file store: the integration job runs this file again with it | 96 |
+| `048_rights_requests.sql` | Every kind of request; free text and address rules; no answer or erasure before the identity check; owner, answer channel and history; former staff; no words or addresses in the log | 36 |
+| `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. The integration job runs this file again and fails if a test is skipped | 96 |
 
 ## Deviations and simplifications in this slice
 

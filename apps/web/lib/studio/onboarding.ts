@@ -307,7 +307,8 @@ const STEPS: Record<string, GuideStep> = {
     whereHref: "/studio/admin/accounts",
     actions: [
       "Check the complaints and rights-request queues: each shows its deadline.",
-      "Log, update and close requests as you work them.",
+      "Take a request on, check who asked, then answer it. Nothing can be answered or erased before that check.",
+      "Log requests that arrive by email or post, and close each one with what you did.",
       "Erase an account on request, or remove an underage account.",
     ],
     done: "No request is close to its deadline.",

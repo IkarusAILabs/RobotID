@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { countMessagesTo, expectNoAxeViolations, fillDob, uniqueEmail, waitForOtp } from "./helpers";
+import { callSupabase, countMessagesTo, expectNoAxeViolations, fillDob, uniqueEmail, waitForOtp } from "./helpers";
 
 const thisYear = new Date().getFullYear();
 
@@ -89,4 +89,46 @@ test("(b) under-18: neutral refusal, no email step, no auth user, no email sent"
   await expect(page.getByTestId("signin-sent")).toBeVisible();
   await page.waitForTimeout(3_000);
   expect(await countMessagesTo(email, since)).toBe(0);
+});
+
+test("(d) Supabase Auth, called without the website, needs a passed age screen", async () => {
+  const email = uniqueEmail("no-screen");
+  const screen = await callSupabase("/rest/v1/rpc/record_age_screen", {
+    p_date_of_birth: `${thisYear - 15}-06-15`,
+    p_screen_version: "test",
+    p_terms_version: "test",
+  });
+  const [refused] = (await screen.json()) as { age_screen_id: string; outcome: string }[];
+  expect(refused?.outcome).toBe("not_passed");
+
+  const consents = { terms_and_privacy: true };
+  const attempts: Record<string, unknown>[] = [
+    { consents },
+    { consents, age_screen_id: "not-an-id" },
+    { consents, age_screen_id: "00000000-0000-4000-8000-000000000000" },
+    { consents, age_screen_id: refused?.age_screen_id },
+  ];
+  for (const data of attempts) {
+    const code = await callSupabase("/auth/v1/otp", { email, create_user: true, data });
+    expect(code.ok, JSON.stringify(data)).toBe(false);
+  }
+  const anonymous = await callSupabase("/auth/v1/signup", { data: { age_screen_id: refused?.age_screen_id } });
+  expect(anonymous.ok).toBe(false);
+  expect(await countMessagesTo(email)).toBe(0);
+});
+
+test("(e) when the age-screen cookie has gone before step 2, sign-up starts again and no email is sent", async ({
+  page,
+  context,
+}) => {
+  const email = uniqueEmail("late");
+  await page.goto("/auth/sign-up");
+  await fillDob(page, "3", "3", String(thisYear - 50));
+  await expect(page.getByRole("heading", { name: "Your email address" })).toBeVisible();
+  await context.clearCookies({ name: "signup_age_screen" });
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("checkbox", { name: /I agree to the terms/ }).check();
+  await page.getByRole("button", { name: "Send my code" }).click();
+  await expect(page.getByTestId("signup-expired")).toBeVisible();
+  expect(await countMessagesTo(email)).toBe(0);
 });

@@ -16,7 +16,7 @@
 - **The neutral DOB screen precedes any session creation** [Stage 1 reconciliation — proposed]: before sign-up, before an anonymous session is created to hold interim progress, and for **staff accounts too** (invitees complete the same screen before their account row is created; no exemption).
   - The outcome is computed server-side.
   - **The DOB is never stored.** Stored: outcome only, with screen version, terms version and timestamp, in `account.age_screen_records`, linked from `account.users.age_screen_id` (NOT NULL) for anonymous, permanent and staff accounts ([database_design.md](../database_design.md) §7.1).
-  - An underage outcome creates no session and shows a neutral message; a short-lived signed cookie discourages immediate retry [Proposal].
+  - An underage outcome creates no session and shows a neutral message; a short-lived signed cookie discourages immediate retry [Proposal]. *As built: an unsigned cookie holding the number 1, checked by the page and the form ([limits](../../docs/compliance/age-screen.md)).*
 - **Anonymous progress** converts to a permanent account by linking an email identity. Unconverted anonymous data is purged after 30 days [Proposal].
 - **Learner sign-in: email OTP / magic link** only (no passwords). **Approved 2026-12-10 (#DL98):** UJ-6's email/password proposal was not adopted; `/auth/reset` is not built; passkeys later. **Staff: TOTP MFA mandatory.**
 - **Bot protection:** rate limits first; invisible CAPTCHA only on `/auth/*` if abuse appears (it adds a third-party origin) [Decision A9].

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   ACCOUNTS,
   SEED_TOTP_SECRET,
+  callSupabase,
   countMessagesTo,
   expectNoAxeViolations,
   fillDob,
@@ -16,8 +17,7 @@ import {
  * Who can open an account: closed, by invitation and open, from the page and by calling Supabase
  * Auth directly. The other specs sign up freely, so this one always ends with registration open.
  */
-const API = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const API = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
 async function setMode(admin: Page, label: RegExp, reason: string): Promise<void> {
   await admin.goto("/studio/admin/registration");
@@ -29,17 +29,8 @@ async function setMode(admin: Page, label: RegExp, reason: string): Promise<void
   await expect(admin.getByTestId("registration-current")).toHaveText(label);
 }
 
-/** What a script would do: no website, only the public key. */
-async function callAuth(path: string, body: unknown): Promise<Response> {
-  return fetch(`${API}${path}`, {
-    method: "POST",
-    headers: { apikey: KEY, "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
-
 async function passedScreen(): Promise<string> {
-  const res = await callAuth("/rest/v1/rpc/record_age_screen", {
+  const res = await callSupabase("/rest/v1/rpc/record_age_screen", {
     p_date_of_birth: "1990-01-01",
     p_screen_version: "test",
     p_terms_version: "test",
@@ -85,23 +76,23 @@ test("registration is closed, by invitation or open, whichever way the request c
     // ---- The same, without the website
     const scripted = uniqueEmail("scripted");
     const consents = { terms_and_privacy: true };
-    const otp = await callAuth("/auth/v1/otp", {
+    const otp = await callSupabase("/auth/v1/otp", {
       email: scripted,
       create_user: true,
       data: { age_screen_id: await passedScreen(), consents },
     });
     expect(otp.ok).toBe(false);
-    const password = await callAuth("/auth/v1/signup", {
+    const password = await callSupabase("/auth/v1/signup", {
       email: scripted,
       password: `Test-${Date.now()}-only`,
       data: { age_screen_id: await passedScreen(), consents },
     });
     expect(password.ok).toBe(false);
-    const anonymous = await callAuth("/auth/v1/signup", { data: { age_screen_id: await passedScreen() } });
+    const anonymous = await callSupabase("/auth/v1/signup", { data: { age_screen_id: await passedScreen() } });
     expect(anonymous.ok).toBe(false);
 
     // ---- A visitor cannot change the setting through the API
-    const change = await callAuth("/rest/v1/rpc/admin_set_registration_mode", {
+    const change = await callSupabase("/rest/v1/rpc/admin_set_registration_mode", {
       p_mode: "public",
       p_reason: "a visitor trying to open it",
     });

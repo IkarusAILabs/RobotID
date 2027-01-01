@@ -21,7 +21,7 @@ What personal data the site holds, taken from the database and the code on 31 De
 | Case study choices and scores (no free text) | `learning.case_study_attempts`, `learning.rubric_scores` | When a reader asks for a score | Showing the reader their result | Contract |
 | Skill evidence, levels, milestones, badges, unlocked lenses | `learning.competency_evidence`, `learning.user_progress`, `learning.user_ranks`, `learning.user_badges`, `learning.user_unlocks` | Worked out from results | Showing progress. Not used to rank people | Contract |
 | Reflections: free text, which can contain anything the reader writes | `learning.case_reflections` | When a reader saves one | The reader's own notes | Contract |
-| Rights requests and complaints: free text, and a contact address for complaints | `account.data_subject_requests` | From the profile or the privacy page; logged by an admin when sent by email or post | Answering them and showing that deadlines were met | Legal obligation |
+| Rights requests and complaints: free text for complaints, corrections, limits and objections; a reply address; whether and how we confirmed who asked (never a document); the admin dealing with it | `account.data_subject_requests` | From the profile or the privacy page; logged by an admin when sent by email or post ([how they are handled](rights-requests.md)) | Answering them and showing that deadlines were met | Legal obligation |
 | Error reports: free text, page, and the account if signed in | `editorial.error_reports` | From the report page | Correcting the site | Legitimate interests |
 | Invited address and who invited it | `account.registration_invites` | When an admin invites someone | Opening accounts by invitation | Legitimate interests |
 | Company details. Personal data when the company is a sole trader or the contact address is a person's | `marketplace.companies` | When a member writes them. Only while the marketplace is switched on | Presenting the company | Contract |
@@ -31,7 +31,7 @@ What personal data the site holds, taken from the database and the code on 31 De
 | Accounts waiting for their sign-in record to be removed: account ID only | `ops.auth_user_deletions` | During erasure | Finishing the erasure | Legal obligation |
 | Network address, to count attempts | Memory of the web server | On sign-in, age screen and forms | Stopping abuse | Legitimate interests |
 | Network address and request details | Logs of Hostinger and Supabase | On every request | Running and securing the service | Legitimate interests |
-| Items in the browser | Listed on `/cookies` | As listed there | As listed there | See the cookie assessment, phase 3 |
+| Items in the browser | Listed on `/cookies` | As listed there | As listed there | See [the cookie inventory](cookie-inventory.md) |
 
 Free text can contain special category data if someone chooses to write it. Nothing asks for it.
 
@@ -80,7 +80,7 @@ Sign-in emails go out through the mail service set in Supabase. [NEEDS FACT] whi
 | Source | What is logged |
 |---|---|
 | 15 editorial and content tables | Whole rows: published content and staff account IDs. `supabase/tests/046` holds the list, so adding a table needs a decision |
-| Rights requests | Status and dates. Not the text, address or account |
+| Rights requests | Status, dates, the result of the identity check, and the admin. Not the text, address or account |
 | Invitations | That one was made or withdrawn, and by which admin. Not the address |
 | Policy settings | The setting, the reason and the admin |
 | Error reports | Status, target, and the staff member's action. Not the text, page, note or reporter |

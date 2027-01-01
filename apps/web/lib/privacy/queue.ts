@@ -26,8 +26,40 @@ export const STATUS_LABELS: Record<RequestStatus, string> = {
 
 export const KIND_LABELS: Record<string, string> = {
   complaint: "Complaint",
-  erasure: "Erasure request",
+  access: "Request for a copy",
+  portability: "Request for portable data",
   rectification: "Rectification request",
+  erasure: "Erasure request",
+  restriction: "Request to limit use",
+  objection: "Objection",
+};
+
+/** Kinds that cannot be understood without the person's own words. The database refuses text for the others. */
+export function takesText(kind: string): boolean {
+  return ["complaint", "rectification", "restriction", "objection"].includes(kind);
+}
+
+export const IDENTITY_LABELS = {
+  not_checked: "Not checked yet",
+  asked: "We have asked for more",
+  confirmed: "Confirmed",
+  not_needed: "Not needed",
+  failed: "Could not be confirmed",
+} as const;
+export type IdentityStatus = keyof typeof IDENTITY_LABELS;
+
+export const IDENTITY_METHODS: Record<string, string> = {
+  signed_in: "They were signed in to the account",
+  account_email: "They replied from the account's email address",
+  other: "Another way",
+};
+
+export const RESPONSE_CHANNELS: Record<string, string> = {
+  profile_download: "They downloaded it from their profile",
+  account_email: "To the account's email address",
+  contact_address: "To the reply address on this request",
+  post: "By post",
+  none: "No answer could be sent",
 };
 
 export const CHANNEL_LABELS: Record<string, string> = {
@@ -36,6 +68,18 @@ export const CHANNEL_LABELS: Record<string, string> = {
   email: "Email",
   post: "Post",
 };
+
+const HistorySchema = z.object({
+  at: z.string(),
+  by: z.string().nullable(),
+  status: z.string().nullable(),
+  status_before: z.string().nullable(),
+  identity: z.string().nullable(),
+  identity_before: z.string().nullable(),
+  owner_changed: z.boolean(),
+  extended: z.boolean(),
+});
+export type HistoryEntry = z.infer<typeof HistorySchema>;
 
 const RowSchema = z.object({
   id: z.string(),
@@ -54,6 +98,12 @@ const RowSchema = z.object({
   contact_email: z.string().nullable(),
   details: z.string().nullable(),
   outcome_note: z.string().nullable(),
+  identity_status: z.enum(["not_checked", "asked", "confirmed", "not_needed", "failed"]),
+  identity_method: z.string().nullable(),
+  response_channel: z.string().nullable(),
+  owner_email: z.string().nullable(),
+  mine: z.boolean(),
+  history: z.array(HistorySchema),
   has_account: z.boolean(),
   account_pending_deletion: z.boolean(),
   ack_overdue: z.boolean(),
@@ -62,9 +112,23 @@ const RowSchema = z.object({
 });
 export type QueueRow = z.infer<typeof RowSchema>;
 
-export function parseQueue(raw: unknown): QueueRow[] {
+/** Null when the rows are not what we expect: an empty queue must mean that nothing is waiting. */
+export function parseQueue(raw: unknown): QueueRow[] | null {
   const parsed = z.array(RowSchema).safeParse(raw);
-  return parsed.success ? parsed.data : [];
+  return parsed.success ? parsed.data : null;
+}
+
+/** What one step in the history changed, in words. */
+export function historyText(h: HistoryEntry): string {
+  const parts: string[] = [];
+  if (h.status !== h.status_before)
+    parts.push(h.status_before === null ? "logged" : `moved to ${(STATUS_LABELS[h.status as RequestStatus] ?? h.status ?? "").toLowerCase()}`);
+  // Entries from before the identity check existed carry no value.
+  if (h.identity !== null && h.identity !== h.identity_before && !(h.status_before === null && h.identity === "not_checked"))
+    parts.push(`identity: ${(IDENTITY_LABELS[h.identity as IdentityStatus] ?? h.identity).toLowerCase()}`);
+  if (h.owner_changed) parts.push("owner changed");
+  if (h.extended) parts.push("deadline extended");
+  return parts.length > 0 ? parts.join("; ") : "details updated";
 }
 
 /** Statuses an admin may move a request to: the current one and later ones. */
@@ -78,6 +142,8 @@ export function rowFlags(row: QueueRow): string[] {
   if (row.ack_overdue) flags.push("Acknowledgement overdue");
   if (row.overdue) flags.push("Response overdue");
   else if (row.due_soon) flags.push("Due within 7 days");
+  if (row.kind !== "complaint" && row.status !== "closed" && (row.identity_status === "not_checked" || row.identity_status === "asked"))
+    flags.push("Identity not confirmed");
   return flags;
 }
 
@@ -95,15 +161,12 @@ export interface LogInput {
 
 export function validateLog(input: LogInput, today: string): FieldErrors {
   const errors: FieldErrors = {};
-  if (!["complaint", "erasure", "rectification"].includes(input.kind)) errors["log-kind"] = "Choose what kind of request it is.";
+  if (!Object.hasOwn(KIND_LABELS, input.kind)) errors["log-kind"] = "Choose what kind of request it is.";
   if (!["email", "post"].includes(input.channel)) errors["log-channel"] = "Choose how it arrived.";
   if (!DAY.test(input.receivedOn) || input.receivedOn > today) errors["log-received"] = "Give the date it arrived (not in the future).";
   if (input.kind === "complaint" && input.details.trim().length < 3) errors["log-details"] = "Summarise the complaint.";
-  if (input.kind !== "complaint" && input.details.trim()) {
-    errors["log-details"] = "Only complaints carry text. Leave this empty for other requests.";
-  }
-  if (input.kind !== "complaint" && input.contactEmail.trim()) {
-    errors["log-contact"] = "Only complaints carry a contact address. Link the account instead.";
+  if (!takesText(input.kind) && input.details.trim()) {
+    errors["log-details"] = "This kind of request needs no text. Leave this empty.";
   }
   if (input.contactEmail.trim() && !EMAIL.test(input.contactEmail.trim())) errors["log-contact"] = "Enter a valid email address.";
   if (input.accountEmail.trim() && !EMAIL.test(input.accountEmail.trim())) errors["log-account"] = "Enter a valid email address.";
@@ -129,7 +192,11 @@ export function queueErrorMessage(error: unknown): string {
     [/^no_account/, "The request is not linked to an account, so there is nothing to erase here."],
     [/^staff_accounts_are_offboarded/, "This is a staff account. Remove the staff role first."],
     [/^account_not_found/, "No account uses that email address."],
-    [/^details_only_for_complaints/, "Only complaints carry text or a contact address."],
+    [/^former_staff_account/, "This person once had a Studio role, which is part of the publishing record. Ask the owner how to answer."],
+    [/^identity_not_decided/, "Record the identity check first."],
+    [/^identity_method_required/, "Say how their identity was confirmed."],
+    [/^response_channel_required/, "Say how the answer was sent."],
+    [/^details_not_needed/, "This kind of request needs no text."],
     [/^invalid_received_on/, "Give the date it arrived, within the last 30 days."],
     [/^complaint_details_required/, "Summarise the complaint."],
     [/^invalid_request/, "The details, email address or dates are not valid."],

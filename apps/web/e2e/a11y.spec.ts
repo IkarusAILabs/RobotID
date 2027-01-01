@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { expectOwnOriginsOnly } from "./origins";
 import { ROUTES } from "./routes";
+import { expectOnlyListedStorage } from "./storage";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -17,6 +18,7 @@ for (const route of ROUTES) {
     }));
     expect(summary).toEqual([]);
     await expectOwnOriginsOnly(page);
+    await expectOnlyListedStorage(page);
   });
 }
 

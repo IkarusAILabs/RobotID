@@ -166,8 +166,7 @@ select is(jsonb_array_length(public.solution_workspace((select v from t where k 
 
 -- Images
 reset role;
--- The database job runs without the image store. A stand-in for its list of files is made where that is
--- allowed; the integration job runs this file with the real one.
+-- Both CI jobs have the store's list of files. A plain Postgres does not, so a stand-in is made there.
 -- Its access rules are tested in apps/web/e2e-integration/marketplace.spec.ts.
 do $$
 begin

@@ -164,7 +164,7 @@ jobs:
           version: 3.7.0
       - name: Start Supabase (database, auth, file storage, API gateway, Edge Functions, test mailbox)
         run: supabase start -x studio,imgproxy,logflare,vector,realtime,supavisor,postgres-meta
-      # The database job runs without the file store, so there two of these tests are skipped.
+      # The database job runs these too. Here they meet the whole stack, and none may be skipped.
       - name: Database tests that need the file store
         shell: bash
         run: |

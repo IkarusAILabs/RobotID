@@ -242,6 +242,22 @@ test("the complaint form validates and needs the account service", async ({ page
   await expect(page.getByText("Complaints cannot be sent from this copy of the site.")).toBeVisible();
 });
 
+test("the rights request form asks for words only when they are needed", async ({ page }) => {
+  await page.goto("/privacy#request");
+  const form = page.getByTestId("rights-form");
+  const send = form.getByRole("button", { name: "Send my request" });
+  await send.click();
+  await expect(form.getByRole("link", { name: "Choose what you would like us to do." })).toBeVisible();
+  await expect(form.locator("#request-details")).toHaveCount(0);
+  await form.getByLabel("What would you like us to do?").selectOption("objection");
+  await send.click();
+  await expect(form.getByRole("link", { name: "Tell us in 10 to 4,000 characters." })).toBeVisible();
+  await form.getByLabel("What would you like us to do?").selectOption("access");
+  await expect(form.locator("#request-details")).toHaveCount(0);
+  await send.click();
+  await expect(form.getByText("Requests cannot be sent from this copy of the site.")).toBeVisible();
+});
+
 test("connections links from the universe and shows its empty state without a data source", async ({ page }) => {
   await page.goto("/universe");
   await page.getByRole("link", { name: "See how robots connect through their capabilities" }).click();
