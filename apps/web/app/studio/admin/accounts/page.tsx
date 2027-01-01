@@ -7,8 +7,12 @@ import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
 import {
   CHANNEL_LABELS,
+  IDENTITY_LABELS,
+  IDENTITY_METHODS,
   KIND_LABELS,
+  RESPONSE_CHANNELS,
   STATUS_LABELS,
+  historyText,
   nextStatuses,
   parseQueue,
   queueTab,
@@ -17,13 +21,13 @@ import {
   type QueueTab,
 } from "../../../../lib/privacy/queue";
 import { EraseOnRequestButton, UnderageRemovalForm } from "./AccountForms";
-import { logRequest, updateRequest } from "./actions";
+import { handleRequest, logRequest, updateRequest } from "./actions";
 
 export const metadata: Metadata = { title: "Accounts and data rights · Studio", robots: { index: false, follow: false } };
 
 const TABS: { tab: QueueTab; label: string }[] = [
   { tab: "complaints", label: "Complaints" },
-  { tab: "requests", label: "Erasure and other requests" },
+  { tab: "requests", label: "Rights requests" },
   { tab: "underage", label: "Underage accounts" },
 ];
 
@@ -53,8 +57,9 @@ export default async function AccountsPage({
   let failed = false;
   if (tab !== "underage") {
     const { data, error } = await ctx.supabase.rpc("admin_dp_requests", { p_queue: tab, p_include_closed: includeClosed });
-    failed = Boolean(error);
-    rows = parseQueue(data);
+    const parsed = error ? null : parseQueue(data);
+    failed = parsed === null;
+    rows = parsed ?? [];
   }
   const ref = typeof params.ref === "string" && /^DP-[0-9A-F]{12}$/.test(params.ref) ? params.ref : null;
 
@@ -98,7 +103,7 @@ export default async function AccountsPage({
         <>
           <section aria-labelledby="queue-title" className="mb-10">
             <h2 id="queue-title" className="mb-2 text-2xl font-semibold">
-              {tab === "complaints" ? "Complaints" : "Erasure and other requests"} ({rows.length})
+              {tab === "complaints" ? "Complaints" : "Rights requests"} ({rows.length})
             </h2>
             <p className="mb-4">
               {includeClosed ? (
@@ -154,6 +159,19 @@ function QueueItem({ row: r, tab }: { row: QueueRow; tab: QueueTab }) {
           {r.has_account ? "Linked to an account" : "No account linked"}
           {r.account_pending_deletion ? " (already in the deletion grace window)" : ""}
         </dd>
+        <dt className="font-medium">Identity</dt>
+        <dd data-testid="dp-identity">
+          {IDENTITY_LABELS[r.identity_status]}
+          {r.identity_method ? `: ${(IDENTITY_METHODS[r.identity_method] ?? r.identity_method).toLowerCase()}` : ""}
+        </dd>
+        <dt className="font-medium">Dealt with by</dt>
+        <dd data-testid="dp-owner">{r.mine ? "You" : (r.owner_email ?? "Nobody yet")}</dd>
+        {r.response_channel ? (
+          <>
+            <dt className="font-medium">Answer sent</dt>
+            <dd>{RESPONSE_CHANNELS[r.response_channel] ?? r.response_channel}</dd>
+          </>
+        ) : null}
         {r.contact_email ? (
           <>
             <dt className="font-medium">Reply to</dt>
@@ -173,6 +191,62 @@ function QueueItem({ row: r, tab }: { row: QueueRow; tab: QueueTab }) {
         </blockquote>
       ) : null}
 
+      {r.history.length > 0 ? (
+        <details className="mt-3">
+          <summary>History ({r.history.length})</summary>
+          <ol className="mt-2 list-decimal pl-6" data-testid="dp-history">
+            {r.history.map((h, i) => (
+              <li key={i}>
+                {formatWhen(h.at)}: {historyText(h)}
+                {h.by ? ` (${h.by})` : ""}
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
+
+      {r.status !== "closed" ? (
+        <StudioForm action={handleRequest} submitLabel="Save owner and identity" submitClassName={secondaryButton} className="mt-4"
+          testId={`handle-${r.reference}`}>
+          <input type="hidden" name="id" value={r.id} />
+          <input type="hidden" name="tab" value={tab} />
+          <div className="mb-3 flex flex-col">
+            <label htmlFor={`owner-${r.id}`} className="mb-1 font-medium">
+              Who deals with it
+            </label>
+            <select id={`owner-${r.id}`} name="owner" defaultValue="" className={textInput}>
+              <option value="">No change</option>
+              <option value="me">Me</option>
+              <option value="nobody">Nobody</option>
+            </select>
+          </div>
+          <div className="mb-3 flex flex-col">
+            <label htmlFor={`identity-${r.id}`} className="mb-1 font-medium">
+              Identity check
+            </label>
+            <select id={`identity-${r.id}`} name="identity" defaultValue={r.identity_status} className={textInput}>
+              {Object.entries(IDENTITY_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="mb-3 flex flex-col">
+            <label htmlFor={`method-${r.id}`} className="mb-1 font-medium">
+              How it was confirmed
+            </label>
+            <select id={`method-${r.id}`} name="method" defaultValue={r.identity_method ?? ""} className={textInput}>
+              <option value="">Not confirmed</option>
+              {Object.entries(IDENTITY_METHODS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </StudioForm>
+      ) : null}
       {r.status !== "closed" ? (
         <StudioForm action={updateRequest} submitLabel="Save" submitClassName={secondaryButton} className="mt-4"
           testId={`update-${r.reference}`}>
@@ -196,6 +270,19 @@ function QueueItem({ row: r, tab }: { row: QueueRow; tab: QueueTab }) {
             </label>
             <textarea id={`outcome-${r.id}`} name="outcome" rows={2} maxLength={2000} defaultValue={r.outcome_note ?? ""}
               className="w-full max-w-2xl rounded border-2 border-control bg-surface p-2 text-ink" />
+          </div>
+          <div className="mb-3 flex flex-col">
+            <label htmlFor={`channel-${r.id}`} className="mb-1 font-medium">
+              How the answer was sent (needed to mark it responded or closed)
+            </label>
+            <select id={`channel-${r.id}`} name="response_channel" defaultValue={r.response_channel ?? ""} className={textInput}>
+              <option value="">Not sent yet</option>
+              {Object.entries(RESPONSE_CHANNELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </div>
           {r.kind !== "complaint" ? (
             <details className="mb-3">
@@ -228,15 +315,17 @@ function LogForm() {
         Log a request received by email or post
       </h2>
       <p className="mb-4 text-ink-secondary">
-        Deadlines run from the day it arrived. Only complaints carry text and a reply address.
+        Deadlines run from the day it arrived. Do not store copies of identity documents here or anywhere else.
       </p>
       <StudioForm action={logRequest} submitLabel="Log it" testId="log-request-form">
         <div className="mb-3 flex flex-col">
           <label htmlFor="log-kind" className="mb-1 font-medium">Kind</label>
           <select id="log-kind" name="kind" defaultValue="complaint" className={textInput}>
-            <option value="complaint">Complaint</option>
-            <option value="erasure">Erasure request</option>
-            <option value="rectification">Rectification request</option>
+            {Object.entries(KIND_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
         <div className="mb-3 flex flex-col">
@@ -251,12 +340,12 @@ function LogForm() {
           <input id="log-received" name="received_on" type="date" className={textInput} />
         </div>
         <div className="mb-3 flex flex-col">
-          <label htmlFor="log-details" className="mb-1 font-medium">Complaint summary (complaints only)</label>
+          <label htmlFor="log-details" className="mb-1 font-medium">What they say (complaints, corrections, limits and objections only)</label>
           <textarea id="log-details" name="details" rows={3} maxLength={4000}
             className="w-full max-w-2xl rounded border-2 border-control bg-surface p-2 text-ink" />
         </div>
         <div className="mb-3 flex flex-col">
-          <label htmlFor="log-contact" className="mb-1 font-medium">Reply address (complaints only, optional)</label>
+          <label htmlFor="log-contact" className="mb-1 font-medium">Reply address (optional)</label>
           <input id="log-contact" name="contact_email" type="email" className={textInput} />
         </div>
         <div className="mb-3 flex flex-col">

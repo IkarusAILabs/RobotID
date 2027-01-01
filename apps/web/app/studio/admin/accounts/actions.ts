@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { ActionResult } from "../../../../lib/auth/form-state";
 import { isUuid } from "../../../../lib/auth/cookies";
 import { getSessionContext } from "../../../../lib/auth/session";
-import { STATUSES, isUnderageReason, queueErrorMessage, validateLog, type QueueTab } from "../../../../lib/privacy/queue";
+import { IDENTITY_LABELS, STATUSES, isUnderageReason, queueErrorMessage, validateLog, type QueueTab } from "../../../../lib/privacy/queue";
 
 /*
  * ST-16 /studio/admin/accounts (AUTH-08, AUTH-05). The database is the authority: every function
@@ -55,6 +55,32 @@ export async function logRequest(_previous: ActionResult, formData: FormData): P
   done(input.kind === "complaint" ? "complaints" : "requests", "logged", ref ? `&ref=${encodeURIComponent(ref)}` : "");
 }
 
+/** Who deals with a request, and the result of the identity check. */
+export async function handleRequest(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = formData.get("id");
+  const identity = text(formData, "identity");
+  const method = text(formData, "method");
+  const owner = text(formData, "owner");
+  const tab: QueueTab = text(formData, "tab") === "requests" ? "requests" : "complaints";
+  if (!isUuid(id)) return { status: "error", message: "That request could not be found. Reload the page." };
+  if (!Object.hasOwn(IDENTITY_LABELS, identity)) {
+    return { status: "invalid", fieldErrors: { [`identity-${id}`]: "Choose the result of the identity check." } };
+  }
+  if (identity === "confirmed" && !method) {
+    return { status: "invalid", fieldErrors: { [`method-${id}`]: "Say how their identity was confirmed." } };
+  }
+  const session = await getSessionContext();
+  if (session.kind !== "signed_in") return { status: "error", message: "Your session has ended. Sign in again." };
+  const { error } = await session.supabase.rpc("admin_handle_dp_request", {
+    p_id: id,
+    p_identity: identity,
+    ...(identity === "confirmed" ? { p_identity_method: method } : {}),
+    ...(owner ? { p_owner: owner } : {}),
+  });
+  if (error) return { status: "error", message: queueErrorMessage(error) };
+  done(tab, "updated");
+}
+
 export async function updateRequest(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
   const id = formData.get("id");
   const status = text(formData, "status");
@@ -64,6 +90,7 @@ export async function updateRequest(_previous: ActionResult, formData: FormData)
     return { status: "invalid", fieldErrors: { [`status-${id}`]: "Choose a status." } };
   }
   const outcome = text(formData, "outcome");
+  const responseChannel = text(formData, "response_channel");
   const extendedUntil = text(formData, "extended_until");
   const extensionReason = text(formData, "extension_reason");
   if (extendedUntil && !/^\d{4}-\d{2}-\d{2}$/.test(extendedUntil)) {
@@ -78,6 +105,7 @@ export async function updateRequest(_previous: ActionResult, formData: FormData)
     p_id: id,
     p_status: status,
     ...(outcome ? { p_outcome_note: outcome } : {}),
+    ...(responseChannel ? { p_response_channel: responseChannel } : {}),
     ...(extendedUntil ? { p_extended_until: extendedUntil, p_extension_reason: extensionReason } : {}),
   });
   if (error) return { status: "error", message: queueErrorMessage(error) };

@@ -18,6 +18,17 @@ export interface StorageItem {
   remove: string;
 }
 
+/** True when /cookies lists this name. Supabase fills in the "…" and may number the parts of a cookie. */
+export function isListedStorage(kind: StorageItem["kind"], name: string): boolean {
+  return BROWSER_STORAGE.some((s) => {
+    if (s.kind !== kind) return false;
+    const [start = "", end] = s.name.split("…");
+    if (end === undefined) return s.name === name;
+    const whole = name.replace(/\.\d+$/, "");
+    return whole.length > start.length + end.length && whole.startsWith(start) && whole.endsWith(end);
+  });
+}
+
 const minutes = (seconds: number) => `${seconds / 60} minutes`;
 
 /** The hero animation's key (components/home/HeroStage.tsx). */
@@ -34,13 +45,15 @@ export const BROWSER_STORAGE: readonly StorageItem[] = [
     remove: "Sign out",
   },
   {
-    name: "sb-…-auth-token-code-verifier",
+    // auth-js writes `-code-verifier`, `-flows-code-verifier` and one `-flow-<id>-code-verifier` per request.
+    name: "sb-…-code-verifier",
     kind: "Cookie",
     when: "When you ask for a sign-in code",
-    purpose: "Checks that a sign-in link is opened in the browser that asked for it.",
-    holds: "A random value",
-    duration: "Until you use the link, or up to 400 days",
-    remove: "Clear this site's cookies in your browser",
+    purpose:
+      "Checks that a sign-in link is opened in the browser that asked for it. There is one for each of your last five requests, one for the latest, and a list of them.",
+    holds: "Random values",
+    duration: "Until you sign out, or up to 400 days. Using a link removes the one it needed",
+    remove: "Sign out, or clear this site's cookies in your browser",
   },
   {
     name: SIGN_UP_COOKIE,
