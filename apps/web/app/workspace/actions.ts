@@ -6,6 +6,7 @@ import { isUuid } from "../../lib/auth/cookies";
 import type { ActionResult } from "../../lib/auth/form-state";
 import { parseEmail } from "../../lib/auth/validation";
 import { BAD_FORM, idOf, run } from "../../lib/marketplace/action";
+import { parseObjectionText } from "../../lib/marketplace/objections";
 import { COMPANY_ROLES, parseNewCompany, parseProfile } from "../../lib/marketplace/workspace";
 
 /*
@@ -119,4 +120,27 @@ export async function deleteCompany(_previous: ActionResult, formData: FormData)
   const r = await run((db) => db.rpc("delete_company", { p_company_id: company, p_name: name }));
   if (!r.ok) return r.result;
   redirect("/profile?done=company-deleted");
+}
+
+/** Objects to a decision of ours: about a version of a listing, or a suspension. */
+export async function objectToDecision(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const version = idOf(formData, "version");
+  const suspension = idOf(formData, "suspension");
+  const company = idOf(formData, "company");
+  const solution = idOf(formData, "solution");
+  const decision = version ?? suspension;
+  if (!decision || (version && suspension) || (version && !(company && solution))) return BAD_FORM;
+  const input = parseObjectionText(formData.get("details"));
+  // Several of these forms can be on one page, so the field carries the ID of the decision.
+  if (!input.ok) return { status: "invalid", fieldErrors: { [`objection-${decision}`]: input.message } };
+  const r = await run((db) =>
+    db.rpc("object_to_decision", {
+      // One of them is null. The generated types do not know that the function accepts it.
+      p_version_id: version as string,
+      p_suspension_id: suspension as string,
+      p_details: input.details,
+    }),
+  );
+  if (!r.ok) return r.result;
+  done(version ? `/workspace/${company}/solutions/${solution}/publish` : "/workspace", "objected");
 }

@@ -250,6 +250,9 @@ isOneToOne: false
 "my_workspace":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"object_to_decision":
+{ Args: { "p_details": string,"p_suspension_id": string,"p_version_id": string }; Returns: string
+                           },
 "profile_history":
 { Args: { "p_slug": string }; Returns: Json
                            },
@@ -348,6 +351,9 @@ isOneToOne: false
                            },
 "studio_add_source_snapshot":
 { Args: { "p_archived_url"?: string,"p_fetch_mode": string,"p_published_at": string,"p_publisher": string,"p_text": string,"p_tier": string,"p_title": string,"p_url": string }; Returns: string
+                           },
+"studio_answer_objection":
+{ Args: { "p_answer": string,"p_objection_id": string,"p_upheld": boolean }; Returns: boolean
                            },
 "studio_answer_report":
 { Args: { "p_acted": boolean,"p_answer": string,"p_report_id": string }; Returns: boolean
@@ -460,6 +466,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_models":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"studio_objections":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "studio_practice_quizzes":

@@ -103,6 +103,7 @@ export function parseReports(data: unknown): { open: OpenReport[]; closed: Repor
 
 export interface CompaniesAdmin {
   openReports: number;
+  openObjections: number;
   companies: {
     id: string;
     name: string;
@@ -132,5 +133,5 @@ export function parseCompaniesAdmin(data: unknown): CompaniesAdmin | null {
       note: str(c.note),
     });
   }
-  return { openReports: num(data.open_reports), companies };
+  return { openReports: num(data.open_reports), openObjections: num(data.open_objections), companies };
 }

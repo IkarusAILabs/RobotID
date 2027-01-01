@@ -112,7 +112,8 @@ export const VERSION_STATES: Record<string, string> = {
 
 export interface ModerationItem {
   id: string;
-  state: "submitted" | "published";
+  /** The last two only while the company objects to the decision. */
+  state: "submitted" | "published" | "changes_requested" | "removed";
   version: number;
   at: string;
   contentHash: string;
@@ -131,6 +132,8 @@ export interface ModerationItem {
   };
   check: CompanyCheck | null;
   earlier: { version: number; state: string; at: string; reasons: string[]; note: string }[];
+  reasons: string[];
+  note: string;
   topics: Topic[];
 }
 
@@ -140,7 +143,8 @@ export function parseModerationItem(data: unknown): ModerationItem | null {
   const { state, identity } = data;
   const solution = parseSolutionDocument(data.solution);
   const company = parseCompanyDocument(data.company);
-  if ((state !== "submitted" && state !== "published") || !solution || !company) return null;
+  if (state !== "submitted" && state !== "published" && state !== "changes_requested" && state !== "removed") return null;
+  if (!solution || !company) return null;
   if (!isRecord(identity) || typeof identity.company_id !== "string" || typeof identity.revision !== "number") return null;
   return {
     id: data.id,
@@ -168,6 +172,8 @@ export function parseModerationItem(data: unknown): ModerationItem | null {
       reasons: strings(e.reasons),
       note: str(e.note),
     })),
+    reasons: strings(data.reasons),
+    note: str(data.note),
     topics: parseTopics(data.topics),
   };
 }

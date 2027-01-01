@@ -1,3 +1,5 @@
+import { parseObjection, type Objection } from "./objections";
+
 /**
  * Companies, members and invitations (supabase/migrations/20270130000001_companies.sql, ADR-019).
  * The database decides who may do what. This file reads its answers, checks form input early so
@@ -32,6 +34,8 @@ export interface CompanyLink {
   active: boolean;
   /** Our message, when we have suspended it. */
   suspended: string | null;
+  /** The suspension: the present one, or one that ended lately and that the company objected to. */
+  suspension: { id: string; objection: Objection | null } | null;
   onlyOwner: boolean;
 }
 
@@ -56,7 +60,16 @@ export function parseWorkspace(data: unknown): Workspace | "closed" | null {
   for (const c of rows(data.companies)) {
     const role = roleOf(c.role);
     if (!role || typeof c.id !== "string" || typeof c.name !== "string") continue;
-    companies.push({ id: c.id, name: c.name, role, active: c.status === "active", suspended: c.status === "suspended" ? text(c.note) : null, onlyOwner: c.only_owner === true });
+    const s = c.suspension;
+    companies.push({
+      id: c.id,
+      name: c.name,
+      role,
+      active: c.status === "active",
+      suspended: c.status === "suspended" ? text(c.note) : null,
+      suspension: isRecord(s) && typeof s.id === "string" ? { id: s.id, objection: parseObjection(s.objection) } : null,
+      onlyOwner: c.only_owner === true,
+    });
   }
   const invites: CompanyInvitation[] = [];
   for (const i of rows(data.invites)) {
@@ -154,6 +167,10 @@ export function describeEvent(e: { event: string; actor: string | null; subject:
       return "We suspended the company";
     case "company_restored":
       return "We restored the company";
+    case "objection_raised":
+      return `${who} objected to a decision of ours`;
+    case "objection_answered":
+      return "We answered an objection";
     case "member_invited":
       return `${who} invited ${a(to)}`;
     case "invite_withdrawn":
@@ -333,6 +350,12 @@ export function companyErrorMessage(error: unknown): string {
     ["details_required", "Describe the problem in 10 to 2,000 characters."],
     ["answer_required", "Answer the person who reported, in 10 to 1,000 characters."],
     ["report_not_found", "Someone has answered it in the meantime. Reload the page."],
+    ["objection_required", "Say why you disagree, in 10 to 2,000 characters."],
+    ["decision_not_found", "This decision no longer applies, so there is nothing to object to. Reload the page."],
+    ["already_objected", "Your company has objected to this decision already. Reload the page."],
+    ["own_decision", "You made this decision, or wrote the objection, so somebody else has to answer."],
+    ["objection_answer_required", "Answer the company, in 10 to 1,000 characters."],
+    ["objection_not_found", "Someone has answered it in the meantime. Reload the page."],
     ["marketplace_off", "Open the preview before you invite anyone."],
     ["invalid_email", "Enter one email address, like name@example.com."],
     ["invalid_", "One of the entries is too long or is not plain text."],

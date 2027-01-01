@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyText } from "../../../../../../components/marketplace/CompanyText";
 import { ConfirmAction } from "../../../../../../components/marketplace/ConfirmAction";
+import { ObjectionForm, ObjectionText } from "../../../../../../components/marketplace/ObjectionParts";
 import { RefusalText } from "../../../../../../components/marketplace/RefusalText";
 import { SolutionFrame, SolutionTarget } from "../../../../../../components/marketplace/SolutionFrame";
 import { SolutionView } from "../../../../../../components/marketplace/SolutionView";
@@ -19,6 +20,7 @@ export const metadata: Metadata = { title: "Publish the solution", robots: { ind
 const DONE: Record<string, string> = {
   submitted: "Submitted. We check the company and the text, and the answer appears here. The site does not send you a message.",
   cancelled: "Taken back. It is no longer waiting, and nothing was published.",
+  objected: "Your objection is sent. Our answer will appear here.",
   withdrawn: "The listing is withdrawn. Its address now says so.",
 };
 
@@ -34,7 +36,9 @@ export default async function PublishPage({
   const ctx = await requireSolution(params, "publish");
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Publish" />;
   const { solution: s, company } = ctx;
-  const { submitted, published, answer, companyGaps, contentHash } = s.listing;
+  const { submitted, published, answer, companyGaps, contentHash, objections } = s.listing;
+  const objected = objections.find((o) => o.versionId === answer?.id);
+  const older = objections.filter((o) => o !== objected);
   const target = <SolutionTarget company={company.id} solution={s.id} revision={s.revision} />;
   const complete = s.gaps.length === 0 && companyGaps.length === 0;
   const unchanged = published !== null && !published.changed;
@@ -73,6 +77,27 @@ export default async function PublishPage({
           </h3>
           <RefusalText reasons={answer.reasons} note={answer.note} />
           {submitted ? null : <p>Change the draft. An admin or owner can then submit it again.</p>}
+          {objected ? (
+            <ObjectionText objection={objected} />
+          ) : s.canSubmit ? (
+            <ObjectionForm version={answer.id} company={company.id} solution={s.id} />
+          ) : null}
+        </section>
+      ) : null}
+
+      {older.length > 0 ? (
+        <section aria-labelledby="older-title" className="mb-10 max-w-prose" data-testid="older-objections">
+          <h3 id="older-title" className="mb-2 text-xl font-semibold">
+            Objections about other versions
+          </h3>
+          <ul className="grid gap-4">
+            {older.map((o) => (
+              <li key={o.versionId} className={card}>
+                <p>Version {o.version}</p>
+                <ObjectionText objection={o} />
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

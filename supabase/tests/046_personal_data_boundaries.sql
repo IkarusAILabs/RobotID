@@ -179,9 +179,9 @@ select is((select array_agg(p.name order by p.name collate "C") from personal_ta
 select is((select array_agg(p.name order by p.name collate "C") from personal_tables p
             where not has_any_column_privilege('authenticated', p.oid, 'select')),
   array['account.registration_invites', 'learning.case_reflections', 'marketplace.company_checks',
-        'marketplace.company_invites', 'marketplace.company_suspensions', 'marketplace.content_reports', 'marketplace.preview_decisions', 'marketplace.solution_capabilities', 'marketplace.solution_media', 'marketplace.solution_specifications',
+        'marketplace.company_invites', 'marketplace.company_suspensions', 'marketplace.content_reports', 'marketplace.objections', 'marketplace.preview_decisions', 'marketplace.solution_capabilities', 'marketplace.solution_media', 'marketplace.solution_specifications',
         'marketplace.solution_terms', 'marketplace.solution_versions', 'marketplace.solutions', 'marketplace.taxonomy_terms', 'ops.auth_user_deletions'],
-  'reflections, invited addresses, drafts and copies of listings, checks, suspensions and reports, decisions about the preview and the deletion queue cannot be read directly by anyone signed in');
+  'reflections, invited addresses, drafts and copies of listings, checks, suspensions, objections and reports, decisions about the preview and the deletion queue cannot be read directly by anyone signed in');
 select is((select array_agg(distinct p.schemaname || '.' || p.tablename || ':' || p.policyname)
              from pg_catalog.pg_policies p
             where p.schemaname in ('account', 'learning')

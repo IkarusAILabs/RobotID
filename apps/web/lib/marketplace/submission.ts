@@ -2,6 +2,7 @@
  * Submitting, checking and publishing a listing (supabase/migrations/20270201000001_submissions.sql,
  * ADR-022): what the company and the moderators choose from and type. The database decides.
  */
+import { parseObjection, type Objection } from "./objections";
 
 /** Why a moderator asks for changes or removes a listing. The codes are those of the database. */
 export const REASONS: Record<string, string> = {
@@ -57,11 +58,19 @@ export function parseCompanyDocument(data: unknown): CompanyDocument | null {
 
 /** What a moderator answered: asked for changes, or removed the listing. */
 export interface Answer {
+  /** The version it was about. */
+  id: string;
   state: "changes_requested" | "removed";
   version: number;
   at: string;
   reasons: string[];
   note: string;
+}
+
+/** What the company objected to, by version. */
+export interface VersionObjection extends Objection {
+  versionId: string;
+  version: number;
 }
 
 export interface ListingState {
@@ -73,12 +82,13 @@ export interface ListingState {
   submitted: { id: string; version: number; at: string; changed: boolean } | null;
   published: { version: number; at: string; slug: string; changed: boolean } | null;
   answer: Answer | null;
+  objections: VersionObjection[];
 }
 
 function parseAnswer(data: unknown): Answer | null {
   if (!isRecord(data) || typeof data.version !== "number") return null;
   if (data.state !== "changes_requested" && data.state !== "removed") return null;
-  return { state: data.state, version: data.version, at: str(data.at), reasons: strings(data.reasons), note: str(data.note) };
+  return { id: str(data.id), state: data.state, version: data.version, at: str(data.at), reasons: strings(data.reasons), note: str(data.note) };
 }
 
 /** marketplace.solution_listing(), or null when it is not what we expect. */
@@ -100,6 +110,12 @@ export function parseListingState(data: unknown): ListingState | null {
         ? { version: p.version, at: str(p.at), slug: p.slug, changed: p.changed === true }
         : null,
     answer: parseAnswer(data.answer),
+    objections: (Array.isArray(data.objections) ? data.objections : []).filter(isRecord).flatMap((o) => {
+      const objection = parseObjection(o);
+      return objection && typeof o.version_id === "string" && typeof o.version === "number"
+        ? [{ ...objection, versionId: o.version_id, version: o.version }]
+        : [];
+    }),
   };
 }
 

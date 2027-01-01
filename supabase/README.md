@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (53 files, 1,667 assertions) |
+| `tests/*.sql` | pgTAP suites (54 files, 1,747 assertions) |
 
 ## What is implemented
 
@@ -464,6 +464,15 @@ Migration `20270201000002_marketplace_safeguards.sql` ([ADR-023](../architecture
 - **Images:** `isCleanStoredImage()` in `apps/web/lib/marketplace/stored-image.ts` runs before a listing is published.
 - **Erasure:** `marketplace.release_companies()` also clears the person's address where a company uses it as its contact address.
 
+## Objections
+
+Migration `20270202000001_marketplace_objections.sql` ([ADR-024](../architecture/adr/ADR-024-objecting-to-a-decision.md)).
+
+- **The company:** `object_to_decision(version or null, suspension or null, text)`, for admins and owners. It checks `marketplace.can_object()`, which also admits a suspended company; every other function keeps using `util.has_company_role()`. What it wrote and our answer are in `solution_workspace(solution) -> 'listing' -> 'objections'` and `my_workspace() -> 'companies' -> 'suspension'`.
+- **Staff:** `studio_objections()` and `studio_answer_objection(objection, agree, answer)`, for moderators about listings and for admins about suspensions. `marketplace.decided_objected()` keeps out whoever decided. **Have at least two of each**, or nobody can answer.
+- **Reading a copy** that is neither waiting nor published is possible while `marketplace.has_open_objection()` is true.
+- **Clean-up:** three more kinds in `ops.retention_kinds()`. A new kind also needs a branch in `ops.expired_ids()` and `ops.purge_expired()`, a proposed period, and a label in `apps/web/lib/ops/retention.ts`.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -565,6 +574,7 @@ Each test file is self-contained:
 | `049_solutions.sql` | No direct access to any table; what members write and what is refused; missing, not disclosed and not applicable stay apart; measured and target; out-of-date forms; images and the paths a company may use; another company, a moderator and a staff admin refused everything; deleting; limits; the log. The integration job runs this file again and fails if a test is skipped | 96 |
 | `050_submissions.sql` | Who may submit, check, publish, remove, withdraw and read; that the copy cannot change and a draft never appears; stale pages, missing confirmation and missing information refused; the company check lapses when its details change; addresses stay and stay unique; images open and close with the listing; nothing for a moderator in their own company, or about what they submitted; our staff are not named; the switch, erasure and the log | 139 |
 | `051_marketplace_safeguards.sql` | The preview opens only with a decision, for outsiders only with everything confirmed; who can be invited; reports, who sees and answers them, and that the company is not told; suspending and restoring a company, and who cannot; the contact address of an erased person; export | 77 |
+| `052_objections.sql` | Who may object and to what, once for each decision, also while suspended; whoever decided, belongs to the company or lacks the right cannot answer; who reads the copy and its images, and when; what agreeing does; no names; the switch, export and erasure; the three new kinds of clean-up | 80 |
 
 ## Deviations and simplifications in this slice
 

@@ -6,6 +6,7 @@ import type { ActionResult } from "../../../lib/auth/form-state";
 import { getSessionContext } from "../../../lib/auth/session";
 import { BAD_FORM, idOf, run } from "../../../lib/marketplace/action";
 import { parseModerationItem } from "../../../lib/marketplace/listings";
+import { parseObjectionAnswer } from "../../../lib/marketplace/objections";
 import { parseAnswer } from "../../../lib/marketplace/reports";
 import { MEDIA_BUCKET } from "../../../lib/marketplace/session";
 import { isCleanStoredImage } from "../../../lib/marketplace/stored-image";
@@ -17,6 +18,7 @@ import { parseRefusal } from "../../../lib/marketplace/submission";
  */
 
 const PAGE = "/studio/marketplace";
+const ADMIN_PAGE = "/studio/admin/marketplace";
 
 function done(path: string, code: string): never {
   revalidatePath(PAGE, "layout");
@@ -132,4 +134,25 @@ export async function answerReport(_previous: ActionResult, formData: FormData):
   );
   if (!r.ok) return r.result;
   done(PAGE, "answered");
+}
+
+/** Answers an objection of a company. The database refuses the person who made the decision. */
+export async function answerObjection(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const id = idOf(formData, "objection");
+  if (!id) return BAD_FORM;
+  const input = parseObjectionAnswer(formData.get("upheld"), formData.get("answer"));
+  if (!input.ok) {
+    const errors: Record<string, string> = {};
+    for (const [field, message] of Object.entries(input.fieldErrors)) if (message) errors[`${field}-${id}`] = message;
+    return { status: "invalid", fieldErrors: errors };
+  }
+  const r = await run((db) =>
+    db.rpc("studio_answer_objection", { p_objection_id: id, p_upheld: input.upheld, p_answer: input.answer }),
+  );
+  if (!r.ok) return r.result;
+  if (formData.get("kind") === "suspension") {
+    revalidatePath(ADMIN_PAGE);
+    done(ADMIN_PAGE, "objection");
+  }
+  done(PAGE, "objection");
 }
