@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(154);
+select plan(155);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -151,9 +151,22 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select string_agg(topic_code || ':' || (id = (select v from t where k = 'boot')), ',' order by topic_code) from marketplace.claims where solution_id = '00000000-0000-4000-8000-000000005361' and topic_code is not null), 'incident_response:false,secure_boot:true', 'a topic left out has no answer again, and one that is kept stays the same statement');
 
--- Documents
+-- Documents. A plain Postgres has no list of stored files, so a stand-in is made there, as in 049.
+do $$
+begin
+  if pg_catalog.to_regclass('storage.objects') is null then
+    create schema if not exists storage;
+    create table storage.objects (bucket_id text, name text, created_at timestamptz default now());
+  end if;
+  execute $q$insert into storage.objects (bucket_id, name, created_at)
+    select 'marketplace-evidence', co || '/' || repeat(c, 64) || '.pdf', now() - interval '2 days'
+      from unnest(array['00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005352']) co,
+           unnest(array['a', 'b', 'c', 'd', 'f']) c$q$;
+end
+$$;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005303', 'aal1');
 set local role authenticated;
+select throws_ok($$select public.add_evidence('00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005351' || '/' || repeat('e', 64) || '.pdf', 2000, '{"type": "certificate", "title": "Certificate of the arm", "issuer": "Example Test House", "reference": "EX-1", "scope": "Bench Arm, version 2, all variants.", "issued_on": "2026-01-10", "expires_on": ""}', true)$$, 'P0002', 'file_not_stored: the file is not there', 'a document needs its file');
 select throws_ok($$select public.add_evidence('00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005351' || '/' || repeat('a', 64) || '.pdf', 2000, '{"type": "certificate", "title": "Certificate of the arm", "issuer": "Example Test House", "reference": "EX-1", "scope": "Bench Arm, version 2, all variants.", "issued_on": "2026-01-10", "expires_on": ""}', false)$$, '22023', 'rights_required: confirm that you may give us the document', 'a document needs permission');
 select throws_ok($$select public.add_evidence('00000000-0000-4000-8000-000000005352', '00000000-0000-4000-8000-000000005352' || '/' || repeat('a', 64) || '.pdf', 2000, '{"type": "certificate", "title": "Certificate of the arm", "issuer": "Example Test House", "reference": "EX-1", "scope": "Bench Arm, version 2, all variants.", "issued_on": "2026-01-10", "expires_on": ""}', true)$$, '42501', 'not_authorised: you cannot do this for that company', 'it goes to a company the person belongs to');
 select throws_ok($$select public.add_evidence('00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005352' || '/' || repeat('a', 64) || '.pdf', 2000, '{"type": "certificate", "title": "Certificate of the arm", "issuer": "Example Test House", "reference": "EX-1", "scope": "Bench Arm, version 2, all variants.", "issued_on": "2026-01-10", "expires_on": ""}', true)$$, '22023', null, 'and its file to the same one');
@@ -433,7 +446,7 @@ select throws_ok($$select public.admin_unused_evidence()$$, '42501', null, 'the 
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005309', 'aal2');
 set local role authenticated;
-select lives_ok($$select public.admin_unused_evidence()$$, 'who can read it');
+select ok('00000000-0000-4000-8000-000000005351' || '/' || repeat('f', 64) || '.pdf' = any (public.admin_unused_evidence()), 'who see what no document uses');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005303', 'aal1');
 set local role authenticated;
