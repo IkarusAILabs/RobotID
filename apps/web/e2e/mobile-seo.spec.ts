@@ -113,5 +113,5 @@ test("/health answers without a database and is never cached (OBS-02)", async ({
   expect(res.headers()["x-request-id"]).toBeTruthy();
   const body = await res.json();
   expect(body).toMatchObject({ status: "ok", database: "not_configured" });
-  expect(Object.keys(body).sort()).toEqual(["checkedAt", "commit", "database", "status"]);
+  expect(Object.keys(body).sort()).toEqual(["checkedAt", "commit", "database", "maintenance", "status"]);
 });

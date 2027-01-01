@@ -1380,7 +1380,7 @@ Rollback re-publishes an earlier snapshot as a **new** event; nothing is overwri
 
 ## 12. Data retention
 
-**[GAP]** None of the inputs sets retention periods; U18 C1 and BB2 only require that a retention schedule exists. The periods below are placeholders for the DPIA and counsel (DL61), listed as §20 D9. The database implements whatever is approved through `editorial.policy_parameters` and `ops.purge_expired()`.
+**[GAP]** None of the inputs sets retention periods; U18 C1 and BB2 only require that a retention schedule exists. The periods below are placeholders for the DPIA and counsel (DL61), listed as §20 D9. The database implements whatever is approved through `editorial.policy_parameters` and `ops.purge_expired()`. Since migration `20270128000002` that job exists for refused age screens, expired invitations, the sign-in log, `ops.job_runs`, error reports and rights requests. It is switched off until the periods are approved, and its settings use 12 months where this table says 24 ([account deletion](../docs/compliance/account-deletion.md)). The other `purge_expired` rows below are not built.
 
 | Data | Proposed retention [DB-Proposal, to approve] | Mechanism |
 |---|---|---|

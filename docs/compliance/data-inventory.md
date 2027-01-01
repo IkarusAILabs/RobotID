@@ -3,7 +3,7 @@
 What personal data the site holds, taken from the database and the code on 31 December 2026. **Status: draft for review.** It is not legal advice, and it does not show that any law is met.
 
 - **Lawful bases are proposals.** Nobody qualified has confirmed them.
-- **Retention periods are proposals.** No job applies them yet; that is phase 1b. Until then "kept" means kept with no end date.
+- **Retention periods are proposals.** A clean-up job exists and is switched off until someone approves them ([account deletion](account-deletion.md)). Until then "kept" means kept with no end date.
 - [NEEDS FACT] marks what the owner has to supply.
 
 `tools/test/data-inventory.test.mjs` fails when a table that can hold a person's data is missing here.
@@ -41,10 +41,11 @@ Free text can contain special category data if someone chooses to write it. Noth
 | `account.age_screen_records` | The reader; admins | Deleted | Refused screens: 30 days, then a daily count only | Supabase |
 | All `learning` tables except reflections | The reader. No staff rule exists | Deleted | — | Supabase |
 | `learning.case_reflections` | The reader, through functions. Nobody signed in can read the table, staff included | Deleted | The reader can delete it at any time | Supabase |
-| `account.data_subject_requests` | The reader, own only; admins | **Kept**, without the link to the account. The text and contact address stay | Text and address removed 12 months after closing (the brief) or 24 (the database design): the owner decides. The rest 6 years | Supabase |
+| `account.data_subject_requests` | The reader, own only; admins | **Kept**, without the link to the account. The text and contact address stay | Text and address removed 12 months after closing (the brief, and the setting today) or 24 (the database design): the owner decides. The rest 6 years | Supabase |
 | `editorial.error_reports` | Editors | **Kept**, without the link to the account | 12 or 24 months after closing, as above | Supabase |
-| `account.registration_invites` | Admins | Already deleted when the invitation was used | Expired invitations: no job removes them yet | Supabase |
+| `account.registration_invites` | Admins | Already deleted when the invitation was used | Expired invitations: 30 days | Supabase |
 | `ops.auth_user_deletions` | Nobody signed in | Removed when the sign-in record is gone | — | Supabase |
+| `auth.audit_log_entries`, the sign-in log: email address, network address, time | Whoever holds the database keys | **Not affected** | 90 days | Supabase |
 | Attempts counted in memory | Nobody | — | Gone when the server restarts, at the latest | Hostinger |
 | Hosts' logs | Whoever has the hosting accounts | Not affected | 90 days proposed. [NEEDS FACT] what each host does | Hostinger, Supabase |
 | Backups | Whoever has the Supabase account | **Copies stay until backups expire** | 35 days proposed. [NEEDS FACT] the period on the current plan | Supabase |

@@ -28,6 +28,9 @@ export function deleteFailureMessage(error: unknown): string {
   if (/staff_accounts_are_offboarded_by_admins/.test(text)) {
     return "Staff accounts are closed by an admin. Ask an admin to remove your Studio role first.";
   }
+  if (/former_staff_account/.test(text)) {
+    return "This account once had a Studio role, so we have to handle its deletion ourselves. Use “Ask us to erase my data” below.";
+  }
   if (/account_not_active/.test(text)) return "This account is already being deleted.";
   return "We couldn't delete your account just now. Please try again later.";
 }

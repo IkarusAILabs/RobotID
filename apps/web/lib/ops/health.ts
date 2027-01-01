@@ -8,9 +8,16 @@ import { logEvent } from "./log";
  */
 export type DatabaseHealth = "ok" | "unreachable" | "not_configured";
 
+/**
+ * Whether account deletions finish and the daily jobs run (public.maintenance_state). "attention"
+ * says no more than that; admins see the details at /studio/admin/retention.
+ */
+export type MaintenanceHealth = "ok" | "attention" | "unknown";
+
 export interface HealthReport {
   status: "ok" | "degraded";
   database: DatabaseHealth;
+  maintenance: MaintenanceHealth;
   commit: string;
   checkedAt: string;
 }
@@ -39,10 +46,38 @@ export async function probeDatabase(
   }
 }
 
-export function buildReport(database: DatabaseHealth, commit: string, now: Date): HealthReport {
+export async function probeMaintenance(
+  env: { url: string; anonKey: string } | null,
+  fetcher: typeof fetch = fetch,
+  timeoutMs = HEALTH_TIMEOUT_MS,
+): Promise<MaintenanceHealth> {
+  if (!env) return "unknown";
+  try {
+    const res = await fetcher(`${env.url}/rest/v1/rpc/maintenance_state`, {
+      method: "POST",
+      headers: { apikey: env.anonKey, Authorization: `Bearer ${env.anonKey}`, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    const state: unknown = res.ok ? await res.json() : null;
+    return state === "ok" || state === "attention" ? state : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/** Late maintenance does not make the site degraded: it still serves readers. */
+export function buildReport(
+  database: DatabaseHealth,
+  maintenance: MaintenanceHealth,
+  commit: string,
+  now: Date,
+): HealthReport {
   return {
     status: database === "unreachable" ? "degraded" : "ok",
     database,
+    maintenance,
     commit,
     checkedAt: now.toISOString(),
   };

@@ -86,6 +86,9 @@ isOneToOne: false
             "academy_catalogue":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_approve_retention":
+{ Args: { "p_approver": string,"p_reason": string }; Returns: undefined
+                           },
 "admin_dp_requests":
 { Args: { "p_include_closed"?: boolean,"p_queue": string }; Returns: Json
                            },
@@ -104,11 +107,20 @@ isOneToOne: false
 "admin_registration":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_retention":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_set_marketplace_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string
                            },
 "admin_set_registration_mode":
 { Args: { "p_mode": string,"p_reason": string }; Returns: string
+                           },
+"admin_set_retention_enabled":
+{ Args: { "p_enabled": boolean,"p_reason": string }; Returns: undefined
+                           },
+"admin_set_retention_periods":
+{ Args: { "p_periods": Json,"p_reason": string }; Returns: undefined
                            },
 "admin_update_dp_request":
 { Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_status": string }; Returns: undefined
@@ -145,6 +157,9 @@ isOneToOne: false
                            },
 "grant_staff_role":
 { Args: { "p_capabilities"?: (string)[],"p_role": string,"p_user_id": string }; Returns: string
+                           },
+"maintenance_state":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "member_document":
 { Args: { "p_slug": string }; Returns: Json

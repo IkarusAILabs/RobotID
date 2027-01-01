@@ -71,6 +71,7 @@ A breach is any accidental or unlawful loss, change, disclosure of or access to 
 
 - **Detect**: the Live site check workflow fails (it runs every 6 hours, or by hand), `/health` returns 503, or a reader reports it.
 - `/health` says `"database": "unreachable"`: check Supabase's status page and the project dashboard. Nothing in the web app fixes a database outage. Post a notice only if it lasts.
+- `/health` says `"maintenance": "attention"`: the site works, but an account deletion or a daily job is late. An admin opens `/studio/admin/retention` to see which. If no job has run, check that pg_cron is on and run `select ops.schedule_maintenance();`.
 - The site is down or broken after a deploy: redeploy the previous commit on Hostinger (release runbook, rollback).
 - Sign-in emails not arriving: check the Supabase Auth email limits and the email provider. Sign-in uses one-time codes, so readers can retry.
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildReport, cachedHealth, HEALTH_CACHE_MS, probeDatabase } from "./health";
+import { buildReport, cachedHealth, HEALTH_CACHE_MS, probeDatabase, probeMaintenance } from "./health";
 
 const env = { url: "https://p.supabase.co", anonKey: "anon" };
 
@@ -30,13 +30,24 @@ describe("health", () => {
     expect(await probeDatabase(env, hang, 20)).toBe("unreachable");
   });
 
+  it("passes on whether maintenance needs attention, and nothing else", async () => {
+    const answer = (body: string, status = 200) => (async () => new Response(body, { status })) as typeof fetch;
+    expect(await probeMaintenance(null)).toBe("unknown");
+    expect(await probeMaintenance(env, answer('"ok"'))).toBe("ok");
+    expect(await probeMaintenance(env, answer('"attention"'))).toBe("attention");
+    expect(await probeMaintenance(env, answer('{"message":"details"}', 404))).toBe("unknown");
+    expect(await probeMaintenance(env, answer('"3 accounts"'))).toBe("unknown");
+    expect(await probeMaintenance(env, answer("not json"))).toBe("unknown");
+  });
+
   it("is degraded only when the database is unreachable", () => {
     const now = new Date(0);
-    expect(buildReport("ok", "abc", now).status).toBe("ok");
-    expect(buildReport("not_configured", "abc", now).status).toBe("ok");
-    expect(buildReport("unreachable", "abc", now)).toEqual({
+    expect(buildReport("ok", "attention", "abc", now).status).toBe("ok");
+    expect(buildReport("not_configured", "unknown", "abc", now).status).toBe("ok");
+    expect(buildReport("unreachable", "unknown", "abc", now)).toEqual({
       status: "degraded",
       database: "unreachable",
+      maintenance: "unknown",
       commit: "abc",
       checkedAt: now.toISOString(),
     });
@@ -44,7 +55,7 @@ describe("health", () => {
 
   it("probes at most once per cache window", async () => {
     let t = 0;
-    const probe = vi.fn(async () => buildReport("ok", "c", new Date(t)));
+    const probe = vi.fn(async () => buildReport("ok", "ok", "c", new Date(t)));
     const get = cachedHealth(probe, () => t);
     await Promise.all([get(), get(), get()]);
     t = HEALTH_CACHE_MS - 1;
