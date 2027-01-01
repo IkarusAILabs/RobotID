@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(26);
 
 create or replace function pg_temp.mk_user(p_id uuid)
 returns void
@@ -133,13 +133,30 @@ select is((select count(*) from auth.users where id = '00000000-0000-4000-8000-0
   'the erased reader''s Auth row is deleted immediately');
 select is((select count(*) from ops.auth_user_deletions), 0::bigint, 'and nothing is queued');
 
--- 24-25: scheduling is idempotent (3 jobs when pg_cron is installed and preloaded, none otherwise)
+-- 24-26: scheduling is idempotent (4 jobs when pg_cron is installed and preloaded, none otherwise)
 select is(ops.schedule_maintenance(),
   case when exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron')
         and coalesce(pg_catalog.current_setting('shared_preload_libraries', true), '') like '%pg_cron%'
-       then 3 else 0 end,
-  'scheduling creates the three jobs when pg_cron is usable');
+       then 4 else 0 end,
+  'scheduling creates all four jobs when pg_cron is usable');
 select is(ops.schedule_maintenance(), ops.schedule_maintenance(), 'rescheduling does not duplicate them');
+-- By name: a later migration that replaces the function must not drop somebody else's job.
+create function pg_temp.job_names() returns text[] language plpgsql as $$
+declare
+  v text[];
+begin
+  if ops.schedule_maintenance() = 0 then
+    raise notice '020: pg_cron is not usable here, so the jobs are not checked by name';
+    return null;
+  end if;
+  execute 'select array_agg(jobname::text order by jobname::text collate "C") from cron.job where jobname like ''purge-%''' into v;
+  return v;
+end;
+$$;
+select is((select coalesce(n, array['purge-auth-users', 'purge-expired', 'purge-expired-invites', 'purge-pending-deletions'])
+             from pg_temp.job_names() n),
+  array['purge-auth-users', 'purge-expired', 'purge-expired-invites', 'purge-pending-deletions'],
+  'the nightly jobs are these four');
 
 select * from finish();
 rollback;

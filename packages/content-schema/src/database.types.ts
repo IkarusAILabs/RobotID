@@ -89,6 +89,9 @@ isOneToOne: false
 "admin_approve_retention":
 { Args: { "p_approver": string,"p_reason": string }; Returns: undefined
                            },
+"admin_company_invites":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_dp_requests":
 { Args: { "p_include_closed"?: boolean,"p_queue": string }; Returns: Json
                            },
@@ -97,6 +100,9 @@ isOneToOne: false
                            },
 "admin_handle_dp_request":
 { Args: { "p_id": string,"p_identity": string,"p_identity_method"?: string,"p_owner"?: string }; Returns: undefined
+                           },
+"admin_invite_company":
+{ Args: { "p_email": string }; Returns: string
                            },
 "admin_invite_reader":
 { Args: { "p_email": string }; Returns: string
@@ -128,8 +134,14 @@ isOneToOne: false
 "admin_update_dp_request":
 { Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_response_channel"?: string,"p_status": string }; Returns: undefined
                            },
+"admin_withdraw_company_invite":
+{ Args: { "p_invite_id": string }; Returns: boolean
+                           },
 "admin_withdraw_invite":
 { Args: { "p_id": string }; Returns: boolean
+                           },
+"answer_company_invite":
+{ Args: { "p_accept": boolean,"p_invite_id": string }; Returns: string
                            },
 "assessed_checks":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -143,8 +155,20 @@ isOneToOne: false
 "case_study":
 { Args: { "p_slug": string }; Returns: Json
                            },
+"change_company_role":
+{ Args: { "p_company_id": string,"p_role": string,"p_user_id": string }; Returns: boolean
+                           },
+"company_workspace":
+{ Args: { "p_company_id": string }; Returns: Json
+                           },
 "concept_image_is_public":
 { Args: { "p_path": string }; Returns: boolean
+                           },
+"create_company":
+{ Args: { "p_country_code": string,"p_name": string }; Returns: string
+                           },
+"delete_company":
+{ Args: { "p_company_id": string,"p_name": string }; Returns: boolean
                            },
 "delete_my_account":
 { Args: { "p_confirmation": string }; Returns: undefined
@@ -160,6 +184,9 @@ isOneToOne: false
                            },
 "grant_staff_role":
 { Args: { "p_capabilities"?: (string)[],"p_role": string,"p_user_id": string }; Returns: string
+                           },
+"invite_company_member":
+{ Args: { "p_company_id": string,"p_email": string,"p_role": string }; Returns: string
                            },
 "maintenance_state":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -186,6 +213,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "capabilities": (string)[],"granted_at": string,"mfa_verified": boolean,"role": string
             }[]
+                           },
+"my_workspace":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "profile_history":
 { Args: { "p_slug": string }; Returns: Json
@@ -221,6 +251,9 @@ isOneToOne: false
                            },
 "registration_mode":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"remove_company_member":
+{ Args: { "p_company_id": string,"p_user_id": string }; Returns: boolean
                            },
 "remove_underage_account":
 { Args: { "p_reason_code": string,"p_user_id": string }; Returns: string
@@ -500,6 +533,12 @@ isOneToOne: false
                            },
 "two_d_only_profiles":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"update_company":
+{ Args: { "p_company_id": string,"p_contact_email": string,"p_country_code": string,"p_description": string,"p_legal_name": string,"p_name": string,"p_registration_number": string,"p_revision": number,"p_summary": string,"p_town": string,"p_website_url": string }; Returns: number
+                           },
+"withdraw_company_invite":
+{ Args: { "p_invite_id": string }; Returns: boolean
                            },
 "withdrawn_concept":
 { Args: { "p_slug": string }; Returns: Json

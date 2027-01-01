@@ -37,7 +37,7 @@ export function TextField({
   label: string;
   hint?: string;
   defaultValue?: string | null | undefined;
-  type?: "text" | "url" | "date";
+  type?: "text" | "url" | "date" | "email";
   required?: boolean;
   disabled?: boolean;
 }) {

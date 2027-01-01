@@ -8,8 +8,19 @@ import { initialMfaEnrolState, initialVerifyCodeState } from "../../../lib/auth/
 import { startTotpEnrolment, verifyTotp } from "./actions";
 
 /** Code entry for an authenticator app (enrolment confirmation and later sign-ins). */
-export function TotpCodeForm({ factorId, next, submitLabel }: { factorId: string; next: string; submitLabel: string }) {
-  const [state, formAction, isPending] = useActionState(verifyTotp, initialVerifyCodeState);
+export function TotpCodeForm({
+  factorId,
+  next,
+  submitLabel,
+  verify = verifyTotp,
+}: {
+  factorId: string;
+  next: string;
+  submitLabel: string;
+  /** The server action that checks the code. The company workspace passes its own. */
+  verify?: typeof verifyTotp;
+}) {
+  const [state, formAction, isPending] = useActionState(verify, initialVerifyCodeState);
   const [code, setCode] = useState("");
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -71,8 +82,16 @@ export function TotpCodeForm({ factorId, next, submitLabel }: { factorId: string
 }
 
 /** First-time set-up: enrol, show the QR code and the key as text, then confirm with a code. */
-export function TotpEnrolment({ next }: { next: string }) {
-  const [state, formAction, isPending] = useActionState(startTotpEnrolment, initialMfaEnrolState);
+export function TotpEnrolment({
+  next,
+  start = startTotpEnrolment,
+  verify = verifyTotp,
+}: {
+  next: string;
+  start?: typeof startTotpEnrolment;
+  verify?: typeof verifyTotp;
+}) {
+  const [state, formAction, isPending] = useActionState(start, initialMfaEnrolState);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -117,7 +136,7 @@ export function TotpEnrolment({ next }: { next: string }) {
           </li>
           <li>Enter the 6-digit code the app shows.</li>
         </ol>
-        <TotpCodeForm factorId={state.factorId} next={next} submitLabel="Confirm and continue" />
+        <TotpCodeForm factorId={state.factorId} next={next} submitLabel="Confirm and continue" verify={verify} />
       </section>
     );
   }

@@ -38,7 +38,7 @@ export function giveBackCodeEntry(visitor: string | null): void {
   if (visitor !== null) codeEntries.giveBack(visitor);
 }
 
-/** Staff authenticator codes, per account. Only wrong ones count. */
+/** Authenticator codes, per account. Only wrong ones count. */
 export const takeAuthenticatorCode = (userId: string, now?: number): boolean => authenticatorCodes.take(userId, now);
 export const giveBackAuthenticatorCode = (userId: string): void => authenticatorCodes.giveBack(userId);
 

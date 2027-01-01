@@ -14,6 +14,9 @@ describe("protectedAreaOf", () => {
     expect(protectedAreaOf("/studio/guide")).toBe("studio_mfa");
     expect(protectedAreaOf("/studio/guidex")).toBe("studio");
     expect(protectedAreaOf("/studiox")).toBeNull();
+    expect(protectedAreaOf("/workspace")).toBe("workspace");
+    expect(protectedAreaOf("/workspace/mfa")).toBe("workspace");
+    expect(protectedAreaOf("/workspaces")).toBeNull();
     expect(protectedAreaOf("/ready/members")).toBe("members");
     expect(protectedAreaOf("/ready/members/cases/x")).toBe("members");
     expect(protectedAreaOf("/ready/membersx")).toBeNull();
@@ -45,8 +48,13 @@ describe("decideAccess", () => {
     });
   });
 
-  it("lets any signed-in user see their profile", () => {
+  it("lets any signed-in user see their profile and ask for the workspace", () => {
     expect(decideAccess({ ...base, pathname: "/profile" })).toEqual({ kind: "allow" });
+    expect(decideAccess({ ...base, pathname: "/workspace" })).toEqual({ kind: "allow" });
+    expect(decideAccess({ ...base, pathname: "/workspace/x", hasUser: false })).toEqual({
+      kind: "redirect",
+      to: "/auth/sign-in?next=%2Fworkspace%2Fx",
+    });
   });
 
   it("sends non-staff away from every studio path, including /studio/mfa", () => {

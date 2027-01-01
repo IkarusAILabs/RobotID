@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
-import { notice } from "../../../../components/ui-classes";
+import { card, notice } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
 import { MODE_LABELS, parseMarketplaceAdmin, type MarketplaceAdmin } from "../../../../lib/marketplace/mode";
-import { MarketplaceModeForm } from "./MarketplaceForms";
+import { parseCompanyInvitesAdmin, type CompanyInvitesAdmin } from "../../../../lib/marketplace/workspace";
+import { InviteCompanyForm, MarketplaceModeForm, WithdrawCompanyInvite } from "./MarketplaceForms";
 
 export const metadata: Metadata = { title: "Marketplace · Studio", robots: { index: false, follow: false } };
 
 const DONE: Record<string, string> = {
   mode: "Saved. The new setting applies now.",
+  invited: "Invited. The site does not write to them, so tell them yourself. They have 14 days, and need an account with that email address.",
+  withdrawn: "The invitation is withdrawn and the address is deleted.",
 };
 
-/** /studio/admin/marketplace: admins at aal2 switch the marketplace between off and preview (ADR-018). */
+/**
+ * /studio/admin/marketplace: admins at aal2 switch the marketplace between off and preview (ADR-018)
+ * and invite people to set up a company.
+ */
 export default async function MarketplaceAdminPage({
   searchParams,
 }: {
@@ -28,6 +34,13 @@ export default async function MarketplaceAdminPage({
     if (!error) info = parseMarketplaceAdmin(data);
   } catch {
     info = null;
+  }
+  let companies: CompanyInvitesAdmin | null = null;
+  try {
+    const { data, error } = await ctx.supabase.rpc("admin_company_invites");
+    if (!error) companies = parseCompanyInvitesAdmin(data);
+  } catch {
+    companies = null;
   }
   const done = typeof params.done === "string" ? DONE[params.done] : undefined;
 
@@ -64,6 +77,31 @@ export default async function MarketplaceAdminPage({
           </p>
         </section>
       )}
+      {info && companies ? (
+        <section aria-labelledby="company-invites-title" className="max-w-prose">
+          <h2 id="company-invites-title" className="mb-2 text-2xl font-semibold">
+            Invite someone to set up a company
+          </h2>
+          <p className="mb-4">
+            Companies so far: {companies.companies}. Only invite adults who know you are entering their address. While
+            registration is by invitation, invite them there as well if they have no account.
+          </p>
+          {info.mode === "off" ? <p className="mb-4">Open the preview to invite someone.</p> : <InviteCompanyForm />}
+          <h3 className="mb-2 mt-8 text-xl font-semibold">Open invitations ({companies.invites.length})</h3>
+          {companies.invites.length === 0 ? <p>None at the moment.</p> : null}
+          <ul className="grid gap-4" data-testid="company-invites">
+            {companies.invites.map((i) => (
+              <li key={i.id} className={card}>
+                <p className="break-all font-medium">{i.email}</p>
+                <p className="text-sm text-ink-secondary">
+                  {i.expired ? "Expired" : "Valid until"} {formatWhen(i.expiresAt)}
+                </p>
+                <WithdrawCompanyInvite id={i.id} email={i.email} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </StudioChrome>
   );
 }

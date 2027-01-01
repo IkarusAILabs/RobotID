@@ -1,0 +1,297 @@
+/**
+ * Companies, members and invitations (supabase/migrations/20270130000001_companies.sql, ADR-019).
+ * The database decides who may do what. This file reads its answers, checks form input early so
+ * that mistakes are explained beside the field, and turns refusals into plain messages.
+ */
+export const COMPANY_ROLES = ["contributor", "admin", "owner"] as const;
+export type CompanyRole = (typeof COMPANY_ROLES)[number];
+
+export const ROLE_LABELS: Record<CompanyRole, string> = {
+  contributor: "Contributor",
+  admin: "Admin",
+  owner: "Owner",
+};
+
+export const ROLE_HELP: Record<CompanyRole, string> = {
+  contributor: "sees the company and its members",
+  admin: "also changes the profile and invites or removes contributors",
+  owner: "also appoints and removes admins and owners, and can delete the company",
+};
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const text = (v: unknown): string => (typeof v === "string" ? v : "");
+const textOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
+const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isRecord) : []);
+const roleOf = (v: unknown): CompanyRole | undefined => COMPANY_ROLES.find((r) => r === v);
+
+export interface CompanyLink {
+  id: string;
+  name: string;
+  role: CompanyRole;
+  /** False when its last owner's account was erased: nobody can use it. */
+  active: boolean;
+  onlyOwner: boolean;
+}
+
+export interface CompanyInvitation {
+  id: string;
+  company: string;
+  role: CompanyRole;
+  expiresAt: string;
+}
+
+export interface Workspace {
+  canCreate: boolean;
+  companies: CompanyLink[];
+  invites: CompanyInvitation[];
+}
+
+/** The payload of my_workspace(): "closed", what the person has, or null when it cannot be read. */
+export function parseWorkspace(data: unknown): Workspace | "closed" | null {
+  if (!isRecord(data) || typeof data.open !== "boolean") return null;
+  if (!data.open) return "closed";
+  const companies: CompanyLink[] = [];
+  for (const c of rows(data.companies)) {
+    const role = roleOf(c.role);
+    if (!role || typeof c.id !== "string" || typeof c.name !== "string") continue;
+    companies.push({ id: c.id, name: c.name, role, active: c.status === "active", onlyOwner: c.only_owner === true });
+  }
+  const invites: CompanyInvitation[] = [];
+  for (const i of rows(data.invites)) {
+    const role = roleOf(i.role);
+    if (!role || typeof i.id !== "string" || typeof i.company !== "string") continue;
+    invites.push({ id: i.id, company: i.company, role, expiresAt: text(i.expires_at) });
+  }
+  return { canCreate: data.can_create === true, companies, invites };
+}
+
+export interface CompanyProfile {
+  id: string;
+  name: string;
+  legalName: string;
+  registrationNumber: string;
+  summary: string;
+  description: string;
+  websiteUrl: string;
+  contactEmail: string;
+  countryCode: string;
+  town: string;
+  revision: number;
+}
+
+export interface CompanyMember {
+  userId: string;
+  email: string;
+  role: CompanyRole;
+  me: boolean;
+}
+
+export interface SentInvite {
+  id: string;
+  email: string;
+  role: CompanyRole;
+  expiresAt: string;
+  expired: boolean;
+}
+
+export interface HistoryItem {
+  id: number;
+  at: string;
+  text: string;
+}
+
+export interface CompanyWorkspace {
+  company: CompanyProfile;
+  role: CompanyRole;
+  members: CompanyMember[];
+  /** Null for contributors, who may not see them. */
+  invites: SentInvite[] | null;
+  history: HistoryItem[] | null;
+}
+
+/** One line of a company's history. People who have left are not named. */
+export function describeEvent(e: { event: string; actor: string | null; subject: string | null; from: string | null; to: string | null }): string {
+  const who = e.actor ?? "Someone who has left";
+  const whom = e.subject ?? "someone who has left";
+  const from = roleOf(e.from);
+  const to = roleOf(e.to);
+  const a = (r: CompanyRole | undefined) => (r ? `${r === "contributor" ? "a" : "an"} ${ROLE_LABELS[r].toLowerCase()}` : "a member");
+  switch (e.event) {
+    case "company_created":
+      return `${who} set up the company`;
+    case "company_updated":
+      return `${who} changed the profile`;
+    case "member_invited":
+      return `${who} invited ${a(to)}`;
+    case "invite_withdrawn":
+      return `${who} withdrew an invitation for ${a(to)}`;
+    case "invite_declined":
+      return `An invitation for ${a(to)} was declined`;
+    case "member_joined":
+      return `${e.subject ?? "Someone who has left"} joined as ${a(to)}`;
+    case "role_changed":
+      return `${who} changed ${whom} from ${a(from)} to ${a(to)}`;
+    case "member_removed":
+      return `${who} removed ${a(from)}`;
+    case "member_left":
+      return `${from ? `${a(from).replace(/^a/, "A")}` : "A member"} left`;
+    default:
+      return "Something else changed";
+  }
+}
+
+/** The payload of company_workspace(), or null when it is not what we expect. */
+export function parseCompanyWorkspace(data: unknown): CompanyWorkspace | null {
+  if (!isRecord(data) || !isRecord(data.company)) return null;
+  const role = roleOf(data.role);
+  const c = data.company;
+  if (!role || typeof c.id !== "string" || typeof c.name !== "string" || typeof c.revision !== "number") return null;
+  const members: CompanyMember[] = [];
+  for (const m of rows(data.members)) {
+    const r = roleOf(m.role);
+    if (r && typeof m.user_id === "string") members.push({ userId: m.user_id, email: text(m.email), role: r, me: m.me === true });
+  }
+  const invites: SentInvite[] = [];
+  for (const i of rows(data.invites)) {
+    const r = roleOf(i.role);
+    if (r && typeof i.id === "string")
+      invites.push({ id: i.id, email: text(i.email), role: r, expiresAt: text(i.expires_at), expired: i.expired === true });
+  }
+  const history: HistoryItem[] = [];
+  for (const h of rows(data.history)) {
+    if (typeof h.id !== "number") continue;
+    history.push({
+      id: h.id,
+      at: text(h.at),
+      text: describeEvent({
+        event: text(h.event),
+        actor: textOrNull(h.actor),
+        subject: textOrNull(h.subject),
+        from: textOrNull(h.from),
+        to: textOrNull(h.to),
+      }),
+    });
+  }
+  return {
+    company: {
+      id: c.id,
+      name: c.name,
+      legalName: text(c.legal_name),
+      registrationNumber: text(c.registration_number),
+      summary: text(c.summary),
+      description: text(c.description),
+      websiteUrl: text(c.website_url),
+      contactEmail: text(c.contact_email),
+      countryCode: text(c.country_code),
+      town: text(c.town),
+      revision: c.revision,
+    },
+    role,
+    members,
+    invites: Array.isArray(data.invites) ? invites : null,
+    history: Array.isArray(data.history) ? history : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Form input
+// ---------------------------------------------------------------------------
+type Read = (name: string) => unknown;
+type Errors = Record<string, string>;
+
+function line(value: unknown): string {
+  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+}
+
+function checkNameAndCountry(name: string, country: string, errors: Errors): void {
+  if (name.length < 2 || name.length > 120) errors.name = "Enter the company name, 2 to 120 characters";
+  if (!/^[A-Z]{2}$/.test(country)) errors.country = "Choose a country";
+}
+
+export type NewCompanyInput = { ok: true; name: string; country: string } | { ok: false; fieldErrors: Errors };
+
+export function parseNewCompany(read: Read): NewCompanyInput {
+  const name = line(read("name"));
+  const country = line(read("country"));
+  const errors: Errors = {};
+  checkNameAndCountry(name, country, errors);
+  return Object.keys(errors).length > 0 ? { ok: false, fieldErrors: errors } : { ok: true, name, country };
+}
+
+export type ProfileInput =
+  | { ok: true; revision: number; profile: Omit<CompanyProfile, "id" | "revision"> }
+  | { ok: false; fieldErrors: Errors };
+
+/** The same rule as update_company(): https, a host with a dot, no sign-in name or quote marks. */
+const WEBSITE = /^https:\/\/[^\s/?#@<>"]+\.[^\s/?#@<>".]+(?:[/?#][^\s<>"]*)?$/;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function parseProfile(read: Read): ProfileInput {
+  const raw = read("description");
+  const description = typeof raw === "string" ? raw.replace(/\r\n/g, "\n").trim() : "";
+  const profile = {
+    name: line(read("name")),
+    legalName: line(read("legalName")),
+    registrationNumber: line(read("registrationNumber")),
+    summary: line(read("summary")),
+    description,
+    websiteUrl: line(read("websiteUrl")),
+    contactEmail: line(read("contactEmail")).toLowerCase(),
+    countryCode: line(read("country")),
+    town: line(read("town")),
+  };
+  const errors: Errors = {};
+  checkNameAndCountry(profile.name, profile.countryCode, errors);
+  if (profile.legalName.length > 200) errors.legalName = "Use 200 characters or fewer for the legal name";
+  if (profile.registrationNumber.length > 40)
+    errors.registrationNumber = "Use 40 characters or fewer for the registration number";
+  if (profile.summary.length > 300) errors.summary = "Use 300 characters or fewer for the summary";
+  if (profile.description.length > 4000) errors.description = "Use 4,000 characters or fewer for the description";
+  if (profile.websiteUrl && (profile.websiteUrl.length > 300 || !WEBSITE.test(profile.websiteUrl)))
+    errors.websiteUrl = "Enter a website address that starts with https://";
+  if (profile.contactEmail && (profile.contactEmail.length > 254 || !EMAIL.test(profile.contactEmail)))
+    errors.contactEmail = "Enter one contact address, like name@example.com";
+  if (profile.town.length > 100) errors.town = "Use 100 characters or fewer for the town";
+  const revision = Number(read("revision"));
+  if (!Number.isInteger(revision) || revision < 1) errors.name ??= "Reload the page and try again";
+  return Object.keys(errors).length > 0 ? { ok: false, fieldErrors: errors } : { ok: true, revision, profile };
+}
+
+/** Maps the exceptions of the company functions to plain messages. */
+export function companyErrorMessage(error: unknown): string {
+  const message = isRecord(error) || error instanceof Error ? text((error as { message?: unknown }).message) : "";
+  const known: readonly [string, string][] = [
+    ["mfa_required", "Use your authenticator app first, then try again."],
+    ["not_authenticated", "Your session has ended. Sign in again."],
+    ["not_authorised", "You are not allowed to do that. Your role may have changed: reload the page."],
+    ["company_invite_required", "Setting up a company is by invitation, and you have none left."],
+    ["too_many_companies", "One person can own five companies."],
+    ["too_many_invites", "Twenty invitations are open already. Withdraw one first."],
+    ["already_member", "That person is a member already."],
+    ["member_not_found", "That person is not a member any more. Reload the page."],
+    ["last_owner", "A company needs an owner. Make someone else an owner first."],
+    ["invite_not_found", "That invitation is no longer valid."],
+    ["name_mismatch", "Type the company name exactly as it is shown."],
+    ["stale", "Someone else changed this after you opened it. Copy what you wrote, reload the page and add it again."],
+    ["marketplace_off", "Open the preview before you invite anyone."],
+    ["invalid_email", "Enter one email address, like name@example.com."],
+    ["invalid_", "One of the entries is too long or is not plain text."],
+  ];
+  return known.find(([code]) => message.startsWith(code))?.[1] ?? "The change was not saved. Please try again.";
+}
+
+export interface CompanyInvitesAdmin {
+  companies: number;
+  invites: { id: string; email: string; expiresAt: string; expired: boolean }[];
+}
+
+/** The payload of admin_company_invites(), or null when it is not what we expect. */
+export function parseCompanyInvitesAdmin(data: unknown): CompanyInvitesAdmin | null {
+  if (!isRecord(data) || !Array.isArray(data.invites)) return null;
+  return {
+    companies: typeof data.companies === "number" ? data.companies : 0,
+    invites: rows(data.invites)
+      .filter((i) => typeof i.id === "string")
+      .map((i) => ({ id: text(i.id), email: text(i.email), expiresAt: text(i.expires_at), expired: i.expired === true })),
+  };
+}

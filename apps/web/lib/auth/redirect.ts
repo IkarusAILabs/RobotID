@@ -39,6 +39,11 @@ export function signInPathFor(pathWithSearch: string): string {
   return next ? `/auth/sign-in?next=${encodeURIComponent(next)}` : "/auth/sign-in";
 }
 
+/** The same step for members of a company, who cannot open the Studio. */
+export function workspaceMfaPathFor(path: string): string {
+  return `/workspace/mfa?next=${encodeURIComponent(sanitizeNextPath(path, "/workspace"))}`;
+}
+
 /** The MFA step-up URL that returns the visitor to `pathWithSearch` afterwards. */
 export function mfaPathFor(pathWithSearch: string): string {
   const next = sanitizeNextPath(pathWithSearch, "");

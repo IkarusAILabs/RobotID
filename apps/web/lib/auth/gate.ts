@@ -5,6 +5,7 @@ import { mfaPathFor, signInPathFor } from "./redirect";
  * depth). Pure, so it can be unit-tested without Next or Supabase.
  *
  * - /profile/**              signed-in user
+ * - /workspace/**            signed-in user (the page answers 404 while the marketplace is closed to them)
  * - /ready/members/**        signed-in user (early-access readiness content, RDY-05/06/07)
  * - /studio/mfa              signed-in staff (any assurance level: this is where aal2 is reached)
  * - /studio/guide            signed-in staff (any assurance level: new staff read it before
@@ -12,13 +13,14 @@ import { mfaPathFor, signInPathFor } from "./redirect";
  * - /studio/** (all others)  signed-in staff at aal2 (AUTH-07); staff at aal1 go to /studio/mfa
  * Non-staff are sent to their profile; the studio is not described to them.
  */
-export type ProtectedArea = "profile" | "members" | "studio" | "studio_mfa" | null;
+export type ProtectedArea = "profile" | "workspace" | "members" | "studio" | "studio_mfa" | null;
 
 /** Studio paths open to staff before they reach aal2 (area "studio_mfa"). */
 const STUDIO_ANY_AAL = ["/studio/mfa", "/studio/guide"] as const;
 
 export function protectedAreaOf(pathname: string): ProtectedArea {
   if (pathname === "/profile" || pathname.startsWith("/profile/")) return "profile";
+  if (pathname === "/workspace" || pathname.startsWith("/workspace/")) return "workspace";
   if (pathname === "/ready/members" || pathname.startsWith("/ready/members/")) return "members";
   if (STUDIO_ANY_AAL.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return "studio_mfa";
   if (pathname === "/studio" || pathname.startsWith("/studio/")) return "studio";
@@ -45,7 +47,7 @@ export function decideAccess(input: GateInput): GateDecision {
   if (area === null) return { kind: "allow" };
   const here = `${input.pathname}${input.search}`;
   if (!input.hasUser) return { kind: "redirect", to: signInPathFor(here) };
-  if (area === "profile" || area === "members") return { kind: "allow" };
+  if (area === "profile" || area === "workspace" || area === "members") return { kind: "allow" };
   if (!input.isStaff) return { kind: "redirect", to: NON_STAFF_STUDIO_REDIRECT };
   if (area === "studio_mfa") return { kind: "allow" };
   if (input.aal !== "aal2") return { kind: "redirect", to: mfaPathFor(here) };
