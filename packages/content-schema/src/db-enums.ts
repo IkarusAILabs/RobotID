@@ -308,7 +308,16 @@ export const UserStatusSchema = z.enum(USER_STATUS_VALUES);
 export type UserStatus = (typeof USER_STATUS_VALUES)[number];
 
 /** Postgres enum `dsr_kind`. */
-export const DSR_KIND_VALUES = ["export", "erasure", "rectification", "complaint"] as const;
+export const DSR_KIND_VALUES = [
+  "export",
+  "erasure",
+  "rectification",
+  "complaint",
+  "access",
+  "portability",
+  "restriction",
+  "objection",
+] as const;
 export const DsrKindSchema = z.enum(DSR_KIND_VALUES);
 export type DsrKind = (typeof DSR_KIND_VALUES)[number];
 

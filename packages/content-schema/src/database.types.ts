@@ -95,6 +95,9 @@ isOneToOne: false
 "admin_erase_on_request":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
+"admin_handle_dp_request":
+{ Args: { "p_id": string,"p_identity": string,"p_identity_method"?: string,"p_owner"?: string }; Returns: undefined
+                           },
 "admin_invite_reader":
 { Args: { "p_email": string }; Returns: string
                            },
@@ -123,7 +126,7 @@ isOneToOne: false
 { Args: { "p_periods": Json,"p_reason": string }; Returns: undefined
                            },
 "admin_update_dp_request":
-{ Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_status": string }; Returns: undefined
+{ Args: { "p_extended_until"?: string,"p_extension_reason"?: string,"p_id": string,"p_outcome_note"?: string,"p_response_channel"?: string,"p_status": string }; Returns: undefined
                            },
 "admin_withdraw_invite":
 { Args: { "p_id": string }; Returns: boolean
@@ -488,6 +491,9 @@ isOneToOne: false
                            },
 "submit_quiz_attempt":
 { Args: { "p_answers": Json,"p_attempt_id": string }; Returns: Json
+                           },
+"submit_rights_request":
+{ Args: { "p_contact_email"?: string,"p_details"?: string,"p_kind": string }; Returns: string
                            },
 "transition_status":
 { Args: { "p_id": string,"p_kind": string,"p_note"?: string,"p_to": string }; Returns: Json

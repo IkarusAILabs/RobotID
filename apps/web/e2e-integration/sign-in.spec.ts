@@ -66,6 +66,8 @@ test("(c) learner signs in with an email code, sees the profile, is kept out of 
   await expect(page).toHaveURL(/\/(\?signed-out=1)?$/);
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Sign in" })).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.getItem("display-preferences"))).toBeNull();
+  const left = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-") && c.value);
+  expect(left.map((c) => c.name)).toEqual([]);
   await page.goto("/profile");
   await expect(page).toHaveURL(/\/auth\/sign-in\?next=%2Fprofile$/);
 });
