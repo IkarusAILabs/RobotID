@@ -7,6 +7,7 @@ import { SERVICE_ERROR_MESSAGE, type ActionResult } from "../../../../lib/auth/f
 import { getSessionContext } from "../../../../lib/auth/session";
 import { parseEmail } from "../../../../lib/auth/validation";
 import { modeErrorMessage, parseModeInput } from "../../../../lib/marketplace/mode";
+import { refreshPublicPages } from "../../../../lib/marketplace/open";
 import { EVIDENCE_BUCKET, MEDIA_BUCKET } from "../../../../lib/marketplace/session";
 import { NOTE_MAX, NOTE_MIN } from "../../../../lib/marketplace/submission";
 import { companyErrorMessage } from "../../../../lib/marketplace/workspace";
@@ -36,6 +37,7 @@ export async function setMarketplaceMode(_previous: ActionResult, formData: Form
     ...(parsed.scope ? { p_scope: parsed.scope, p_confirmed: parsed.confirmed, p_reference: parsed.reference } : {}),
   });
   if (error) return { status: "error", message: modeErrorMessage(error) };
+  refreshPublicPages();
   revalidatePath(PAGE);
   redirect(`${PAGE}?done=mode`);
 }
@@ -81,7 +83,7 @@ export async function setCompanySuspended(_previous: ActionResult, formData: For
   });
   if (error) return { status: "error", message: companyErrorMessage(error) };
   revalidatePath(PAGE);
-  revalidatePath("/solutions", "layout");
+  refreshPublicPages();
   redirect(`${PAGE}?done=${suspend ? "suspended" : "restored"}`);
 }
 

@@ -4,28 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AppShell, brand, type NavItem, type ShellLinkProps } from "@platform/ui";
+import { AppShell, type NavItem, type ShellLinkProps } from "@platform/ui";
 import { accountActions, hasSessionCookie, parseAccountStatus, type AccountStatus } from "../lib/auth/account-nav";
+import type { SiteMenu } from "../lib/nav";
 
 // Loaded when the reader opens the search, so it adds nothing to the first load of any page.
 const RobotSearch = dynamic(() => import("./universe/RobotSearch").then((m) => m.RobotSearch), {
   ssr: false,
   loading: () => <p>Opening the search…</p>,
 });
-
-/**
- * Primary destinations (immersive_redesign.md §3). Only places that exist; account actions are
- * a separate group so the destinations read as places. Methods stays in the footer trust links.
- */
-export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/universe", label: "Robotics Universe" },
-  { href: "/explore", label: "Explore" },
-  { href: "/ready", label: "Readiness Academy" },
-  { href: "/dreams-nightmares", label: brand.dnModuleName },
-  { href: "/ready/cases", label: "Case Studies" },
-  { href: "/journey", label: "My Journey" },
-];
 
 // The server's answer about this browser's session (see lib/auth/account-nav.ts). Kept outside
 // React so every page shares one request; null until it arrives.
@@ -91,7 +78,7 @@ function NextAnchor({ href, className, children, ...rest }: ShellLinkProps) {
  * the primary navigation is folded behind a Menu button (server HTML too, so nothing jumps; with JavaScript
  * off, CSS shows the whole list), and it closes again whenever the page changes.
  */
-export function ShellWithPath({ children }: { children: ReactNode }) {
+export function ShellWithPath({ menu, children }: { menu: SiteMenu; children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -118,7 +105,16 @@ export function ShellWithPath({ children }: { children: ReactNode }) {
   };
   const actionItems = useAccountActions(pathname);
   return (
-    <AppShell navItems={NAV_ITEMS} actionItems={actionItems} currentPath={pathname || undefined} linkAs={NextAnchor} navMenu={navMenu} search={search}>
+    <AppShell
+      navItems={menu.items}
+      actionItems={actionItems}
+      currentPath={pathname || undefined}
+      linkAs={NextAnchor}
+      navMenu={navMenu}
+      search={menu.robotSearch ? search : undefined}
+      moreItems={menu.more}
+      notes={menu.notes}
+    >
       {children}
     </AppShell>
   );

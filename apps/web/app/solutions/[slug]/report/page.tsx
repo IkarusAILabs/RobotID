@@ -19,7 +19,7 @@ export default async function ReportListingPage({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/report`, (db) => db.rpc("marketplace_listing", { p_slug: slug }));
+  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/report`, (db) => db.rpc("marketplace_listing", { p_slug: slug }), { account: true });
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Report a listing" />;
   const listing = parseListing(ctx.data);
   if (listing === "none") notFound();

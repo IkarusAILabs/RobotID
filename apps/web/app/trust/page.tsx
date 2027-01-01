@@ -6,9 +6,20 @@ import { WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChro
 import { card, notice } from "../../components/ui-classes";
 import { formatDay } from "../../lib/learning/academy";
 import { LABELS, parseFrameworks } from "../../lib/marketplace/assurance";
-import { loadListings } from "../../lib/marketplace/session";
+import { isOpenNow } from "../../lib/marketplace/open";
+import { closedMetadata, loadListings } from "../../lib/marketplace/session";
+import { pageMetadata } from "../../lib/seo/site";
 
-export const metadata: Metadata = { title: "What our labels mean", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const title = "What our labels mean";
+  if (!(await isOpenNow())) return closedMetadata(title);
+  return pageMetadata({
+    title,
+    description: "How far we have checked what companies state about standards and cybersecurity, and where our checks end.",
+    path: "/trust",
+    siteName: brand.productName,
+  });
+}
 
 const KINDS: Record<string, string> = { standard: "Standard", law: "Law", marking: "Marking" };
 const ABOUT: Record<string, string> = {

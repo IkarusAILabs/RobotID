@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Write to the company", robots: { ind
 /** /solutions/[slug]/enquire: a signed-in buyer writes to the company of one listing (ADR-028). */
 export default async function EnquirePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/enquire`, (db) => db.rpc("marketplace_listing", { p_slug: slug }));
+  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}/enquire`, (db) => db.rpc("marketplace_listing", { p_slug: slug }), { account: true });
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Write to the company" />;
   const listing = parseListing(ctx.data);
   if (listing === "none") notFound();

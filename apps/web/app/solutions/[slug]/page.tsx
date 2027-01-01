@@ -1,21 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { brand } from "@platform/ui";
 import { CompanyText } from "../../../components/marketplace/CompanyText";
 import { SolutionView } from "../../../components/marketplace/SolutionView";
 import { WorkspaceUnavailable } from "../../../components/marketplace/WorkspaceChrome";
 import { notice } from "../../../components/ui-classes";
 import { formatWhen } from "../../../lib/learning/checks";
 import { parseListing } from "../../../lib/marketplace/listings";
+import { isOpenNow } from "../../../lib/marketplace/open";
+import { listingData, scriptJson, short } from "../../../lib/marketplace/seo";
 import { imageLinks, loadListings } from "../../../lib/marketplace/session";
+import { pageMetadata, siteUrl } from "../../../lib/seo/site";
 
-// The name of a listing is not in the title while it is a preview.
-export const metadata: Metadata = { title: "Robotics solution", robots: { index: false, follow: false } };
+/** Read once for the page and its title. */
+const load = cache((slug: string) => loadListings(`/solutions/${encodeURIComponent(slug)}`, (db) => db.rpc("marketplace_listing", { p_slug: slug })));
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const ctx = await load(slug);
+  const listing = ctx.kind === "ok" ? parseListing(ctx.data) : null;
+  // The name of a listing is not in the title while it is a preview.
+  if (!listing || typeof listing === "string" || !(await isOpenNow())) return { title: "Robotics solution", robots: { index: false, follow: false } };
+  const { name, summary } = listing.solution.texts;
+  return pageMetadata({
+    title: `${short(name, 80)}, ${short(listing.company.name, 60)}`,
+    description: short(summary) || "A robotics solution, described by the company that offers it.",
+    path: `/solutions/${slug}`,
+    siteName: brand.productName,
+    image: { url: `/solutions/${slug}/card`, alt: `${name}, ${listing.company.name}. Stated by the company, not certified by us.`, width: 1200, height: 630 },
+  });
+}
 
 /** /solutions/[slug]: the locked copy that a moderator published. */
 export default async function ListingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const ctx = await loadListings(`/solutions/${encodeURIComponent(slug)}`, (db) => db.rpc("marketplace_listing", { p_slug: slug }));
+  const ctx = await load(slug);
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} title="Robotics solution" />;
   const listing = parseListing(ctx.data);
   if (listing === "none") notFound();
@@ -35,9 +56,10 @@ export default async function ListingPage({ params }: { params: Promise<{ slug: 
     );
   }
   const { solution, company, check } = listing;
-  const links = await imageLinks(ctx.supabase, solution.images.map((i) => i.path));
+  const [links, open] = await Promise.all([imageLinks(ctx.supabase, solution.images.map((i) => i.path)), isOpenNow()]);
   return (
     <div>
+      {open ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(listingData(siteUrl(), slug, listing)) }} /> : null}
       {back}
       <h1 className="mb-2 break-words text-3xl font-semibold">{solution.texts.name}</h1>
       <p className="mb-4 text-ink-secondary">

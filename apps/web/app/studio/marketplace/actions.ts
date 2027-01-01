@@ -7,6 +7,7 @@ import { getSessionContext } from "../../../lib/auth/session";
 import { BAD_FORM, idOf, run } from "../../../lib/marketplace/action";
 import { parseModerationItem } from "../../../lib/marketplace/listings";
 import { parseObjectionAnswer } from "../../../lib/marketplace/objections";
+import { refreshPublicPages } from "../../../lib/marketplace/open";
 import { parseAnswer } from "../../../lib/marketplace/reports";
 import { MEDIA_BUCKET } from "../../../lib/marketplace/session";
 import { isCleanStoredImage } from "../../../lib/marketplace/stored-image";
@@ -22,7 +23,7 @@ const ADMIN_PAGE = "/studio/admin/marketplace";
 
 function done(path: string, code: string): never {
   revalidatePath(PAGE, "layout");
-  revalidatePath("/solutions", "layout");
+  refreshPublicPages();
   redirect(`${path}?done=${code}`);
 }
 

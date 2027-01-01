@@ -81,11 +81,11 @@ select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespac
             where n.nspname = 'marketplace' and (pg_catalog.has_function_privilege('anon', p.oid, 'execute')
               or pg_catalog.has_function_privilege('authenticated', p.oid, 'execute'))), 0::bigint, 'nobody can call the inner functions');
 select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and p.proname in ('marketplace_frameworks', 'company_assurance', 'save_framework_claim',
+            where n.nspname = 'public' and p.proname in ('company_assurance', 'save_framework_claim',
               'remove_framework_claim', 'update_solution_security', 'add_evidence', 'set_claim_evidence', 'withdraw_evidence',
               'studio_evidence', 'studio_evidence_item', 'studio_review_evidence', 'evidence_file', 'admin_unused_evidence')
               and pg_catalog.has_function_privilege('authenticated', p.oid, 'execute')
-              and not pg_catalog.has_function_privilege('anon', p.oid, 'execute')), 13::bigint, 'a visitor who is not signed in can call none of the thirteen functions');
+              and not pg_catalog.has_function_privilege('anon', p.oid, 'execute')), 12::bigint, 'a visitor who is not signed in can call none of the twelve functions for companies and staff');
 select ok(not exists (select 1 from information_schema.columns c where c.table_schema = 'marketplace'
               and c.table_name in ('frameworks', 'claims', 'evidence_documents', 'claim_evidence', 'evidence_reviews')
               and c.column_name ~ 'score|grade|rating|percent|total|badge|certified'), 'there is no column for a score, a grade or a badge');

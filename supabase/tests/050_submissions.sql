@@ -100,10 +100,10 @@ select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespac
   'nobody can call the inner functions of the marketplace');
 select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname in ('submit_solution', 'cancel_submission', 'withdraw_solution', 'studio_listings',
-                  'studio_listing', 'studio_check_company', 'studio_decide_listing', 'studio_remove_listing', 'marketplace_listings', 'marketplace_listing')
+                  'studio_listing', 'studio_check_company', 'studio_decide_listing', 'studio_remove_listing')
               and pg_catalog.has_function_privilege('authenticated', p.oid, 'execute')
-              and not pg_catalog.has_function_privilege('anon', p.oid, 'execute')), 10::bigint,
-  'a visitor who is not signed in can call none of the ten new functions');
+              and not pg_catalog.has_function_privilege('anon', p.oid, 'execute')), 8::bigint,
+  'a visitor who is not signed in can call none of the eight that write or are for staff');
 select pg_temp.act_as(null);
 set local role anon;
 select throws_ok($$select public.marketplace_listings()$$, '42501', null,

@@ -34,6 +34,19 @@ describe("AppShell", () => {
     expect(screen.getByRole("contentinfo")).toBeTruthy();
   });
 
+  it("shows further destinations and other notes in the footer when it is given them", () => {
+    render(
+      <AppShell navItems={nav} moreItems={[{ href: "/explore", label: "Explore" }]} notes={["A line of our own."]} currentPath="/explore/arm">
+        <p>Body</p>
+      </AppShell>,
+    );
+    const more = screen.getByRole("navigation", { name: "More on this site" });
+    expect(within(more).getByRole("link", { name: "Explore" }).getAttribute("aria-current")).toBe("page");
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.textContent).toContain("A line of our own.");
+    expect(footer.textContent).not.toContain("is not affiliated");
+  });
+
   it("lists every trust link in the footer", () => {
     render(
       <AppShell>

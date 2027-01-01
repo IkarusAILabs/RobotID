@@ -1,6 +1,6 @@
 # ADR-028: Enquiries from buyers
 
-**Date:** 2027-01-01 · **Status:** Proposed. Takes effect when the owner merges it
+**Date:** 2027-01-01 · **Status:** Accepted with increment 7
 **Related:** [ADR-018](ADR-018-marketplace-scope-and-switch.md), [ADR-019](ADR-019-marketplace-schema-and-company-roles.md), [ADR-023](ADR-023-marketplace-safeguards.md), [ADR-024](ADR-024-objecting-to-a-decision.md)
 
 ## Context

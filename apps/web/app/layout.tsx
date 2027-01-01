@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { brand } from "@platform/ui";
 import { PREFERENCES_BOOT_SCRIPT } from "../lib/preferences";
 import { ShellWithPath } from "../components/ShellWithPath";
+import { marketplaceOpen } from "../lib/marketplace/open";
+import { siteMenu } from "../lib/nav";
 import { siteUrl } from "../lib/seo/site";
 import "./globals.css";
 
@@ -36,7 +38,7 @@ export const viewport: Viewport = {
   themeColor: "#0a101c",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
     // The head script may add data-* preference attributes to <html> before React hydrates.
     <html lang="en-GB" data-theme="dark" suppressHydrationWarning>
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
       </head>
       <body>
-        <ShellWithPath>{children}</ShellWithPath>
+        <ShellWithPath menu={siteMenu(await marketplaceOpen())}>{children}</ShellWithPath>
       </body>
     </html>
   );

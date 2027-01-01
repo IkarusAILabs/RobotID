@@ -4,6 +4,7 @@ import { brand, EvidenceClassChip, evidenceClassText, FICTION_LABEL } from "@pla
 import { CategoryArt } from "../components/art/CategoryArt";
 import { ContinueLearning } from "../components/home/ContinueLearning";
 import { HeroStage } from "../components/home/HeroStage";
+import { MarketplaceHome } from "../components/marketplace/MarketplaceHome";
 import { HomeSafetyQuestion } from "../components/safety/HomeSafetyQuestion";
 import { ProfileCard } from "../components/universe/ProfileCard";
 import { RobotSearch } from "../components/universe/RobotSearch";
@@ -11,6 +12,7 @@ import { NewRobots, WhatsChanging } from "../components/universe/WhatsNew";
 import { loadFeaturedCase } from "../lib/cases/featured";
 import { DECISION_TYPE_TEXT, type FeaturedCase } from "../lib/cases/studies";
 import { loadCorrections } from "../lib/corrections";
+import { marketplaceOpen, openMarketplace } from "../lib/marketplace/open";
 import { recentUpkeep } from "../lib/observatory";
 import { loadPublishedChanges } from "../lib/published-changes";
 import { loadPublishedProfiles } from "../lib/published-profiles";
@@ -23,18 +25,25 @@ import { newestRobots } from "../lib/universe/newest";
 const HOME_TITLE = `${brand.productName}: ${brand.tagline}`;
 const HOME_DESCRIPTION = `${brand.tagline} ${brand.productName} ${brand.summary}`;
 
-export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
-  description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: brand.productName, locale: "en_GB", title: HOME_TITLE, description: HOME_DESCRIPTION, url: "/" },
-};
+// The sentence about sourced claims is true of our own profiles, not of listings.
+const MARKET_DESCRIPTION = `${brand.tagline} Companies describe their solutions, and ${brand.productName} says what has been checked and what has not.`;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const description = (await marketplaceOpen()) ? MARKET_DESCRIPTION : HOME_DESCRIPTION;
+  return {
+    title: { absolute: HOME_TITLE },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: brand.productName, locale: "en_GB", title: HOME_TITLE, description, url: "/" },
+    twitter: { card: "summary_large_image", title: HOME_TITLE, description },
+  };
+}
 
 /** Static with periodic regeneration, for the featured robots. */
 export const revalidate = 300;
 
 /** schema.org description of the site and its publisher, for search engines. */
-function structuredData(): string {
+function structuredData(description: string): string {
   const base = siteUrl().origin;
   const data = {
     "@context": "https://schema.org",
@@ -44,7 +53,7 @@ function structuredData(): string {
         "@id": `${base}/#website`,
         url: `${base}/`,
         name: brand.productName,
-        description: HOME_DESCRIPTION,
+        description,
         inLanguage: "en-GB",
         publisher: { "@id": `${base}/#publisher` },
       },
@@ -80,6 +89,16 @@ const TRUST = [
  * fallback; featured robots, the daily question and recent upkeep are only ever real published profiles.
  */
 export default async function HomePage() {
+  // Once the marketplace is open, the home page is about finding a solution (ADR-029).
+  if (await marketplaceOpen()) {
+    const { found } = await openMarketplace();
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(MARKET_DESCRIPTION) }} />
+        <MarketplaceHome found={found} />
+      </>
+    );
+  }
   const [loaded, changes, log, featuredCase] = await Promise.all([
     loadPublishedProfiles(),
     loadPublishedChanges(),
@@ -97,7 +116,7 @@ export default async function HomePage() {
 
   return (
     <div className="home">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(HOME_DESCRIPTION) }} />
 
       {/* 1. Cinematic hero */}
       <section aria-labelledby="hero-title" className="ds-bleed ds-space hero">

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { conceptPath } from "../lib/dreams/concepts";
 import { loadConceptCards } from "../lib/dreams/load";
+import { marketplaceOpen, openMarketplace } from "../lib/marketplace/open";
+import { industriesWithListings, marketplacePages } from "../lib/marketplace/seo";
 import { loadPublishedProfiles } from "../lib/published-profiles";
 import { READINESS_CASES } from "../lib/readiness/cases";
 import { WORK_PATH } from "../lib/readiness/work-path";
@@ -24,6 +26,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const c of await loadConceptCards()) {
     pages.push({ url: new URL(conceptPath(c.slug), base).toString(), changeFrequency: "monthly", priority: 0.6 });
+  }
+  if (await marketplaceOpen()) {
+    const { found, listings } = await openMarketplace();
+    pages.push(...marketplacePages(base, listings, industriesWithListings(found?.choices ?? [])));
   }
   const loaded = await loadPublishedProfiles();
   if (loaded.kind !== "ok") return pages;
