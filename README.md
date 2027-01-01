@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="RobotID. Discover robotics solutions. Understand their evidence." width="100%">
+</p>
+
 # RobotID — Discover robotics solutions. Understand their evidence.
 
 <p>
