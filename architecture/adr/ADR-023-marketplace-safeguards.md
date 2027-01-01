@@ -29,7 +29,7 @@
   - Staff still cannot open drafts, so a report about one rests on its description, and the remedy is to suspend the company.
   - Nobody is alerted to a report. Admins see the number of open ones.
   - A company can delete what was reported. The report keeps the names and the description only.
-- **Not settled:** how a company objects to a removal or a suspension, and how long reports, suspensions and decisions are kept. Both are needed before a pilot.
+- **Settled since:** how a company objects to a removal or a suspension, with proposed periods for reports and suspensions ([ADR-024](ADR-024-objecting-to-a-decision.md)). The periods need approval before a pilot, and the one for decisions about the preview is still open.
 
 ## Alternatives considered
 - **Only a check box in front of the switch:** nothing would stop outsiders from being invited afterwards.

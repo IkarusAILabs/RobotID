@@ -11,6 +11,9 @@ export const KIND_LABELS: Record<string, string> = {
   error_report: "Error reports, after they are closed",
   request_text: "Text and contact address of requests and complaints, after they are closed",
   request_record: "The rest of the record of a request or complaint, after it is closed",
+  marketplace_report: "Marketplace: reports, after we answered",
+  marketplace_version: "Marketplace: copies of listings we refused or that are no longer published, with our reasons and objections",
+  marketplace_suspension: "Marketplace: suspensions of companies, after they end, with objections",
 };
 
 const JOB_LABELS: Record<string, string> = {

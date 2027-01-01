@@ -22,8 +22,8 @@
 ## Consequences
 - **Positive:** what a buyer reads is what was checked, and a dispute can be settled from the copy.
 - **Negative:** a typing mistake needs a new submission and a new check. Checking depends on people, and nothing tells a company that it has an answer until the site can send messages.
-- **Before the preview opens to anyone outside the team:** a way to dispute a decision, and the assessments in ADR-018. Reports came with [ADR-023](ADR-023-marketplace-safeguards.md).
-- **Not settled:** a company can delete a solution whose listing was withdrawn or removed, and its copies and our reasons go with it. The log keeps that it was removed, and when. How long to keep copies for a dispute is decided with the way to dispute.
+- **Before the preview opens to anyone outside the team:** the assessments in ADR-018. Reports came with [ADR-023](ADR-023-marketplace-safeguards.md), and objections to a decision with [ADR-024](ADR-024-objecting-to-a-decision.md).
+- **Not settled:** a company can delete a solution whose listing was withdrawn or removed, and its copies and our reasons go with it. The log keeps that it was removed, and when. [ADR-024](ADR-024-objecting-to-a-decision.md) proposes how long the others are kept.
 - Withdrawing or deleting hands over files that nothing uses any more. Those of versions that were replaced or removed stay until an admin deletes files left behind (ADR-021).
 
 ## Alternatives considered

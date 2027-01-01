@@ -3,8 +3,9 @@ import Link from "next/link";
 import { StudioForm } from "../../components/studio/StudioForm";
 import { SelectField, TextField } from "../../components/studio/fields";
 import { ConfirmAction } from "../../components/marketplace/ConfirmAction";
+import { ObjectionForm, ObjectionText } from "../../components/marketplace/ObjectionParts";
 import { WorkspaceChrome, WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChrome";
-import { card, secondaryButton } from "../../components/ui-classes";
+import { card, notice, secondaryButton } from "../../components/ui-classes";
 import { formatWhen } from "../../lib/learning/checks";
 import { countryOptions } from "../../lib/marketplace/countries";
 import { requireWorkspace } from "../../lib/marketplace/session";
@@ -17,7 +18,12 @@ export const metadata: Metadata = { title: "Company workspace", robots: { index:
  * /workspace: the companies a person belongs to, invitations waiting for them, and setting up a
  * new one. Answers 404 while the marketplace is closed to them (ADR-018).
  */
-export default async function WorkspacePage() {
+export default async function WorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
   const ctx = await requireWorkspace("/workspace");
   if (ctx.kind !== "ok") return <WorkspaceUnavailable kind={ctx.kind} />;
   const { companies, invites, canCreate } = ctx.workspace;
@@ -28,6 +34,12 @@ export default async function WorkspacePage() {
       <p className="mb-8 max-w-prose text-ink-secondary">
         For companies that will present robotics solutions here. This is an early preview: nothing you enter is published.
       </p>
+
+      {query.done === "objected" ? (
+        <p role="status" className={notice} data-testid="workspace-done">
+          Your objection is sent. Our answer will appear here.
+        </p>
+      ) : null}
 
       {invites.length > 0 ? (
         <section aria-labelledby="invites-title" className="mb-10 max-w-prose">
@@ -83,6 +95,11 @@ export default async function WorkspacePage() {
                 <p className="mt-2 whitespace-pre-line break-words" data-testid="suspension-note">
                   {c.suspended}
                 </p>
+              ) : null}
+              {c.suspension?.objection ? (
+                <ObjectionText objection={c.suspension.objection} about=" to the suspension" />
+              ) : c.suspension && c.suspended !== null && c.role !== "contributor" ? (
+                <ObjectionForm suspension={c.suspension.id} />
               ) : null}
               {c.active || (c.suspended !== null && c.role === "owner") ? null : (
                 <div className="mt-3">

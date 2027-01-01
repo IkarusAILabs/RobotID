@@ -31,6 +31,13 @@ const PARTS: Record<string, string> = {
   company: "The company",
 };
 
+const STATES = {
+  submitted: "Waiting to be checked",
+  published: "Published",
+  changes_requested: "We asked for changes, and the company objects",
+  removed: "We removed it, and the company objects",
+} as const;
+
 /** /studio/marketplace/[version]: one locked copy, the check of its company, and the decision. */
 export default async function ModerationItemPage({
   params,
@@ -88,7 +95,7 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
     <>
       <h1 className="mb-2 break-words text-3xl font-semibold">{item.solution.texts.name}</h1>
       <p className="mb-6 text-ink-secondary">
-        {company.name}, version {item.version}. {waiting ? "Waiting to be checked" : "Published"}. Submitted {formatWhen(item.at)}.
+        {company.name}, version {item.version}. {STATES[item.state]}. Submitted {formatWhen(item.at)}.
       </p>
       {checked ? (
         <p role="status" className={notice} data-testid="moderation-done">
@@ -200,6 +207,16 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
             </StudioForm>
           </section>
         </>
+      ) : item.state !== "published" ? (
+        <section aria-labelledby="objection-title" className="max-w-prose" data-testid="objection-decision">
+          <h2 id="objection-title" className="mb-2 text-2xl font-semibold">
+            3. What we told the company
+          </h2>
+          <RefusalText reasons={item.reasons} note={item.note} />
+          <p>
+            Answer its objection under <Link href="/studio/marketplace">Listings</Link>. You cannot publish or remove this version.
+          </p>
+        </section>
       ) : (
         <section aria-labelledby="remove-title" className="max-w-prose">
           <h2 id="remove-title" className="mb-2 text-2xl font-semibold">

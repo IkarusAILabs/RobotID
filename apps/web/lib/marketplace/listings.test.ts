@@ -45,7 +45,7 @@ describe("reading what moderators see", () => {
   it("keeps no comparison and no difference apart", () => {
     expect(parseModerationItem(item)).toMatchObject({ changed: null, identity: { companyId: "c", revision: 3, legalName: "" } });
     expect(parseModerationItem({ ...item, changed: [] })?.changed).toEqual([]);
-    for (const odd of [null, { ...item, state: "removed" }, { ...item, identity: {} }, { ...item, content_hash: 1 }])
+    for (const odd of [null, { ...item, state: "withdrawn" }, { ...item, identity: {} }, { ...item, content_hash: 1 }])
       expect(parseModerationItem(odd)).toBeNull();
   });
 
@@ -66,11 +66,13 @@ describe("the state of a submission", () => {
       company_gaps: ["company_legal_name"],
       submitted: { id: "v", version: 3, at: "x", changed: true },
       published: { version: 2, at: "x", slug: "arm", changed: false },
-      answer: { state: "removed", version: 1, at: "x", reasons: ["rights"], note: "Not your photo." },
+      answer: { id: "w", state: "removed", version: 1, at: "x", reasons: ["rights"], note: "Not your photo." },
+      objections: [{ version_id: "w", version: 1, status: "rejected", details: "It is.", answer: "It is not." }, { status: "open" }],
     });
     expect(s?.submitted).toEqual({ id: "v", version: 3, at: "x", changed: true });
     expect(s?.published?.slug).toBe("arm");
     expect(s?.answer?.state).toBe("removed");
+    expect(s?.objections.map((o) => [o.versionId, o.status, o.answer])).toEqual([["w", "rejected", "It is not."]]);
     expect(parseListingState({ content_hash: "h", company, answer: { state: "odd", version: 1 } })?.answer).toBeNull();
     expect(s?.company.name).toBe("Arms Ltd");
     expect(parseListingState({ content_hash: "h" })).toBeNull();

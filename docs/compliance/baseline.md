@@ -12,7 +12,7 @@ Assessments that weigh legal risk, name clearance or supplier contracts belong i
 | `supabase` | Postgres and sign-in. Tables sit in private schemas; browsers reach them only through views and functions |
 | `packages`, `tools` | Shared interface, schemas, scoring, and checks that run on every pull request |
 
-Database: 83 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (15). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
+Database: 84 tables, all with row-level security: `account` (6), `learning` (10), `content`, `editorial`, `staging`, `ops` and `marketplace` (16). `account.registration_invites` came with phase 0. `marketplace` is switched off ([ADR-018](../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)).
 
 ## Sign-up and the age screen
 
@@ -86,7 +86,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 20 | `/cookies` named one sign-in link cookie; the sign-in library sets up to seven | 3 | Fixed, once deployed. Found by the new storage test |
 | 21 | The marketplace preview could be opened without the assessments in ADR-018; nobody could report content or suspend one company; an erased person's address could stay as a contact address; an image sent straight to the store could be published with its position | 1, 4 | Fixed by migration `20270201000002`, once deployed. See [ADR-023](../../architecture/adr/ADR-023-marketplace-safeguards.md) for what remains |
 | 22 | The privacy notice does not mention companies, invitations, listings or reports, and there are no rules for companies | 1, 7 | Open. Needed before anyone outside the team is invited |
-| 23 | A company cannot object to a removal or a suspension, and no period is set for reports, suspensions and decisions | 1, 7 | Open. Needs a decision |
+| 23 | A company cannot object to a removal or a suspension, and no period is set for reports, suspensions and decisions | 1, 7 | Partly closed by migration `20270202000001`, once deployed: a company objects, and somebody who did not decide answers ([ADR-024](../../architecture/adr/ADR-024-objecting-to-a-decision.md)). Periods are proposed and the clean-up is off. Open until the owner approves them, and has two moderators and two admins |
 
 ## Policy pages
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OpenObjections } from "../../../components/marketplace/ObjectionParts";
 import { StudioChrome, StudioNotConfigured } from "../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../components/studio/StudioForm";
 import { RadioGroup, TextArea } from "../../../components/studio/fields";
@@ -7,6 +8,7 @@ import { card, notice, secondaryButton } from "../../../components/ui-classes";
 import { requireStudio } from "../../../lib/auth/studio";
 import { formatWhen } from "../../../lib/learning/checks";
 import { parseModeration } from "../../../lib/marketplace/listings";
+import { parseOpenObjections, type OpenObjection } from "../../../lib/marketplace/objections";
 import { parseReports, REPORT_STATES } from "../../../lib/marketplace/reports";
 import { answerReport } from "./actions";
 
@@ -16,10 +18,11 @@ const DONE: Record<string, string> = {
   published: "Published.",
   changes: "We have asked for changes. The company sees the reasons and your message in its workspace. The site does not write to it.",
   removed: "The listing is removed. The company sees the reasons and your message.",
+  objection: "Your answer is saved. The company finds it on the page Publish of its solution.",
   answered: "Your answer is saved. The person who reported finds it under their reports.",
 };
 
-/** /studio/marketplace: moderators see reports (ADR-023), what companies have submitted and what is published (ADR-022). */
+/** /studio/marketplace: moderators see reports (ADR-023), objections (ADR-024), what companies have submitted and what is published (ADR-022). */
 export default async function ModerationPage({
   searchParams,
 }: {
@@ -44,6 +47,15 @@ export default async function ModerationPage({
       reports = error ? null : parseReports(data);
     } catch {
       reports = null;
+    }
+  }
+  let objections: OpenObjection[] | null = null;
+  if (!refused) {
+    try {
+      const { data, error } = await ctx.supabase.rpc("studio_objections");
+      objections = error ? null : (parseOpenObjections(data)?.filter((o) => o.kind === "listing") ?? null);
+    } catch {
+      objections = null;
     }
   }
   const done = typeof query.done === "string" ? DONE[query.done] : undefined;
@@ -137,6 +149,10 @@ export default async function ModerationPage({
               </>
             )}
           </section>
+          <OpenObjections
+            objections={objections}
+            hint="Read the listing again, as if nobody had decided yet. Your answer publishes nothing: the company can submit the solution again, and it is then checked as usual."
+          />
           <section aria-labelledby="waiting-title" className="mb-10">
             <h2 id="waiting-title" className="mb-4 text-2xl font-semibold">
               Waiting ({lists.waiting.length})

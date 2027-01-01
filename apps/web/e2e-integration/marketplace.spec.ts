@@ -59,7 +59,7 @@ function pixelWithPosition(): Buffer<ArrayBuffer> {
 }
 
 /*
- * Companies and their solutions (ADR-018, ADR-019, ADR-021, ADR-022, ADR-023): closed until an admin opens the preview; set up by invitation; what
+ * Companies and their solutions (ADR-018, ADR-019, ADR-021, ADR-022, ADR-023, ADR-024): closed until an admin opens the preview; set up by invitation; what
  * members may do; another company sees only what is published. The Studio spec expects the marketplace to be off,
  * so this one always switches it off again.
  */
@@ -409,6 +409,54 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await member.goto(`${solution}/publish`);
     await expect(member.getByTestId("listing-answer")).toContainText("Say which parts it can pick up.");
     await expectNoAxeViolations(member);
+
+    // ---- The company objects; the moderator who decided cannot answer, and another one does
+    await member.getByText("Object to this decision").click();
+    await member.getByRole("button", { name: "Send the objection" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Say why you disagree");
+    await expectNoAxeViolations(member);
+    await member.getByLabel("Why you disagree").fill(`The summary says small parts, ${stamp}.`);
+    await member.getByRole("button", { name: "Send the objection" }).click();
+    await expect(member).toHaveURL(/done=objected$/);
+    await expect(member.getByTestId("objection-state")).toContainText("waiting for our answer");
+    await expect(member.getByTestId("objection")).toHaveCount(0);
+    await expectNoAxeViolations(member);
+    await moderator.goto("/studio/marketplace");
+    await expect(moderator.getByTestId("objections").getByRole("listitem").filter({ hasText: stamp })).toContainText(
+      "somebody else has to answer",
+    );
+    await admin.goto("/studio/admin/roles");
+    await admin.getByLabel("Email address of an existing account").fill(ACCOUNTS.seniorEditor);
+    await admin.getByLabel("Role", { exact: true }).selectOption("senior_editor");
+    // What the seed gives them stays: other tests need it.
+    for (const right of ["Policy review", "Creation approval", "Asset review", "Marketplace moderation"])
+      await admin.getByRole("checkbox", { name: right }).check();
+    await admin.getByRole("button", { name: "Grant role" }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Yes, change role" }).click();
+    await expect(admin).toHaveURL(/\/studio\/admin\/roles\?/);
+    const second = await (await browser.newContext()).newPage();
+    await waitForEmailCooldown(ACCOUNTS.seniorEditor);
+    await signInWithEmailCode(second, ACCOUNTS.seniorEditor, "/studio/marketplace");
+    await verifyTotp(second, SEED_TOTP_SECRET);
+    const objection = second.getByTestId("objections").getByRole("listitem").filter({ hasText: `The summary says small parts, ${stamp}.` });
+    await expect(objection).toContainText("Say which parts it can pick up.");
+    await expect(objection).not.toContainText(memberEmail);
+    await objection.getByRole("link", { name: /^Read version 1/ }).click();
+    await expect(second.getByTestId("objection-decision")).toContainText("Say which parts it can pick up.");
+    await expect(second.getByTestId("publish-listing")).toHaveCount(0);
+    await expectNoAxeViolations(second);
+    await second.goto("/studio/marketplace");
+    await objection.getByRole("button", { name: "Save the answer" }).click();
+    await expect(objection.getByRole("alert", { name: "There is a problem" })).toContainText("Say whether you agree");
+    await expectNoAxeViolations(second);
+    await objection.getByLabel("No, the decision stays").check();
+    await objection.getByLabel("Answer to the company").fill("The summary does not say how heavy they can be.");
+    await objection.getByRole("button", { name: "Save the answer" }).click();
+    await expect(second).toHaveURL(/done=objection$/);
+    await expect(objection).toHaveCount(0);
+    await member.goto(`${solution}/publish`);
+    await expect(member.getByTestId("listing-answer")).toContainText("The summary does not say how heavy they can be.");
+    await expectNoAxeViolations(member);
     await member.goto(solution);
     await member.getByLabel("Summary").fill("Sorts dry parts under 2 kg.");
     await member.getByRole("button", { name: "Save the details" }).click();
@@ -526,13 +574,27 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await owner.goto("/workspace");
     await expect(owner.getByTestId("suspension-note")).toContainText("Please write to us about your listing.");
     await expectNoAxeViolations(owner);
+    await owner.getByText("Object to this decision").click();
+    await owner.getByLabel("Why you disagree").fill("You did not say what is wrong with it.");
+    await owner.getByRole("button", { name: "Send the objection" }).click();
+    await expect(owner.getByTestId("workspace-done")).toBeVisible();
+    await expect(owner.getByTestId("objection-state")).toContainText("waiting for our answer");
+    await expectNoAxeViolations(owner);
     await rival.goto(listing);
     await expect(rival.getByTestId("listing-withdrawn")).toBeVisible();
     expect((await store(rival, "GET", file)).ok).toBe(false);
     expect((await store(member, "GET", file)).ok).toBe(false);
+    await admin.goto("/studio/admin/marketplace");
+    await expect(admin.getByTestId("objections").getByRole("listitem").filter({ hasText: name })).toContainText(
+      "somebody else has to answer",
+    );
+    await expectNoAxeViolations(admin);
     await row.getByRole("button", { name: `Restore ${name}` }).click();
     await admin.getByRole("dialog").getByRole("button", { name: "Yes, restore it" }).click();
     await expect(admin).toHaveURL(/done=restored$/);
+    await owner.goto("/workspace");
+    await expect(owner.getByTestId("objection-state")).toContainText("We have restored the company.");
+    await expectNoAxeViolations(owner);
     await rival.goto(listing);
     await expect(rival.getByTestId("solution-view")).toBeVisible();
 

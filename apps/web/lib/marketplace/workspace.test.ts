@@ -34,16 +34,24 @@ describe("reading the workspace", () => {
           { id: "a", name: "A", status: "active", role: "owner", only_owner: true },
           { id: "b", name: "B", status: "no_owner", role: "contributor", only_owner: false },
           { id: "c", name: "C", status: "active", role: "superuser" },
-          { id: "d", name: "D", status: "suspended", note: "Please write to us.", role: "admin", only_owner: false },
+          { id: "d", name: "D", status: "suspended", note: "Please write to us.", role: "admin", only_owner: false, suspension: { id: "s", objection: { status: "open", details: "Why?" } } },
         ],
         invites: [{ id: "i", company: "D", role: "admin", expires_at: "2027-02-01T00:00:00Z" }, { id: "j" }],
       }),
     ).toEqual({
       canCreate: true,
       companies: [
-        { id: "a", name: "A", role: "owner", active: true, suspended: null, onlyOwner: true },
-        { id: "b", name: "B", role: "contributor", active: false, suspended: null, onlyOwner: false },
-        { id: "d", name: "D", role: "admin", active: false, suspended: "Please write to us.", onlyOwner: false },
+        { id: "a", name: "A", role: "owner", active: true, suspended: null, suspension: null, onlyOwner: true },
+        { id: "b", name: "B", role: "contributor", active: false, suspended: null, suspension: null, onlyOwner: false },
+        {
+          id: "d",
+          name: "D",
+          role: "admin",
+          active: false,
+          suspended: "Please write to us.",
+          suspension: { id: "s", objection: { at: "", details: "Why?", status: "open", answer: "", answeredAt: "" } },
+          onlyOwner: false,
+        },
       ],
       invites: [{ id: "i", company: "D", role: "admin", expiresAt: "2027-02-01T00:00:00Z" }],
     });
@@ -79,7 +87,7 @@ describe("reading the workspace", () => {
       "a@example.test submitted a solution to be checked",
     );
     // Our staff are not named, and do not look like somebody who has left.
-    for (const event of ["changes_requested", "solution_published", "solution_removed", "company_checked", "company_check_removed"])
+    for (const event of ["changes_requested", "solution_published", "solution_removed", "company_checked", "company_check_removed", "objection_answered"])
       expect(describeEvent({ ...e, event })).toMatch(/^We /);
     expect(describeEvent({ ...e, event: "unknown" })).toBe("Something else changed");
   });

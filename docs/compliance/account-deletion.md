@@ -57,6 +57,9 @@ An account that has, or once had, a Studio role cannot be erased: the role is pa
 | Error reports | 12 months after closing | Open reports |
 | Text, address and notes of requests and complaints | 12 months after closing | Open requests |
 | The rest of the record of a request | 72 months after closing | Open requests |
+| Marketplace: reports | 12 months after our answer | Open reports |
+| Marketplace: copies of listings, with our reasons and the objection | 24 months after we refused them, they stopped being published or we answered the objection | Copies that are waiting or published, and all of a solution with an objection that is open or that we answered within the period |
+| Marketplace: suspensions, with the objection | 24 months after they end | Present ones, and those with an open objection |
 
 At most 1,000 records of each kind go in one run. The permanent log gets the number of each kind, and nothing about whose they were.
 
@@ -75,7 +78,7 @@ Not covered: accounts that have been inactive for a long time, because the day o
 
 ## Decisions needed
 
-1. **Owner:** the periods above, or others. Complaint and report text: 12 months (the brief) or 24 (the database design).
+1. **Owner:** the periods above, or others. The approval covers all of them, those of the marketplace included. Complaint and report text: 12 months (the brief) or 24 (the database design).
 2. **Owner:** whether deleting an account should need a fresh emailed code.
 3. **Owner, with advice:** erasure requests from people who once had a Studio role.
 4. **Owner, with advice:** a short-lived list of erased account IDs, so that a restored backup can be cleaned.

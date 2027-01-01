@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OpenObjections } from "../../../../components/marketplace/ObjectionParts";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { card, notice } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
 import { MODE_LABELS, parseMarketplaceAdmin, SCOPE_LABELS, type MarketplaceAdmin } from "../../../../lib/marketplace/mode";
+import { parseOpenObjections, type OpenObjection } from "../../../../lib/marketplace/objections";
 import { parseCompaniesAdmin, type CompaniesAdmin } from "../../../../lib/marketplace/reports";
 import { parseCompanyInvitesAdmin, type CompanyInvitesAdmin } from "../../../../lib/marketplace/workspace";
 import {
@@ -25,12 +27,13 @@ const DONE: Record<string, string> = {
   media: "The unused files are deleted.",
   suspended: "The company is suspended. Its members see your message in their workspace. The site does not write to them.",
   restored: "The company is restored.",
+  objection: "Your answer is saved. If you agreed, the suspension is over. Its members see the answer in their workspace.",
 };
 
 /**
  * /studio/admin/marketplace: admins at aal2 switch the marketplace between off and preview (ADR-018)
  * and invite people to set up a company. Opening the preview needs a recorded decision, and a company
- * can be suspended (ADR-023).
+ * can be suspended (ADR-023) and object to it (ADR-024).
  */
 export default async function MarketplaceAdminPage({
   searchParams,
@@ -68,6 +71,13 @@ export default async function MarketplaceAdminPage({
     if (!error) all = parseCompaniesAdmin(data);
   } catch {
     all = null;
+  }
+  let objections: OpenObjection[] | null = null;
+  try {
+    const { data, error } = await ctx.supabase.rpc("studio_objections");
+    if (!error) objections = parseOpenObjections(data)?.filter((o) => o.kind === "suspension") ?? null;
+  } catch {
+    objections = null;
   }
   const done = typeof params.done === "string" ? DONE[params.done] : undefined;
 
@@ -139,14 +149,19 @@ export default async function MarketplaceAdminPage({
           </ul>
         </section>
       ) : null}
+      <OpenObjections
+        objections={objections}
+        hint="A company objects to being suspended. An admin who did not suspend it answers. With one admin only, nobody can: restore the company below, or give a second person the role."
+      />
       {all ? (
         <section aria-labelledby="companies-title" className="mt-10 max-w-prose" data-testid="admin-companies">
           <h2 id="companies-title" className="mb-2 text-2xl font-semibold">
             Companies ({all.companies.length})
           </h2>
           <p className="mb-4" data-testid="open-reports">
-            Open reports: {all.openReports}. Moderators answer them under Listings. If one stays open, it may be about a company
-            the moderator belongs to: give another person the right.
+            Open reports: {all.openReports}. Open objections: {all.openObjections}. Moderators answer reports, and objections about
+            a listing, under Listings. If one stays open, it may be about a company the moderator belongs to or a decision they
+            made: give another person the right.
           </p>
           <ul className="grid gap-4">
             {all.companies.map((c) => (

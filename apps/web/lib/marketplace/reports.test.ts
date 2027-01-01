@@ -28,9 +28,10 @@ describe("reports", () => {
   it("reads the companies an admin can suspend", () => {
     expect(parseCompaniesAdmin(null)).toBeNull();
     expect(
-      parseCompaniesAdmin({ open_reports: 2, companies: [{ id: "a", name: "A", status: "suspended", members: 1, note: "Why", mine: true }, { id: "b", status: "odd" }] }),
+      parseCompaniesAdmin({ open_reports: 2, open_objections: 1, companies: [{ id: "a", name: "A", status: "suspended", members: 1, note: "Why", mine: true }, { id: "b", status: "odd" }] }),
     ).toEqual({
       openReports: 2,
+      openObjections: 1,
       companies: [{ id: "a", name: "A", status: "suspended", members: 1, createdAt: "", note: "Why", mine: true }],
     });
   });
