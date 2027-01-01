@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isUuid } from "../../../../lib/auth/cookies";
 import type { ActionResult } from "../../../../lib/auth/form-state";
 import { BAD_FORM, idOf, run } from "../../../../lib/marketplace/action";
+import { parseOffer, parseOpenness, parseProduction, parseTermsForm } from "../../../../lib/marketplace/commercial";
 import { IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, removeImageMetadata, type ImageRefusal } from "../../../../lib/marketplace/image-metadata";
 import { MEDIA_BUCKET } from "../../../../lib/marketplace/session";
 import {
@@ -104,6 +105,75 @@ export async function saveSpecifications(_previous: ActionResult, formData: Form
   );
   if (!r.ok) return r.result;
   done(`${t.path}/specifications`, "saved");
+}
+
+/** The newest row a form was loaded with, or null when there was none. False when the form is broken. */
+function lastOf(formData: FormData): number | null | false {
+  const value = formData.get("last");
+  if (value === "") return null;
+  return typeof value === "string" && /^\d{1,15}$/.test(value) ? Number(value) : false;
+}
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+/** Price, smallest order and delivery time: on the published page at once. */
+export async function saveOffer(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  const last = lastOf(formData);
+  if (!t || last === false) return BAD_FORM;
+  const input = parseOffer((name) => formData.get(name));
+  if (!input.ok) return { status: "invalid", fieldErrors: input.fieldErrors };
+  const r = await run((db) =>
+    // The database takes null for "there was none". The generated type does not say so.
+    db.rpc("set_commercial_offer", { p_solution_id: t.solution, p_last: last as number, p_fields: input.value }),
+  );
+  if (!r.ok) return r.result;
+  revalidatePath("/solutions", "layout");
+  done(`${t.path}/commercial`, "offer");
+}
+
+/** Output now, reached and planned: on the published page at once. */
+export async function saveProduction(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  const last = lastOf(formData);
+  if (!t || last === false) return BAD_FORM;
+  const input = parseProduction((name) => formData.get(name), today());
+  if (!input.ok) return { status: "invalid", fieldErrors: input.fieldErrors };
+  const r = await run((db) =>
+    db.rpc("set_production", { p_solution_id: t.solution, p_last: last as number, p_fields: input.value }),
+  );
+  if (!r.ok) return r.result;
+  revalidatePath("/solutions", "layout");
+  done(`${t.path}/commercial`, "production");
+}
+
+/** Warranty, support and sales: part of the draft. */
+export async function saveTerms(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  if (!t) return BAD_FORM;
+  const input = parseTermsForm((name) => formData.get(name), formData.getAll("regions"));
+  if (!input.ok) return { status: "invalid", fieldErrors: input.fieldErrors };
+  const r = await run((db) =>
+    db.rpc("update_solution_terms", {
+      p_solution_id: t.solution,
+      p_revision: t.revision,
+      p_fields: input.value.fields,
+      p_regions: input.value.regions,
+    }),
+  );
+  if (!r.ok) return r.result;
+  done(`${t.path}/commercial`, "terms");
+}
+
+export async function saveOpenness(_previous: ActionResult, formData: FormData): Promise<ActionResult> {
+  const t = target(formData);
+  if (!t) return BAD_FORM;
+  const input = parseOpenness((name) => formData.get(name), today());
+  if (!input.ok) return { status: "invalid", fieldErrors: input.fieldErrors };
+  const r = await run((db) =>
+    db.rpc("update_solution_openness", { p_solution_id: t.solution, p_revision: t.revision, p_parts: input.value }),
+  );
+  if (!r.ok) return r.result;
+  done(`${t.path}/openness`, "saved");
 }
 
 export async function deleteSolution(_previous: ActionResult, formData: FormData): Promise<ActionResult> {

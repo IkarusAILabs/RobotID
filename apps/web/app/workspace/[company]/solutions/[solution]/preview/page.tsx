@@ -22,6 +22,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ compan
         topics={s.options.filter((o) => o.kind === "capability")}
         securityTopics={s.options.filter((o) => o.kind === "security")}
         assurance={s.assurance}
+        commercial={s.commercial}
         links={links}
       />
     </SolutionFrame>

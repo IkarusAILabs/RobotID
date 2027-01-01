@@ -326,6 +326,32 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(member).toHaveURL(/done=saved$/);
     await expectNoAxeViolations(member);
 
+    // ---- Openness and terms are words in the draft; the numbers are for an admin
+    await member.goto(`${solution}/openness`);
+    await member.getByLabel("Software: your answer").selectOption("open");
+    await member.getByLabel("Software: licence").fill("Apache-2.0");
+    await member.getByLabel("Hardware design: your answer").selectOption("closed");
+    await member.getByRole("button", { name: "Save the answers" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("say where the source is published");
+    await expectNoAxeViolations(member);
+    await member.getByLabel("Software: where the source is published").fill("https://code.example/bench-arm");
+    await member.getByRole("button", { name: "Save the answers" }).click();
+    await expect(member).toHaveURL(/done=saved$/);
+    await member.goto(`${solution}/commercial`);
+    await expect(member.getByTestId("numbers-read-only")).toContainText("An admin or owner");
+    await expect(member.getByTestId("solution-offer-form")).toHaveCount(0);
+    await member.getByLabel("Warranty", { exact: true }).fill("Two years on everything but the gripper pads.");
+    await member.getByLabel("Worldwide", { exact: true }).check();
+    await member.getByLabel("Asia", { exact: true }).check();
+    await member.getByRole("button", { name: "Save the terms" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Worldwide");
+    await member.getByLabel("Worldwide", { exact: true }).uncheck();
+    await member.getByRole("button", { name: "Save the terms" }).click();
+    await expect(member).toHaveURL(/done=terms$/);
+    await expect(member.getByLabel("Asia", { exact: true })).toBeChecked();
+    await expectNoAxeViolations(member);
+    await expectClosed(rival, `${solution}/commercial`);
+
     // ---- A document: what it is by its content, and only for the company
     await member.goto(`${path}/evidence`);
     await member.getByRole("button", { name: "Add the document" }).click();
@@ -402,6 +428,34 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await owner.getByLabel("Summary").fill("An older text.");
     await owner.getByRole("button", { name: "Save the profile" }).click();
     await expect(owner.getByRole("alert", { name: "There is a problem" })).toContainText("This was changed after you opened it");
+
+    // ---- The new admin gives the numbers: each with its date, and a plan is not output
+    await member.goto(`${solution}/commercial`);
+    await member.getByLabel("Price", { exact: true }).selectOption("stated");
+    await member.getByLabel("Indicative price, without tax").fill("12,500");
+    await member.getByLabel("Smallest order", { exact: true }).selectOption("stated");
+    await member.getByLabel("Smallest order in units").fill("1");
+    await member.getByRole("button", { name: "Save price and delivery" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("Choose the currency");
+    await expectNoAxeViolations(member);
+    await member.getByLabel("How it is sold").selectOption("purchase");
+    await member.getByLabel("Currency").selectOption("GBP");
+    await member.getByRole("button", { name: "Save price and delivery" }).click();
+    await expect(member).toHaveURL(/done=offer$/);
+    await member.getByLabel("Possible now: your answer").selectOption("stated");
+    await member.getByLabel("Possible now: units").fill("20");
+    await member.getByLabel("Possible now: in which time").selectOption("month");
+    await member.getByLabel("Planned: your answer").selectOption("stated");
+    await member.getByLabel("Planned: units").fill("200");
+    await member.getByLabel("Planned: in which time").selectOption("month");
+    await member.getByLabel("Planned: from which day").fill("2020-01-01");
+    await member.getByRole("button", { name: "Save production capacity" }).click();
+    await expect(member.getByRole("alert", { name: "There is a problem" })).toContainText("after today");
+    const planned = new Date(Date.now() + 200 * 86_400_000).toISOString().slice(0, 10);
+    await member.getByLabel("Planned: from which day").fill(planned);
+    await member.getByRole("button", { name: "Save production capacity" }).click();
+    await expect(member).toHaveURL(/done=production$/);
+    await expectNoAxeViolations(member);
 
     // ---- Submitting: what is missing is said, for the company as well
     await member.goto(`${solution}/publish`);
@@ -595,7 +649,14 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(rival.getByTestId("listing-status")).toContainText("stated by the company");
     await expect(rival.getByTestId("listing-status")).toContainText("Made-up register");
     await expect(rival.getByTestId("solution-view")).toContainText("Sorts dry parts under 2 kg.");
-    await expect(rival.getByTestId("listing-not-asked")).not.toContainText("Cybersecurity");
+    await expect(rival.getByTestId("solution-offer")).toContainText("About GBP 12,500 for one unit, without tax");
+    await expect(rival.getByTestId("solution-offer")).toContainText("not a promise of delivery");
+    await expect(rival.getByTestId("solution-offer")).toContainText(String(new Date().getFullYear()));
+    await expect(rival.getByTestId("solution-production")).toContainText("20 units a month");
+    await expect(rival.getByTestId("solution-production")).toContainText("200 units a month, planned from");
+    await expect(rival.getByTestId("solution-production")).toContainText("Not provided");
+    await expect(rival.getByTestId("solution-terms")).toContainText("Two years on everything but the gripper pads.");
+    await expect(rival.getByTestId("solution-openness")).toContainText("Apache-2.0");
     await expect(rival.getByTestId("solution-standards")).toContainText("product version 2");
     await expect(rival.getByTestId("solution-standards").getByTestId("assurance-label").first()).toHaveText("Document supplied");
     await expect(rival.getByTestId("solution-standards")).toContainText("Example Test House");
@@ -610,6 +671,19 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     const visitor = await (await browser.newContext()).newPage();
     await visitor.goto(listing);
     await expect(visitor).toHaveURL(/\/auth\/sign-in/);
+
+    // ---- A new price is public at once. A new text is not
+    await member.goto(`${solution}/commercial`);
+    await expect(member.getByTestId("numbers-notice")).toContainText("buyers see them at once");
+    await member.getByLabel("Indicative price, without tax").fill("13000");
+    await member.getByRole("button", { name: "Save price and delivery" }).click();
+    await expect(member).toHaveURL(/done=offer$/);
+    await member.getByLabel("Warranty", { exact: true }).fill("None.");
+    await member.getByRole("button", { name: "Save the terms" }).click();
+    await expect(member).toHaveURL(/done=terms$/);
+    await rival.goto(listing);
+    await expect(rival.getByTestId("solution-offer")).toContainText("About GBP 13,000");
+    await expect(rival.getByTestId("solution-terms")).toContainText("Two years");
 
     // ---- Two reviewers look at the document; one alone does not make it independently assessed
     await rival.goto(listing);

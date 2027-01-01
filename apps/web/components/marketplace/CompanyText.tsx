@@ -2,7 +2,7 @@ import type { Assurance } from "../../lib/marketplace/assurance";
 import type { CompanyDocument } from "../../lib/marketplace/submission";
 import { countryName } from "../../lib/marketplace/countries";
 import { FrameworkClaims } from "./ClaimParts";
-import { Address, Fact } from "./SolutionView";
+import { Address, Fact } from "./Facts";
 
 /** The company as a listing shows it: its own words, as they were when it was submitted. */
 export function CompanyText({ company: c, assurance }: { company: CompanyDocument; assurance: Assurance }) {

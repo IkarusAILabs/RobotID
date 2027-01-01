@@ -11,6 +11,8 @@ const PAGES = [
   { page: "specifications", label: "Specifications" },
   { page: "standards", label: "Standards" },
   { page: "security", label: "Cybersecurity" },
+  { page: "openness", label: "Openness" },
+  { page: "commercial", label: "Price and terms" },
   { page: "images", label: "Images" },
   { page: "preview", label: "Read it through" },
   { page: "publish", label: "Publish" },

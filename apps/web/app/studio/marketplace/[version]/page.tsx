@@ -5,7 +5,8 @@ import { CompanyText } from "../../../../components/marketplace/CompanyText";
 import { ConfirmAction } from "../../../../components/marketplace/ConfirmAction";
 import { RefusalFields } from "../../../../components/marketplace/RefusalFields";
 import { RefusalText } from "../../../../components/marketplace/RefusalText";
-import { Address, Fact, SolutionView } from "../../../../components/marketplace/SolutionView";
+import { Address, Fact } from "../../../../components/marketplace/Facts";
+import { SolutionView } from "../../../../components/marketplace/SolutionView";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { StudioForm } from "../../../../components/studio/StudioForm";
 import { TextField } from "../../../../components/studio/fields";
@@ -13,6 +14,7 @@ import { card, dangerButton, notice, primaryButton, secondaryButton } from "../.
 import { isUuid } from "../../../../lib/auth/cookies";
 import { requireStudio } from "../../../../lib/auth/studio";
 import { formatWhen } from "../../../../lib/learning/checks";
+import { TERM_FIELDS } from "../../../../lib/marketplace/commercial";
 import { countryName } from "../../../../lib/marketplace/countries";
 import { parseModerationItem, VERSION_STATES, type ModerationItem } from "../../../../lib/marketplace/listings";
 import { imageLinks } from "../../../../lib/marketplace/session";
@@ -29,6 +31,10 @@ const PARTS: Record<string, string> = {
   specifications: "Specifications",
   images: "Images",
   claims: "Standards and cybersecurity",
+  ...Object.fromEntries(TERM_FIELDS.map((f) => [f.name, f.label])),
+  manufacturing_country: "Country where it is made",
+  sales_regions: "Where it is sold",
+  openness: "Openness",
   company: "The company",
 };
 
@@ -147,6 +153,10 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
           Check that no statement about a standard or about cybersecurity reads as if we had certified or tested anything. Reviewers
           of evidence check the documents. Moderators cannot open those, and the listing does not have to wait for them.
         </p>
+        <p className="mb-4 max-w-prose">
+          Price, delivery time and production capacity are shown as they are now. They are not part of the copy: the company can change
+          them after you publish it. If they mislead, ask for changes or remove the listing.
+        </p>
         {item.changed ? (
           <p className={`${notice} max-w-prose`} data-testid="changed-parts">
             Different from the published version:{" "}
@@ -158,6 +168,7 @@ function Item({ item, links, checked }: { item: ModerationItem; links: ReadonlyM
           topics={item.topics}
           securityTopics={item.securityTopics}
           assurance={item.assurance}
+          commercial={item.commercial}
           links={links}
         />
         <h3 className="mb-2 mt-8 text-xl font-semibold">The company, as the page will show it</h3>

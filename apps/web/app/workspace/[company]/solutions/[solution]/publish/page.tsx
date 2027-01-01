@@ -153,7 +153,8 @@ export default async function PublishPage({
             <>
               <p className="mb-2">
                 We take a copy of everything shown below, as it is now. Nobody can change that copy, and you can go on editing the
-                draft. Read all of it first.
+                draft. Price, delivery time and production capacity are not part of the copy: an admin can change those at any time,
+                and the page shows the newest. Read all of it first.
               </p>
               <p className="mb-4">
                 We look the company up in a register, and check that the text is complete, understandable and not misleading. We do
@@ -167,6 +168,7 @@ export default async function PublishPage({
                   topics={s.options.filter((o) => o.kind === "capability")}
                   securityTopics={s.options.filter((o) => o.kind === "security")}
                   assurance={s.assurance}
+                  commercial={s.commercial}
                   links={links}
                 />
                 <h3 className="mb-2 mt-8 text-xl font-semibold">The company</h3>

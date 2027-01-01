@@ -56,6 +56,7 @@ These ADRs record the key choices. All are **Accepted** (ADR-001 to ADR-016 appr
 | [ADR-023](adr/ADR-023-marketplace-safeguards.md) | Before outsiders use the marketplace: a recorded decision, suspending a company, reports, a second look at images |
 | [ADR-024](adr/ADR-024-objecting-to-a-decision.md) | A company objects once to each decision; somebody who did not decide answers; proposed periods for what is kept |
 | [ADR-025](adr/ADR-025-evidence-and-its-review.md) | What companies state about standards and cybersecurity, the documents for it, what a reviewer confirms, and labels worked out when a page is read |
+| [ADR-026](adr/ADR-026-commercial-terms-and-openness.md) | Price, delivery and output are dated numbers that a company changes without a new check; terms and openness are part of the locked copy |
 
 ### 0.1 Implementation status and deviations (reviewed 2026-12-16; facts refreshed 2026-12-24)
 
@@ -65,7 +66,7 @@ Review of `main` at `bfe1e39` against this document, the ADRs and the backlog. O
 
 | Design rule | Evidence |
 |---|---|
-| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 89 tables across 81 migrations; 55 pgTAP files with 1,920 planned assertions |
+| RLS-first, default-deny, no tables in `public` | `tools/schema-lint` in CI; 92 tables across 82 migrations; 56 pgTAP files with 2,014 planned assertions |
 | Server-side scoring (ADR-010) | `supabase/functions/score-attempt`: verifies the token, takes the user from the token, `set local role scoring_service`, scores with `@platform/scoring`, applies progression and badges in one transaction. The web runtime only forwards the reader's token |
 | No `service_role` key in any runtime (ADR-016) | Auth-user deletion by `ops.purge_auth_users()` under pg_cron; underage removal and erasure on request delete the Auth row in the same transaction |
 | Session reads kept out of cached pages (AD8) | `proxy.ts` matches only auth, profile, workspace, members, studio, `/journey`, `/academy`, `/ready/checks` and `/case-studies`; other public pages stay static |

@@ -4,6 +4,7 @@
  */
 import { CAPABILITY_ANSWER_VALUES, SOLUTION_STAGE_VALUES, type CapabilityAnswer, type SolutionStage } from "@platform/content-schema";
 import { parseAssurance, parseClaims, type Assurance, type Claim } from "./assurance";
+import { parseCommercial, parseOpenParts, parseTerms, type Commercial, type OpenPart, type Terms } from "./commercial";
 import { parseListingState, type ListingState } from "./submission";
 import { WEBSITE } from "./workspace";
 
@@ -111,6 +112,9 @@ export interface SolutionDocument {
   images: SolutionImage[];
   /** About standards, laws and cybersecurity. Null in a copy from before we asked. */
   claims: Claim[] | null;
+  /** Warranty, support and sales, and how open the design is. Null in a copy from before we asked. */
+  commercialTerms: Terms | null;
+  openness: OpenPart[] | null;
 }
 
 export interface SolutionWorkspace {
@@ -125,6 +129,8 @@ export interface SolutionWorkspace {
   document: SolutionDocument;
   /** The labels of the statements in the draft, and of those the company makes about itself. */
   assurance: Assurance;
+  /** Price, delivery and output. Not part of the draft: a change is public at once if it is published. */
+  commercial: Commercial;
 }
 
 export interface SolutionRow {
@@ -162,9 +168,11 @@ export function parseSolutionList(data: unknown): SolutionRow[] | null {
     }));
 }
 
-/** marketplace.solution_document(), formats 1 and 2. A later format is not guessed at. */
+/** marketplace.solution_document(), formats 1 to 3. A later format is not guessed at. */
 export function parseSolutionDocument(data: unknown): SolutionDocument | null {
-  if (!isRecord(data) || (data.format !== 1 && data.format !== 2) || typeof data.name !== "string") return null;
+  if (!isRecord(data) || typeof data.name !== "string") return null;
+  const { format } = data;
+  if (format !== 1 && format !== 2 && format !== 3) return null;
   return {
     texts: Object.fromEntries(DETAIL_FIELDS.map((f) => [f.name, str(data[f.name])])) as Record<DetailField, string>,
     stage: stageOf(data.stage),
@@ -182,7 +190,9 @@ export function parseSolutionDocument(data: unknown): SolutionDocument | null {
         : [],
     ),
     images: rows(data.images).map((i) => ({ id: str(i.id), path: str(i.path), alt: str(i.alt), main: i.main === true })),
-    claims: data.format === 2 ? parseClaims(data.claims) : null,
+    claims: format >= 2 ? parseClaims(data.claims) : null,
+    commercialTerms: format === 3 ? parseTerms(data) : null,
+    openness: format === 3 ? parseOpenParts(data.openness) : null,
   };
 }
 
@@ -206,6 +216,7 @@ export function parseSolutionWorkspace(data: unknown): SolutionWorkspace | null 
     }),
     document,
     assurance: parseAssurance(data.assurance),
+    commercial: parseCommercial(data.commercial),
   };
 }
 

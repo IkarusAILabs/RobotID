@@ -1,38 +1,18 @@
-import type { ReactNode } from "react";
 import type { Assurance } from "../../lib/marketplace/assurance";
+import type { Commercial } from "../../lib/marketplace/commercial";
 import type { Topic } from "../../lib/marketplace/listings";
 import { BASIS_LABELS, formatValue, STAGE_LABELS, type SolutionDocument, type TermKind } from "../../lib/marketplace/solutions";
 import { AssuranceSections } from "./ClaimParts";
+import { CommercialNumbers, OpennessText, TermsText } from "./CommercialParts";
+import { Address, Fact, MISSING } from "./Facts";
 
-/** What a reader sees for something the company left out. It is never hidden. */
-const MISSING = "Not provided";
-
-export function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="mb-4">
-      <dt className="font-medium">{label}</dt>
-      <dd className="m-0 whitespace-pre-line break-words">{children || MISSING}</dd>
-    </div>
-  );
-}
-
-/** An address the company typed. The database accepts https only. */
-export function Address({ url }: { url: string }) {
-  return url.startsWith("https://") ? (
-    <a href={url} rel="nofollow noopener noreferrer" className="break-all">
-      {url}
-    </a>
-  ) : (
-    <>{MISSING}</>
-  );
-}
-
-/** A solution as text. Everything here is the company's own statement. */
+/** A solution as text. All of it is the company's own statement. */
 export function SolutionView({
   document: d,
   topics,
   securityTopics,
   assurance,
+  commercial,
   links,
 }: {
   document: SolutionDocument;
@@ -42,6 +22,8 @@ export function SolutionView({
   securityTopics: readonly Topic[];
   /** How far each statement is checked today, by its ID. */
   assurance: Assurance;
+  /** Price, delivery and output as the company gives them today. Not part of a copy. */
+  commercial: Commercial;
   /** Links to the images, by path. */
   links: ReadonlyMap<string, string>;
 }) {
@@ -126,6 +108,9 @@ export function SolutionView({
         </div>
       )}
       <AssuranceSections claims={d.claims} version={t.product_version} assurance={assurance} topics={securityTopics} />
+      <OpennessText parts={d.openness} />
+      <CommercialNumbers commercial={commercial} stage={d.stage} />
+      <TermsText terms={d.commercialTerms} />
       <h3 className="mb-2 mt-8 text-xl font-semibold">Links</h3>
       <dl>
         <Fact label="Product website">
