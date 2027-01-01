@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (59 files, 2,254 assertions) |
+| `tests/*.sql` | pgTAP suites (59 files, 2,255 assertions) |
 
 ## What is implemented
 
@@ -519,6 +519,7 @@ Migration `20270207000001_marketplace_opening.sql` ([ADR-029](../architecture/ad
 - **`marketplace_open()`** tells the website which home page and menu to show. It does not say that there is a preview.
 - **Pictures:** visitors read through `listing_image_is_public(path)`, because they may not use the schema `util`.
 - `admin_marketplace()` also counts what opening needs. `admin_set_marketplace_mode()` still refuses `on`.
+- **Addresses:** `slug_of()` never gives a listing the address of one of our pages (`compare`, `industries`, `for-developers`). Add a new page under `/solutions` to its list.
 
 ## Data retention
 
@@ -626,7 +627,7 @@ Each test file is self-contained:
 | `054_commercial.sql` | Who may change the numbers and who the words; that a price needs a currency and a way of selling; that every change is kept with its date; what was reached, what is possible and what is planned stay apart; what "open" needs; that a published page shows the newest numbers and only the words that were checked; old numbers and plans that are over; the daily limit, withdrawal, the switch and deletion | 96 |
 | `055_search.sql` | The seven searches of the specification; that drafts, waiting, withdrawn and suspended listings are never found; the order, and that repeated words do not help; every filter, with "no" and "not stated" apart; that plans and targets do not count; broken searches; who may search | 80 |
 | `056_enquiries.sql` | Who may send and what is needed; that the address is the confirmed one; that only owners and admins of that company read one, and no contributor, other company, moderator or admin does; limits; the state; reports, what a moderator reads and that it is logged; taking back; erasure, export, the switch and the clean-up | 119 |
-| `057_opening.sql` | That visitors read nothing while it is off or a preview; what they read when it is on, and never a draft, a waiting copy or a suspended company; which functions they can call; pictures; that an admin still cannot open it, and sees what is missing | 39 |
+| `057_opening.sql` | That visitors read nothing while it is off or a preview; what they read when it is on, and never a draft, a waiting copy or a suspended company; which functions they can call; pictures; that an admin still cannot open it, and sees what is missing | 40 |
 
 ## Deviations and simplifications in this slice
 

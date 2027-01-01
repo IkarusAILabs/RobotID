@@ -7,10 +7,13 @@ import { short } from "../../../../lib/marketplace/seo";
 import { STAGE_LABELS } from "../../../../lib/marketplace/solutions";
 import { createSupabasePublicClient } from "../../../../lib/supabase/public";
 
-/** The picture beside a shared link. Made from what a visitor can read, so there is none until the marketplace is open. */
+/**
+ * The picture beside a shared link. Made from what a visitor can read, so there is none until the marketplace is open. Not kept,
+ * so that it goes when the listing does.
+ */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }): Promise<Response> {
   const { slug } = await params;
-  const supabase = createSupabasePublicClient();
+  const supabase = createSupabasePublicClient({ expected: ["42501", "PGRST202"] });
   const answer = supabase ? await supabase.rpc("marketplace_listing", { p_slug: slug }) : null;
   const listing = answer && !answer.error ? parseListing(answer.data) : null;
   if (!listing || typeof listing === "string") return new Response("Not found", { status: 404 });
@@ -49,6 +52,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
         </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=300" } },
+    { width: 1200, height: 630, headers: { "Cache-Control": "no-store" } },
   );
 }

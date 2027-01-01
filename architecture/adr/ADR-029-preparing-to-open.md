@@ -20,7 +20,7 @@
 
 **When it is off or a preview**, all of this is as before. If the setting cannot be read, the site behaves as if it were off.
 
-**Delay:** whoever asks for a listing gets today's answer. The home page, menu, sitemap and `robots.txt` are kept for up to five minutes (the sitemap for an hour), and renewed at once when something is published, hidden or switched.
+**Delay:** whoever asks for a listing gets today's answer. The home page, menu, sitemap and `robots.txt` are kept for everybody. They are renewed at once when something is published, hidden or switched on the site. Otherwise the first visit after five minutes starts the renewal, and still gets the old copy. So whoever changes the mode with a migration has to restart the website or make one change in the Studio. Pictures for shared links are not kept by us, but other services keep their own copies.
 
 ## Before it opens
 An admin sees what can be counted at `/studio/admin/marketplace`. The whole list:
@@ -44,6 +44,7 @@ An admin sees what can be counted at `/studio/admin/marketplace`. The whole list
 - **Positive:** opening becomes one small change that has been tested before, and switching off brings the old site back at once.
 - **Negative:** there are two home pages and two menus until the marketplace has opened for good.
 - Every page now asks for the setting once in five minutes while it is being renewed. Pages that never changed between releases are renewed as well.
+- While it is closed, a visitor who asks for a listing now costs one or two questions to the database, where the website used to answer alone.
 - There is no directory of companies, although the specification's menu has "Developers and suppliers". That needs a page for each company first.
 
 ## Alternatives considered

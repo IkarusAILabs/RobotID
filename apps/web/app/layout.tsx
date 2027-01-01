@@ -4,6 +4,7 @@ import { brand } from "@platform/ui";
 import { PREFERENCES_BOOT_SCRIPT } from "../lib/preferences";
 import { ShellWithPath } from "../components/ShellWithPath";
 import { marketplaceOpen } from "../lib/marketplace/open";
+import { siteMenu } from "../lib/nav";
 import { siteUrl } from "../lib/seo/site";
 import "./globals.css";
 
@@ -45,7 +46,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
       </head>
       <body>
-        <ShellWithPath marketplace={await marketplaceOpen()}>{children}</ShellWithPath>
+        <ShellWithPath menu={siteMenu(await marketplaceOpen())}>{children}</ShellWithPath>
       </body>
     </html>
   );

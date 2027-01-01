@@ -95,6 +95,18 @@ describe("loggingFetch", () => {
     });
   });
 
+  it("does not log an answer that the caller expects, but still a server error with that code", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const answer = (status: number) => (async () => new Response(JSON.stringify({ code: "42501" }), { status })) as typeof fetch;
+    const res = await loggingFetch(null, answer(401), ["42501"])("https://p.supabase.co/rest/v1/rpc/x");
+    expect(res.status).toBe(401);
+    expect([warn, log, error].flatMap((s) => s.mock.calls)).toHaveLength(0);
+    await loggingFetch(null, answer(500), ["42501"])("https://p.supabase.co/rest/v1/rpc/x");
+    expect([warn, log, error].flatMap((s) => s.mock.calls)).toHaveLength(1);
+  });
+
   it("logs and rethrows network failures", async () => {
     const out = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const down = (async () => {

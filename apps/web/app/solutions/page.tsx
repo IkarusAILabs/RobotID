@@ -8,12 +8,12 @@ import { WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChro
 import { notice, primaryButton, secondaryButton, textInput } from "../../components/ui-classes";
 import { isOpenNow } from "../../lib/marketplace/open";
 import { parseFound, parseSearch, QUERY_MAX, searchHref, type Found, type Params, type Search } from "../../lib/marketplace/search";
-import { loadListings, loadMyReports } from "../../lib/marketplace/session";
+import { closedMetadata, loadListings, loadMyReports } from "../../lib/marketplace/session";
 import { pageMetadata } from "../../lib/seo/site";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Params> }): Promise<Metadata> {
   const title = "Robotics solutions";
-  if (!(await isOpenNow())) return { title, robots: { index: false, follow: false } };
+  if (!(await isOpenNow())) return closedMetadata(title);
   return {
     ...pageMetadata({
       title,

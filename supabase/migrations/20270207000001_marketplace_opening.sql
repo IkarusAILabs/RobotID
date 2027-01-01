@@ -106,6 +106,20 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- As in 20270201000001_submissions.sql, but never the address of a page of ours, which would hide the listing.
+-- ---------------------------------------------------------------------------
+create or replace function marketplace.slug_of(p_text text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when x.slug in ('compare', 'industries', 'for-developers') then x.slug || '-solution' else x.slug end
+    from (select coalesce(nullif(pg_catalog.btrim(pg_catalog.left(pg_catalog.btrim(
+      pg_catalog.regexp_replace(pg_catalog.lower(p_text), '[^a-z0-9]+', '-', 'g'), '-'), 80), '-'), ''), 'solution') as slug) x;
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Grants. Visitors: reading only.
 -- ---------------------------------------------------------------------------
 revoke all on function public.marketplace_open(), public.listing_image_is_public(text) from public, anon, authenticated;

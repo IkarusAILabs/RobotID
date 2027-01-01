@@ -41,13 +41,16 @@ export function marketplacePages(base: URL, listings: unknown, industries: reado
   ];
 }
 
-/** robots.txt: listings stay out until the marketplace is open. Forms and endless search addresses always do. */
+/**
+ * robots.txt: listings stay out until the marketplace is open. Forms always do. Searches and comparisons say
+ * "noindex" themselves, and a search engine has to read the page to see that, so they are not named here.
+ */
 export function disallowed(prefixes: readonly string[], open: boolean): string[] {
   const kept = open ? prefixes.filter((p) => p !== "/solutions" && p !== "/trust") : [...prefixes];
   return [
     ...kept.map((p) => `${p}/`),
     ...kept,
-    ...(open ? ["/solutions?", "/solutions/compare", "/solutions/*/enquire", "/solutions/*/report"] : []),
+    ...(open ? ["/solutions/*/enquire", "/solutions/*/report"] : []),
   ];
 }
 
@@ -63,7 +66,7 @@ export function listingData(base: URL, slug: string, { solution, company, publis
         "@id": url,
         url,
         name: solution.texts.name,
-        description: short(solution.texts.summary ?? "", 300),
+        description: short(solution.texts.summary, 300),
         ...(publishedAt ? { datePublished: publishedAt } : {}),
         inLanguage: "en-GB",
         author,

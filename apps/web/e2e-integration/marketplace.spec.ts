@@ -1046,6 +1046,20 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
     }
     expect((await anyone.request.get(`${listing}/card`)).status()).toBe(404);
+    // The answer that sends a visitor to sign in does not say what is behind it, also not in the form the site itself asks for.
+    for (const [address, title] of [
+      ["/solutions", "Robotics solutions"],
+      ["/solutions/industries", "Robotics by industry"],
+      ["/solutions/for-developers", "List your robotics solution"],
+      ["/solutions/compare", "Compare solutions"],
+      ["/trust", "What our labels mean"],
+      [listing, name],
+    ] as const) {
+      for (const headers of [{}, { RSC: "1" }] as Record<string, string>[]) {
+        const answer = await anyone.request.get(address, { maxRedirects: 0, headers });
+        expect(await answer.text(), `${address} ${JSON.stringify(headers)}`).not.toContain(title);
+      }
+    }
 
     // ---- Published, it cannot be deleted; withdrawn, its address says so and its image closes
     await owner.goto(solution);

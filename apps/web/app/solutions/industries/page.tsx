@@ -5,13 +5,13 @@ import { WorkspaceUnavailable } from "../../../components/marketplace/WorkspaceC
 import { parseFound } from "../../../lib/marketplace/search";
 import { industriesWithListings } from "../../../lib/marketplace/seo";
 import { isOpenNow } from "../../../lib/marketplace/open";
-import { loadListings } from "../../../lib/marketplace/session";
+import { closedMetadata, loadListings } from "../../../lib/marketplace/session";
 import { pageMetadata } from "../../../lib/seo/site";
 
 const TITLE = "Robotics by industry";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (!(await isOpenNow())) return { title: TITLE, robots: { index: false, follow: false } };
+  if (!(await isOpenNow())) return closedMetadata(TITLE);
   return pageMetadata({
     title: TITLE,
     description: "Robotics solutions for your industry, as the companies that offer them describe them.",

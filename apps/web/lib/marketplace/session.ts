@@ -1,4 +1,5 @@
 import "server-only";
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { Aal } from "../auth/gate";
 import { isUuid } from "../auth/cookies";
@@ -139,7 +140,7 @@ export async function loadListings(
   if (session.kind === "not_configured") return { kind: "not_configured" };
   const signedIn = session.kind === "signed_in";
   if (!signedIn && account) redirect(signInPathFor(path));
-  const visitor = account ? null : (createSupabasePublicClient() as unknown as AppSupabaseClient | null);
+  const visitor = account ? null : (createSupabasePublicClient({ expected: ["42501", NO_FUNCTION] }) as unknown as AppSupabaseClient | null);
   // Somebody whose sign-up is not finished reads what every visitor can.
   const clients = [signedIn ? session.supabase : null, visitor].filter((c) => c !== null);
   for (const supabase of clients) {
@@ -154,6 +155,15 @@ export async function loadListings(
   }
   if (!signedIn) redirect(signInPathFor(path));
   notFound();
+}
+
+/**
+ * What a page says about itself while the marketplace is closed. Next.js puts the title into its answer
+ * even when the page then sends the visitor to sign in, so a visitor gets none that says what is here.
+ */
+export async function closedMetadata(title: string): Promise<Metadata> {
+  const { kind } = await getSessionContext();
+  return { ...(kind === "signed_out" ? {} : { title }), robots: { index: false, follow: false } };
 }
 
 /** What the person has reported, with our answers. Empty when it cannot be read: the page is about something else. */

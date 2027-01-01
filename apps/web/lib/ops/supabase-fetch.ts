@@ -5,11 +5,12 @@ import { logEvent, safePath, summariseError } from "./log";
  * API path without query string, HTTP status, the API's error code, duration and the request
  * ID. Error messages and bodies are not logged: they can contain the values a user sent.
  * 4xx is "warn" (often the reader's own mistake, such as an expired code), 5xx and network
- * failures are "error". Successful calls are not logged.
+ * failures are "error". Successful calls are not logged, nor 4xx answers with a code in "expected".
  */
 export function loggingFetch(
   requestId: string | null | undefined,
   base: typeof fetch = fetch,
+  expected: readonly string[] = [],
 ): typeof fetch {
   return async (input, init) => {
     const started = Date.now();
@@ -27,6 +28,7 @@ export function loggingFetch(
         } catch {
           apiCode = undefined;
         }
+        if (res.status < 500 && apiCode !== undefined && expected.includes(apiCode)) return res;
         logEvent(res.status >= 500 ? "error" : "warn", "supabase_request_failed", {
           requestId,
           method,

@@ -10,11 +10,15 @@ import { parseFound, type Found } from "./search";
  * before the migration has run, the answer is "closed".
  */
 
+/** PostgREST: the function does not exist, because the website went live before its migration. */
+const NO_FUNCTION = "PGRST202";
+
 async function ask(): Promise<boolean> {
-  const supabase = createSupabasePublicClient();
+  const supabase = createSupabasePublicClient({ expected: [NO_FUNCTION] });
   if (!supabase) return false;
   const { data, error } = await supabase.rpc("marketplace_open");
-  // An error is thrown, so that it is not kept for five minutes like an answer.
+  if (error?.code === NO_FUNCTION) return false;
+  // Any other error is thrown, so that it is not kept for five minutes like an answer.
   if (error) throw new Error(`marketplace_open: ${error.code}`);
   return data === true;
 }
@@ -24,14 +28,18 @@ export const isOpenNow = cache(async (): Promise<boolean> => ask().catch(() => f
 
 const kept = unstable_cache(ask, ["marketplace-open"], { revalidate: 300 });
 
-/** At most five minutes old, and renewed by refreshPublicPages(). For the page frame and for pages that are kept. */
+/**
+ * For the page frame and for pages that are kept. Asked again on the first visit after five minutes (that visit
+ * still gets the old answer), and at once after refreshPublicPages().
+ */
 export const marketplaceOpen = cache(async (): Promise<boolean> => kept().catch(() => false));
 
-/** After something was published, hidden or switched: the home page, the menu, the sitemap and robots.txt. */
+/** After something was published, hidden or switched: the home page, the menu, the sitemap, robots.txt and the shared picture. */
 export function refreshPublicPages(): void {
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
   revalidatePath("/robots.txt");
+  revalidatePath("/opengraph-image");
 }
 
 /** What visitors can read, for pages that are kept: every published listing, and everything there is to choose from. */

@@ -8,7 +8,7 @@ import { updateSession } from "./lib/supabase/proxy-session";
  * to everyone but show a signed-in reader their private record. A no-op when Supabase is not
  * configured.
  *
- * Other public pages are deliberately not matched: they stay static, need no session, and so
+ * Other public pages are deliberately not matched: they are kept for everybody, need no session, and so
  * cost no Auth round trip.
  */
 export async function proxy(request: NextRequest) {

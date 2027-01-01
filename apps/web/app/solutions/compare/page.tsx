@@ -1,14 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { brand } from "@platform/ui";
 import { CompareTable } from "../../../components/marketplace/CompareTable";
 import { WorkspaceUnavailable } from "../../../components/marketplace/WorkspaceChrome";
 import { notice } from "../../../components/ui-classes";
 import { compareListings } from "../../../lib/marketplace/compare";
+import { isOpenNow } from "../../../lib/marketplace/open";
 import { parseListing, type PublishedListing } from "../../../lib/marketplace/listings";
 import { chosen, COMPARE_MAX, parseSearch, searchHref, type Params } from "../../../lib/marketplace/search";
-import { loadListings } from "../../../lib/marketplace/session";
+import { closedMetadata, loadListings } from "../../../lib/marketplace/session";
+import { pageMetadata } from "../../../lib/seo/site";
 
-export const metadata: Metadata = { title: "Compare solutions", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const title = "Compare solutions";
+  if (!(await isOpenNow())) return closedMetadata(title);
+  return {
+    ...pageMetadata({
+      title,
+      description: "Up to three robotics solutions side by side, as the companies that offer them describe them.",
+      path: "/solutions/compare",
+      siteName: brand.productName,
+    }),
+    // Search engines get the listings, not every possible comparison.
+    alternates: {},
+    robots: { index: false, follow: true },
+  };
+}
 
 /** /solutions/compare?s=…&s=…: up to three published listings side by side. No scores and no winner. */
 export default async function CompareSolutionsPage({ searchParams }: { searchParams: Promise<Params> }) {

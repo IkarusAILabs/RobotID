@@ -4,13 +4,13 @@ import { brand } from "@platform/ui";
 import { WorkspaceUnavailable } from "../../../components/marketplace/WorkspaceChrome";
 import { primaryButton } from "../../../components/ui-classes";
 import { isOpenNow } from "../../../lib/marketplace/open";
-import { loadListings } from "../../../lib/marketplace/session";
+import { closedMetadata, loadListings } from "../../../lib/marketplace/session";
 import { pageMetadata } from "../../../lib/seo/site";
 
 const TITLE = "List your robotics solution";
 
 export async function generateMetadata(): Promise<Metadata> {
-  if (!(await isOpenNow())) return { title: TITLE, robots: { index: false, follow: false } };
+  if (!(await isOpenNow())) return closedMetadata(TITLE);
   return pageMetadata({
     title: TITLE,
     description: "How a company lists a robotics solution: what to prepare, what we check, and what buyers see.",

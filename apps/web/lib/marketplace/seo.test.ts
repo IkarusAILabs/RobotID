@@ -29,8 +29,9 @@ describe("what search engines get", () => {
     expect(disallowed(prefixes, false)).toEqual(["/studio/", "/solutions/", "/trust/", "/studio", "/solutions", "/trust"]);
     const open = disallowed(prefixes, true);
     expect(open).toContain("/studio");
-    for (const p of ["/solutions", "/solutions/", "/trust"]) expect(open).not.toContain(p);
-    for (const p of ["/solutions?", "/solutions/compare", "/solutions/*/enquire", "/solutions/*/report"]) expect(open).toContain(p);
+    // Not "/solutions/compare" either: the rule would also cover a listing whose address starts like that.
+    for (const p of ["/solutions", "/solutions/", "/trust", "/solutions?", "/solutions/compare"]) expect(open).not.toContain(p);
+    for (const p of ["/solutions/*/enquire", "/solutions/*/report"]) expect(open).toContain(p);
   });
 
   it("cuts a text at a word", () => {

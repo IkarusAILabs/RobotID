@@ -4,44 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AppShell, brand, type NavItem, type ShellLinkProps } from "@platform/ui";
+import { AppShell, type NavItem, type ShellLinkProps } from "@platform/ui";
 import { accountActions, hasSessionCookie, parseAccountStatus, type AccountStatus } from "../lib/auth/account-nav";
+import type { SiteMenu } from "../lib/nav";
 
 // Loaded when the reader opens the search, so it adds nothing to the first load of any page.
 const RobotSearch = dynamic(() => import("./universe/RobotSearch").then((m) => m.RobotSearch), {
   ssr: false,
   loading: () => <p>Opening the search…</p>,
 });
-
-/**
- * Primary destinations (immersive_redesign.md §3). Only places that exist; account actions are
- * a separate group so the destinations read as places. Methods stays in the footer trust links.
- */
-export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/universe", label: "Robotics Universe" },
-  { href: "/explore", label: "Explore" },
-  { href: "/ready", label: "Readiness Academy" },
-  { href: "/dreams-nightmares", label: brand.dnModuleName },
-  { href: "/ready/cases", label: "Case Studies" },
-  { href: "/journey", label: "My Journey" },
-];
-
-/** The same once the marketplace is open to everyone (ADR-029). What we wrote before moves to the footer, at the same addresses. */
-export const MARKET_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/solutions", label: "Solutions" },
-  { href: "/solutions/industries", label: "Industries" },
-  { href: "/trust", label: "Trust and assurance" },
-  { href: "/observatory", label: "Market intelligence" },
-  { href: "/solutions/for-developers", label: "For developers" },
-];
-const MORE_ITEMS: readonly NavItem[] = NAV_ITEMS.filter((i) => i.href !== "/");
-const MARKET_NOTES = [
-  "Companies write their own listings. We do not test, certify or approve products.",
-  `${brand.productName} is not affiliated with or endorsed by the companies listed or the manufacturers profiled.`,
-  "Every claim in our own robot profiles is dated, and re-verified on a published schedule.",
-] as const;
 
 // The server's answer about this browser's session (see lib/auth/account-nav.ts). Kept outside
 // React so every page shares one request; null until it arrives.
@@ -107,7 +78,7 @@ function NextAnchor({ href, className, children, ...rest }: ShellLinkProps) {
  * the primary navigation is folded behind a Menu button (server HTML too, so nothing jumps; with JavaScript
  * off, CSS shows the whole list), and it closes again whenever the page changes.
  */
-export function ShellWithPath({ marketplace = false, children }: { marketplace?: boolean; children: ReactNode }) {
+export function ShellWithPath({ menu, children }: { menu: SiteMenu; children: ReactNode }) {
   const pathname = usePathname() ?? "";
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -135,15 +106,14 @@ export function ShellWithPath({ marketplace = false, children }: { marketplace?:
   const actionItems = useAccountActions(pathname);
   return (
     <AppShell
-      navItems={marketplace ? MARKET_ITEMS : NAV_ITEMS}
+      navItems={menu.items}
       actionItems={actionItems}
       currentPath={pathname || undefined}
       linkAs={NextAnchor}
       navMenu={navMenu}
-      // It finds robot profiles, not solutions, so beside a marketplace it would mislead.
-      search={marketplace ? undefined : search}
-      moreItems={marketplace ? MORE_ITEMS : undefined}
-      notes={marketplace ? MARKET_NOTES : undefined}
+      search={menu.robotSearch ? search : undefined}
+      moreItems={menu.more}
+      notes={menu.notes}
     >
       {children}
     </AppShell>

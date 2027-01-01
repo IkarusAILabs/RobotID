@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "The open-source software this site is built with, and its licences.",
 };
 
-/** Rendered once per build, from the list tools/open-source-notices.mjs writes just before it (TRU-06). */
+/** Never made for one reader. The list only changes with a build: it comes from the list tools/open-source-notices.mjs writes just before it (TRU-06). */
 export const dynamic = "force-static";
 
 export default async function OpenSourcePage() {

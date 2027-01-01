@@ -7,12 +7,12 @@ import { card, notice } from "../../components/ui-classes";
 import { formatDay } from "../../lib/learning/academy";
 import { LABELS, parseFrameworks } from "../../lib/marketplace/assurance";
 import { isOpenNow } from "../../lib/marketplace/open";
-import { loadListings } from "../../lib/marketplace/session";
+import { closedMetadata, loadListings } from "../../lib/marketplace/session";
 import { pageMetadata } from "../../lib/seo/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = "What our labels mean";
-  if (!(await isOpenNow())) return { title, robots: { index: false, follow: false } };
+  if (!(await isOpenNow())) return closedMetadata(title);
   return pageMetadata({
     title,
     description: "How far we have checked what companies state about standards and cybersecurity, and where our checks end.",

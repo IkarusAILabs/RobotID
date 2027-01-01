@@ -1,10 +1,10 @@
 -- Preparing to open (ADR-029): visitors read published listings when the marketplace is on and at no other time, and
 -- only read; what is not published stays closed to them; images; and what an admin sees before opening.
--- Company A ...5751: owner ...5701. A reader ...5702 and one without a passed age screen ...5703. Admin ...5704, moderator ...5705.
+-- Company A ...5751: owner ...5701. A reader ...5702 and one whose account gets suspended ...5703. Admin ...5704, moderator ...5705.
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(40);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text)
 returns void
@@ -123,6 +123,7 @@ select is((select string_agg(p.proname, ',' order by p.proname) from pg_catalog.
 select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'marketplace' and (pg_catalog.has_function_privilege('anon', p.oid, 'execute')
               or pg_catalog.has_function_privilege('authenticated', p.oid, 'execute'))), 0::bigint, 'and nobody can call the inner ones');
+select is(array[marketplace.slug_of('Индустрия Industries'), marketplace.slug_of('Compare!'), marketplace.slug_of('For developers'), marketplace.slug_of('Compare Ltd Arm')], array['industries-solution', 'compare-solution', 'for-developers-solution', 'compare-ltd-arm'], 'no listing gets the address of a page of ours');
 
 -- On: people with an account
 reset role;
