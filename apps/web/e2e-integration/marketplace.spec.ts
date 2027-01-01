@@ -736,7 +736,9 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await rival.getByRole("button", { name: "Use the filters" }).click();
     await expect(rival).toHaveURL(/problem=site_inspection.*stage=concept/);
     await rival.getByRole("link", { name: "Clear the search" }).click();
-    await expect(rival.getByLabel("What problem do you want to solve?")).toHaveValue("");
+    // Wait for the new page: what is typed into the old one is lost.
+    await expect(rival).toHaveURL(/\/solutions$/);
+    await expect(rival.getByLabel("Kind of problem")).toHaveValue("");
     await rival.getByLabel("What problem do you want to solve?").fill("stock counting in a warehouse");
     await rival.getByTestId("search-form").getByRole("button", { name: "Search", exact: true }).click();
     await expect(rival).toHaveURL(/q=stock/);
