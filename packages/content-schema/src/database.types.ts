@@ -333,11 +333,11 @@ isOneToOne: false
 "save_framework_claim":
 { Args: { "p_claim_id": string,"p_company_id": string,"p_fields": Json,"p_revision": number,"p_solution_id": string }; Returns: string
                            },
-"set_analytics_opt_out":
-{ Args: { "p_opt_out": boolean }; Returns: boolean
-                           },
 "search_solutions":
 { Args: { "p_filters": Json,"p_page": number,"p_query": string }; Returns: Json
+                           },
+"set_analytics_opt_out":
+{ Args: { "p_opt_out": boolean }; Returns: boolean
                            },
 "set_claim_evidence":
 { Args: { "p_claim_id": string,"p_document_ids": (string)[] }; Returns: boolean

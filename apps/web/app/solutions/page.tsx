@@ -38,7 +38,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
         required parts are filled in and that the text is understandable. We do not test the products.
       </p>
 
-      <form action="/solutions" method="get" role="search" aria-label="Solutions" className="mb-8" data-testid="search-form">
+      {/* The key: after a link changed the search, the fields have to show the new one. */}
+      <form key={searchHref(form)} action="/solutions" method="get" role="search" aria-label="Solutions" className="mb-8" data-testid="search-form">
         <label htmlFor="q" className="mb-1 block font-medium">
           What problem do you want to solve?
         </label>
@@ -105,6 +106,14 @@ function Results({ search: { form, ignored, used }, found, searching }: { search
           <Link href={searchHref(form, { unstated: !form.unstated })}>{form.unstated ? "Leave them out" : "Show them as well"}</Link>
         </p>
       ) : null}
+      {form.q && found.words === 0 ? (
+        <p className={`${notice} max-w-prose`} data-testid="no-words">
+          We could not use any of your words, so they left nothing out. Use words that describe the problem.
+        </p>
+      ) : null}
+      {found.wordsLeftOut > 0 ? (
+        <p className={`${notice} max-w-prose`}>Your search is long. We used {found.words} of its words.</p>
+      ) : null}
       <p className="mb-4 max-w-prose text-sm text-ink-secondary">
         {found.words > 0
           ? "Solutions with all of your words come first, then those where the words are about the problem rather than in the description or name. "
@@ -113,9 +122,11 @@ function Results({ search: { form, ignored, used }, found, searching }: { search
         {searching ? <Link href={searchHref({ ...parseSearch({}).form, s: form.s })}>Clear the search</Link> : null}
       </p>
       {found.results.length === 0 ? (
-        <p className="mb-6">{searching ? "Nothing fits. Use fewer words or filters." : "None yet."}</p>
+        <p className="mb-6">
+          {found.total > 0 ? <Link href={searchHref(form)}>There is nothing on this page. Go to the first one</Link> : searching ? "Nothing fits. Use fewer words or filters." : "None yet."}
+        </p>
       ) : (
-        <form action="/solutions/compare" method="get" data-testid="compare-form">
+        <form key={searchHref(form, { page: form.page })} action="/solutions/compare" method="get" data-testid="compare-form">
           {elsewhere.map((slug) => (
             <input key={slug} type="hidden" name="s" value={slug} />
           ))}
@@ -142,7 +153,7 @@ function Results({ search: { form, ignored, used }, found, searching }: { search
                       Has {l.matched} of your {found.words} words
                     </li>
                   ) : null}
-                  {l.unstated ? <li className="font-semibold">Does not say whether all your filters fit</li> : null}
+                  {l.unstated ? <li className="font-semibold">Does not say, or cannot be compared, for at least one filter</li> : null}
                 </ul>
                 <div className="flex items-center gap-3">
                   <input type="checkbox" id={`compare-${l.slug}`} name="s" value={l.slug} defaultChecked={form.s.includes(l.slug)} className="h-5 w-5 shrink-0" />

@@ -97,35 +97,35 @@ export function parseSearch(params: Params): Search {
   const ignored: string[] = [];
   const filters: Filters = {};
   let used = 0;
-  const use = (values: Filters): void => {
+  const apply = (values: Filters): void => {
     used += 1;
     Object.assign(filters, values);
   };
-  if (form.problem) use({ problem: form.problem });
-  if (form.industry) use({ industry: form.industry });
-  if (form.type) use({ robot_type: form.type });
-  if (form.stage.length > 0) use({ stages: form.stage });
-  if (form.topic.length > 0) use({ topics: form.topic });
-  if (form.standard) use({ framework: form.standard });
-  if (form.evidence) use({ evidence: form.evidence });
+  if (form.problem) apply({ problem: form.problem });
+  if (form.industry) apply({ industry: form.industry });
+  if (form.type) apply({ robot_type: form.type });
+  if (form.stage.length > 0) apply({ stages: form.stage });
+  if (form.topic.length > 0) apply({ topics: form.topic });
+  if (form.standard) apply({ framework: form.standard });
+  if (form.evidence) apply({ evidence: form.evidence });
   if (form.price || form.currency || form.model) {
     if (isPositive(form.price) && form.currency && form.model)
-      use({ price_most: Number(form.price), currency: form.currency, pricing_model: form.model });
+      apply({ price_most: Number(form.price), currency: form.currency, pricing_model: form.model });
     else ignored.push("The price. It needs an amount, a currency and how the solution is sold.");
   }
-  if (form.region) use({ region: form.region });
+  if (form.region) apply({ region: form.region });
   if (form.weeks) {
-    if (/^\d{1,3}$/.test(form.weeks)) use({ weeks_most: Number(form.weeks) });
+    if (/^\d{1,3}$/.test(form.weeks)) apply({ weeks_most: Number(form.weeks) });
     else ignored.push("The delivery time. Enter whole weeks.");
   }
   if (form.output) {
-    if (isPositive(form.output)) use({ output_least: Number(form.output) });
+    if (isPositive(form.output)) apply({ output_least: Number(form.output) });
     else ignored.push("The production capacity. Enter a number of units a month.");
   }
   if (form.measure || form.least || form.most) {
     const numbers = [form.least, form.most].filter(Boolean);
     if (form.measure && numbers.length > 0 && numbers.every(isNumber)) {
-      use({
+      apply({
         measure: form.measure,
         ...(form.least ? { measure_least: Number(form.least) } : {}),
         ...(form.most ? { measure_most: Number(form.most) } : {}),
@@ -136,7 +136,7 @@ export function parseSearch(params: Params): Search {
   return { form, filters, used, ignored };
 }
 
-/** The listings in the address of a comparison. More than three are not dropped here: the page says so. */
+/** The listings in the address of a comparison. The page shows the first three, and says so. */
 export function chosen(params: Params): string[] {
   return all(params.s).filter((x) => SLUG.test(x)).slice(0, 10);
 }
@@ -177,7 +177,9 @@ export interface FoundListing {
 }
 
 export interface Found {
+  /** Words that were searched: without "the" and "of", and at most twenty. */
   words: number;
+  wordsLeftOut: number;
   page: number;
   pages: number;
   total: number;
@@ -194,6 +196,7 @@ export function parseFound(data: unknown): Found | null {
   const size = num(data.size) || 24;
   return {
     words: num(data.words),
+    wordsLeftOut: num(data.words_left_out),
     page: num(data.page) || 1,
     pages: Math.max(1, Math.ceil(data.total / size)),
     total: data.total,

@@ -17,8 +17,8 @@ as $$
 $$;
 
 -- A: the problem and how it is solved. B: what it is used for. C: the rest of the description.
--- D: names. Left out on purpose: known limitations and how the work is done today, because "not for use
--- under water" must not be found by a search for work under water.
+-- D: names. Left out on purpose: known limitations, how the work is done today, and protections that are not
+-- in place, because "not for use under water" must not be found by a search for work under water.
 create or replace function marketplace.search_vector(p_solution jsonb, p_company jsonb)
 returns tsvector
 language sql
@@ -36,7 +36,7 @@ as $$
       || pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, marketplace.search_text(
            pg_catalog.concat_ws(' ', p_solution ->> 'name', p_solution ->> 'made_by', p_company ->> 'name', (
              select pg_catalog.string_agg(d #>> '{}', ' ')
-               from pg_catalog.jsonb_path_query(p_solution, '$.claims[*] ? (@.answer == "declared").name') d)))), 'D');
+               from pg_catalog.jsonb_path_query(p_solution, '$.claims[*] ? (@.answer == "declared" && !(@.control == "not_implemented")).name') d)))), 'D');
 $$;
 
 -- Worked out from the copy, so it can never say anything else.
@@ -77,9 +77,11 @@ set search_path = ''
 as $$
 declare
   c_size     constant int := 24;
+  c_words    constant int := 20;
   c_levels   constant text[] := array['supplier_declared', 'document_supplied', 'document_verified', 'independently_assessed'];
   f          jsonb := coalesce(p_filters, '{}'::jsonb);
   v_words    text[];
+  v_left_out int;
   v_level    int;
   v_price    numeric;
   v_weeks    numeric;
@@ -118,10 +120,13 @@ begin
   if cardinality(v_words) > 1 then
     v_words := pg_catalog.array_remove(v_words, 'robot');
   end if;
+  v_left_out := greatest(cardinality(v_words) - c_words, 0);
+  v_words := v_words[1:c_words];
 
   with words as (
     select w.word, pg_catalog.quote_literal(w.word) as lexeme from pg_catalog.unnest(v_words) as w(word)
-  ), term_hits as (
+  -- "materialized": worked out once, and not again for every listing and word.
+  ), term_hits as materialized (
     -- Our own words for an industry, a problem or a type of robot, with their synonyms.
     select w.word, pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('code', t.code)) as named,
            case t.kind when 'problem' then 4 else 3 end as points
@@ -129,8 +134,8 @@ begin
       join marketplace.taxonomy_terms t on t.kind in ('industry', 'problem', 'robot_type')
        and pg_catalog.to_tsvector('pg_catalog.english'::regconfig,
              marketplace.search_text(t.name || ' ' || pg_catalog.array_to_string(t.synonyms, ' '))) @@ w.lexeme::tsquery
-  ), published as (
-    select s.id, s.slug, s.company_id, v.solution, v.company, v.search_tsv
+  ), published as materialized (
+    select s.id, s.slug, s.company_id, v.solution, v.company, v.search_tsv, v.solution -> 'terms' as terms
       from marketplace.solution_versions v
       join marketplace.solutions s on s.id = v.solution_id
       join marketplace.companies c on c.id = s.company_id and c.status = 'active'
@@ -146,7 +151,7 @@ begin
                               when p.search_tsv @@ (w.lexeme || ':C')::tsquery then 2
                               when p.search_tsv @@ w.lexeme::tsquery then 1 else 0 end,
                          (select max(t.points) from term_hits t
-                           where t.word = w.word and p.solution -> 'terms' @> t.named)) as best
+                           where t.word = w.word and p.terms @> t.named)) as best
                   from words w) x) h
      -- At least half of the words. Those with all of them come first.
      where h.matched * 2 >= cardinality(v_words)
@@ -165,11 +170,11 @@ begin
      cross join lateral (
         select bool_or(x.fits is null) as unstated, coalesce(bool_and(x.fits), true) as possible
           from (values
-            (f ->> 'industry' is null or d.solution -> 'terms' @> pg_catalog.jsonb_build_array(
+            (f ->> 'industry' is null or d.terms @> pg_catalog.jsonb_build_array(
                pg_catalog.jsonb_build_object('kind', 'industry', 'code', f ->> 'industry'))),
-            (f ->> 'problem' is null or d.solution -> 'terms' @> pg_catalog.jsonb_build_array(
+            (f ->> 'problem' is null or d.terms @> pg_catalog.jsonb_build_array(
                pg_catalog.jsonb_build_object('kind', 'problem', 'code', f ->> 'problem'))),
-            (f ->> 'robot_type' is null or d.solution -> 'terms' @> pg_catalog.jsonb_build_array(
+            (f ->> 'robot_type' is null or d.terms @> pg_catalog.jsonb_build_array(
                pg_catalog.jsonb_build_object('kind', 'robot_type', 'code', f ->> 'robot_type'))),
             (case when coalesce(pg_catalog.jsonb_array_length(f -> 'stages'), 0) = 0 then true
                   else f -> 'stages' ? (d.solution ->> 'stage') end),
@@ -179,7 +184,7 @@ begin
                                where c ->> 'topic' = q.code limit 1) as answer
                         from pg_catalog.jsonb_array_elements_text(coalesce(f -> 'topics', '[]'::jsonb)) as q(code)) t)),
             (case when f ->> 'framework' is null and v_level is null then true else (
-               select case when bool_or(c ->> 'answer' = 'declared' and (v_level is null or pg_catalog.array_position(c_levels, (
+               select case when bool_or(c ->> 'answer' = 'declared' and (coalesce(v_level, 1) = 1 or pg_catalog.array_position(c_levels, (
                                   select l ->> 'label' from pg_catalog.jsonb_array_elements(a.labels) l
                                    where l ->> 'claim' = c ->> 'id' limit 1)) >= v_level)) then true
                            when bool_or(c ->> 'answer' = 'declared') then false
@@ -200,7 +205,7 @@ begin
             -- What is possible now. Never the highest output reached, and never a plan.
             (case when v_output is null then true
                   when m.answer = 'stated'
-                  then m.units * case m.per when 'week' then 52 when 'month' then 12 else 1 end >= v_output * 12 end),
+                  then m.units::numeric * case m.per when 'week' then 52 when 'month' then 12 else 1 end >= v_output * 12 end),
             (case when f ->> 'measure' is null then true else (
                select bool_or((x ->> 'value')::numeric >= coalesce(v_least, (x ->> 'value')::numeric)
                               and (x ->> 'value')::numeric <= coalesce(v_most, (x ->> 'value')::numeric))
@@ -215,7 +220,7 @@ begin
      limit c_size offset (p_page - 1) * c_size
   )
   select pg_catalog.jsonb_build_object(
-    'words', cardinality(v_words),
+    'words', cardinality(v_words), 'words_left_out', v_left_out,
     'page', p_page, 'size', c_size,
     'total', (select count(*) from shown),
     'unstated', (select count(*) from judged g where g.unstated),
@@ -223,7 +228,7 @@ begin
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'slug', p.slug, 'name', p.solution -> 'name', 'summary', p.solution -> 'summary',
                'stage', p.solution -> 'stage', 'company', p.company -> 'name', 'country_code', p.company -> 'country_code',
-               'terms', p.solution -> 'terms', 'matched', p.matched, 'unstated', p.unstated,
+               'terms', p.terms, 'matched', p.matched, 'unstated', p.unstated,
                'commercial', marketplace.commercial_document(p.id))
              order by p.matched desc, p.points desc, pg_catalog.lower(p.solution ->> 'name'), p.slug)
         from page p), '[]'::jsonb),
@@ -233,7 +238,7 @@ begin
                'code', t.code, 'kind', t.kind, 'name', t.name, 'unit', t.unit,
                'listings', case when t.kind in ('industry', 'problem', 'robot_type') then (
                  select count(*) from published p
-                  where p.solution -> 'terms' @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('code', t.code))) end)
+                  where p.terms @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('code', t.code))) end)
              order by t.kind, t.sort_order)
         from marketplace.taxonomy_terms t
        where t.kind in ('industry', 'problem', 'robot_type', 'capability', 'measure')),

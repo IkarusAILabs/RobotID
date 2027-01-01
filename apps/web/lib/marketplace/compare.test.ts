@@ -65,7 +65,7 @@ describe("comparing listings", () => {
   });
 
   it("puts the label beside a statement, and nothing beside silence", () => {
-    expect(row("ISO 12100")).toEqual([[{ text: "", label: "document_supplied" }], []]);
+    expect(row("ISO 12100")).toEqual([[{ text: "The company says that it followed this, without a formal declaration.", label: "document_supplied" }], []]);
     expect(row("List of components")).toEqual([[], []]);
   });
 

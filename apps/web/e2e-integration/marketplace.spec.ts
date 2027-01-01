@@ -730,9 +730,15 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await rival.getByTestId("problems").getByRole("link", { name: "Inspecting sites and equipment" }).click();
     await expect(rival.getByTestId("listings")).toContainText(cartName);
     await expect(rival.getByTestId("listings")).not.toContainText("Sorts dry parts");
-    await rival.goto("/solutions");
+    // The form shows what the link chose, and keeps it when a filter is added.
+    await expect(rival.getByLabel("Kind of problem")).toHaveValue("site_inspection");
+    await rival.getByLabel("Concept: an idea or design, nothing built yet").check();
+    await rival.getByRole("button", { name: "Use the filters" }).click();
+    await expect(rival).toHaveURL(/problem=site_inspection.*stage=concept/);
+    await rival.getByRole("link", { name: "Clear the search" }).click();
+    await expect(rival.getByLabel("What problem do you want to solve?")).toHaveValue("");
     await rival.getByLabel("What problem do you want to solve?").fill("stock counting in a warehouse");
-    await rival.getByRole("button", { name: "Search", exact: true }).click();
+    await rival.getByTestId("search-form").getByRole("button", { name: "Search", exact: true }).click();
     await expect(rival).toHaveURL(/q=stock/);
     await expect(rival.getByTestId("listings")).toContainText(cartName);
     await expect(rival.getByTestId("listings")).toContainText("Has 3 of your 3 words");
@@ -749,7 +755,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(rival.getByTestId("listings")).not.toContainText(cartName);
     await rival.getByTestId("unstated").getByRole("link", { name: "Show them as well" }).click();
     const found = (text: string) => rival.getByTestId("listings").getByRole("listitem").filter({ hasText: text });
-    await expect(found("Counts what is on the shelves.")).toContainText("Does not say whether all your filters fit");
+    await expect(found("Counts what is on the shelves.")).toContainText("Does not say, or cannot be compared");
 
     // ---- Side by side: nothing missing becomes a zero, and a concept is not for sale
     await found("Counts what is on the shelves.").getByRole("checkbox").check();

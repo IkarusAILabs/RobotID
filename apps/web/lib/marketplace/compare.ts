@@ -2,7 +2,7 @@
  * Up to three published listings side by side (ADR-027). It adds nothing up and names no winner. What a
  * listing leaves out is shown in words and never as zero or "no".
  */
-import { CONTROLS, type Claim } from "./assurance";
+import { BASIS_TEXT, CONTROLS, type Claim } from "./assurance";
 import { leadText, OPENNESS, orderText, outputText, PARTS, priceText, PRICING_MODELS, REGIONS, type OutputKind, type Part, type TermField } from "./commercial";
 import { countryName } from "./countries";
 import type { PublishedListing } from "./listings";
@@ -54,10 +54,16 @@ export function compareListings(listings: readonly PublishedListing[]): Section[
   const claimKey = (c: Claim): string => c.code || `own:${c.name.toLowerCase()}`;
   const frameworks = new Map(listings.flatMap((l) => frameworksOf(l).map((c) => [claimKey(c), c.name] as const)));
   const security = new Map(listings.flatMap((l) => l.securityTopics.map((t) => [t.code, t.name] as const)));
-  const claimCell = (l: PublishedListing, c: Claim): Cell => ({
-    text: c.subject === "security" ? (CONTROLS[c.control] ?? "") : c.edition ? `Edition or part: ${c.edition}` : "",
-    label: l.assurance.get(c.id)?.label ?? "",
-  });
+  const claimCell = (l: PublishedListing, c: Claim): Cell => {
+    const status = l.assurance.get(c.id);
+    const parts = [
+      c.subject === "security" && CONTROLS[c.control] ? `${CONTROLS[c.control]}.` : "",
+      BASIS_TEXT[c.basis] ?? "",
+      c.edition ? `Edition or part: ${c.edition}.` : "",
+      status?.replacedBy ? `This has been replaced by ${status.replacedBy}.` : "",
+    ];
+    return { text: parts.filter(Boolean).join(" "), label: status?.label ?? "" };
+  };
 
   const output = (kind: OutputKind) => (l: PublishedListing): Cell[] => {
     const p = l.commercial.production.find((x) => x.kind === kind);

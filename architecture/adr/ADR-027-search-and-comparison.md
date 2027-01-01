@@ -12,9 +12,9 @@
 **Words**
 - `public.search_solutions()` searches published copies in the database. It never reads a draft, or a copy that is waiting.
 - The problem and how it is solved count most, then what it is used for, then the rest of the description, then names. Our own words for industries, problems and types of robot count with their synonyms, so "crop monitoring" finds a listing that only chose that problem.
-- Known limitations and "how it is done today" are not searched: "not for use under water" must not be found by a search for work under water.
+- Known limitations, "how it is done today" and protections that are not in place are not searched: "not for use under water" must not be found by a search for work under water.
 - A listing needs at least half of the words. Those with all of them come first, and each result says how many it has. "Robot" is left out beside other words.
-- A word counts once, however often it is repeated. Nobody can pay for a place. Equal results are in alphabetical order.
+- A search uses at most twenty words. A word counts once, however often it is repeated. Nobody can pay for a place. Equal results are in alphabetical order.
 
 **Filters**
 - Industry, problem, type of robot, stage, described capabilities, a measured value, a standard and how far it is checked, price, region, delivery time and output.
