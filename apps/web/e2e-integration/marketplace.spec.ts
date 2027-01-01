@@ -625,6 +625,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       await expectNoAxeViolations(page);
       await item.getByRole("link").click();
       await expect(page.getByTestId("evidence-claim")).toContainText("All of it is covered.");
+      await expect(page.getByTestId("evidence-document")).toContainText("10 January 2026");
       await page.getByLabel("Independently assessed", { exact: true }).check();
     };
     const assess = async (page: Page) => {
@@ -648,6 +649,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(second).toHaveURL(/done=reviewed$/);
     await rival.goto(listing);
     await expect(label).toHaveText("Independently assessed");
+    await expect(rival.getByTestId("solution-standards")).toContainText("Issued 10 January 2026");
     await expectNoAxeViolations(rival);
     await member.goto(`${path}/evidence`);
     await expect(member.getByTestId("evidence-answers")).toContainText("Independently assessed: Certificate of the arm");

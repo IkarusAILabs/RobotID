@@ -34,4 +34,4 @@ The website of ISO and the EU law portal refused automated reading. For those en
 - **Machinery rules change on 20 January 2027.** From that day a statement about Directive 2006/42/EC is shown as “needs review”, because Regulation (EU) 2023/1230 takes its place for new machinery. Machinery placed on the market before may still be sold.
 - **Collaborative robots:** most requirements of ISO/TS 15066 are now in ISO 10218-2:2025.
 - **IEC 62443 and IEC 61508 are series.** The form asks companies to name the part.
-- **Organisations and products:** ISO 9001 and ISO/IEC 27001 are about an organisation. The database refuses them for a product.
+- **Organisations and products:** ISO 9001 and ISO/IEC 27001 are about an organisation. The database refuses them for a product, also when somebody types the name.

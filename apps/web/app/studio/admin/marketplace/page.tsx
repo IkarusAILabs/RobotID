@@ -63,7 +63,7 @@ export default async function MarketplaceAdminPage({
     const { data, error } = await ctx.supabase.rpc("admin_unused_media");
     // The documents of companies are in a store of their own.
     const evidence = await ctx.supabase.rpc("admin_unused_evidence");
-    if (!error && !evidence.error) unused = [...data, ...evidence.data];
+    if (!error) unused = [...data, ...(evidence.data ?? [])];
   } catch {
     unused = null;
   }

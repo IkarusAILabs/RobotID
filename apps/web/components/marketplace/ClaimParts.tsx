@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { formatWhen } from "../../lib/learning/checks";
+import { formatDay } from "../../lib/learning/academy";
 import {
   BASIS_TEXT,
   CONTROLS,
@@ -30,8 +30,8 @@ export function DocumentText({ document: d, children }: { document: EvidenceDocu
       <p className="break-words font-medium">{d.title}</p>
       <p className="break-words text-sm text-ink-secondary">
         {DOCUMENT_TYPES[d.type] ?? "Document"}, issued by {d.issuer}
-        {d.reference ? `, number ${d.reference}` : ""}. Issued {formatWhen(d.issuedOn)}
-        {d.expiresOn ? `, expires ${formatWhen(d.expiresOn)}` : ", with no expiry date"}.
+        {d.reference ? `, number ${d.reference}` : ""}. Issued {formatDay(d.issuedOn)}
+        {d.expiresOn ? `, expires ${formatDay(d.expiresOn)}` : ", with no expiry date"}.
       </p>
       <p className="whitespace-pre-line break-words text-sm">Covers: {d.scope}</p>
       {children}
@@ -59,7 +59,7 @@ export function ClaimText({ claim: c, status }: { claim: Claim; status: ClaimSta
               <li key={d.id}>
                 <DocumentText document={d}>
                   <p className="mt-1 text-sm">
-                    <AssuranceLabel label={s?.label} /> {s?.reviewedAt ? `Last checked ${formatWhen(s.reviewedAt)}` : ""}
+                    <AssuranceLabel label={s?.label} /> {s?.reviewedAt ? `Last checked ${formatDay(s.reviewedAt)}` : ""}
                   </p>
                 </DocumentText>
               </li>

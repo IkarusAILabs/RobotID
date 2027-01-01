@@ -94,8 +94,8 @@ export async function deleteUnusedMedia(): Promise<ActionResult> {
   if (session.kind !== "signed_in") return SIGNED_OUT;
   const media = await session.supabase.rpc("admin_unused_media");
   const evidence = await session.supabase.rpc("admin_unused_evidence");
-  const error = media.error ?? evidence.error;
-  if (error) return { status: "error", message: companyErrorMessage(error) };
+  if (media.error) return { status: "error", message: companyErrorMessage(media.error) };
+  // If the other list cannot be read, the images are still deleted, and the page goes on showing what is left.
   for (const [bucket, files] of [[MEDIA_BUCKET, media.data], [EVIDENCE_BUCKET, evidence.data]] as const) {
     if (!files || files.length === 0) continue;
     const removed = await session.supabase.storage.from(bucket).remove(files);

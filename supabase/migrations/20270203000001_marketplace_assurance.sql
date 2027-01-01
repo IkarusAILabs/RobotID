@@ -319,6 +319,13 @@ as $$
   select p_event in ('changes_requested', 'solution_published', 'solution_removed', 'company_checked', 'company_check_removed',
                       'company_suspended', 'company_restored', 'objection_answered', 'evidence_reviewed');
 $$;
+-- Who supplied or reviewed a document is not for moderators.
+drop policy audit_events_select_marketplace_staff on marketplace.audit_events;
+create policy audit_events_select_marketplace_staff on marketplace.audit_events
+  for select to authenticated
+  using ((event not in ('evidence_added', 'evidence_withdrawn', 'evidence_reviewed')
+          and util.can_review_company(company_id, 'marketplace_moderation'))
+      or util.can_review_company(company_id, 'evidence_review'));
 drop policy audit_events_select_company_admins on marketplace.audit_events;
 create policy audit_events_select_company_admins on marketplace.audit_events
   for select to authenticated using (
@@ -452,7 +459,7 @@ as $$
         select 1 from marketplace.solution_media m where m.solution_id = s.id)),
       -- A statement about a standard or a safeguard is about one version of the product.
       (12, 'product_version', s.product_version is null and exists (
-        select 1 from marketplace.claims c where c.solution_id = s.id and c.answer = 'declared'))
+        select 1 from marketplace.claims c where c.solution_id = s.id))
     ) as g(n, code, missing)
    where s.id = p_solution_id and g.missing;
 $$;
@@ -472,7 +479,7 @@ $$;
 -- answer when nothing has changed. p_solution_id is null for a statement about the company, which
 -- holds as long as its name, legal name, number and country do.
 create or replace function marketplace.review_subject(
-  p_company_id uuid, p_solution_id uuid, p_solution jsonb, p_claim jsonb, p_document_id uuid)
+  p_company_id uuid, p_solution_id uuid, p_solution jsonb, p_company jsonb, p_claim jsonb, p_document_id uuid)
 returns jsonb
 language sql
 stable
@@ -481,7 +488,9 @@ set search_path = ''
 as $$
   select pg_catalog.jsonb_build_object(
     'about', case when p_solution_id is null
-      then pg_catalog.jsonb_build_object('company', p_company_id, 'identity', marketplace.company_identity_hash(p_company_id))
+      then pg_catalog.jsonb_build_object('company', p_company_id, 'identity', marketplace.company_identity_hash(p_company_id),
+             -- As the page shows them: a check of a new name says nothing about a copy with the old one.
+             'name', p_company -> 'name', 'country', p_company -> 'country_code')
       else pg_catalog.jsonb_build_object('solution', p_solution_id, 'name', p_solution -> 'name',
              'made_by', p_solution -> 'made_by', 'version', p_solution -> 'product_version') end,
     -- Our own wording of a name on our list may change without touching a review.
@@ -489,6 +498,26 @@ as $$
              - case when p_claim ->> 'code' is null then 'title' else 'name' end,
     'document', p_document_id,
     'file', (select d.file_hash from marketplace.evidence_documents d where d.id = p_document_id));
+$$;
+
+-- The review that counts. "since": from when it holds for a year. Two opinions make an independent
+-- assessment, so that one holds from the older of the two.
+create or replace function marketplace.last_review(p_document_id uuid, p_review_hash text)
+returns table (opinion text, level text, reviewer_id uuid, reviewed_at timestamptz, since timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select v.opinion, v.level, v.reviewer_id, v.reviewed_at,
+         case when v.level = 'independently_assessed' then coalesce((
+           select e.reviewed_at from marketplace.evidence_reviews e
+            where e.review_hash = p_review_hash and e.document_id = p_document_id and e.id < v.id
+            order by e.id desc limit 1), v.reviewed_at)
+         else v.reviewed_at end
+    from marketplace.evidence_reviews v
+   where v.review_hash = p_review_hash and v.document_id = p_document_id
+   order by v.id desc limit 1;
 $$;
 
 -- How far one document was checked for one statement, and whether that still holds today. A check
@@ -505,16 +534,13 @@ as $$
     'label', case
       when d.id is null or d.withdrawn_at is not null then 'withdrawn'
       when d.expires_on < current_date then 'expired'
-      when r.level <> 'document_supplied' and r.reviewed_at < pg_catalog.now() - interval '1 year' then 'review_required'
+      when r.level <> 'document_supplied' and r.since < pg_catalog.now() - interval '1 year' then 'review_required'
       else coalesce(r.level, 'document_supplied') end,
     'reviewed_at', case when r.level <> 'document_supplied' then r.reviewed_at end,
     'withdrawn_at', d.withdrawn_at)
     from (select 1) one
     left join marketplace.evidence_documents d on d.id = p_document_id
-    left join lateral (
-      select v.level, v.reviewed_at from marketplace.evidence_reviews v
-       where v.review_hash = p_review_hash and v.document_id = p_document_id
-       order by v.id desc limit 1) r on true;
+    left join lateral marketplace.last_review(p_document_id, p_review_hash) r on true;
 $$;
 
 -- The label of every statement in a draft or a copy. In this order: what the company answered, whether
@@ -556,7 +582,7 @@ as $$
                max(pg_catalog.array_position(
                  array['document_supplied', 'document_verified', 'independently_assessed'], x.status ->> 'label'))] as best
         from (select e.n, marketplace.evidence_status((e.doc ->> 'id')::uuid, marketplace.hash_of(
-                       marketplace.review_subject(p_company_id, s.solution_id, p_solution, s.claim, (e.doc ->> 'id')::uuid))) as status
+                       marketplace.review_subject(p_company_id, s.solution_id, p_solution, p_company, s.claim, (e.doc ->> 'id')::uuid))) as status
                 from pg_catalog.jsonb_array_elements(coalesce(s.claim -> 'documents', '[]'::jsonb)) with ordinality as e(doc, n)) x
     ) d;
 $$;
@@ -749,6 +775,35 @@ begin
 end;
 $$;
 
+-- The entry of our list that a typed name means, so that nobody gets past what the list says about it:
+-- that one is not about a product, or that it was replaced. By name, title or number. It cannot know
+-- every spelling, which is why reviewers look too.
+create or replace function marketplace.listed_framework(p_name text)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with said as (
+    select '-' || pg_catalog.btrim(pg_catalog.regexp_replace(pg_catalog.lower(p_name), '[^a-z0-9]+', '-', 'g'), '-') || '-' as words
+  ), listed as (
+    select f.name, f.kind, f.sort_order,
+           pg_catalog.btrim(pg_catalog.regexp_replace(pg_catalog.lower(f.name), '[^a-z0-9]+', '-', 'g'), '-') as short,
+           pg_catalog.btrim(pg_catalog.regexp_replace(pg_catalog.lower(f.title), '[^a-z0-9]+', '-', 'g'), '-') as long,
+           case when f.kind = 'standard' then substring(f.name from '[0-9]+(?:-[0-9]+)?')
+                else pg_catalog.replace(substring(f.title from '[0-9]{4}/[0-9]+'), '/', '-') end as number
+      from marketplace.frameworks f
+  )
+  select l.name from listed l, said s
+   where pg_catalog.strpos(s.words, '-' || l.short || '-') > 0
+      or pg_catalog.strpos(s.words, '-' || l.long || '-') > 0
+      or s.words ~ ('[^0-9]' || l.number || '[^0-9]')
+      -- "CE" and "UKCA", with or without the word marking.
+      or (l.kind = 'marking' and pg_catalog.strpos(s.words, '-' || pg_catalog.split_part(l.short, '-', 1) || '-') > 0)
+   order by l.sort_order limit 1;
+$$;
+
 -- p_claim_id null adds one. p_fields: {"framework" or "name", "answer", "basis", "edition", "detail"};
 -- what a statement is about cannot change afterwards, so the first two are then ignored.
 create or replace function public.save_framework_claim(
@@ -804,6 +859,9 @@ begin
       v_name := marketplace.clean_line(p_fields ->> 'name', 'framework_name', 120);
       if v_name is null or pg_catalog.char_length(v_name) < 2 then
         raise exception 'invalid_framework: choose one, or name it' using errcode = '22023';
+      end if;
+      if marketplace.listed_framework(v_name) is not null then
+        raise exception 'framework_listed: choose % from the list', marketplace.listed_framework(v_name) using errcode = '22023';
       end if;
     elsif not exists (select 1 from marketplace.frameworks f where f.code = v_framework) then
       raise exception 'invalid_framework: choose one, or name it' using errcode = '22023';
@@ -1080,7 +1138,7 @@ $$;
 -- about. The newest copy when two are the same.
 create or replace function marketplace.review_items()
 returns table (
-  version_id uuid, version_no int, submitted_by uuid, submitted_at timestamptz, solution_id uuid, company_id uuid,
+  version_id uuid, version_no int, own boolean, submitted_at timestamptz, solution_id uuid, company_id uuid,
   solution_name text, company_name text, product_version text, about_company boolean,
   claim jsonb, document_id uuid, review_hash text, subject jsonb)
 language sql
@@ -1089,7 +1147,9 @@ security definer
 set search_path = ''
 as $$
   select distinct on (h.review_hash)
-         v.id, v.version_no, v.submitted_by, v.submitted_at, s.id, s.company_id,
+         v.id, v.version_no,
+         -- Whether the caller submitted any of the copies that a review would count for.
+         coalesce(pg_catalog.bool_or(v.submitted_by = auth.uid()) over (partition by h.review_hash), false), v.submitted_at, s.id, s.company_id,
          v.solution ->> 'name', v.company ->> 'name', v.solution ->> 'product_version', c.about_company,
          c.claim, j.document_id, h.review_hash, j.subject
     from marketplace.solution_versions v
@@ -1104,14 +1164,15 @@ as $$
    cross join lateral pg_catalog.jsonb_array_elements(coalesce(c.claim -> 'documents', '[]'::jsonb)) as x(doc)
    cross join lateral (
       select (x.doc ->> 'id')::uuid as document_id, marketplace.review_subject(
-               s.company_id, case when not c.about_company then s.id end, v.solution, c.claim, (x.doc ->> 'id')::uuid) as subject) j
+               s.company_id, case when not c.about_company then s.id end, v.solution, v.company, c.claim, (x.doc ->> 'id')::uuid) as subject) j
    cross join lateral (select marketplace.hash_of(j.subject) as review_hash) h
    where v.state in ('submitted', 'published')
    order by h.review_hash, v.submitted_at desc, v.id;
 $$;
 
 -- What to look at: documents nobody has reviewed, those where a second person has to agree, and those
--- that have expired, expire within 30 days, or were checked a year ago. Withdrawn ones are left out.
+-- that have expired, expire within 30 days, or were checked a year ago. The others follow, as "done" or
+-- "refused", so that a mistake can be put right. Withdrawn ones are left out.
 create or replace function public.studio_evidence()
 returns jsonb
 language plpgsql
@@ -1129,21 +1190,19 @@ begin
              'expires_on', q.expires_on, 'mine', q.mine) order by q.submitted_at, q.review_hash)
       from (
         select i.*, d.title, d.expires_on,
-               (i.submitted_by = auth.uid() or d.uploaded_by = auth.uid()
+               (i.own or d.uploaded_by = auth.uid()
                 or (r.opinion = 'independently_assessed' and r.level = 'document_verified' and r.reviewer_id = auth.uid())) is true as mine,
-               case when r.opinion = 'not_accepted' then null
+               case when r.opinion = 'not_accepted' then 'refused'
                     when d.expires_on < current_date then 'expired'
                     when r.opinion is null then 'new'
-                    when r.reviewed_at < pg_catalog.now() - interval '1 year' then 'again'
+                    when r.since < pg_catalog.now() - interval '1 year' then 'again'
                     when r.opinion = 'independently_assessed' and r.level = 'document_verified' then 'second'
-                    when d.expires_on <= current_date + 30 then 'expiring' end as state
+                    when d.expires_on <= current_date + 30 then 'expiring'
+                    else 'done' end as state
           from marketplace.review_items() i
           join marketplace.evidence_documents d on d.id = i.document_id and d.withdrawn_at is null
-          left join lateral (
-            select x.opinion, x.level, x.reviewer_id, x.reviewed_at from marketplace.evidence_reviews x
-             where x.review_hash = i.review_hash and x.document_id = i.document_id order by x.id desc limit 1) r on true
-         where util.can_review_company(i.company_id, 'evidence_review')) q
-     where q.state is not null), '[]'::jsonb);
+          left join lateral marketplace.last_review(i.document_id, i.review_hash) r on true
+         where util.can_review_company(i.company_id, 'evidence_review')) q), '[]'::jsonb);
 end;
 $$;
 
@@ -1178,13 +1237,17 @@ begin
       'issued_on', d.issued_on, 'expires_on', d.expires_on, 'file_type', d.file_type, 'file_size', d.file_size,
       'file_hash', d.file_hash, 'uploaded_at', d.uploaded_at),
     'status', marketplace.evidence_status(d.id, i.review_hash),
-    -- Those of this exact statement, version and document, the last first.
+    -- Those of this exact statement, version and document, and, as "exact": false, those of the same file
+    -- for another statement, wording or upload. A refusal does not disappear with an edit. The last first.
     'reviews', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-               'opinion', r.opinion, 'level', r.level, 'note', r.note, 'at', r.reviewed_at, 'mine', r.reviewer_id is not distinct from auth.uid())
-             order by r.id desc)
-        from marketplace.evidence_reviews r where r.review_hash = i.review_hash and r.document_id = d.id), '[]'::jsonb),
-    'own', (i.submitted_by = auth.uid() or d.uploaded_by = auth.uid()) is true);
+               'opinion', r.opinion, 'level', r.level, 'note', r.note, 'at', r.reviewed_at,
+               'mine', r.reviewer_id is not distinct from auth.uid(), 'exact', r.exact, 'detail', r.detail) order by r.id desc)
+        from (select x.*, x.review_hash = i.review_hash and x.document_id = d.id as exact, x.subject #>> '{claim,detail}' as detail
+                from marketplace.evidence_reviews x
+               where x.company_id = i.company_id and (x.document_id = d.id or x.subject ->> 'file' = d.file_hash)
+               order by x.id desc limit 30) r), '[]'::jsonb),
+    'own', (i.own or d.uploaded_by = auth.uid()) is true);
 end;
 $$;
 
@@ -1219,7 +1282,7 @@ begin
   if i.version_id is null or d.id is null then
     raise exception 'evidence_not_found: it is no longer waiting or published' using errcode = 'P0002';
   end if;
-  if (i.submitted_by = auth.uid() or d.uploaded_by = auth.uid()) is true then
+  if (i.own or d.uploaded_by = auth.uid()) is true then
     raise exception 'not_authorised: you supplied this yourself' using errcode = '42501';
   end if;
   if p_review_hash is distinct from i.review_hash then
@@ -1256,7 +1319,8 @@ begin
       raise exception 'checks_required: confirm each thing you checked' using errcode = '22023';
     end if;
     v_level := 'document_verified';
-    if p_opinion = 'independently_assessed' and r.opinion = 'independently_assessed'
+    -- Once a reviewer's account is erased, nobody can tell whether the next one is somebody else.
+    if p_opinion = 'independently_assessed' and r.opinion = 'independently_assessed' and r.reviewer_id is not null
        and r.reviewed_at > pg_catalog.now() - interval '1 year' then
       if r.reviewer_id = auth.uid() then
         raise exception 'second_reviewer: you have said so; another reviewer has to agree' using errcode = 'P0001';
@@ -1508,10 +1572,12 @@ begin
   return v_out || pg_catalog.jsonb_build_object(
     'marketplace_evidence', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-               'at', d.uploaded_at, 'company', c.name, 'title', d.title, 'withdrawn_at', d.withdrawn_at)
+               'at', d.uploaded_at, 'company', c.name, 'title', d.title, 'withdrawn_at', d.withdrawn_at,
+               'you_added_it', d.uploaded_by is not distinct from auth.uid(),
+               'you_withdrew_it', d.withdrawn_by is not distinct from auth.uid())
              order by d.uploaded_at, d.id)
         from marketplace.evidence_documents d join marketplace.companies c on c.id = d.company_id
-       where d.uploaded_by = auth.uid()), '[]'::jsonb),
+       where auth.uid() in (d.uploaded_by, d.withdrawn_by)), '[]'::jsonb),
     'marketplace_evidence_reviews', coalesce((
       select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                'at', r.reviewed_at, 'opinion', r.opinion, 'note', r.note) order by r.id)
@@ -1524,7 +1590,8 @@ $$;
 -- ---------------------------------------------------------------------------
 revoke all on function
   marketplace.guard_fixed_row(), marketplace.claims_document(uuid, uuid), marketplace.security_topics(),
-  marketplace.review_subject(uuid, uuid, jsonb, jsonb, uuid), marketplace.evidence_status(uuid, text),
+  marketplace.review_subject(uuid, uuid, jsonb, jsonb, jsonb, uuid), marketplace.last_review(uuid, text),
+  marketplace.listed_framework(text), marketplace.evidence_status(uuid, text),
   marketplace.assurance(uuid, uuid, jsonb, jsonb), marketplace.document_in_copies(uuid, text[]),
   marketplace.document_has_history(uuid), marketplace.evidence_path(uuid, text, text), marketplace.frameworks_document(),
   marketplace.lock_claims(uuid, uuid), marketplace.touch_claims(uuid, uuid, int), marketplace.assert_reviewer(uuid),

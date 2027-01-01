@@ -129,9 +129,9 @@ describe("reading statements", () => {
       identity: { legal_name: "Arms Limited" },
       document: { id: "d", file_hash: "f" },
       status: { label: "document_supplied" },
-      reviews: [{ opinion: "document_verified", mine: true }],
+      reviews: [{ opinion: "document_verified", mine: true, exact: true }, { opinion: "not_accepted", detail: "Other words." }],
     };
-    expect(parseEvidenceItem(item)).toMatchObject({ label: "document_supplied", own: false, identity: { legalName: "Arms Limited" }, reviews: [{ mine: true }] });
+    expect(parseEvidenceItem(item)).toMatchObject({ label: "document_supplied", own: false, identity: { legalName: "Arms Limited" }, reviews: [{ mine: true, exact: true }, { mine: false, exact: false, detail: "Other words." }] });
     for (const odd of [null, { ...item, claim: {} }, { ...item, document: null }, { ...item, review_hash: 1 }]) expect(parseEvidenceItem(odd)).toBeNull();
   });
 });

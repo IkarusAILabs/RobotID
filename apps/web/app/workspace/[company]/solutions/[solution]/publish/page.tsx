@@ -157,8 +157,8 @@ export default async function PublishPage({
               </p>
               <p className="mb-4">
                 We look the company up in a register, and check that the text is complete, understandable and not misleading. We do
-                not test the product, and the published page says that what it contains is your statement. Another member of our staff
-                reviews the documents you give for standards and cybersecurity, before or after the listing is published.
+                not test the product, and the published page says that what it contains is your statement. Our evidence reviewers
+                check the documents you give for standards and cybersecurity, before or after the listing is published.
               </p>
               <div className={`${card} mb-4`} data-testid="submit-copy">
                 <h3 className="mb-2 text-xl font-semibold">{s.document.texts.name}</h3>

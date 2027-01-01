@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: "Company evidence", robots: { index: 
 const DONE: Record<string, string> = {
   added: "The document is added. Now choose it for a statement, here or on the page of a solution.",
   withdrawn: "The document is withdrawn and its file is deleted.",
+  file_left: "The document is withdrawn. Its file could not be deleted just now. It is on our list of files to delete.",
   saved: "Saved.",
   removed: "The statement is removed.",
   documents: "The documents are saved. We review them once you have submitted a solution.",

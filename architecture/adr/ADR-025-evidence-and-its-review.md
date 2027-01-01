@@ -11,7 +11,7 @@
 **Statements**
 - About a standard, law or marking a company says what it did: followed it, declared it itself, or had it assessed by another body. It says why this matters for the product and what is covered. "Not applicable" needs a reason as well.
 - We keep the list of standards and laws. Each entry says in our words what it covers and whether it is about a product or an organisation. A company can name others.
-- One about an organisation, such as ISO 9001 or ISO/IEC 27001, belongs to the company and is shown with the company. The database refuses it for a product, and the reverse.
+- One about an organisation, such as ISO 9001 or ISO/IEC 27001, belongs to the company and is shown with the company. The database refuses it for a product, and the reverse. Typing the name of a listed one is refused too. That goes by name, title and number and cannot know every spelling, so a reviewer does not accept one that is in the wrong place.
 - For each of sixteen cybersecurity topics there are five answers: implemented, partly, not implemented, not applicable, not disclosed. A topic without an answer is shown as "not provided".
 - None of this is required to submit a listing. Once a company states something, the product version is.
 
@@ -23,9 +23,11 @@
 
 **Reviews**
 - A reviewer confirms four things for "document verified": that the document is what it says and from whom it says, that it is complete, that its dates are right, and that it covers what the company states. For "independently assessed" also that the issuer is independent of the company, and that it names this product and version. A second reviewer has to say the same.
-- Nobody reviews a document of a company they belong to, that they uploaded, or in a copy they submitted.
-- A review counts for a hash of the statement, the product with its version, and the document. For a statement about the company it is the company's name, legal name, number and country instead of the product.
-- It holds for a year, or until the document expires.
+- Nobody reviews a document of a company they belong to, that they uploaded, or for a statement in a copy they submitted.
+- A review counts for a hash of the statement, the product with its version, and the document. For a statement about the company it is the company's name, legal name, number and country instead of the product, and the name and country that the copy shows. A statement about a product keeps its review when the company is renamed.
+- It holds for a year, or until the document expires. With two reviewers, the year starts with the earlier of the two.
+- Reviewers also see what was found about the same file for an earlier wording, version or upload, so that a refusal does not disappear with an edit. It does not count.
+- The last review counts. Those that are done stay in the list, so that a mistake can be put right.
 - "Not accepted" comes with a message to the company. Readers see "document supplied", which says that we have not confirmed it.
 
 **The label**

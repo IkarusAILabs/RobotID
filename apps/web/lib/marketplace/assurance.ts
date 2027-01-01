@@ -276,7 +276,11 @@ export const REVIEW_STATES: Record<string, string> = {
   again: "Checked more than a year ago",
   expired: "Expired",
   expiring: "Expires within 30 days",
+  refused: "Not accepted",
+  done: "Reviewed and current",
 };
+/** Those of them that need nobody. They are listed so that a mistake can be put right. */
+export const REVIEWED = ["refused", "done"];
 
 export interface EvidenceRow {
   versionId: string;
@@ -345,7 +349,8 @@ export interface EvidenceItem {
   identity: { legalName: string; registrationNumber: string; countryCode: string };
   document: EvidenceDocument & { fileType: string; fileSize: number; fileHash: string; uploadedAt: string };
   label: string;
-  reviews: { opinion: string; level: string; note: string; at: string; mine: boolean }[];
+  /** "exact": of this statement, version and document. The others are about the same file for something else. */
+  reviews: { opinion: string; level: string; note: string; at: string; mine: boolean; exact: boolean; detail: string }[];
   /** The reviewer supplied it, so somebody else has to review it. */
   own: boolean;
 }
@@ -379,6 +384,8 @@ export function parseEvidenceItem(data: unknown): EvidenceItem | null {
       note: str(r.note),
       at: str(r.at),
       mine: r.mine === true,
+      exact: r.exact === true,
+      detail: str(r.detail),
     })),
     own: data.own === true,
   };

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { StudioChrome, StudioNotConfigured } from "../../../../components/studio/StudioChrome";
 import { card, notice } from "../../../../components/ui-classes";
 import { requireStudio } from "../../../../lib/auth/studio";
-import { formatWhen } from "../../../../lib/learning/checks";
-import { parseEvidenceList, REVIEW_STATES, type EvidenceRow } from "../../../../lib/marketplace/assurance";
+import { formatDay } from "../../../../lib/learning/academy";
+import { parseEvidenceList, REVIEW_STATES, REVIEWED, type EvidenceRow } from "../../../../lib/marketplace/assurance";
 
 export const metadata: Metadata = { title: "Evidence · Studio", robots: { index: false, follow: false } };
 
@@ -52,9 +52,10 @@ export default async function EvidenceQueuePage({
         <>
           <p className="mb-6 max-w-prose text-ink-secondary">
             Documents that companies name in a listing that is waiting or published. You confirm what a document is and covers, not
-            that the product is safe. Companies you belong to are not shown to you. <Link href="/trust">What readers are told</Link>
+            that the product is safe. Companies you belong to are not shown to you. Open one
+            that was reviewed to correct a mistake: the last review counts. <Link href="/trust">What readers are told</Link>
           </p>
-          {list.length === 0 ? <p>Nothing needs a reviewer.</p> : null}
+          {list.every((e) => REVIEWED.includes(e.state)) ? <p className="mb-6">Nothing needs a reviewer.</p> : null}
           {Object.entries(REVIEW_STATES).map(([state, title]) => {
             const items = list.filter((e) => e.state === state);
             return items.length === 0 ? null : (
@@ -72,10 +73,10 @@ export default async function EvidenceQueuePage({
                       </h3>
                       <p className="break-words">{e.aboutCompany ? `${e.company}, about the company` : `${e.solution}, ${e.company}`}</p>
                       <p className="text-sm text-ink-secondary">
-                        Submitted {formatWhen(e.at)}
-                        {e.expiresOn ? `. Document expires ${formatWhen(e.expiresOn)}` : ""}
+                        Submitted {formatDay(e.at)}
+                        {e.expiresOn ? `. Document expires ${formatDay(e.expiresOn)}` : ""}
                       </p>
-                      {e.mine ? <p className="text-sm">Somebody else has to do this one.</p> : null}
+                      {e.mine && !REVIEWED.includes(e.state) ? <p className="text-sm">Somebody else has to do this one.</p> : null}
                     </li>
                   ))}
                 </ul>

@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(155);
+select plan(168);
 
 create or replace function pg_temp.sign_up(p_id uuid, p_email text, p_confirmed boolean default true)
 returns void
@@ -107,6 +107,7 @@ select throws_ok($$select public.save_framework_claim(null, '00000000-0000-4000-
 select lives_ok($$select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', null, (public.solution_workspace('00000000-0000-4000-8000-000000005361') ->> 'revision')::int, '{"framework": "iso_13482", "answer": "not_applicable", "basis": "", "edition": "2025", "detail": "It is not for personal care."}')$$, 'one that does not apply is stated with the reason');
 select lives_ok($$select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', null, (public.solution_workspace('00000000-0000-4000-8000-000000005361') ->> 'revision')::int, '{"name": "Farm rule 12", "answer": "not_disclosed", "detail": "ignored"}')$$, 'a rule we do not list is named by the company');
 select throws_ok($$select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', null, (public.solution_workspace('00000000-0000-4000-8000-000000005361') ->> 'revision')::int, '{"name": "FARM RULE 12", "answer": "not_disclosed"}')$$, 'P0001', null, 'once');
+select throws_ok($$select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', null, (public.solution_workspace('00000000-0000-4000-8000-000000005361') ->> 'revision')::int, '{"name": "ISO 27001:2022", "answer": "declared", "basis": "third_party", "detail": "Our office."}')$$, '22023', 'framework_listed: choose ISO/IEC 27001 from the list', 'a typed name does not get past what the list says');
 select throws_ok($$select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', null, 1, '{"framework": "iso_12100", "answer": "declared", "basis": "followed", "edition": "2025", "detail": "All of it."}')$$, 'P0001', null, 'an older page does not overwrite a newer one');
 select throws_ok($$select public.save_framework_claim('00000000-0000-4000-8000-000000005351', null, null, (public.company_assurance('00000000-0000-4000-8000-000000005351') ->> 'revision')::int, '{"framework": "iso_9001", "answer": "declared", "basis": "third_party", "edition": "2025", "detail": "Our workshop."}')$$, '42501', 'not_authorised: you cannot do this for that company', 'a contributor cannot speak for the company itself');
 select is((select pg_temp.label(w -> 'assurance', w #> '{document,claims}', 'iso_10218_1') from public.solution_workspace('00000000-0000-4000-8000-000000005361') w), 'supplier_declared', 'what is stated without a document is labelled as stated');
@@ -150,6 +151,7 @@ select public.update_solution_security('00000000-0000-4000-8000-000000005361', (
 reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select string_agg(topic_code || ':' || (id = (select v from t where k = 'boot')), ',' order by topic_code) from marketplace.claims where solution_id = '00000000-0000-4000-8000-000000005361' and topic_code is not null), 'incident_response:false,secure_boot:true', 'a topic left out has no answer again, and one that is kept stays the same statement');
+select is((select string_agg(coalesce(marketplace.listed_framework(n), '-'), ',' order by o) from unnest(array['iso9001', 'Machinery Directive 2006/42/EC', 'CE', 'EN ISO 13849-1:2023', 'ISO 13849-2', 'EN 1525']) with ordinality x(n, o)), 'ISO 9001,EU Machinery Directive,CE marking,ISO 13849-1,-,-', 'it is known by name, title or number, and a neighbour is not');
 
 -- Documents. A plain Postgres has no list of stored files, so a stand-in is made there, as in 049.
 do $$
@@ -287,7 +289,14 @@ set local role authenticated;
 select is((select e ->> 'state' from jsonb_array_elements(public.studio_evidence()) e where e ->> 'about' = 'ISO 10218-1'), 'second', 'a second reviewer sees that they have to agree');
 select is(public.studio_review_evidence((select v from t where k = 'v1'), (select v from t where k = 'c1'), (select v from t where k = 'd1'), (public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'c1'), (select v from t where k = 'd1')) ->> 'review_hash'), 'independently_assessed', '{identity,complete,dates,scope,independent,names_product}', null), 'independently_assessed', 'and when they do, the level is reached');
 select is(public.studio_review_evidence((select v from t where k = 'v1'), (select v from t where k = 'co'), (select v from t where k = 'd2'), (public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'co'), (select v from t where k = 'd2')) ->> 'review_hash'), 'not_accepted', '{}', 'The declaration is about the product, not the workshop.'), 'document_supplied', 'a document that does not fit is not accepted');
-select is((select count(*) from jsonb_array_elements(public.studio_evidence()) e), 0::bigint, 'nothing is left to do');
+select is((select string_agg((e ->> 'about') || ':' || (e ->> 'state'), ',' order by e ->> 'about') from jsonb_array_elements(public.studio_evidence()) e), 'ISO 10218-1:done,ISO 9001:refused,Secure start-up (secure boot):done', 'nothing is left to do, and what was decided can still be put right');
+reset role;
+select set_config('request.jwt.claims', '', true);
+grant usage on schema marketplace to authenticated; grant select on marketplace.audit_events to authenticated;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005308', 'aal2');
+set local role authenticated;
+select is((select count(*) from marketplace.audit_events where company_id = '00000000-0000-4000-8000-000000005351' and event like 'evidence%'), 0::bigint, 'a moderator does not read who supplied or reviewed a document');
+select ok((select count(*) from marketplace.audit_events where company_id = '00000000-0000-4000-8000-000000005351') > 0, 'only what concerns listings');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
 set local role authenticated;
@@ -311,12 +320,32 @@ select ok(public.marketplace_listing('arms-ltd-bench-arm')::text !~* 'score|perc
 select throws_ok($$select public.evidence_file((select v from t where k = 'd1'))$$, '42501', null, 'readers cannot open the file');
 select is(jsonb_array_length(public.marketplace_frameworks()), 22, 'they can read what the standards are about');
 reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005305', 'aal2');
+set local role authenticated;
+select is((select string_agg((r ->> 'opinion') || ':' || (r ->> 'exact'), ',' order by r ->> 'opinion') from jsonb_array_elements(public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'boot'), (select v from t where k = 'd2')) -> 'reviews') r), 'document_verified:true,not_accepted:false', 'a reviewer also reads what was found about the same file for something else');
+select ok(public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'boot'), (select v from t where k = 'd2'))::text !~ 'assurance.test|00000000530', 'without names');
+reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005308', 'aal2');
 set local role authenticated;
 select is((select pg_temp.label(l -> 'assurance', l #> '{solution,claims}', 'secure_boot') from public.studio_listing((select v from t where k = 'v1')) l), 'document_verified', 'a moderator sees the labels too');
 
--- What ends a review
+-- Who supplied an earlier copy
 reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.solution_versions (solution_id, version_no, solution, company, content_hash, image_paths, statement, submitted_by, submitted_at)
+  select v.solution_id, 2, v.solution, v.company, v.content_hash, v.image_paths, v.statement, '00000000-0000-4000-8000-000000005305', v.submitted_at - interval '1 day' from marketplace.solution_versions v where v.id = (select v from t where k = 'v1');
+select pg_temp.act_as('00000000-0000-4000-8000-000000005305', 'aal2');
+set local role authenticated;
+select ok((public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'c1'), (select v from t where k = 'd1')) ->> 'own')::boolean, 'a reviewer who submitted any copy with the statement cannot review it');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005306', 'aal2');
+set local role authenticated;
+select ok(not (public.studio_evidence_item((select v from t where k = 'v1'), (select v from t where k = 'c1'), (select v from t where k = 'd1')) ->> 'own')::boolean, 'another one can');
+reset role;
+select set_config('request.jwt.claims', '', true);
+delete from marketplace.solution_versions where solution_id = '00000000-0000-4000-8000-000000005361' and version_no = 2;
+
+-- What ends a review
 select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
 set local role authenticated;
 select public.save_framework_claim(null, '00000000-0000-4000-8000-000000005361', (select v from t where k = 'c1'), (public.solution_workspace('00000000-0000-4000-8000-000000005361') ->> 'revision')::int, '{"framework": "iso_10218_1", "answer": "declared", "basis": "third_party", "edition": "2025", "detail": "Now also with a longer reach."}');
@@ -336,17 +365,29 @@ select set_config('request.jwt.claims', '', true);
 update marketplace.solutions set product_version = '2' where id = '00000000-0000-4000-8000-000000005361';
 insert into marketplace.evidence_reviews (company_id, document_id, review_hash, subject, opinion, level, checks)
   select '00000000-0000-4000-8000-000000005351'::uuid, (select v from t where k = 'd2'), marketplace.hash_of(s.subject), s.subject, 'document_verified', 'document_verified', '{identity,complete,dates,scope}'::text[]
-    from (select marketplace.review_subject('00000000-0000-4000-8000-000000005351', null, null, company #> '{claims,0}', (select v from t where k = 'd2')) as subject from marketplace.solution_versions where id = (select v from t where k = 'v1')) s;
+    from (select marketplace.review_subject('00000000-0000-4000-8000-000000005351', null, null, company, company #> '{claims,0}', (select v from t where k = 'd2')) as subject from marketplace.solution_versions where id = (select v from t where k = 'v1')) s;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
 set local role authenticated;
 select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_9001') from public.marketplace_listing('arms-ltd-bench-arm') l), 'document_verified', 'a statement about the company holds');
 reset role;
 select set_config('request.jwt.claims', '', true);
-update marketplace.companies set legal_name = 'Somebody Else Limited' where id = '00000000-0000-4000-8000-000000005351';
+update marketplace.companies set name = 'Somebody Else', legal_name = 'Somebody Else Limited' where id = '00000000-0000-4000-8000-000000005351';
 select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
 set local role authenticated;
 select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_9001') from public.marketplace_listing('arms-ltd-bench-arm') l), 'document_supplied', 'until the company becomes another one');
 select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_10218_1') from public.marketplace_listing('arms-ltd-bench-arm') l), 'independently_assessed', 'while those about the product stay');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.evidence_reviews (company_id, document_id, review_hash, subject, opinion, level, checks)
+  select '00000000-0000-4000-8000-000000005351'::uuid, (select v from t where k = 'd2'), marketplace.hash_of(s.subject), s.subject, 'document_verified', 'document_verified', '{identity,complete,dates,scope}'::text[]
+    from (select marketplace.review_subject('00000000-0000-4000-8000-000000005351', null, null, d, d #> '{claims,0}', (select v from t where k = 'd2')) as subject from marketplace.company_document('00000000-0000-4000-8000-000000005351') d) s;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
+set local role authenticated;
+select is((select pg_temp.label(w -> 'assurance', w -> 'claims', 'iso_9001') from public.company_assurance('00000000-0000-4000-8000-000000005351') w), 'document_verified', 'a check under the new name counts for the new name');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
+set local role authenticated;
+select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_9001') from public.marketplace_listing('arms-ltd-bench-arm') l), 'document_supplied', 'and not for a page that still shows the old one');
 
 -- Time
 reset role;
@@ -354,6 +395,24 @@ select set_config('request.jwt.claims', '', true);
 insert into marketplace.evidence_reviews (company_id, solution_id, document_id, review_hash, subject, opinion, level, checks, reviewed_at)
   select r.company_id, r.solution_id, r.document_id, r.review_hash, r.subject, 'document_verified', 'document_verified', r.checks, now() - interval '13 months'
     from marketplace.evidence_reviews r where r.document_id = (select v from t where k = 'd2') and r.solution_id = '00000000-0000-4000-8000-000000005361';
+insert into marketplace.evidence_reviews (company_id, solution_id, document_id, review_hash, subject, opinion, level, checks, reviewed_at)
+  select r.company_id, r.solution_id, r.document_id, r.review_hash, r.subject, r.opinion, r.level, r.checks, now() - interval '13 months'
+    from marketplace.evidence_reviews r where r.document_id = (select v from t where k = 'd1') and r.level = 'independently_assessed' order by r.id limit 1;
+insert into marketplace.evidence_reviews (company_id, solution_id, document_id, review_hash, subject, opinion, level, checks, reviewed_at)
+  select r.company_id, r.solution_id, r.document_id, r.review_hash, r.subject, r.opinion, r.level, r.checks, now() - interval '2 months'
+    from marketplace.evidence_reviews r where r.document_id = (select v from t where k = 'd1') and r.level = 'independently_assessed' order by r.id limit 1;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
+set local role authenticated;
+select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_10218_1') from public.marketplace_listing('arms-ltd-bench-arm') l), 'review_required', 'two opinions hold from the older one');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into marketplace.evidence_reviews (company_id, solution_id, document_id, review_hash, subject, opinion, level, checks, reviewed_at)
+  select r.company_id, r.solution_id, r.document_id, r.review_hash, r.subject, r.opinion, r.level, r.checks, now() - interval '1 day'
+    from marketplace.evidence_reviews r where r.document_id = (select v from t where k = 'd1') and r.level = 'independently_assessed' order by r.id limit 1;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
+set local role authenticated;
+select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'iso_10218_1') from public.marketplace_listing('arms-ltd-bench-arm') l), 'independently_assessed', 'until both are recent again');
+reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005304', 'aal1');
 set local role authenticated;
 select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || (l #> '{company,claims}'), 'secure_boot') from public.marketplace_listing('arms-ltd-bench-arm') l), 'review_required', 'a check older than a year needs another look');
@@ -365,7 +424,7 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 insert into marketplace.evidence_reviews (company_id, solution_id, document_id, review_hash, subject, opinion, level, checks)
   select '00000000-0000-4000-8000-000000005351'::uuid, '00000000-0000-4000-8000-000000005361'::uuid, (select v from t where k = 'old'), marketplace.hash_of(s.subject), s.subject, 'document_verified', 'document_verified', '{identity,complete,dates,scope}'::text[]
-    from (select marketplace.review_subject('00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005361', solution, solution #> '{claims,0}', (select v from t where k = 'old')) as subject from marketplace.solution_versions where id = (select v from t where k = 'v1')) s;
+    from (select marketplace.review_subject('00000000-0000-4000-8000-000000005351', '00000000-0000-4000-8000-000000005361', solution, company, solution #> '{claims,0}', (select v from t where k = 'old')) as subject from marketplace.solution_versions where id = (select v from t where k = 'v1')) s;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
 set local role authenticated;
 select public.set_claim_evidence((select v from t where k = 'c1'), array[(select v from t where k = 'old')]::uuid[]);
@@ -417,7 +476,7 @@ select is((select pg_temp.label(l -> 'assurance', (l #> '{solution,claims}') || 
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
 set local role authenticated;
-select is((select count(*) from jsonb_array_elements(public.company_assurance('00000000-0000-4000-8000-000000005351') -> 'answers') a where a ->> 'about' = 'ISO 10218-1'), 3::bigint, 'and the history of its reviews stays');
+select is((select count(*) from jsonb_array_elements(public.company_assurance('00000000-0000-4000-8000-000000005351') -> 'answers') a where a ->> 'about' = 'ISO 10218-1'), 6::bigint, 'and the history of its reviews stays');
 
 -- The switch
 reset role;
@@ -451,6 +510,10 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005303', 'aal1');
 set local role authenticated;
 select is(jsonb_array_length(public.export_my_data() -> 'marketplace_evidence'), 4, 'an export names the documents a person supplied');
+reset role;
+select pg_temp.act_as('00000000-0000-4000-8000-000000005302', 'aal1');
+set local role authenticated;
+select is((select string_agg(d ->> 'you_added_it', ',') from jsonb_array_elements(public.export_my_data() -> 'marketplace_evidence') d), 'false', 'and the one they withdrew');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005306', 'aal2');
 set local role authenticated;

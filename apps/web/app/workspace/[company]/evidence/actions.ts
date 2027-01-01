@@ -46,12 +46,16 @@ function done(path: string, code: string): never {
   redirect(`${path}?done=${code}`);
 }
 
-/** Deletes a file that no document uses. The store refuses the others; an admin sees what is left a day later. */
-async function removeFile(supabase: AppSupabaseClient, path: string): Promise<void> {
+/**
+ * Deletes a file that no document uses, and says whether it is gone. The store refuses the others; an admin
+ * sees what is left a day later.
+ */
+async function removeFile(supabase: AppSupabaseClient, path: string): Promise<boolean> {
   try {
-    await supabase.storage.from(EVIDENCE_BUCKET).remove([path]);
+    const { data, error } = await supabase.storage.from(EVIDENCE_BUCKET).remove([path]);
+    return !error && data.length > 0;
   } catch {
-    // See above.
+    return false;
   }
 }
 
@@ -152,11 +156,12 @@ export async function withdrawEvidence(_previous: ActionResult, formData: FormDa
   const company = idOf(formData, "company");
   const document = idOf(formData, "document");
   if (!company || !document) return BAD_FORM;
+  let deleted = false;
   const r = await run(async (db) => {
     const answer = await db.rpc("withdraw_evidence", { p_document_id: document });
-    if (!answer.error) await removeFile(db, answer.data);
+    if (!answer.error) deleted = await removeFile(db, answer.data);
     return answer;
   });
   if (!r.ok) return r.result;
-  done(`/workspace/${company}/evidence`, "withdrawn");
+  done(`/workspace/${company}/evidence`, deleted ? "withdrawn" : "file_left");
 }

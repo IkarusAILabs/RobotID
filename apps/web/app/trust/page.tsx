@@ -4,7 +4,7 @@ import { brand } from "@platform/ui";
 import { AssuranceLabel } from "../../components/marketplace/ClaimParts";
 import { WorkspaceUnavailable } from "../../components/marketplace/WorkspaceChrome";
 import { card, notice } from "../../components/ui-classes";
-import { formatWhen } from "../../lib/learning/checks";
+import { formatDay } from "../../lib/learning/academy";
 import { LABELS, parseFrameworks } from "../../lib/marketplace/assurance";
 import { loadListings } from "../../lib/marketplace/session";
 
@@ -55,7 +55,7 @@ export default async function TrustPage() {
         <li>“Independently assessed” needs a second reviewer who says the same.</li>
         <li>A check counts for exactly that statement, product version and document. When one of them changes, it starts again.</li>
         <li>
-          A check holds for a year, or until the document expires. The label is worked out each time somebody opens the page, so an
+          A check holds for a year, or until the document expires. With two reviewers, the year starts with the first. The label is worked out each time somebody opens the page, so an
           expired document cannot look current.
         </li>
         <li>When a statement has several documents, its label comes from the best one that is still current.</li>
@@ -92,8 +92,8 @@ export default async function TrustPage() {
               <p className="my-2">{f.about}</p>
               <p className="text-sm">
                 {KINDS[f.kind] ?? "Standard"}. {ABOUT[f.appliesTo] ?? ""}. {f.edition ? `${f.edition}. ` : ""}
-                {f.replacedOn ? `From ${formatWhen(f.replacedOn)}, ${f.replacedBy} takes its place. ` : ""}
-                Our entry is from {formatWhen(f.checkedOn)}.{" "}
+                {f.replacedOn ? `From ${formatDay(f.replacedOn)}, ${f.replacedBy} takes its place. ` : ""}
+                Our entry is from {formatDay(f.checkedOn)}.{" "}
                 {f.url.startsWith("https://") ? (
                   <a href={f.url} rel="noopener noreferrer">
                     Official page of {f.name}

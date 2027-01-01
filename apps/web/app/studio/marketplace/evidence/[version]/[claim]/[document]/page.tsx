@@ -9,7 +9,7 @@ import { CheckboxField, RadioGroup, TextArea } from "../../../../../../../compon
 import { card, notice } from "../../../../../../../components/ui-classes";
 import { isUuid } from "../../../../../../../lib/auth/cookies";
 import { requireStudio } from "../../../../../../../lib/auth/studio";
-import { formatWhen } from "../../../../../../../lib/learning/checks";
+import { formatDay } from "../../../../../../../lib/learning/academy";
 import {
   BASIS_TEXT,
   CHECKS,
@@ -70,7 +70,7 @@ export default async function EvidenceItemPage({
 
 function Item({ item }: { item: EvidenceItem }) {
   const { claim: c, document: d } = item;
-  const last = item.reviews[0];
+  const last = item.reviews.find((r) => r.exact);
   // The first of two opinions does not become the second by giving it again.
   const waitsForOther = last?.mine === true && last.opinion === "independently_assessed" && last.level === "document_verified";
   const independent = INDEPENDENT_TYPES.includes(d.type);
@@ -112,9 +112,9 @@ function Item({ item }: { item: EvidenceItem }) {
           <Fact label="Issued by">{d.issuer}</Fact>
           <Fact label="Number">{d.reference}</Fact>
           <Fact label="Covers">{d.scope}</Fact>
-          <Fact label="Issued">{formatWhen(d.issuedOn)}</Fact>
-          <Fact label="Expires">{d.expiresOn ? formatWhen(d.expiresOn) : "No expiry date"}</Fact>
-          <Fact label="Added">{formatWhen(d.uploadedAt)}</Fact>
+          <Fact label="Issued">{formatDay(d.issuedOn)}</Fact>
+          <Fact label="Expires">{d.expiresOn ? formatDay(d.expiresOn) : "No expiry date"}</Fact>
+          <Fact label="Added">{formatDay(d.uploadedAt)}</Fact>
         </dl>
         <p className={notice}>
           <strong>Nobody has scanned this file for malware.</strong> Open it only on a computer that is up to date, in a program that
@@ -138,9 +138,15 @@ function Item({ item }: { item: EvidenceItem }) {
             {item.reviews.map((r, i) => (
               <li key={i} className={card}>
                 <p>
-                  {OPINIONS[r.opinion] ?? r.opinion}, {formatWhen(r.at)}
+                  {OPINIONS[r.opinion] ?? r.opinion}, {formatDay(r.at)}
                   {r.mine ? ", by you" : ""}
                 </p>
+                {r.exact ? null : (
+                  <p className="break-words text-sm text-ink-secondary">
+                    This was about the same file for another statement, wording or version{r.detail ? `: “${r.detail}”` : ""}. It does not
+                    count here.
+                  </p>
+                )}
                 {r.note ? <p className="whitespace-pre-line break-words">{r.note}</p> : null}
               </li>
             ))}

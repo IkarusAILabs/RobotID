@@ -365,6 +365,7 @@ export function companyErrorMessage(error: unknown): string {
     ["objection_answer_required", "Answer the company, in 10 to 1,000 characters."],
     ["objection_not_found", "Someone has answered it in the meantime. Reload the page."],
     ["invalid_framework", "Choose a standard or law from the list, or name one."],
+    ["framework_listed", "We list this one, so choose it from the list. If you do not see it there, it is about an organisation and not a product, or the reverse."],
     ["framework_scope", "This one is about the other kind: an organisation is not a product. Choose another."],
     ["claim_exists", "There is a statement about this already. Change that one."],
     ["too_many_claims", "There can be thirty statements. Remove one first."],
