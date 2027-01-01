@@ -1,4 +1,4 @@
-import { buildReport, cachedHealth, probeDatabase } from "../../lib/ops/health";
+import { buildReport, cachedHealth, probeDatabase, probeMaintenance } from "../../lib/ops/health";
 import { getSupabaseEnv } from "../../lib/supabase/env";
 
 /**
@@ -7,13 +7,11 @@ import { getSupabaseEnv } from "../../lib/supabase/env";
  */
 export const dynamic = "force-dynamic";
 
-const health = cachedHealth(async () =>
-  buildReport(
-    await probeDatabase(getSupabaseEnv()),
-    process.env.BUILD_COMMIT ?? "unknown",
-    new Date(),
-  ),
-);
+const health = cachedHealth(async () => {
+  const env = getSupabaseEnv();
+  const [database, maintenance] = await Promise.all([probeDatabase(env), probeMaintenance(env)]);
+  return buildReport(database, maintenance, process.env.BUILD_COMMIT ?? "unknown", new Date());
+});
 
 export async function GET(): Promise<Response> {
   const report = await health();
