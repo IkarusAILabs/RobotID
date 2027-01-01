@@ -53,6 +53,8 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | Every kind of request; identity checked before an answer or an erasure; owner and history | `048` |
 | Staff need a role and an authenticator app; role changes are logged | `010` |
 | Limits on repeated attempts | `044` |
+| No account without a fresh, passed age screen, whichever way it is asked for | `003`, `009`, `e2e-integration/sign-up.spec.ts` |
+| Only listed items are kept in the browser; none for a visitor who reads | `policies.test.ts`, `e2e/storage.spec.ts` |
 | Old data is removed only after an approval; late deletions are noticed | `047` |
 | Server logs remove addresses, codes, tokens and names | `apps/web/lib/ops/log.test.ts` |
 | Secret scan and dependency audit on every pull request | `.github/workflows/ci.yml` |
@@ -67,7 +69,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 3 | Terms said the acceptable-use rules would come later; About and Privacy were out of date | 0 | Fixed by this change |
 | 4 | Retention periods are proposed in `architecture/database_design.md` §12, but no job applies them | 1 | Partly closed: migration `20270128000002` adds the job, switched off. Open until the owner approves the periods. See [account deletion](account-deletion.md) |
 | 5 | The privacy notice lacks the controller's details, lawful bases, retention and suppliers | 1, 7 | Open. Facts needed |
-| 6 | Sign-in cookies can be read by scripts on our own pages (the library's default), and last up to 400 days | 3, 11 | Open |
+| 6 | Sign-in cookies can be read by scripts on our own pages, are not marked Secure (the library's defaults), and last up to 400 days | 3, 11 | Open |
 | 7 | The content security policy allows inline scripts | 11 | Open; known since SEC-06 |
 | 8 | Supabase Auth offers password sign-up through its API, although the site has no passwords. Whether the live project allows it is not checked | 11 | Open. The new rule covers it too; what a password set that way can do needs a test |
 | 9 | No published claim has independent evidence | 4 | Open. Pages already say who made each claim |
@@ -78,6 +80,9 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 14 | After restoring a backup, nothing lists the accounts erased since it was made | 1, 11 | Open. Needs a decision |
 | 15 | Only erasure and correction requests could be recorded, the identity of the person was not, and an erasure asked for by email could be carried out without a check | 1 | Fixed by migrations `20270128000003` and `20270128000004`, once deployed. See [requests](rights-requests.md) |
 | 16 | Nobody is told when a request arrives or falls due | 1 | Open. An admin has to open the queue |
+| 17 | The 24-hour hold after a refused age screen was checked by the page but not by the form, so a second tab could try again | 2 | Fixed, once deployed. See [the age screen](age-screen.md) |
+| 18 | Signals of child use are counted but shown to nobody, three of the five kinds are never filled in, and no threshold is set | 2 | Open. Needs a decision and a screen |
+| 19 | Two stored items may need another ground or consent, and the length of the sign-in is open | 3 | Open. For an adviser. See [the cookie inventory](cookie-inventory.md) |
 
 ## Policy pages
 
@@ -99,7 +104,7 @@ Each step is its own pull request, in this order, because several touch the same
 2. **Phase 1a:** error-report log (gap 1), full data inventory, isolation tests for every personal table.
 3. **Phase 1b:** retention settings and clean-up job, switched off until the periods are approved; watch for failed deletions; deletion document.
 4. **Phase 1c:** rights requests by kind, identity check and owner; supplier record (in the private repository; both suppliers are pending verification).
-5. **Phase 2 and 3:** impact assessment, children's access assessment, age-screen tests, cookie assessment.
+5. **Phase 2 and 3:** age-screen tests and limits, cookie inventory and assessment. The impact assessment and the children's access assessment are drafts in the private repository, unsigned.
 6. **Phase 4 to 6:** wording checks, right of reply, asset register, fiction and AI labels.
 7. **Phase 7 and 12:** policy completeness check and the richer gate model.
 8. **Phase 8 to 11:** accessibility review, scope document, trade-mark pack, security work.

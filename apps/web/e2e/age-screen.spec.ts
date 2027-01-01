@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { storedNames } from "./storage";
 
 const thisYear = new Date().getFullYear();
 
@@ -44,6 +45,44 @@ test("re-entering the age screen after a not-available outcome shows the same me
   await expect(page.getByTestId("age-screen-not-available")).toBeVisible();
   await page.goto("/auth/sign-up");
   await expect(page.getByTestId("age-screen-not-available")).toBeVisible();
+});
+
+test("a refusal also holds in a tab that still shows the form", async ({ page, context }) => {
+  const second = await context.newPage();
+  await second.goto("/auth/sign-up");
+  await expect(second.getByLabel("Year")).toBeVisible();
+
+  await page.goto("/auth/sign-up");
+  await fillDob(page, "1", "1", String(thisYear - 5));
+  await expect(page.getByTestId("age-screen-not-available")).toBeVisible();
+
+  await fillDob(second, "1", "1", String(thisYear - 40));
+  await expect(second.getByTestId("age-screen-not-available")).toBeVisible();
+});
+
+test("the hold is a 24-hour cookie that says nothing about the visitor, and the date is kept nowhere", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/auth/sign-up");
+  await fillDob(page, "23", "11", String(thisYear - 9));
+  await expect(page.getByTestId("age-screen-not-available")).toBeVisible();
+
+  const cookies = await context.cookies();
+  expect(cookies.map((c) => c.name)).toEqual(["age_screen_hold"]);
+  expect(cookies[0]).toMatchObject({ value: "1", httpOnly: true, sameSite: "Lax", path: "/auth" });
+  const hours = ((cookies[0]?.expires ?? 0) - Date.now() / 1000) / 3600;
+  expect(hours).toBeGreaterThan(23.9);
+  expect(hours).toBeLessThanOrEqual(24.01);
+
+  const { local, session } = await storedNames(page);
+  expect([...local, ...session]).toEqual([]);
+  expect(page.url()).not.toContain("?");
+
+  // A known limit (docs/compliance/age-screen.md): without the cookie the step starts again.
+  await context.clearCookies();
+  await page.goto("/auth/sign-up");
+  await expect(page.getByLabel("Year")).toHaveValue("");
 });
 
 test("an adult date of birth without a configured service shows the not-configured state", async ({

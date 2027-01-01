@@ -18,6 +18,17 @@ export interface StorageItem {
   remove: string;
 }
 
+/** True when /cookies lists this name. Supabase fills in the "…" and may number the parts of a cookie. */
+export function isListedStorage(kind: StorageItem["kind"], name: string): boolean {
+  return BROWSER_STORAGE.some((s) => {
+    if (s.kind !== kind) return false;
+    const [start = "", end] = s.name.split("…");
+    if (end === undefined) return s.name === name;
+    const whole = name.replace(/\.\d+$/, "");
+    return whole.length > start.length + end.length && whole.startsWith(start) && whole.endsWith(end);
+  });
+}
+
 const minutes = (seconds: number) => `${seconds / 60} minutes`;
 
 /** The hero animation's key (components/home/HeroStage.tsx). */

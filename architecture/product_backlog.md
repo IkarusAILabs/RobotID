@@ -846,7 +846,7 @@ Epic-level only; story-level status is in the prose above (§11.0 is not updated
 | Assessed checks | Recognise, Apply and Decide banks live for all five competencies (Decide since 2026-12-29) |
 | Scored case studies | 1 live |
 | Real-robot 3D models | 0 published; prepared models are waiting for licence review |
-| Database | 68 tables, 73 migrations, 48 pgTAP files (1,169 assertions); staging project only, no production project |
+| Database | 68 tables, 73 migrations, 48 pgTAP files (1,176 assertions); staging project only, no production project |
 
 **What holds the release back** is mostly review and outside decisions rather than code: counsel, the naming check, the accessibility audit, and editors' review time.
 

@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(43);
 
 -- Test helpers (session-temporary; run as the migration/test role, never under `set role`).
 create or replace function pg_temp.screen()
@@ -213,6 +213,42 @@ set local role anon;
 select throws_ok($$select public.record_consent('analytics', false)$$, '42501', null,
   'anon cannot call record_consent');
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- The age screen itself (37–43): the 18th birthday, impossible dates, and ids that do not open an account
+-- ---------------------------------------------------------------------------
+set local role anon;
+select is((select outcome from public.record_age_screen(
+             ((now() at time zone 'Europe/London')::date - interval '18 years')::date, 'v1', 't1')),
+  'passed', 'eighteen today passes');
+select is((select outcome from public.record_age_screen(
+             ((now() at time zone 'Europe/London')::date - interval '18 years')::date + 1, 'v1', 't1')),
+  'not_passed', 'eighteen tomorrow does not');
+select is((select array_agg(distinct r.outcome)
+             from unnest(array[null, date '2999-01-01', date '1850-01-01']) d,
+                  lateral public.record_age_screen(d, 'v1', 't1') r),
+  array['not_passed'], 'no date, a future date and an impossible age never pass');
+reset role;
+
+insert into account.age_screen_records (id, outcome, screen_version, terms_version, screened_at) values
+  ('00000000-0000-4000-8000-000000000990', 'passed', 'v1', 't1', now() - interval '31 minutes'),
+  ('00000000-0000-4000-8000-000000000991', 'passed', 'v1', 't1', now() - interval '29 minutes');
+select throws_like(
+  $$select pg_temp.sign_up('00000000-0000-4000-8000-000000000921', 'late-009@example.test', false,
+      '{"age_screen_id": "00000000-0000-4000-8000-000000000990", "consents": {"terms_and_privacy": true}}')$$,
+  '%age_screen_invalid%', 'a screen passed more than 30 minutes ago is refused');
+select lives_ok(
+  $$select pg_temp.sign_up('00000000-0000-4000-8000-000000000922', 'intime-009@example.test', false,
+      '{"age_screen_id": "00000000-0000-4000-8000-000000000991", "consents": {"terms_and_privacy": true}}')$$,
+  'one passed within 30 minutes is accepted');
+select throws_like(
+  $$select pg_temp.sign_up('00000000-0000-4000-8000-000000000923', 'unknown-id-009@example.test', false,
+      '{"age_screen_id": "00000000-0000-4000-8000-0000000009ff", "consents": {"terms_and_privacy": true}}')$$,
+  '%age_screen_invalid%', 'an id that was never issued is refused');
+select throws_like(
+  $$select pg_temp.sign_up('00000000-0000-4000-8000-000000000924', 'bad-id-009@example.test', false,
+      '{"age_screen_id": "not-an-id", "consents": {"terms_and_privacy": true}}')$$,
+  '%age_screen_required%', 'a malformed id counts as none');
 
 select * from finish();
 rollback;
