@@ -145,7 +145,7 @@ reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005704', 'aal2');
 set local role authenticated;
 select throws_like($$select public.admin_set_marketplace_mode('on', 'a long enough reason')$$, 'not_ready%', 'an admin cannot open it');
-select is(public.admin_marketplace() -> 'opening' - 'admins' - 'moderators' - 'reviewers', '{"listings": 1, "companies": 1, "retention_approved": false}'::jsonb, 'and sees what is there so far, without the suspended company');
+select is((public.admin_marketplace() -> 'opening') - 'admins' - 'moderators' - 'reviewers', '{"listings": 1, "companies": 1, "retention_approved": false}'::jsonb, 'and sees what is there so far, without the suspended company');
 select ok((public.admin_marketplace() #>> '{opening,admins}')::int >= 1 and (public.admin_marketplace() #>> '{opening,moderators}')::int >= 1 and public.admin_marketplace() #> '{opening,reviewers}' is not null, 'and how many people there are to do the work');
 reset role;
 select pg_temp.act_as('00000000-0000-4000-8000-000000005705', 'aal2');

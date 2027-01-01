@@ -995,57 +995,57 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     await expect(rival.getByTestId("solution-view")).toBeVisible();
 
     // ---- Open to everyone: a visitor without an account finds and reads it, and search engines may too
-    const visitor = await (await browser.newContext()).newPage();
+    const anyone = await (await browser.newContext()).newPage();
     await expect(async () => {
-      await visitor.goto("/");
-      await expect(visitor.getByTestId("marketplace-home")).toBeVisible({ timeout: 2_000 });
+      await anyone.goto("/");
+      await expect(anyone.getByTestId("marketplace-home")).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 60_000 });
-    await expect(visitor.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Industries" })).toBeVisible();
-    await expect(visitor.getByRole("navigation", { name: "More on this site" }).getByRole("link", { name: "Readiness Academy" })).toBeVisible();
-    await expectNoAxeViolations(visitor);
-    await visitor.getByRole("button", { name: "Find a solution" }).click();
-    await expect(visitor).toHaveURL(/\/solutions\?q=$/);
-    await expect(visitor.getByTestId("preview-notice")).toHaveCount(0);
-    await expect(visitor.getByTestId("listings")).toContainText(name);
-    await expectNoAxeViolations(visitor);
-    await visitor.goto("/solutions/industries");
-    await expectNoAxeViolations(visitor);
-    await visitor.getByTestId("industries").getByRole("link").first().click();
-    await expect(visitor).toHaveURL(/\/solutions\/industries\/[a-z_]+$/);
-    await expectNoAxeViolations(visitor);
-    await visitor.getByTestId("industry-listings").getByRole("listitem").filter({ hasText: name }).getByRole("link").click();
-    await expect(visitor).toHaveURL(new RegExp(`${listing}$`));
-    await expect(visitor.getByTestId("solution-view")).toBeVisible();
-    await expect(visitor).toHaveTitle(new RegExp(name));
-    await expect(visitor.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${listing}$`));
-    await expect(visitor.locator('meta[name="robots"]')).toHaveCount(0);
-    expect(await visitor.locator('script[type="application/ld+json"]').textContent()).toContain('"ItemPage"');
-    const shown = visitor.getByTestId("solution-view").locator("img").first();
-    await shown.scrollIntoViewIfNeeded();
-    await expect.poll(() => shown.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expectNoAxeViolations(visitor);
-    const picture2 = await visitor.request.get(`${listing}/card`);
-    expect([picture2.status(), picture2.headers()["content-type"]]).toEqual([200, "image/png"]);
+    await expect(anyone.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Industries" })).toBeVisible();
+    await expect(anyone.getByRole("navigation", { name: "More on this site" }).getByRole("link", { name: "Readiness Academy" })).toBeVisible();
+    await expectNoAxeViolations(anyone);
+    await anyone.getByRole("button", { name: "Find a solution" }).click();
+    await expect(anyone).toHaveURL(/\/solutions\?q=$/);
+    await expect(anyone.getByTestId("preview-notice")).toHaveCount(0);
+    await expect(anyone.getByTestId("listings")).toContainText(name);
+    await expectNoAxeViolations(anyone);
+    await anyone.goto("/solutions/industries");
+    await expectNoAxeViolations(anyone);
+    await anyone.getByTestId("industries").getByRole("link").first().click();
+    await expect(anyone).toHaveURL(/\/solutions\/industries\/[a-z_]+$/);
+    await expectNoAxeViolations(anyone);
+    await anyone.getByTestId("industry-listings").getByRole("listitem").filter({ hasText: name }).getByRole("link").click();
+    await expect(anyone).toHaveURL(new RegExp(`${listing}$`));
+    await expect(anyone.getByTestId("solution-view")).toBeVisible();
+    await expect(anyone).toHaveTitle(new RegExp(name));
+    await expect(anyone.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${listing}$`));
+    await expect(anyone.locator('meta[name="robots"]')).toHaveCount(0);
+    expect(await anyone.locator('script[type="application/ld+json"]').textContent()).toContain('"ItemPage"');
+    const openImage = anyone.getByTestId("solution-view").locator("img").first();
+    await openImage.scrollIntoViewIfNeeded();
+    await expect.poll(() => openImage.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expectNoAxeViolations(anyone);
+    const shareCard = await anyone.request.get(`${listing}/card`);
+    expect([shareCard.status(), shareCard.headers()["content-type"]]).toEqual([200, "image/png"]);
     await expect(async () => {
-      expect(await (await visitor.request.get("/sitemap.xml")).text()).toContain(`${listing}</loc>`);
-      expect(await (await visitor.request.get("/robots.txt")).text()).not.toMatch(/^Disallow: \/solutions$/m);
+      expect(await (await anyone.request.get("/sitemap.xml")).text()).toContain(`${listing}</loc>`);
+      expect(await (await anyone.request.get("/robots.txt")).text()).not.toMatch(/^Disallow: \/solutions$/m);
     }).toPass({ timeout: 60_000 });
     for (const open of ["/trust", "/solutions/for-developers", `/solutions/compare?s=${listing.split("/").pop()}`]) {
-      await visitor.goto(open);
-      await expect(visitor).toHaveURL(new RegExp(`${open.split("?")[0]}`));
-      await expectNoAxeViolations(visitor);
+      await anyone.goto(open);
+      await expect(anyone).toHaveURL(new RegExp(`${open.split("?")[0]}`));
+      await expectNoAxeViolations(anyone);
     }
     // Writing to the company and reporting still need an account.
     for (const form of ["enquire", "report"]) {
-      await visitor.goto(`${listing}/${form}`);
-      await expect(visitor).toHaveURL(/\/auth\/sign-in\?next=/);
+      await anyone.goto(`${listing}/${form}`);
+      await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
     }
     setOpen(false);
     for (const closed of ["/solutions", listing, "/solutions/industries", "/trust"]) {
-      await visitor.goto(closed);
-      await expect(visitor).toHaveURL(/\/auth\/sign-in\?next=/);
+      await anyone.goto(closed);
+      await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
     }
-    expect((await visitor.request.get(`${listing}/card`)).status()).toBe(404);
+    expect((await anyone.request.get(`${listing}/card`)).status()).toBe(404);
 
     // ---- Published, it cannot be deleted; withdrawn, its address says so and its image closes
     await owner.goto(solution);
