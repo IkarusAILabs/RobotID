@@ -85,7 +85,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 19 | Two stored items may need another ground or consent, and how long the sign-in cookies last is open | 3 | Open. For an adviser. See [the cookie inventory](cookie-inventory.md) |
 | 20 | `/cookies` named one sign-in link cookie; the sign-in library sets up to seven | 3 | Fixed, once deployed. Found by the new storage test |
 | 21 | The marketplace preview could be opened without the assessments in ADR-018; nobody could report content or suspend one company; an erased person's address could stay as a contact address; an image sent straight to the store could be published with its position | 1, 4 | Fixed by migration `20270201000002`, once deployed. See [ADR-023](../../architecture/adr/ADR-023-marketplace-safeguards.md) for what remains |
-| 22 | The privacy notice does not mention companies, invitations, listings, reports or enquiries, and there are no rules for companies | 1, 7 | Open. Needed before anyone outside the team is invited |
+| 22 | The privacy notice does not mention companies, invitations, listings, reports or enquiries, and there are no rules for companies | 1, 7 | Open. Drafts for an adviser are in [marketplace-notices](marketplace-notices/README.md). Needed before anyone outside the team is invited |
 | 23 | A company cannot object to a removal or a suspension, and no period is set for reports, suspensions and decisions | 1, 7 | Partly closed by migration `20270202000001`, once deployed: a company objects, and somebody who did not decide answers ([ADR-024](../../architecture/adr/ADR-024-objecting-to-a-decision.md)). Periods are proposed and the clean-up is off. Open until the owner approves them, and has two moderators and two admins |
 | 24 | Withdrawn evidence and reviews of it have no fixed period; the wording of the evidence labels has had no advice; evidence files are not scanned for malware; several entries in the list of standards have to be confirmed by a person | 1, 7 | Open. Needed before the marketplace opens. See [ADR-025](../../architecture/adr/ADR-025-evidence-and-its-review.md) and [the list of standards](marketplace-frameworks.md) |
 | 25 | A company can change price, delivery time and output on a published listing without a check by us; the wording that they are not an offer has had no advice | 1, 7 | Open. Needed before the marketplace opens. See [ADR-026](../../architecture/adr/ADR-026-commercial-terms-and-openness.md) |
@@ -119,7 +119,7 @@ Each step is its own pull request, in this order, because several touch the same
 
 ## Facts needed from the owner
 
-- [NEEDS FACT] Company number, registered office and contact address of Ikarus Career Ltd.
+- Ikarus Career Ltd.: number 15461256, registered office Office 403, Screenworks, 22 Highbury Grove, London N5 2ER, United Kingdom (public register, 2027-01-02). [NEEDS FACT] A contact address
 - [NEEDS FACT] Who is responsible for data protection.
 - [NEEDS FACT] Data processing terms accepted with Hostinger and Supabase, and the regions they confirm.
 - [NEEDS FACT] Approved retention periods, and Supabase's backup period on the current plan.
