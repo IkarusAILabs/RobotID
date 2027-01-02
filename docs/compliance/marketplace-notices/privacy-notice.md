@@ -1,10 +1,10 @@
 # Privacy notice: additions for the marketplace
 
-**Draft for an adviser. Not in force.** See [how to read it](README.md). "We" is [TO COMPLETE: company name, address and number].
+**Draft for an adviser. Not in force.** See [how to read it](README.md). "We" is Ikarus Career Ltd.
 
 ## Who is responsible
 
-Ikarus Career Ltd. is responsible for the data described here. [TO COMPLETE: registered address, company number, email or postal address for privacy questions.] [ADVICE: data protection officer; representative in the EU.]
+Ikarus Career Ltd. is responsible for the data described here. It is a private limited company, number 15461256, with its registered office at Office 403, Screenworks, 22 Highbury Grove, London N5 2ER, United Kingdom. Use the form under "Ask about your data", or write to that address. [TO COMPLETE: an email address for privacy questions, if there is to be one.] [ADVICE: data protection officer; representative in the EU.]
 
 ## If you read listings
 
@@ -26,7 +26,7 @@ Our server counts searches from your network address, so that nobody can overloa
 
 **Taking it back:** you can take an enquiry back at any time. We then delete what you wrote, at once, or when we have answered if the company has reported it. We keep an entry without your text, so that the daily limits still work. This does not reach what the company has already copied.
 
-**How long:** 12 months after you sent it. [TO COMPLETE: approval. Automatic deletion is built and switched off until then.] If you delete your account, your enquiries are deleted with it.
+**How long:** one year after you sent it. If you delete your account, your enquiries are deleted with it.
 
 No email is sent when you write to a company. [TO COMPLETE: change this when an email provider is chosen.]
 
@@ -40,7 +40,9 @@ Our moderators read the text. They are not shown who sent it, and we do not tell
 
 **Why:** to deal with content that is harmful, unlawful or wrong. [ADVICE: legal ground. Proposed: legitimate interests, or a legal duty.]
 
-**How long:** 12 months after our answer. [TO COMPLETE: approval.] The report stays if you delete your account, without the link to you.
+**When we answer:** within a week.
+
+**How long:** one year after our answer. The report stays if you delete your account, without the link to you.
 
 ## If you work for a company that lists here
 
@@ -61,22 +63,22 @@ Our moderators read the text. They are not shown who sent it, and we do not tell
 
 ## Periods for companies
 
-All of these are proposals. [TO COMPLETE: approval.]
+The owner decided on one year on 2 January 2027. [TO BUILD: marks what the software does not do yet.]
 
 | What | How long |
 |---|---|
-| Earlier versions of a listing, and those we refused, with our reasons | 24 months after they ended |
-| Suspensions | 24 months after they ended |
+| Earlier versions of a listing, and those we refused, with our reasons | One year after they ended [TO BUILD: it is two years today] |
+| Suspensions | One year after they ended [TO BUILD: it is two years today] |
 | Objections | As long as the decision they are about |
-| Descriptions of withdrawn documents, results of our checks of documents, earlier prices and outputs, files that nothing uses any more | No period yet [TO COMPLETE] |
+| Descriptions of withdrawn documents, results of our checks of documents, earlier prices and outputs, files that nothing uses any more | One year after they were withdrawn, replaced or last used [TO BUILD: nothing deletes them by date today] |
 | Everything else about a company | Until the company deletes it or itself |
 
 ## Who processes data for us
 
 | Who | What for | Where |
 |---|---|---|
-| Supabase | Database, sign-in, and the store for pictures and documents | [TO COMPLETE: region, and safeguards for transfers] |
-| Hostinger | Running the website | [TO COMPLETE] |
+| Supabase | Database, sign-in, and the store for pictures and documents | Ireland [ADVICE: what has to be said about data leaving the UK, and about support from elsewhere] |
+| Hostinger | Running the website | United Kingdom [ADVICE: the same] |
 | [TO COMPLETE: provider of sign-in emails; email provider for the marketplace] | Sending email | [TO COMPLETE] |
 
 Backups hold copies until they expire. [TO COMPLETE: how long.]

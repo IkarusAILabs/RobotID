@@ -32,11 +32,11 @@
 ## What is not allowed
 
 - Anything unlawful, and products that may not be sold where you offer them.
-- Weapons, and products meant to injure people. [PROPOSED. ADVICE: where the line is, for example with security, police and military products. The software does not decide this; a moderator does.]
+- Weapons, and products meant to injure people. A moderator decides about products for security services, the police or the military. [ADVICE: where the line is.]
 - Saying or suggesting that we have tested, certified, approved or recommended your product. You may say that it is listed here, and link to the listing. [TO COMPLETE: use of our name.]
 - "Certified", "compliant" or "approved" where no certificate, declaration or approval of that kind exists.
 - Made-up customers, results, prices, reviews or documents.
-- [PROPOSED] Links or contact details in a listing that only serve to get around these rules.
+- Links or contact details in a listing that only serve to get around these rules.
 
 ## Standards, laws and cybersecurity
 
@@ -53,7 +53,7 @@ You can change these at any time, and they appear at once. They must be honest i
 
 ## Enquiries
 
-- [PROPOSED] An enquiry is for replying to that buyer about that need. Do not add the buyer to a mailing list, sell the details or pass them on, unless the buyer agrees or the law allows it.
+- An enquiry is for replying to that buyer about that need. Do not add the buyer to a mailing list, sell the details or pass them on, unless the buyer agrees or the law allows it.
 - You are responsible for the data you receive, for keeping it safe, and for deleting it. If a buyer takes an enquiry back or asks you to delete it, delete your copies, unless the law requires you to keep them. [ADVICE: responsibilities and wording.]
 - We send no email when an enquiry arrives. Look into your workspace. [TO COMPLETE: change this when an email provider is chosen.]
 - If an enquiry is abusive, an advertisement or a trick, report it to us instead of answering.
@@ -67,11 +67,11 @@ You can change these at any time, and they appear at once. They must be honest i
 
 ## When we refuse, remove or suspend
 
-- We can ask for changes, remove a published listing, or suspend the whole company. We do so when [PROPOSED:] these rules or the law are broken, when we can no longer find you in a register, or when people could come to harm.
+- We can ask for changes, remove a published listing, or suspend the whole company. We do so when these rules or the law are broken, when we can no longer find you in a register, or when people could come to harm.
 - You read our reasons in the workspace. We do not tell you whether somebody reported you.
 - A suspension closes your workspace, listings and pictures at once. Nothing is deleted.
 - **You can object once to each decision,** in the workspace, also while you are suspended. Somebody who did not take the decision answers. If they agree, a suspension ends. A listing you submit again, and it is read as usual.
-- [TO COMPLETE: how soon we answer.] [ADVICE: whether you can turn to somebody outside.]
+- We answer within a week. [ADVICE: whether you can turn to somebody outside.]
 
 ## What we may do with your listing
 
@@ -81,7 +81,7 @@ Other services can keep copies of what they have seen, and we cannot remove thos
 
 ## What it costs
 
-[TO COMPLETE: whether listing is free, and for how long.] Whatever it costs, no payment changes a label, a place in the results, or how we check.
+Listing is free. Should that ever change, we tell you first, and no payment will change a label, a place in the results, or how we check.
 
 ## Ending
 

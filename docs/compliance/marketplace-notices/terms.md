@@ -4,7 +4,7 @@
 
 ## Who we are
 
-RobotID is operated by Ikarus Career Ltd. [TO COMPLETE: registered address, company number, contact.] By using the site you agree to these terms. [ADVICE: how agreement is reached for visitors, and for accounts.]
+RobotID is operated by Ikarus Career Ltd., a private limited company registered in the United Kingdom under number 15461256. Its registered office is at Office 403, Screenworks, 22 Highbury Grove, London N5 2ER, United Kingdom. [TO COMPLETE: contact address for questions.] By using the site you agree to these terms. [ADVICE: how agreement is reached for visitors, and for accounts.]
 
 ## What the site offers
 
@@ -38,7 +38,7 @@ Listings that contain all your words come first, then those with fewer. Words co
 
 ## Reporting
 
-You can report a listing without an account, and read our answer with the number you get. Report only what you believe to be true. For errors in our own pages use the form for errors.
+You can report a listing without an account, and read our answer with the number you get. We answer within a week. Report only what you believe to be true. For errors in our own pages use the form for errors.
 
 ## What you may not do
 

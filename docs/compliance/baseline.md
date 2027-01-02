@@ -119,7 +119,7 @@ Each step is its own pull request, in this order, because several touch the same
 
 ## Facts needed from the owner
 
-- [NEEDS FACT] Company number, registered office and contact address of Ikarus Career Ltd.
+- Ikarus Career Ltd.: number 15461256, registered office Office 403, Screenworks, 22 Highbury Grove, London N5 2ER, United Kingdom (public register, 2027-01-02). [NEEDS FACT] A contact address
 - [NEEDS FACT] Who is responsible for data protection.
 - [NEEDS FACT] Data processing terms accepted with Hostinger and Supabase, and the regions they confirm.
 - [NEEDS FACT] Approved retention periods, and Supabase's backup period on the current plan.

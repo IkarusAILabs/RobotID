@@ -12,27 +12,40 @@
 
 **How to read them**
 - **[TO COMPLETE]** is a fact that only the owner has.
-- **[PROPOSED]** is a rule suggested in this draft that nobody has decided.
+- **[TO BUILD]** is something that was decided and that the software does not do yet.
 - **[ADVICE]** is a question for the adviser. The text beside it describes what the software does today, not a legal conclusion.
 - Text without a mark describes what is built. If advice changes it, the software may have to change too.
 
 **When they are needed:** before anyone outside the team is invited, pilot companies included ([ADR-018](../../../architecture/adr/ADR-018-marketplace-scope-and-switch.md)). What is stored, who sees it and for how long is in the [data inventory](../data-inventory.md).
 
-## Everything to complete
+## Decided by the owner on 2 January 2027
+
+- Data of the marketplace is kept for one year. What that means for each kind is in the [privacy notice](privacy-notice.md#periods-for-companies).
+- Listing is free.
+- Reports and objections are answered within a week.
+- The rules for companies as drafted, the one about weapons included.
+- The database is in Ireland, and the website runs in the United Kingdom. The owner said so; it was not checked with the suppliers.
+- The company's details are those of the [public register](https://find-and-update.company-information.service.gov.uk/company/15461256), read on the same day.
+
+## Still to complete
 
 | # | What | Draft |
 |---|---|---|
-| 1 | The company's registered address, number, and contact for privacy questions | Privacy, terms |
+| 1 | An email address for privacy questions, and one for other questions | Privacy, terms |
 | 2 | Whether a data protection officer or a representative in the EU is needed, and who | Privacy |
-| 3 | The suppliers that process data for us, where they do it, and the safeguards for transfers | Privacy |
-| 4 | How long backups and the logs of the hosting and of Supabase are kept | Privacy |
-| 5 | Approval of the periods, and a period for what has none yet | Privacy |
-| 6 | The email provider, once chosen | Privacy |
-| 7 | What a listing costs, or that it is free | Company rules |
-| 8 | How long we take to answer a report and an objection | Company rules |
-| 9 | Whether the rules marked [PROPOSED] are right, above all the one about weapons | Company rules |
-| 10 | How we suspend a person's account, and how they object | Terms |
-| 11 | From when the texts apply, and how changes are announced | All |
+| 3 | How long backups and the logs of the hosting and of Supabase are kept | Privacy |
+| 4 | Who sends the sign-in emails, and the email provider for the marketplace, once chosen | Privacy |
+| 5 | Whether we promise by when we read a listing or review a document | Company rules |
+| 6 | How companies may use our name | Company rules |
+| 7 | How we suspend a person's account, and how they object | Terms |
+| 8 | From when the texts apply, and how long before we announce changes or close the marketplace | All |
+
+## To build, so that the texts are true
+
+- One year instead of two for earlier and refused versions of a listing, and for suspensions.
+- A clean-up after one year for descriptions of withdrawn documents, reviews of documents, earlier prices and outputs, and files that nothing uses.
+- After that an admin approves the periods in the Studio. The clean-up stays off until then.
+- Nothing reminds moderators or admins that a week is nearly over. Until it does, they have to look at the Studio themselves.
 
 ## Questions for the adviser
 
