@@ -58,11 +58,18 @@ An account that has, or once had, a Studio role cannot be erased: the role is pa
 | Text, address and notes of requests and complaints | 12 months after closing | Open requests |
 | The rest of the record of a request | 72 months after closing | Open requests |
 | Marketplace: reports | 12 months after our answer | Open reports |
-| Marketplace: copies of listings, with our reasons and the objection | 24 months after we refused them, they stopped being published or we answered the objection | Copies that are waiting or published, and all of a solution with an objection that is open or that we answered within the period |
-| Marketplace: suspensions, with the objection | 24 months after they end | Present ones, and those with an open objection |
+| Marketplace: copies of listings, with our reasons and the objection | 12 months after we refused them, they stopped being published or we answered the objection | Copies that are waiting or published, and all of a solution with an objection that is open or that we answered within the period |
+| Marketplace: suspensions, with the objection | 12 months after they end | Present ones, and those with an open objection |
 | Marketplace: enquiries | 12 months after they were sent | Those with an open report |
+| Marketplace: descriptions of documents, with our checks of them | 12 months after the company withdrew the document, or later, once no copy of a listing names it | Documents that were not withdrawn |
+| Marketplace: our checks of documents | 12 months after another check replaced them, or after the check once no copy of a listing says what it was about | The last check of anything that a copy still says, and any check that decides from when the last one counts |
+| Marketplace: earlier prices and delivery times; earlier output figures | 12 months after they were replaced | The last ones, however old |
 
 At most 1,000 records of each kind go in one run. The permanent log gets the number of each kind, and nothing about whose they were.
+
+The owner decided on one year for the marketplace on 2 January 2027 ([ADR-031](../../architecture/adr/ADR-031-one-year-for-the-marketplace.md)). That is not yet the approval in the Studio.
+
+Files are not covered, because the database cannot delete them. When a company withdraws a document, the site deletes its file. Files that nothing uses any more are listed in the Studio, and an admin deletes them there.
 
 Not covered: accounts that have been inactive for a long time, because the day of last use is not recorded; and staff records.
 
