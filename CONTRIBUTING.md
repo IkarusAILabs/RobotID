@@ -15,6 +15,19 @@ The robot profiles are online. The marketplace, where robotics companies will pr
 | **An accessibility specialist** | Test with a screen reader, keyboard or zoom and tell us where it falls short. We aim for WCAG 2.2 AA |
 | **A designer or writer** | Improve how evidence is explained to non-experts: labels, notices, empty states, plain-language copy |
 | **A writer, advocate or community builder** | Pick an issue labelled [`documentation`](https://github.com/IkarusAILabs/RobotID/labels/documentation), [`community`](https://github.com/IkarusAILabs/RobotID/labels/community) or [`marketing`](https://github.com/IkarusAILabs/RobotID/labels/marketing). No Git needed: paste your draft in a comment, or edit files with GitHub's web editor. Posts go out from the project's accounts after a maintainer checks them |
+| **A researcher or independent evaluator** | Tell us about tests that were not made by the maker, with the form *Independent test or evaluation of a robot*. This is the main gap: no published claim has independent verification yet |
+
+### Where to go
+
+| You want to… | Go to |
+|---|---|
+| Ask a question | [Discussions, Q&A](https://github.com/IkarusAILabs/RobotID/discussions/categories/q-a) |
+| Discuss what good evidence looks like | [What evidence should robotics providers publish?](https://github.com/IkarusAILabs/RobotID/discussions/126) |
+| Propose a concrete study | The *Research contribution* form |
+| Report a bug, or an error in a profile | The [issue forms](https://github.com/IkarusAILabs/RobotID/issues/new/choose) |
+| Report a security problem | [SECURITY.md](SECURITY.md), never a public issue |
+
+RobotID does not test, certify or recommend robots, and its marketplace is not open yet. It is part of the [Ikarus Open Research Community](https://github.com/IkarusAILabs/SafeAI/blob/main/docs/community/README.md), which has shared [governance rules](https://github.com/IkarusAILabs/SafeAI/blob/main/docs/community/GOVERNANCE.md) on credit, conflicts of interest and decisions. For content, the evidence rules below come first.
 
 ## Evidence rules
 
