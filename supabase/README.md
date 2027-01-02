@@ -27,7 +27,7 @@
 | `…20261211000004_public_rpc_auth.sql` | Slice 2. `public` wrappers for the functions above |
 | later migrations | Editorial workflow and Studio RPCs, readiness task groups, profile updates, error reports, member documents, practice quizzes, data rights, assessed checks, the rights queue, deletion jobs, badges, re-verification, profile import, connections, 3D models, scored case studies, the Observatory, version history, kinds of source and autonomy assessments; most are described in its own section below |
 | `seed.sql` | Sample content and test accounts, for local development and CI only |
-| `tests/*.sql` | pgTAP suites (59 files, 2,255 assertions) |
+| `tests/*.sql` | pgTAP suites (61 files, 2,297 assertions) |
 
 ## What is implemented
 
@@ -521,6 +521,15 @@ Migration `20270207000001_marketplace_opening.sql` ([ADR-029](../architecture/ad
 - `admin_marketplace()` also counts what opening needs. `admin_set_marketplace_mode()` still refuses `on`.
 - **Addresses:** `slug_of()` never gives a listing the address of one of our pages (`compare`, `industries`, `for-developers`). Add a new page under `/solutions` to its list.
 
+## Visitors: reports and searches
+
+Migration `20270208000001_marketplace_visitor_reports.sql` ([ADR-030](../architecture/adr/ADR-030-visitors-reports-and-search-limits.md)). It works only when the mode is `on`.
+
+- **`report_listing_as_visitor(slug, reason, details)`** is for `anon` only. It returns a number, once. `content_reports.answer_key_hash` holds its hash and also marks the report as sent without an account. Never log or store the number.
+- **`visitor_report_answer(number)`** gives the state and our answer, never the text that was sent.
+- **Limit:** sixty an hour from all visitors together. The website limits each network address (`apps/web/lib/marketplace/limits.ts` and `report-limit.ts`).
+- **Speed:** `059_search_speed.sql` prints how long searches take with 1,000 listings. If one gets close to three seconds, change the search before you raise the limit. Migration `20270208000002_marketplace_faster_labels.sql` did that for the labels: a small function that is called for each listing should be in PL/pgSQL, which keeps its plan.
+
 ## Data retention
 
 Migration `20270128000002_retention.sql`; the reasons are in [account deletion](../docs/compliance/account-deletion.md).
@@ -628,6 +637,8 @@ Each test file is self-contained:
 | `055_search.sql` | The seven searches of the specification; that drafts, waiting, withdrawn and suspended listings are never found; the order, and that repeated words do not help; every filter, with "no" and "not stated" apart; that plans and targets do not count; broken searches; who may search | 80 |
 | `056_enquiries.sql` | Who may send and what is needed; that the address is the confirmed one; that only owners and admins of that company read one, and no contributor, other company, moderator or admin does; limits; the state; reports, what a moderator reads and that it is logged; taking back; erasure, export, the switch and the clean-up | 119 |
 | `057_opening.sql` | That visitors read nothing while it is off or a preview; what they read when it is on, and never a draft, a waiting copy or a suspended company; which functions they can call; pictures; that an admin still cannot open it, and sees what is missing | 40 |
+| `058_visitor_reports.sql` | When a visitor can report and what, that we keep neither who it was nor the number, that only the number opens the answer, what a moderator sees and in which order, and the limit of sixty an hour | 36 |
+| `059_search_speed.sql` | That searches with 1,000 published listings stay below three seconds; prints the times | 6 |
 
 ## Deviations and simplifications in this slice
 

@@ -364,6 +364,7 @@ export function companyErrorMessage(error: unknown): string {
     ["team_only", "This preview is for our own team: only the address of someone with a staff role can be invited."],
     ["listing_not_found", "It is no longer there, so there is nothing to report."],
     ["already_reported", "You have reported this already. Our answer will appear under your reports."],
+    ["too_many_visitor_reports", "We are getting many reports just now. Try again in an hour, or sign in and report it there."],
     ["rate_limited", "You have sent ten reports today. Please try again tomorrow."],
     ["report_reason_required", "Choose what is wrong."],
     ["details_required", "Describe the problem in 10 to 2,000 characters."],

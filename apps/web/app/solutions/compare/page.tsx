@@ -36,9 +36,9 @@ export default async function CompareSolutionsPage({ searchParams }: { searchPar
   const ctx = await loadListings(address(slugs), async (db) => {
     const answers = await Promise.all((slugs.length > 0 ? slugs : ["-"]).map((slug) => db.rpc("marketplace_listing", { p_slug: slug })));
     return { data: answers.map((a) => a.data), error: answers.find((a) => a.error)?.error ?? null };
-  });
+  }, { search: true });
   if (ctx.kind !== "ok" || !Array.isArray(ctx.data)) {
-    return <WorkspaceUnavailable kind={ctx.kind === "not_configured" ? "not_configured" : "failed"} title="Compare solutions" />;
+    return <WorkspaceUnavailable kind={ctx.kind === "ok" ? "failed" : ctx.kind} title="Compare solutions" />;
   }
   const answers = slugs.map((slug, i) => ({ slug, listing: parseListing((ctx.data as unknown[])[i]) }));
   if (answers.some((a) => a.listing === null)) return <WorkspaceUnavailable kind="failed" title="Compare solutions" />;

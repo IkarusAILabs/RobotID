@@ -1,7 +1,7 @@
 import { createLimit } from "./visitor-limit";
 
 /**
- * Error reports and privacy complaints: at most five from one address in ten minutes. The
+ * Error reports, privacy complaints and requests, and reports of listings without an account: at most five from one address in ten minutes. The
  * database adds per-account and site-wide limits behind it.
  */
 const reports = createLimit(5, 10 * 60 * 1000);

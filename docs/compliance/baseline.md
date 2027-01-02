@@ -90,7 +90,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 | 24 | Withdrawn evidence and reviews of it have no fixed period; the wording of the evidence labels has had no advice; evidence files are not scanned for malware; several entries in the list of standards have to be confirmed by a person | 1, 7 | Open. Needed before the marketplace opens. See [ADR-025](../../architecture/adr/ADR-025-evidence-and-its-review.md) and [the list of standards](marketplace-frameworks.md) |
 | 25 | A company can change price, delivery time and output on a published listing without a check by us; the wording that they are not an offer has had no advice | 1, 7 | Open. Needed before the marketplace opens. See [ADR-026](../../architecture/adr/ADR-026-commercial-terms-and-openness.md) |
 | 26 | Buyers' names, addresses and plans are passed to companies. The ground for it, who answers for what, and the wording of the box have had no advice; a company is not told by email that an enquiry arrived | 1, 3, 7 | Open. Needed before the marketplace opens. See [ADR-028](../../architecture/adr/ADR-028-enquiries.md) |
-| 27 | Once the marketplace is open, visitors read listings, but only somebody signed in can report one. People without an account need a way too | 1 | Open. Needed before the marketplace opens. See [ADR-029](../../architecture/adr/ADR-029-preparing-to-open.md) |
+| 27 | Once the marketplace is open, visitors read listings, but only somebody signed in could report one | 1 | Built: anyone can report, and reads our answer with a number ([ADR-030](../../architecture/adr/ADR-030-visitors-reports-and-search-limits.md)). Advice is still needed on whether the law asks for more, such as a receipt by email |
 
 ## Policy pages
 

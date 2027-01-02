@@ -1,5 +1,6 @@
 import "server-only";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { Aal } from "../auth/gate";
 import { isUuid } from "../auth/cookies";
@@ -7,7 +8,10 @@ import { signInPathFor } from "../auth/redirect";
 import { currentAal, getSessionContext } from "../auth/session";
 import { createSupabasePublicClient } from "../supabase/public";
 import type { AppSupabaseClient } from "../supabase/types";
+import { knownVisitor } from "../visitor-limit";
 import { parseCompanyAssurance, type CompanyAssurance } from "./assurance";
+import { allowSearch } from "./limits";
+import { marketplaceOpen } from "./open";
 import { parseMyReports, type Report } from "./reports";
 import { parseSolutionWorkspace, type SolutionWorkspace } from "./solutions";
 import { parseCompanyWorkspace, parseWorkspace, type CompanyLink, type CompanyWorkspace, type Workspace } from "./workspace";
@@ -115,11 +119,15 @@ export async function requireSolution(params: Promise<{ company: string; solutio
 export type ListingsContext =
   | { kind: "not_configured" }
   | { kind: "failed" }
+  /** Too many searches from one address. */
+  | { kind: "busy" }
   | {
       kind: "ok";
       /** The person's own client, or the visitors' one. */
       supabase: AppSupabaseClient;
       signedIn: boolean;
+      /** Answered as for somebody without an account. */
+      asVisitor: boolean;
       data: unknown;
     };
 
@@ -129,12 +137,12 @@ type Answer = { data: unknown; error: { code?: string } | null };
  * Guard and loader for /solutions/** and /trust. The database decides who may read (marketplace.can_browse):
  * members of companies and our staff in the preview, and everybody once it is open. While it is closed,
  * visitors are asked to sign in, and for other readers these pages do not exist. "account": the page is
- * only for somebody who is signed in, such as a form.
+ * only for somebody who is signed in, such as a form. "search": it reads many listings, so visitors are limited.
  */
 export async function loadListings(
   path: string,
   call: (supabase: AppSupabaseClient) => PromiseLike<Answer>,
-  { account = false }: { account?: boolean } = {},
+  { account = false, search = false }: { account?: boolean; search?: boolean } = {},
 ): Promise<ListingsContext> {
   const session = await getSessionContext();
   if (session.kind === "not_configured") return { kind: "not_configured" };
@@ -144,13 +152,22 @@ export async function loadListings(
   // Somebody whose sign-up is not finished reads what every visitor can.
   const clients = [signedIn ? session.supabase : null, visitor].filter((c) => c !== null);
   for (const supabase of clients) {
+    const asVisitor = supabase === visitor;
+    if (search && asVisitor) {
+      const address = knownVisitor(await headers());
+      if (address && !allowSearch(address)) {
+        // While it is closed, they are sent to sign in as always, without asking the database.
+        if (await marketplaceOpen()) return { kind: "busy" };
+        break;
+      }
+    }
     let answer: Answer;
     try {
       answer = await call(supabase);
     } catch {
       return { kind: "failed" };
     }
-    if (!answer.error) return { kind: "ok", supabase, signedIn, data: answer.data };
+    if (!answer.error) return { kind: "ok", supabase, signedIn, asVisitor, data: answer.data };
     if (answer.error.code !== "42501" && answer.error.code !== NO_FUNCTION) return { kind: "failed" };
   }
   if (!signedIn) redirect(signInPathFor(path));

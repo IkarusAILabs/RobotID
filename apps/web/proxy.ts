@@ -3,7 +3,7 @@ import { updateSession } from "./lib/supabase/proxy-session";
 
 /**
  * Next 16 proxy (formerly middleware.ts; runs on the Node.js runtime).
- * Refreshes the Supabase session cookies and gates /profile/**, /workspace/**, the forms of /solutions/**,
+ * Refreshes the Supabase session cookies and gates /profile/**, /workspace/**, the enquiry form of /solutions/**,
  * /ready/members/** and /studio/** (see lib/auth/gate.ts). /solutions, /trust, /journey, /journey/next, /academy, /ready/checks and /case-studies are matched for the session refresh only: they are open
  * to everyone but show a signed-in reader their private record. A no-op when Supabase is not
  * configured.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAnswer, parseCompaniesAdmin, parseMyReports, parseReport, parseReports, reportSubject } from "./reports";
+import { parseAnswer, parseCompaniesAdmin, parseMyReports, parseReport, parseReportNumber, parseReports, parseVisitorAnswer, reportSubject } from "./reports";
 
 describe("reports", () => {
   it("needs a reason from the list and an explanation", () => {
@@ -25,6 +25,16 @@ describe("reports", () => {
     expect(r?.open.map((o) => o.versionId)).toEqual([null, "v"]);
     const about = parseReports({ open: [{ id: "a", company: "A", enquiry: true }, { id: "b", company: "A", solution: "Arm" }, { id: "c", company: "A" }], closed: [] });
     expect(about?.open.map(reportSubject)).toEqual(["An enquiry to A", "Arm, A", "Inside A"]);
+  });
+
+  it("reads the number of a report however it is typed, and the answer to it", () => {
+    for (const typed of ["1A2B3-C4D5E-6F708-19A2B", " 1a2b3 c4d5e 6f708 19a2b ", "1A2B3C4D5E6F70819A2B"]) expect(parseReportNumber(typed)).toBe("1A2B3C4D5E6F70819A2B");
+    expect(parseReportNumber("IA2B3-C4D5E-6F7O8-L9A2B")).toBe("IA2B3C4D5E6F7O8L9A2B");
+    for (const odd of [null, "", "1A2B3", "1A2B3-C4D5E-6F708-19A2G", "1A2B3-C4D5E-6F708-19A2B-0"]) expect(parseReportNumber(odd)).toBeNull();
+    expect(parseVisitorAnswer({ id: "a", status: "acted", answer: "Removed.", company: "A", solution: "Arm" })).toMatchObject({ id: "a", status: "acted", answer: "Removed." });
+    for (const none of [null, {}, "x"]) expect(parseVisitorAnswer(none)).toBeNull();
+    expect(parseReports({ open: [{ id: "a", visitor: true }, { id: "b" }], closed: [] })?.open.map((o) => o.visitor)).toEqual([true, false]);
+    expect([{}, { open_total: 300 }].map((more) => parseReports({ open: [{ id: "a" }], closed: [], ...more })?.openTotal)).toEqual([1, 300]);
   });
 
   it("reads the companies an admin can suspend", () => {

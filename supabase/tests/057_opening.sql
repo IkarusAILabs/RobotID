@@ -119,7 +119,7 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select string_agg(p.proname, ',' order by p.proname) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and pg_catalog.has_function_privilege('anon', p.oid, 'execute')
-              and p.proname ~ 'marketplace|solution|listing|compan|enquir|evidence_(file|item)|workspace|submission'), 'listing_image_is_public,marketplace_frameworks,marketplace_listing,marketplace_listings,marketplace_open,search_solutions', 'these are all the functions of the marketplace that a visitor can call');
+              and p.proname ~ 'marketplace|solution|listing|compan|enquir|evidence_(file|item)|workspace|submission|visitor'), 'listing_image_is_public,marketplace_frameworks,marketplace_listing,marketplace_listings,marketplace_open,report_listing_as_visitor,search_solutions,visitor_report_answer', 'these are all the functions of the marketplace that a visitor can call');
 select is((select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'marketplace' and (pg_catalog.has_function_privilege('anon', p.oid, 'execute')
               or pg_catalog.has_function_privilege('authenticated', p.oid, 'execute'))), 0::bigint, 'and nobody can call the inner ones');

@@ -96,13 +96,17 @@ export function WorkspaceChrome({
 }
 
 /** Shown when there is no account service, or when it did not answer. */
-export function WorkspaceUnavailable({ kind, title = "Company workspace" }: { kind: "not_configured" | "failed"; title?: string }) {
+export function WorkspaceUnavailable({ kind, title = "Company workspace" }: { kind: "not_configured" | "failed" | "busy"; title?: string }) {
   return (
     <div className="max-w-prose">
       <h1 className="mb-4 text-3xl font-semibold">{title}</h1>
       {kind === "not_configured" ? (
         <p className={notice} data-testid="service-not-configured">
           <strong>Service not configured.</strong> This environment has no account service, so there are no companies here.
+        </p>
+      ) : kind === "busy" ? (
+        <p role="alert" data-testid="too-many-searches">
+          There have been many searches from your network in the last minute. Wait a minute, then reload this page.
         </p>
       ) : (
         <p role="alert">This page could not be loaded. Reload it to try again.</p>

@@ -336,6 +336,9 @@ isOneToOne: false
 "report_error":
 { Args: { "p_body": string,"p_page_path"?: string,"p_slug"?: string }; Returns: undefined
                            },
+"report_listing_as_visitor":
+{ Args: { "p_details": string,"p_reason": string,"p_slug": string }; Returns: string
+                           },
 "report_marketplace":
 { Args: { "p_company_id": string,"p_details": string,"p_reason": string,"p_slug": string }; Returns: string
                            },
@@ -701,6 +704,9 @@ isOneToOne: false
                            },
 "update_solution_terms":
 { Args: { "p_fields": Json,"p_regions": (string)[],"p_revision": number,"p_solution_id": string }; Returns: number
+                           },
+"visitor_report_answer":
+{ Args: { "p_key": string }; Returns: Json
                            },
 "withdraw_company_invite":
 { Args: { "p_invite_id": string }; Returns: boolean
