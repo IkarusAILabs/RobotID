@@ -12,8 +12,8 @@ describe("error report limit", () => {
     expect(allowReport("a", t + 10 * 60 * 1000 + 1)).toBe(true);
   });
 
-  it("keys on the first forwarded address", () => {
-    expect(visitorKey("203.0.113.9, 10.0.0.1", null)).toBe("203.0.113.9");
+  it("keys on the last forwarded address, which the host adds", () => {
+    expect(visitorKey("198.51.100.1, 203.0.113.9", null)).toBe("203.0.113.9");
     expect(visitorKey(null, " 198.51.100.2 ")).toBe("198.51.100.2");
     expect(visitorKey(null, null)).toBe("unknown");
   });

@@ -28,7 +28,7 @@
   - A moderator could answer a report that they sent themselves without an account. We cannot see that.
   - We cannot ask somebody back, and nobody is told when we have answered.
   - Each website process counts for itself, and a restart forgets. Somebody who uses many addresses, or calls the database directly with the public key, is not stopped by the limit on searches. The three seconds for each question then remain.
-  - The network address is the one the hosting passes on. If it passes on what a visitor claims, the limit can be avoided. If it passes on none, searches are not limited, and all visitors share the limit on reports. This has to be checked on the live site before opening.
+  - The network address is the one the hosting passes on. On 2027-01-02 the live site believed an address that a visitor claimed, because we used the first in the list. Since then we use the last, which the host adds. If it ever passes on none, searches are not limited, and all visitors share the limit on reports. That visitors on different networks are counted apart has to be checked on the live site before opening.
   - The page that asks to wait has no error code, which Next.js does not allow there. A search engine that sends more than sixty searches a minute could store that text.
   - Visitors who share an address, as in a large office, share the limit.
   - When the marketplace is closed again, answers cannot be read either.
