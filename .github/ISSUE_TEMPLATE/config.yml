@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Read the contributing guide
+  - name: "Read the contributing guide"
     url: https://github.com/IkarusAILabs/RobotID/blob/main/CONTRIBUTING.md
-    about: How evidence is chosen and how code changes are reviewed.
+    about: "How evidence is chosen and how code changes are reviewed."
+  - name: "Security problem"
+    url: https://github.com/IkarusAILabs/RobotID/security/advisories/new
+    about: "Private report. Please do not open a public issue."
+  - name: "Question or open debate"
+    url: https://github.com/IkarusAILabs/RobotID/discussions
+    about: "Ask for help, discuss an idea or propose a research question before it is concrete."

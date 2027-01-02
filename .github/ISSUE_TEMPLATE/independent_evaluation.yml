@@ -1,0 +1,56 @@
+name: "Independent test or evaluation of a robot"
+description: "Tell us about a test, study or assessment that was not made by the robot's maker."
+title: "[Evaluation] "
+labels: ["evaluation", "evidence"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Independent evidence is the main gap in RobotID. An editor reads the source and reviews the claim before anything is published. RobotID does not test or certify robots.
+
+        Do not post confidential reports, or ways to disable or attack a robot.
+  - type: input
+    id: robot
+    attributes:
+      label: "Robot, maker and version"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Public link to the report or paper"
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: "Who did the evaluation, and who paid for it?"
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: "What was tested, and under which conditions?"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Result"
+      description: "Copy the exact sentence or table row. Short quotes only."
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: "Known limitations"
+      description: "What the evaluation does not show."
+    validations:
+      required: true
+  - type: textarea
+    id: interests
+    attributes:
+      label: "Your relation to the maker or the evaluator"
+      description: "Write \"None\" if there is none."
+    validations:
+      required: true

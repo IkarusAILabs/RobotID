@@ -1,0 +1,29 @@
+name: "Bug report"
+description: "Something does not work as documented."
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, please follow [SECURITY.md](https://github.com/IkarusAILabs/RobotID/blob/main/SECURITY.md) instead. Please leave out private source code, credentials and details of production systems.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened, and what did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      description: "The exact command or action, and the smallest input that shows it."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Version and environment"
+      description: "Page address, browser and version, device, and any assistive technology you use."
+    validations:
+      required: true

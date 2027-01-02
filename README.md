@@ -211,7 +211,7 @@ They share an approach: show the evidence, and say what is unknown. RobotID shar
 
 ## Contributing
 
-We welcome help with code, accessibility, design, and above all **evidence**: robots to cover, better sources, independent tests, corrections, and expertise on robotics, standards, work, digital safety and civil protection. Read [CONTRIBUTING.md](CONTRIBUTING.md) to start. The people who have helped are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+We welcome help with code, accessibility, design, and above all **evidence**: robots to cover, better sources, independent tests, corrections, and expertise on robotics, standards, work, digital safety and civil protection. Read [CONTRIBUTING.md](CONTRIBUTING.md) to start, or join [Discussions](https://github.com/IkarusAILabs/RobotID/discussions), for example [What evidence should robotics providers publish?](https://github.com/IkarusAILabs/RobotID/discussions/126) The people who have helped are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Licence
 

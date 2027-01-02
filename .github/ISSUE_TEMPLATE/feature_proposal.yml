@@ -1,0 +1,21 @@
+name: "Feature proposal"
+description: "Something the project should do that it does not do today."
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What problem would this solve?"
+      description: "What are you trying to find out about a robot or a provider?"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Suggested solution"
+      description: "Optional. The problem matters more."
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "What do you do today instead?"
