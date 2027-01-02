@@ -41,6 +41,18 @@ describe("policy pages", () => {
       expect(source.replace(/\s+/g, " "), key).not.toMatch(/before launch|before accounts open/);
     }
   });
+
+  it("say what the marketplace does not do, and have one place for each link", () => {
+    const source = readFileSync(join(import.meta.dirname, "../components/marketplace/AboutTexts.tsx"), "utf8");
+    const text = source.replace(/\s+/g, " ");
+    for (const s of ["We do not test, certify or approve robots.", "We do not check that what it says about the product is true.", "Nobody can pay for a place"])
+      expect(text).toContain(s);
+    expect(text).not.toMatch(/NEEDS FACT|TODO|TBC|before launch/);
+    const methods = readFileSync(join(import.meta.dirname, "../app/methods/page.tsx"), "utf8");
+    const ids = [...(source + methods).matchAll(/^ +id: "([a-z-]+)"/gm)].map((m) => m[1]);
+    expect(ids).toContain("how-we-check");
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });
 
 describe("what is kept in the browser", () => {

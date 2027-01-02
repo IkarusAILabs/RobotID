@@ -94,7 +94,7 @@ What the browser keeps is listed on `/cookies`, from `apps/web/lib/storage-inven
 
 ## Policy pages
 
-All ten are `draft` in `apps/web/lib/policies.ts`, and say so at the top. A page becomes `published` only by pull request, with the approver's name and a date. `/acceptable-use` and `/cookies` are new. The "supplied legal-review drafts" mentioned in the brief were not supplied, so the new text describes what the software does.
+All ten are `draft` in `apps/web/lib/policies.ts`, and say so at the top. About and Methods have a second text for when the marketplace is open, with a record of its own (`aboutOpen`, `methodsOpen`), so that approving one text does not approve the other. A page becomes `published` only by pull request, with the approver's name and a date. `/acceptable-use` and `/cookies` are new. The "supplied legal-review drafts" mentioned in the brief were not supplied, so the new text describes what the software does.
 
 ## Release gates
 
