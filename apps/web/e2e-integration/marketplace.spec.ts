@@ -1035,6 +1035,20 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       await expect(anyone).toHaveURL(new RegExp(`${open.split("?")[0]}`));
       await expectNoAxeViolations(anyone);
     }
+    // About and Methods say what the marketplace is, and that their text is a draft.
+    for (const [page, section, last] of [
+      ["/about", "Who says what", "Name status"],
+      ["/methods", "The order of search results", "Glossary"],
+    ] as const) {
+      await expect(async () => {
+        await anyone.goto(page);
+        await expect(anyone.getByRole("heading", { level: 2, name: section })).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 60_000 });
+      await expect(anyone.getByRole("heading", { level: 2, name: last })).toBeVisible();
+      await expect(anyone.getByTestId("policy-note")).toContainText("Draft.");
+      await expect(anyone.locator("main")).not.toContainText("It is not open yet");
+      await expectNoAxeViolations(anyone);
+    }
     // Writing to the company still needs an account.
     await anyone.goto(`${listing}/enquire`);
     await expect(anyone).toHaveURL(/\/auth\/sign-in\?next=/);
@@ -1126,6 +1140,11 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
     // ---- Switched off, the store closes as well
     await setMode(admin, /^Off/, "Integration test: the store closes");
     expect((await store(member, "GET", file)).ok).toBe(false);
+    await expect(async () => {
+      await anyone.goto("/about");
+      await expect(anyone.locator("main")).toContainText("It is not open yet", { timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(anyone.getByRole("heading", { level: 2, name: "Who says what" })).toHaveCount(0);
     await setMode(admin, /^Preview/, "Integration test: preview again");
     expect((await store(member, "GET", file)).ok).toBe(true);
 

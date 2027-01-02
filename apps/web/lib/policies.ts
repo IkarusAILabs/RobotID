@@ -17,6 +17,9 @@ export interface Policy {
 export const POLICIES = {
   about: { path: "/about", status: "draft", version: "2027-01-01" },
   methods: { path: "/methods", status: "draft", version: "2026-12-31" },
+  // The same two pages once the marketplace is open (ADR-029). Each text needs its own approval.
+  aboutOpen: { path: "/about", status: "draft", version: "2027-01-02" },
+  methodsOpen: { path: "/methods", status: "draft", version: "2027-01-02" },
   contentPolicy: { path: "/content-policy", status: "draft", version: "2026-12-31" },
   corrections: { path: "/corrections", status: "draft", version: "2026-12-31" },
   accessibility: { path: "/accessibility", status: "draft", version: "2026-12-31" },

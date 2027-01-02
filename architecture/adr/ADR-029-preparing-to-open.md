@@ -37,7 +37,8 @@ An admin sees what can be counted at `/studio/admin/marketplace`. The whole list
 | Registration open to buyers | The owner |
 | A way to report a listing without an account, limits on searches by visitors, and a measurement with many listings | Built with [ADR-030](ADR-030-visitors-reports-and-search-limits.md), not yet tried on the live site |
 | The hosting passes on the visitor's network address, on which those limits rest | To be checked on the live site |
-| About, Methods and the notices say what the marketplace is | To be written |
+| About and Methods say what the marketplace is | Drafted, and shown only once it is open. The owner approves `aboutOpen` and `methodsOpen` in `apps/web/lib/policies.ts` |
+| The notices say what the marketplace is | To be written, with advice |
 | Enough listings. Proposed: 10, from 5 companies | The owner decides the number |
 
 ## Consequences
