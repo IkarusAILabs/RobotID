@@ -1098,6 +1098,7 @@ test("companies: closed, then by invitation, with roles that hold and nothing sh
       expect(pages.filter((p) => p.includes(limited))).toHaveLength(0);
     }
     expect(await searchFrom("203.0.113.77")).toContain(limited);
+    expect(await searchFrom("198.51.100.7, 203.0.113.77")).toContain(limited);
     expect(await searchFrom("203.0.113.78")).not.toContain(limited);
     expect(await (await anyone.request.get(listing, { headers: { "x-forwarded-for": "203.0.113.77" } })).text()).toContain(name);
     setOpen(false);

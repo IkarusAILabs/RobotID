@@ -45,10 +45,13 @@ export function createLimit(limit: number, windowMs: number): Limit {
   };
 }
 
-/** The first address in x-forwarded-for, else the real IP header, else one shared bucket. */
+/**
+ * The last address in x-forwarded-for, else the real IP header, else one shared bucket. The proxy of the host adds the
+ * address it was called from at the end. What stands before it came with the request, so a visitor can write anything there.
+ */
 export function visitorKey(forwardedFor: string | null, realIp: string | null): string {
-  const first = forwardedFor?.split(",")[0]?.trim();
-  return first || realIp?.trim() || "unknown";
+  const last = forwardedFor?.split(",").at(-1)?.trim();
+  return last || realIp?.trim() || "unknown";
 }
 
 /**

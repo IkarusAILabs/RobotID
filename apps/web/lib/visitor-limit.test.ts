@@ -20,9 +20,14 @@ describe("visitor limits", () => {
   });
 
   it("knows a visitor by address, but not this computer or a missing address", () => {
-    expect(from({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" })).toBe("203.0.113.9");
+    expect(from({ "x-forwarded-for": "203.0.113.9" })).toBe("203.0.113.9");
     expect(from({ "x-real-ip": "198.51.100.2" })).toBe("198.51.100.2");
     for (const ip of ["::1", "127.0.0.1", "::ffff:127.0.0.1"]) expect(from({ "x-forwarded-for": ip })).toBeNull();
     expect(from({})).toBeNull();
+  });
+
+  it("does not believe an address that a visitor claims", () => {
+    for (const claimed of ["198.51.100.1", "198.51.100.2, 198.51.100.3", "127.0.0.1", "unknown", ""])
+      expect(from({ "x-forwarded-for": `${claimed}, 203.0.113.9`, "x-real-ip": "198.51.100.4" }), claimed).toBe("203.0.113.9");
   });
 });
