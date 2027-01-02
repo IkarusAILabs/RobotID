@@ -536,6 +536,7 @@ Migration `20270128000002_retention.sql`; the reasons are in [account deletion](
 
 - `retention` in `editorial.policy_parameters` holds the periods, who approved them and the switch. A CHECK refuses "on" without an approver and a date. Admins at `aal2` change it at `/studio/admin/retention`; new periods withdraw the approval and switch it off.
 - `ops.expired_ids(kind)` is the one definition of "past its period". `ops.purge_expired()` removes what it returns, at most 1,000 of a kind per run, and returns 0 while off.
+- `20270209000001_marketplace_one_year.sql` ([ADR-031](../architecture/adr/ADR-031-one-year-for-the-marketplace.md)) sets one year for the marketplace and adds `marketplace_document`, `_review`, `_offer` and `_output`. Tables with numbers as keys go through `ops.number_as_id()`. The order in `ops.retention_kinds()` matters: copies of listings go first, because they hold on to documents and reviews.
 - `ops.maintenance_problems()` counts late deletions and jobs; `public.maintenance_state()` tells anyone "ok" or "attention" and no more.
 - A project without pg_cron reports "attention", because nothing is being erased.
 
@@ -639,6 +640,7 @@ Each test file is self-contained:
 | `057_opening.sql` | That visitors read nothing while it is off or a preview; what they read when it is on, and never a draft, a waiting copy or a suspended company; which functions they can call; pictures; that an admin still cannot open it, and sees what is missing | 40 |
 | `058_visitor_reports.sql` | When a visitor can report and what, that we keep neither who it was nor the number, that only the number opens the answer, what a moderator sees and in which order, and the limit of sixty an hour | 36 |
 | `059_search_speed.sql` | That searches with 1,000 published listings stay below three seconds; prints the times | 6 |
+| `060_one_year.sql` | What goes a year after it was withdrawn, replaced or last used, and what stays; that no label changes because of it; that the clean-up is off | 28 |
 
 ## Deviations and simplifications in this slice
 

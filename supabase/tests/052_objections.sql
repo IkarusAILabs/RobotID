@@ -297,25 +297,25 @@ select ok(account.erase_account('00000000-0000-4000-8000-000000005202'), 'an adm
 select is((select count(*) from marketplace.objections where company_id = '00000000-0000-4000-8000-000000005251' and raised_by is null), 2::bigint, 'their objections stay, without them');
 
 -- The clean-up: off, unapproved, and what it takes when it is on
-select is((select string_agg(k.kind || ' ' || (ops.retention_setting() -> 'periods' ->> k.kind), ', ') from ops.retention_kinds() k where k.kind like 'marketplace%'), 'marketplace_report 12, marketplace_version 24, marketplace_suspension 24, marketplace_enquiry 12', 'there are proposed periods');
+select is((select string_agg(k.kind || ' ' || (ops.retention_setting() -> 'periods' ->> k.kind), ', ') from ops.retention_kinds() k where k.kind like 'marketplace%'), 'marketplace_report 12, marketplace_version 12, marketplace_suspension 12, marketplace_enquiry 12, marketplace_document 12, marketplace_review 12, marketplace_offer 12, marketplace_output 12', 'there are proposed periods');
 select is(ops.retention_setting() -> 'enabled', 'false'::jsonb, 'and the clean-up is off');
 insert into marketplace.content_reports (id, company_name, reason, details, status, answer, decided_at) values
   ('00000000-0000-4000-8000-000000005281', 'Arms Ltd', 'other', 'Old and answered.', 'acted', 'We have acted on it.', now() - interval '13 months'),
   ('00000000-0000-4000-8000-000000005282', 'Arms Ltd', 'other', 'Recent and answered.', 'acted', 'We have acted on it.', now() - interval '11 months');
 insert into marketplace.content_reports (id, created_at, company_name, reason, details) values
   ('00000000-0000-4000-8000-000000005283', now() - interval '30 months', 'Arms Ltd', 'other', 'Old and open.');
-update marketplace.solution_versions set decided_at = now() - interval '25 months' where id in ('00000000-0000-4000-8000-000000005271', '00000000-0000-4000-8000-000000005273', '00000000-0000-4000-8000-000000005274');
-update marketplace.objections set decided_at = now() - interval '25 months' where id = (select v from t where k = 'o1');
+update marketplace.solution_versions set decided_at = now() - interval '13 months' where id in ('00000000-0000-4000-8000-000000005271', '00000000-0000-4000-8000-000000005273', '00000000-0000-4000-8000-000000005274');
+update marketplace.objections set decided_at = now() - interval '13 months' where id = (select v from t where k = 'o1');
 insert into marketplace.solution_versions (id, solution_id, version_no, solution, company, content_hash, image_paths, state,
                                            statement, decided_by, decided_at, ended_at, reasons, note) values
   ('00000000-0000-4000-8000-000000005276', '00000000-0000-4000-8000-000000005264', 2, '{}', '{}', repeat('d', 64), '{}', 'withdrawn', 'submission-1',
-   null, now() - interval '26 months', now() - interval '25 months', '{}', null),
+   null, now() - interval '14 months', now() - interval '13 months', '{}', null),
   ('00000000-0000-4000-8000-000000005278', '00000000-0000-4000-8000-000000005262', 2, '{}', '{}', repeat('b', 64), '{}', 'withdrawn', 'submission-1',
-   null, now() - interval '26 months', now() - interval '25 months', '{}', null),
+   null, now() - interval '14 months', now() - interval '13 months', '{}', null),
   ('00000000-0000-4000-8000-000000005277', '00000000-0000-4000-8000-000000005261', 2, '{}', '{}', repeat('a', 64), '{}', 'changes_requested', 'submission-1',
-   null, now() - interval '23 months', null, '{unclear}', 'Say what it does, please.');
-update marketplace.solution_versions set ended_at = now() - interval '25 months', decided_at = now() - interval '30 months' where id = '00000000-0000-4000-8000-000000005272';
-update marketplace.company_suspensions set suspended_at = now() - interval '30 months', lifted_at = now() - interval '25 months' where id = (select v from t where k = 's1');
+   null, now() - interval '11 months', null, '{unclear}', 'Say what it does, please.');
+update marketplace.solution_versions set ended_at = now() - interval '13 months', decided_at = now() - interval '30 months' where id = '00000000-0000-4000-8000-000000005272';
+update marketplace.company_suspensions set suspended_at = now() - interval '30 months', lifted_at = now() - interval '13 months' where id = (select v from t where k = 's1');
 update editorial.policy_parameters set value_json = value_json || '{"enabled": true, "approved_by": "Test", "approved_on": "2027-01-01"}'
  where key = 'retention';
 select ok(ops.purge_expired() >= 3, 'switched on, it removes what is past its period');

@@ -15,6 +15,10 @@ export const KIND_LABELS: Record<string, string> = {
   marketplace_version: "Marketplace: copies of listings we refused or that are no longer published, with our reasons and objections",
   marketplace_suspension: "Marketplace: suspensions of companies, after they end, with objections",
   marketplace_enquiry: "Marketplace: enquiries, after they are sent",
+  marketplace_document: "Marketplace: descriptions of documents, after the company withdrew them",
+  marketplace_review: "Marketplace: our checks of documents, after they are replaced or no listing uses them",
+  marketplace_offer: "Marketplace: earlier prices and delivery times, after they are replaced",
+  marketplace_output: "Marketplace: earlier output figures, after they are replaced",
 };
 
 const JOB_LABELS: Record<string, string> = {
